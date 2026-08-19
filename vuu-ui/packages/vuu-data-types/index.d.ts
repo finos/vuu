@@ -1,7 +1,4 @@
-import type {
-  ColumnDescriptorsByName,
-  Filter,
-} from "@vuu-ui/vuu-filter-types";
+import type { ColumnDescriptorsByName, Filter } from "@vuu-ui/vuu-filter-types";
 
 export interface SetFilterOptions {
   columnsByName?: ColumnDescriptorsByName;
@@ -581,6 +578,7 @@ export interface DataSourceConstructorProps
    */
   autosubscribeColumns?: string[];
   bufferSize?: number;
+  connectionId?: string;
   /**
    * The ConnectionManager connection to subscribe through. Defaults to the
    * default connection, the one `ConnectionManager.connect` opens.
@@ -605,11 +603,11 @@ export interface DataSourceConstructorProps
   viewport?: string;
 }
 
-export type VuuServerAuthMode = "token-exchange" | "vuu-login";
-
+/**
+ * The Vuu server a remote module connects to. Published by the remote in its
+ * `config.json`, not by the module registry.
+ */
 export interface RemoteModuleConnection {
-  /** Default `token-exchange`. */
-  auth?: VuuServerAuthMode;
   connectionId: string;
   restUrl?: string;
   websocketUrl?: string;

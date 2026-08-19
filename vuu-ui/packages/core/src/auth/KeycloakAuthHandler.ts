@@ -2,39 +2,16 @@ import Keycloak from "keycloak-js";
 import type { AuthConfig } from "./AuthConfig";
 import type { AuthHandler } from "./AuthHandler";
 
-/**
- * How long to wait for the identity provider to respond before reporting it
- * unreachable.
- */
-const IDENTITY_PROVIDER_TIMEOUT_MS = 5000;
-
-/**
- * The identity provider (Keycloak) could not be reached, e.g. it is not
- * running, the url is wrong, or the browser does not trust its certificate.
- */
-export class IdentityProviderUnavailableError extends Error {
-  constructor(
-    readonly url: string,
-    cause?: unknown,
-  ) {
-    super(`Unable to reach the identity provider at ${url}`, { cause });
-    this.name = "IdentityProviderUnavailableError";
-  }
-}
-
-let keycloak: Keycloak | undefined;
+let keycloak: Keycloak;
 let initialization: Promise<boolean> | undefined;
 let identityTokenRefresh: Promise<string> | undefined;
 
-const getRealm = ({ realm = "vuu" }: AuthConfig) => realm;
-const getAuthUrl = ({ authUrl }: AuthConfig) => authUrl.replace(/\/+$/, "");
-
 const getKeycloak = (authConfig: AuthConfig) => {
   if (!keycloak) {
-    const { clientId = "vuu-portal" } = authConfig;
+    const { authUrl: url, realm = "vuu", clientId = "vuu-portal" } = authConfig;
     keycloak = new Keycloak({
-      url: getAuthUrl(authConfig),
-      realm: getRealm(authConfig),
+      url,
+      realm,
       clientId,
     });
   }
@@ -42,54 +19,25 @@ const getKeycloak = (authConfig: AuthConfig) => {
   return keycloak;
 };
 
-/**
- * Fails fast when the identity provider is unreachable. Keycloak itself only
- * reports this after a 10s timeout, as an unrelated iframe error. The request
- * is opaque (no-cors): any response means the server is reachable.
- */
-const checkIdentityProviderReachable = async (authConfig: AuthConfig) => {
-  const url = getAuthUrl(authConfig);
-  const realmUrl = `${url}/realms/${encodeURIComponent(getRealm(authConfig))}`;
-  try {
-    await fetch(`${realmUrl}/.well-known/openid-configuration`, {
-      cache: "no-store",
-      mode: "no-cors",
-      signal: AbortSignal.timeout(IDENTITY_PROVIDER_TIMEOUT_MS),
-    });
-  } catch (cause) {
-    throw new IdentityProviderUnavailableError(url, cause);
-  }
-};
-
-const initializeKeycloak = async (authConfig: AuthConfig) => {
-  await checkIdentityProviderReachable(authConfig);
-  return getKeycloak(authConfig).init({
-    onLoad: "login-required",
-    redirectUri: location.origin + location.pathname,
-  });
-};
-
 export class KeycloakAuthHandler implements AuthHandler {
   constructor(private authConfig: AuthConfig) {}
 
   authenticate = async () => {
-    initialization ??= initializeKeycloak(this.authConfig).catch((error) => {
-      // A Keycloak instance can only be initialized once, start again on retry.
-      initialization = undefined;
-      keycloak = undefined;
-      throw error;
+    const keycloak = getKeycloak(this.authConfig);
+    initialization ??= keycloak.init({
+      onLoad: "login-required",
+      redirectUri: location.origin + location.pathname,
     });
     if (!(await initialization)) {
       throw Error("Keycloak authentication failed");
     }
 
-    const { tokenParsed } = getKeycloak(this.authConfig);
-    const userName = tokenParsed?.preferred_username;
+    const userName = keycloak.tokenParsed?.preferred_username;
     if (!userName) {
       throw Error("No username from Keycloak");
     }
 
-    const { given_name, family_name, email } = tokenParsed ?? {};
+    const { given_name, family_name, email } = keycloak.tokenParsed ?? {};
     return {
       user: {
         userName,

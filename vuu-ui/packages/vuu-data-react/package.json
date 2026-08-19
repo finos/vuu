@@ -3,6 +3,7 @@
   "version": "5.0.0",
   "main": "src/index.ts",
   "author": "heswell",
+  "type": "module",
   "license": "Apache-2.0",
   "scripts": {
     "build": "node ../../scripts/run-build-rslib.ts",
@@ -10,7 +11,7 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "dependencies": {
-    "@vuu-ui/core": "5.0.0",
+    "@vuu-ui/core": "4.0.0-alpha.20",
     "@vuu-ui/vuu-data-remote": "5.0.0",
     "@vuu-ui/vuu-notifications": "5.0.0"
   },
