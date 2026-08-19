@@ -19,8 +19,6 @@ import contextPanelCss from "./ContextPanel.css";
 const classBase = "vuuContextPanel";
 
 export interface ContextPanelProps {
-  /** Focus the close button when the panel expands. Default `true`. */
-  readonly autoFocus?: boolean;
   readonly className?: string;
   readonly content?: ReactElement;
   /** The element within which content is displayed, for a React portal. */
@@ -34,7 +32,6 @@ export interface ContextPanelProps {
 }
 
 export const ContextPanel = ({
-  autoFocus = true,
   className,
   content,
   contentRef,
@@ -75,10 +72,10 @@ export const ContextPanel = ({
   }, [handleClose]);
 
   useLayoutEffect(() => {
-    if (expanded && autoFocus) {
+    if (expanded) {
       closeButtonRef.current?.focus();
     }
-  }, [autoFocus, expanded]);
+  }, [expanded]);
 
   return (
     <div

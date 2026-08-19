@@ -4,6 +4,7 @@
   "author": "heswell",
   "main": "src/index.ts",
   "license": "Apache-2.0",
+  "type": "module",
   "scripts": {
     "prebuild": "npm run lezer-generate:column",
     "build": "node ../../scripts/run-build-rslib.ts",
@@ -36,6 +37,5 @@
   "peerDependencies": {
     "react": "^19.2.3",
     "react-dom": "^19.2.3"
-  },
-  "type": "module"
+  }
 }

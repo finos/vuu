@@ -5,11 +5,7 @@
   "main": "src/index.ts",
   "license": "Apache-2.0",
   "types": "src/index.ts",
-  "exports": {
-    ".": "./src/index.ts",
-    "./react": "./src/react/index.ts",
-    "./package.json": "./package.json"
-  },
+  "type": "module",
   "scripts": {
     "build": "node ../../scripts/run-build-rslib.ts",
     "test": "vitest run",
@@ -30,6 +26,12 @@
     "react": "^19.2.3",
     "react-dom": "^19.2.3"
   },
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react/index.ts",
+    "./package.json": "./package.json"
+  },
   "peerDependenciesMeta": {
     "react": {
       "optional": true
@@ -37,6 +39,5 @@
     "react-dom": {
       "optional": true
     }
-  },
-  "sideEffects": false
+  }
 }

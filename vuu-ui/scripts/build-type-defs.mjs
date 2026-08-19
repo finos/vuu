@@ -44,29 +44,30 @@ async function createTypeDefs() {
 function writePackageJSON() {
   return new Promise((resolve, reject) => {
     const packageJson = readPackageJson(`${outdir}/package.json`);
-    const subpathExports = Object.fromEntries(
-      Object.entries(sourceExports)
-        .filter(([subpath]) => subpath !== ".")
-        .map(([subpath, sourceFile]) => [
-          subpath,
-          {
-            types: sourceFile
-              .replace(/^\.\/src\//, "./types/")
-              .replace(/\.tsx?$/, ".d.ts"),
-            ...packageJson.exports[subpath],
-          },
-        ]),
-    );
+    const exports = {
+      ...packageJson.exports,
+      ".": {
+        types: "./types/index.d.ts",
+        ...packageJson.exports["."],
+      },
+    };
+    for (const [subpath, sourceFile] of Object.entries(sourceExports)) {
+      if (subpath === ".") continue;
+      exports[subpath] = {
+        types: sourceFile
+          .replace(/^\.\/src\//, "./types/")
+          .replace(/\.tsx?$/, ".d.ts"),
+        ...packageJson.exports[subpath],
+      };
+    }
     const newPackage = {
       ...packageJson,
       files: (packageJson.files || []).concat("/types"),
       exports: {
-        ...packageJson.exports,
-        ...subpathExports,
+        ...exports,
         ".": {
-          ...packageJson.exports["."],
+          ...exports["."],
           default: "./src/index.js",
-          types: "./types/index.d.ts",
         },
       },
       types: "types/index.d.ts",
@@ -80,7 +81,7 @@ function writePackageJSON() {
         } else {
           resolve();
         }
-      }
+      },
     );
   });
 }

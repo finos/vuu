@@ -77,6 +77,7 @@ const pricesTable = new Table(
   buildDataColumnMap<SimulTableName>(schemas, "prices"),
   pricesUpdateGenerator,
 );
+pricesUpdateGenerator.setRange({ from: 0, to: prices.length });
 
 /**
  * A Table updates its first 100 rows by default. This includes every price, so

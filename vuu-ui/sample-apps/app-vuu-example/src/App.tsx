@@ -3,7 +3,11 @@ import {
   ApplicationStateProvider,
   createPortalPersistenceService,
   LocalStoragePersistenceBackend,
+  ModalProvider,
   PortalPersistenceProvider,
+  useAuthenticatedUser,
+  useLogout,
+  useVuuConnectionId,
   VuuDataSourceProvider,
 } from "@vuu-ui/core";
 import { ConnectionManager } from "@vuu-ui/vuu-data-remote";
@@ -12,8 +16,6 @@ import {
   useServerNotifications,
   useLostConnection,
 } from "@vuu-ui/vuu-notifications";
-import { ModalProvider } from "@vuu-ui/vuu-ui-controls";
-import type { VuuUser } from "@vuu-ui/vuu-utils";
 import { registerComponent, VuuShellLocation } from "@vuu-ui/vuu-utils";
 import { DragDropProvider } from "@vuu-ui/vuu-utils/react";
 import {
@@ -49,18 +51,15 @@ const registries = createWorkspaceComponentRegistries([
 
 /** Reports a lost connection, and messages sent by the server. */
 const ServerNotifications = () => {
-  useLostConnection(ConnectionManager);
+  const connectionId = useVuuConnectionId();
+  useLostConnection(ConnectionManager.connectionStatusSourceFor(connectionId));
   useServerNotifications(ConnectionManager);
   return null;
 };
 
-export const App = ({
-  logout,
-  user: { username },
-}: {
-  logout: () => void;
-  user: VuuUser;
-}) => {
+export const App = () => {
+  const { userName: username } = useAuthenticatedUser();
+  const logout = useLogout();
   const { themeMode, toggleThemeMode } = useThemeMode(username);
 
   const workspacePersistence = useMemo(
