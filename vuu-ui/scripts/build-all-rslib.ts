@@ -33,6 +33,7 @@ export const buildAll = async () => {
   ];
   const wave3 = ["vuu-data-editing", "vuu-filters", "workspace"];
   const wave4 = [
+    "core",
     "vuu-chart",
     "vuu-context-menu",
     "vuu-datatable",
