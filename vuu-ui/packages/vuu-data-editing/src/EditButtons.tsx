@@ -42,8 +42,8 @@ export interface EditButtonProps {
  * "Save (force)" when the last save was rejected as stale.
  */
 export const EditButtons = ({
-  canCancel: canCancelProp,
-  canSave: canSaveProp,
+  canCancel,
+  canSave: _canSave,
   confirmCancel,
   confirmSave,
   editSession,
@@ -89,11 +89,18 @@ export const EditButtons = ({
           Delete
         </Button>
       )}
-      <Button disabled={!canSave} onClick={handleSave} sentiment="accented">
+      <Button
+        disabled={!editSession?.canSave}
+        onClick={handleSave}
+        sentiment="accented"
+      >
         {editState === "stale" ? `${saveLabel} (force)` : saveLabel}
       </Button>
       {onCancel && (
-        <Button disabled={!canCancel} onClick={handleCancel}>
+        <Button
+          disabled={!canCancel}
+          onClick={handleCancel}
+        >
           Cancel
         </Button>
       )}
