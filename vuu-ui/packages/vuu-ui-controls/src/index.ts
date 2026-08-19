@@ -30,7 +30,6 @@ export type {
   SelectedItemsChangeHandler,
 } from "./item-picker/useItemPicker";
 export * from "./measured-container";
-export { ModalProvider, useModal } from "./modal-provider/ModalProvider";
 export * from "./overflow-container";
 export * from "./popup-menu";
 export * from "./price-ticker";

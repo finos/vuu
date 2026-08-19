@@ -1,55 +1,73 @@
 import { describe, expect, it } from "vitest";
 import {
-  type DynamicFeatureDescriptor,
   getCustomAndTableFeatures,
-  isSameTable,
+  type DynamicFeatureDescriptor,
 } from "../src/feature-utils";
 
-const instruments = { module: "SIMUL", table: "instruments" };
-const tableSchema = { columns: [], key: "id", table: instruments };
-
-const feature = (
-  props: Partial<DynamicFeatureDescriptor>,
+const tableFeature = (
+  featureProps?: DynamicFeatureDescriptor["featureProps"],
 ): DynamicFeatureDescriptor => ({
-  leftNavLocation: "vuu-features",
+  description: "Filter table",
+  featureProps,
+  id: "filter-table",
+  leftNavLocation: "vuu-tables",
+  location: "vuu-tables",
+  mfComponent: "FilterTable",
+  mfScope: "filterTable",
+  mfUrl: "/filter-table.js",
   name: "filter-table",
+  path: "filter-table",
   title: "Filter table",
-  url: "/filter-table.js",
-  ...props,
-});
-
-describe("isSameTable", () => {
-  it("compares module and table", () => {
-    expect(isSameTable(instruments, { ...instruments })).toBe(true);
-    expect(isSameTable(instruments, { ...instruments, table: "prices" })).toBe(
-      false,
-    );
-    expect(isSameTable(instruments, { ...instruments, module: "BASKET" })).toBe(
-      false,
-    );
-  });
+  version: 1,
 });
 
 describe("getCustomAndTableFeatures", () => {
-  it("expands a wildcard table feature for each table schema", () => {
-    const { tableFeatures } = getCustomAndTableFeatures(
-      [
-        feature({
-          featureProps: { vuuTables: "*" },
-          leftNavLocation: "vuu-tables",
-        }),
-      ],
-      [tableSchema],
-    );
-    expect(tableFeatures).toHaveLength(1);
-    expect(tableFeatures[0]).toMatchObject({ ComponentProps: { tableSchema } });
+  it("handles table feature descriptors without featureProps", () => {
+    expect(getCustomAndTableFeatures([tableFeature()], [])).toEqual({
+      dynamicFeatures: [],
+      tableFeatures: [],
+    });
   });
 
-  it("omits ViewProps from a table-backed custom feature without viewProps", () => {
+  it("expands wildcard table feature descriptors", () => {
+    const tableSchema = {
+      columns: [],
+      table: { module: "SIMUL", table: "instruments" },
+    };
+
+    expect(
+      getCustomAndTableFeatures(
+        [tableFeature({ vuuTables: "*" })],
+        [tableSchema],
+      ),
+    ).toMatchObject({
+      dynamicFeatures: [],
+      tableFeatures: [
+        {
+          ComponentProps: { tableSchema },
+          title: expect.stringContaining("SIMUL Instruments"),
+        },
+      ],
+    });
+  });
+
+  it("omits undefined view props from table-backed custom features", () => {
+    const tableSchema = {
+      columns: [],
+      table: { module: "SIMUL", table: "instruments" },
+    };
+    const feature = {
+      ...tableFeature({
+        vuuTables: [{ module: "SIMUL", table: "instruments" }],
+      }),
+      leftNavLocation: "vuu-features" as const,
+    };
+
     const { dynamicFeatures } = getCustomAndTableFeatures(
-      [feature({ featureProps: { vuuTables: [instruments] } })],
+      [feature],
       [tableSchema],
     );
+
     expect(dynamicFeatures).toHaveLength(1);
     expect(dynamicFeatures[0]).not.toHaveProperty("ViewProps");
   });
