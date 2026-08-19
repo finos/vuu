@@ -1,4 +1,4 @@
-import { Button, FlexLayout, Input, InputProps } from "@salt-ds/core";
+import { Button, Input, InputProps } from "@salt-ds/core";
 import { ArrayDataSource } from "@vuu-ui/vuu-data-local";
 import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
 import {
@@ -15,8 +15,16 @@ import {
   DataSourceStatus,
   TableSchema,
 } from "@vuu-ui/vuu-data-types";
-import { GridLayout, GridLayoutItem } from "@vuu-ui/grid-layout";
+import {
+  Flexbox,
+  FlexboxLayout,
+  LayoutProvider,
+  ResizeStrategy,
+  View,
+} from "@vuu-ui/vuu-layout";
+import { ContextPanel } from "@vuu-ui/vuu-shell";
 import { GroupHeaderCell, Table, TableProps } from "@vuu-ui/vuu-table";
+import { ColumnSettingsPanel } from "@vuu-ui/vuu-table-extras";
 import {
   ColumnDescriptor,
   ColumnLayout,
@@ -27,13 +35,10 @@ import {
   TableConfig,
   TableRowSelectHandler,
 } from "@vuu-ui/vuu-table-types";
-import { Toolbar } from "@vuu-ui/vuu-ui-controls";
 import {
-  ContextPanel,
-  ContextPanelProvider,
-  type ShowContextPanel,
-  useData,
-} from "@vuu-ui/core";
+  Toolbar,
+} from "@vuu-ui/vuu-ui-controls";
+import { useData } from "@vuu-ui/core";
 import {
   applyDefaultColumnConfig,
   defaultValueFormatter,
@@ -45,9 +50,7 @@ import {
 } from "@vuu-ui/vuu-utils";
 import {
   CSSProperties,
-  isValidElement,
   MouseEventHandler,
-  ReactElement,
   useCallback,
   useMemo,
   useState,
@@ -413,7 +416,7 @@ export const VuuInstruments = () => {
 export const FlexLayoutTables = ({
   resizeStrategy,
 }: {
-  resizeStrategy?: TableProps["resizeStrategy"];
+  resizeStrategy?: ResizeStrategy;
 }) => {
   const schema = getSchema("instruments");
   const { VuuDataSource } = useData();
@@ -435,56 +438,46 @@ export const FlexLayoutTables = ({
   }, [VuuDataSource, schema]);
 
   return (
-    <GridLayout
-      colsAndRows={{ cols: ["1fr", "1fr"], rows: ["1fr", "1fr"] }}
-      id="flex-layout-tables"
-      style={{ height: "100%", width: "100%" }}
-    >
-      <GridLayoutItem
-        id="table-1"
-        resizeable="hv"
-        style={{ gridArea: "1/1/2/2" }}
+    <LayoutProvider>
+      <FlexboxLayout
+        style={{ flexDirection: "column", width: "100%", height: "100%" }}
       >
-        <Table
-          config={tableConfig}
-          dataSource={ds1}
-          resizeStrategy={resizeStrategy}
-        />
-      </GridLayoutItem>
-      <GridLayoutItem
-        id="table-2"
-        resizeable="hv"
-        style={{ gridArea: "1/2/2/3" }}
-      >
-        <Table
-          config={tableConfig}
-          dataSource={ds2}
-          resizeStrategy={resizeStrategy}
-        />
-      </GridLayoutItem>
-      <GridLayoutItem
-        id="table-3"
-        resizeable="hv"
-        style={{ gridArea: "2/1/3/2" }}
-      >
-        <Table
-          config={tableConfig}
-          dataSource={ds3}
-          resizeStrategy={resizeStrategy}
-        />
-      </GridLayoutItem>
-      <GridLayoutItem
-        id="table-4"
-        resizeable="hv"
-        style={{ gridArea: "2/2/3/3" }}
-      >
-        <Table
-          config={tableConfig}
-          dataSource={ds4}
-          resizeStrategy={resizeStrategy}
-        />
-      </GridLayoutItem>
-    </GridLayout>
+        <FlexboxLayout resizeable style={{ flexDirection: "row", flex: 1 }}>
+          <View resizeable style={{ flex: 1 }}>
+            <Table
+              config={tableConfig}
+              dataSource={ds1}
+              resizeStrategy={resizeStrategy}
+            />
+          </View>
+
+          <View resizeable style={{ flex: 1 }}>
+            <Table
+              config={tableConfig}
+              dataSource={ds2}
+              resizeStrategy={resizeStrategy}
+            />
+          </View>
+        </FlexboxLayout>
+        <FlexboxLayout resizeable style={{ flexDirection: "row", flex: 1 }}>
+          <View resizeable style={{ flex: 1 }}>
+            <Table
+              config={tableConfig}
+              dataSource={ds3}
+              resizeStrategy={resizeStrategy}
+            />
+          </View>
+
+          <View resizeable style={{ flex: 1 }}>
+            <Table
+              config={tableConfig}
+              dataSource={ds4}
+              resizeStrategy={resizeStrategy}
+            />
+          </View>
+        </FlexboxLayout>
+      </FlexboxLayout>
+    </LayoutProvider>
   );
 };
 
@@ -496,6 +489,9 @@ export const TableInLayoutWithContextPanel = () => {
   const schema = getSchema("instruments");
   const { VuuDataSource } = useData();
 
+  useMemo(() => {
+    registerComponent("ColumnSettings", ColumnSettingsPanel, "view");
+  }, []);
   const tableConfig = useMemo<TableConfig>(() => {
     return {
       columns: schema.columns,
@@ -509,104 +505,51 @@ export const TableInLayoutWithContextPanel = () => {
   );
 
   return (
-    <FlexLayout gap={0} style={{ height: 645, width: "100%" }}>
-      <Table
-        config={tableConfig}
-        dataSource={dataSource}
-        renderBufferSize={30}
-        width="100%"
-      />
-      <ContextPanel id={VuuShellLocation.ContextPanel} overlay></ContextPanel>
-    </FlexLayout>
-  );
-};
-
-export const CheckboxTableInLayoutWithContextPanel = () => {
-  const { VuuDataSource } = useData();
-  const schema = getSchema("instruments");
-  const tableConfig = useMemo<TableConfig>(() => {
-    return {
-      columns: schema.columns,
-      rowSeparators: true,
-      zebraStripes: true,
-    };
-  }, [schema]);
-  const dataSource = useMemo(
-    () => new VuuDataSource({ table: schema.table }),
-    [VuuDataSource, schema.table],
-  );
-
-  return (
-    <FlexLayout gap={0} style={{ height: 645, width: "100%" }}>
-      <Table
-        config={tableConfig}
-        dataSource={dataSource}
-        renderBufferSize={30}
-        selectionModel="checkbox"
-        width="100%"
-      />
-      <ContextPanel id={VuuShellLocation.ContextPanel} overlay></ContextPanel>
-    </FlexLayout>
-  );
-};
-
-const NullContext = {
-  component: undefined,
-  expanded: false,
-  title: "",
-};
-export const TableInLayoutWithCustomContextPanel = () => {
-  const tableConfig = useMemo<TableConfig>(() => {
-    return {
-      columns: getSchema("instruments").columns,
-      rowSeparators: true,
-      zebraStripes: true,
-    };
-  }, []);
-  const { VuuDataSource } = useData();
-  const schema = getSchema("instruments");
-  const dataSource = useMemo(
-    () => new VuuDataSource({ table: schema.table }),
-    [VuuDataSource, schema.table],
-  );
-
-  const [{ component, expanded, title }, setContextState] = useState<{
-    component?: ReactElement;
-    expanded: boolean;
-    title: string;
-  }>(NullContext);
-
-  const showContextPanel = useCallback<ShowContextPanel>((component, title) => {
-    if (isValidElement(component)) {
-      setContextState({ component, expanded: true, title });
-    }
-  }, []);
-
-  const hideContextPanel = useCallback(() => {
-    setContextState(NullContext);
-  }, []);
-
-  return (
-    <ContextPanelProvider
-      hideContextPanel={hideContextPanel}
-      showContextPanel={showContextPanel}
-    >
-      <FlexLayout gap={0} style={{ height: 645, width: "100%" }}>
+    <LayoutProvider>
+      <FlexboxLayout style={{ height: 645, width: "100%" }}>
         <Table
           config={tableConfig}
           dataSource={dataSource}
           renderBufferSize={30}
           width="100%"
         />
-        <ContextPanel
-          content={component}
-          expanded={expanded}
-          id={VuuShellLocation.ContextPanel}
-          overlay
-          title={title}
+        <ContextPanel id={VuuShellLocation.ContextPanel} overlay></ContextPanel>
+      </FlexboxLayout>
+    </LayoutProvider>
+  );
+};
+
+export const CheckboxTableInLayoutWithContextPanel = () => {
+  useMemo(() => {
+    registerComponent("ColumnSettings", ColumnSettingsPanel, "view");
+  }, []);
+  const { VuuDataSource } = useData();
+  const schema = getSchema("instruments");
+  const tableConfig = useMemo<TableConfig>(() => {
+    return {
+      columns: schema.columns,
+      rowSeparators: true,
+      zebraStripes: true,
+    };
+  }, [schema]);
+  const dataSource = useMemo(
+    () => new VuuDataSource({ table: schema.table }),
+    [VuuDataSource, schema.table],
+  );
+
+  return (
+    <LayoutProvider>
+      <FlexboxLayout style={{ height: 645, width: "100%" }}>
+        <Table
+          config={tableConfig}
+          dataSource={dataSource}
+          renderBufferSize={30}
+          selectionModel="checkbox"
+          width="100%"
         />
-      </FlexLayout>
-    </ContextPanelProvider>
+        <ContextPanel id={VuuShellLocation.ContextPanel} overlay></ContextPanel>
+      </FlexboxLayout>
+    </LayoutProvider>
   );
 };
 
@@ -868,25 +811,25 @@ export const GroupHeaderCellThreeColumn = () => {
   }, []);
 
   return (
-    <FlexLayout
-      gap={0}
+    <Flexbox
       style={
         {
+          flexDirection: "row",
           width: 400,
           height: 50,
           "--header-height": "24px",
         } as CSSProperties
       }
     >
-      <div style={{ overflow: "hidden", resize: "horizontal", width: 300 }}>
+      <div data-resizeable style={{ flex: "1 1 auto", overflow: "hidden" }}>
         <GroupHeaderCell
           className="vuuFullWidthExample"
           column={column}
           onRemoveColumn={handleRemoveColumn}
         />
       </div>
-      <div style={{ background: "yellow", flex: 1 }} />
-    </FlexLayout>
+      <div data-resizeable style={{ background: "yellow", flex: 1 }} />
+    </Flexbox>
   );
 };
 

@@ -1,32 +1,37 @@
-# Saved state: a guide for application authors
+# Saved state: a guide for remote authors
 
-An application saves its runtime state for the user and restores it the next
-time it opens: filters, sort order, column layouts, panel sizes and similar.
-This is **saved state**. It's automatic, so users don't choose to save it.
-They can clear it from the **Saved state** dialog.
+A portal saves each application's runtime state for the user and restores it
+the next time the application opens: filters, sort order, column layouts,
+panel sizes and similar. This is **saved state**. It's automatic, so users
+don't choose to save it. They can clear it from the portal's **Saved state**
+dialog.
 
 Saved state isn't Settings. A future, explicit Settings dialog will manage
 choices such as theme and number formatting. Use the term "saved state" for
 this feature in code, identifiers and copy.
 
+The design, including the requirements and the reasons behind them, is in
+[portal-persistence-design.md](./portal-persistence-design.md). This guide
+covers what a remote author needs.
+
 ## At a glance
 
-- Each application has its own store, from a `PortalPersistenceService`. It's
-  scoped to the user, the application key and the application version.
+- The portal gives each application its own store. It's scoped to the
+  signed-in user, the application key and the application version.
 - Load and save named JSON values with the `{ load, save }` pair from
   `usePersistedState`. It's already scoped to your application.
-- `load` is synchronous. `usePersistedState` suspends until the store has
-  loaded, so render inside a `Suspense` boundary. `save` is fire and forget:
-  it's written shortly afterwards, and never causes a render.
+- `load` is synchronous: saved state has loaded before your application
+  renders. `save` is fire and forget: it's written shortly afterwards, and
+  never causes a render.
 - Your component owns its state. Saving is an after-effect of a change of
   state, not a way to change it.
 - Give each value a `label` and `group`, so users can recognise it in the
   Saved state dialog.
 - When a release changes the shape or meaning of saved values, bump the
-  application `version` and pass `migrations` to `getStore`.
-- Without a store, `load` returns `undefined` and `save` does nothing.
+  descriptor `version` and export `stateMigrations`.
+- Outside a portal, `load` returns `undefined` and `save` does nothing.
 
-Everything below is exported from `@vuu-ui/core`.
+Everything below is exported from `@vuu-ui/core/portal`.
 
 ## Saving a value
 
@@ -35,7 +40,7 @@ offers in `vuu-layout`. Keep state in your component as usual; initialise it
 with `load` and call `save` when it changes:
 
 ```tsx
-import { usePersistedState } from "@vuu-ui/core";
+import { usePersistedState } from "@vuu-ui/core/portal";
 
 const SORT_KEY = "table/sort";
 
@@ -60,7 +65,7 @@ export const Orders = () => {
 | `load<T>()` | Without a key, all of the application's saved state for this user, as an object keyed by value key, or `undefined` if nothing is saved. |
 | `save(state, key, { label?, group? }?)` | Save `state` under `key`. Asynchronous and debounced; it doesn't render anything. |
 
-- The store already scopes `load` and `save` to the user and your
+- The portal already scopes `load` and `save` to the signed-in user and your
   application, so the only key you supply is the key of a value within your
   saved state.
 - `load` and `save` are stable for the life of the application, so they're
@@ -82,9 +87,11 @@ export const Orders = () => {
 - Use `/` to group related keys, for example `filters/active` and
   `filters/named`. It's only a convention; the service doesn't treat it
   specially.
-- Keys beginning with `vuu.` are reserved for shared VUU components.
-- You don't need to prefix keys with your application name. Each application's
-  state is kept separately (see [Application key](#application-key)).
+- Keys beginning with `vuu.` are reserved for the portal and shared VUU
+  components.
+- You don't need to prefix keys with your application name. The portal
+  already keeps each application's state separate (see
+  [Application key](#application-key)).
 
 ### Labels and groups
 
@@ -108,7 +115,7 @@ filters", "Split position". Use sentence case and no trailing punctuation.
 removing values or reacting to changes made elsewhere, use the store:
 
 ```ts
-import { useApplicationState } from "@vuu-ui/core";
+import { useApplicationState } from "@vuu-ui/core/portal";
 
 const store = useApplicationState();
 
@@ -132,12 +139,12 @@ useEffect(
 | `set(key, value, { label?, group?, formatVersion? })` | Update the value in memory now; it's saved after a short delay. |
 | `describe(key, { label, group })` | Record metadata without setting a value. |
 | `remove(key)` / `clear()` | Remove one value, or all of them for this version. |
-| `flush()` | Save pending changes now. The service already does this when the page is hidden. |
+| `flush()` | Save pending changes now. The portal already does this when the page is hidden and on logout. |
 | `subscribe(listener)` | Hear about changes, including those made elsewhere. |
 | `status` / `error` | `"ready"`, or `"error"` when saved state couldn't be loaded or saved. |
 | `previousVersions()` / `importFrom(version, …)` | Rarely needed; see [Release migrations](#release-migrations). |
 
-- `useApplicationState()` throws outside an `ApplicationStateProvider`.
+- `useApplicationState()` throws when the component isn't hosted by a portal.
 - `useOptionalApplicationState()` returns `undefined` instead. Use it in code
   that can also run standalone, and in shared components.
 
@@ -158,8 +165,8 @@ straight away:
   aren't re-rendered: state already loaded stays as it is.
 - To return to the default view straight away, use the store directly,
   subscribe to it and reset when your keys are cleared.
-- If an open application doesn't subscribe, the dialog's success toast tells
-  the user to reload it to return to its default view.
+- If an open application doesn't subscribe, the dialog's success toast offers
+  **Reload**.
 
 ## Opening the Saved state dialog
 
@@ -170,7 +177,7 @@ An application can offer its own way in, such as a "Reset view" button.
 import {
   useOptionalApplicationState,
   useSavedStateDialog,
-} from "@vuu-ui/core";
+} from "@vuu-ui/core/portal";
 
 const store = useOptionalApplicationState();
 const savedState = useSavedStateDialog();
@@ -182,39 +189,40 @@ return savedState.available ? (
 ) : null;
 ```
 
-Outside a `SavedStateProvider` (see
-[Adding the Saved state dialog](#adding-the-saved-state-dialog)), `available`
-is `false` and `open` does nothing. Call `open()` with no key to show all
-applications.
+Outside a portal shell, `available` is `false` and `open` does nothing. Call
+`open()` with no key to show all applications.
 
 ## Application key
 
-The application key names the document an application's saved state is kept
-in. It's the first argument to `getStore`, with the application version:
-
-```ts
-const store = service.getStore("vuu-orders", 3, { title: "Orders" });
-```
-
-- Keep the key unique and stable. Changing it starts the user with no saved
-  state.
-- The `title` is shown in the Saved state dialog.
-- Two applications with different keys get two independent documents.
-
-The Saved state dialog takes a `SavedStateApplicationDescriptor` for each
-application, and works out the same key from it:
+The portal, not the remote, decides which document an application uses. The
+key comes from the module descriptor:
 
 ```text
-applicationKey = descriptor.persistenceKey || descriptor.clientIdentifier
+applicationKey = descriptor.persistenceKey ?? descriptor.clientIdentifier
 ```
 
-Set `persistenceKey` to keep users' saved state when an application is
-registered under a new `clientIdentifier`.
+- `clientIdentifier` is the default. It's unique and stable.
+- Set `persistenceKey` to keep users' saved state when a module is
+  re-registered under a new `clientIdentifier`. It must be unique across the
+  registry.
+- A descriptor with neither, or without an integer `version`, gets no store.
+  `load` then returns `undefined` and `save` does nothing.
+- The same remote registered twice, for example with different
+  `clientIdentifier`s, gets two independent documents.
+
+```ts
+{
+  clientIdentifier: "vuu-orders-v2",
+  persistenceKey: "vuu-orders",
+  version: 3,
+  // …
+}
+```
 
 ## Versions
 
-Saved state is kept separately for each application `version`. When a new
-version opens for the first time, the service copies the latest earlier
+Saved state is kept separately for each descriptor `version`. When a new
+version opens for the first time, the portal copies the latest earlier
 version's saved state and runs the release migrations, before the
 application renders. The earlier version's saved state isn't changed, so
 rolling back restores exactly what the user had.
@@ -228,11 +236,13 @@ rolling back restores exactly what the user had.
 ## Release migrations
 
 A release that renames or removes columns, keys or features, or changes the
-meaning of a saved value, ships a migration for it. Pass the migrations to
-`getStore`:
+meaning of a saved value, ships a migration for it. Export `stateMigrations`
+from the module that the descriptor's `mfComponent` exposes, next to the
+component:
 
 ```tsx
-import type { StateMigration } from "@vuu-ui/core";
+// Orders.tsx (exposed as "./Orders")
+import type { StateMigration } from "@vuu-ui/core/portal";
 
 export const stateMigrations: StateMigration[] = [
   {
@@ -262,15 +272,11 @@ export const stateMigrations: StateMigration[] = [
   },
 ];
 
-const store = service.getStore("vuu-orders", 3, {
-  migrations: stateMigrations,
-  title: "Orders",
-});
+export default Orders;
 ```
 
-The migrations run when the store loads, before `usePersistedState` returns.
-`migrations` can be a promise, so that saved state loads in parallel with
-code that is imported lazily.
+`RemoteModule` loads the saved state and the remote code in parallel, and
+runs the migrations before the component renders.
 
 ### The migration API
 
@@ -304,8 +310,8 @@ Rules:
   column, reject the whole filter. Dropping one clause would show the user
   rows they think are filtered out. For a list of named filters, remove each
   affected filter whole, `notify`, and keep the rest.
-- **Write reasons for users.** `reject` reasons and `notify` messages are
-  shown to users, so use plain language: "It uses the Lot size column, which
+- **Write reasons for users.** `reject` reasons and `notify` messages appear
+  in the portal, so use plain language: "It uses the Lot size column, which
   has been removed."
 
 | Value | Change in the release | Migration |
@@ -323,9 +329,8 @@ Rules:
 - Rejected values appear under the application in the Saved state dialog, in
   a **Not carried forward** group, with the reason in a tooltip. The
   originals stay with the previous version.
-- When the application first opens after the update, pass
-  `service.consumeCarryForwardReport(applicationKey, version)` to
-  `reportCarryForward` from `useOptionalSavedState()`. A toast says **Some saved state wasn't carried forward**, with a **Review** action that opens
+- When the application first opens after the update, a toast says **Some
+  saved state wasn't carried forward**, with a **Review** action that opens
   the dialog for that application. `notify` messages alone produce an
   information toast, **Saved state carried forward**.
 
@@ -335,8 +340,8 @@ Test each path to the current version against saved state captured from each
 released version, with `runStateMigrations`:
 
 ```ts
-import { runStateMigrations } from "@vuu-ui/core";
-import { stateMigrations } from "../src/orders-migrations";
+import { runStateMigrations } from "@vuu-ui/core/portal";
+import { stateMigrations } from "../src/Orders";
 import version1 from "./fixtures/orders-state-v1.json";
 
 it("carries version 1 forward to version 3", async () => {
@@ -355,8 +360,7 @@ it("carries version 1 forward to version 3", async () => {
 });
 ```
 
-To capture a fixture with `LocalStoragePersistenceBackend`, copy the value of
-the application's
+To capture a fixture, copy the value of the application's
 `vuu-portal:{portalId}:state:{user}:{applicationKey}:v{version}` key from the
 browser's localStorage.
 
@@ -374,14 +378,14 @@ A component used by many applications mustn't assume a fixed key:
 
 - take a key, or key prefix, from the owning application as a prop;
 - read and write through `useOptionalApplicationState()`, so it works with or
-  without a store;
+  without a portal;
 - supply `label` and `group` metadata; and
 - publish helpers for its value formats, so applications' migrations stay
   short.
 
-## Running without a store and in tests
+## Running outside a portal and in tests
 
-- Without an `ApplicationStateProvider`, for example in tests, `usePersistedState().load`
+- Standalone, and in tests without a portal, `usePersistedState().load`
   returns `undefined`, `save` does nothing, and
   `useOptionalApplicationState()` returns `undefined`.
 - To test with saved state, provide a store from an in-memory service:
@@ -391,7 +395,7 @@ import {
   ApplicationStateProvider,
   InMemoryPersistenceBackend,
   createPortalPersistenceService,
-} from "@vuu-ui/core";
+} from "@vuu-ui/core/portal";
 
 const service = createPortalPersistenceService({
   backend: new InMemoryPersistenceBackend(),
@@ -408,38 +412,30 @@ render(
 );
 ```
 
-## Adding the Saved state dialog
+## For portal hosts
 
-`SavedStateProvider` provides the dialog and its toasts. Render it inside a
-`PortalPersistenceProvider`, and pass the applications whose saved state it
-lists, in the order to list them:
+`PortalShell` creates the persistence service for the signed-in user and saves
+to localStorage by default. `WindowHost` and `WindowShell` take the same
+props, so a module opened in its own window uses the same saved state.
 
 ```tsx
-import {
-  PortalPersistenceProvider,
-  SavedStateProvider,
-  type SavedStateApplicationDescriptor,
-} from "@vuu-ui/core";
-
-const applications: SavedStateApplicationDescriptor[] = [
-  { id: "orders", clientIdentifier: "vuu-orders", title: "Orders", version: 3 },
-];
-
-<PortalPersistenceProvider service={service}>
-  <SavedStateProvider applications={applications}>
-    <App />
-  </SavedStateProvider>
-</PortalPersistenceProvider>;
+<PortalShell
+  id="portal-demo"
+  // Stored under vuu-portal:{portalId}:state:…; defaults to `id`.
+  portalId="portal-demo"
+  // A PersistenceBackend, or false for in-memory only. Pass a stable instance.
+  persistence={backend}
+  remoteModules={modules}
+>
+  …
+</PortalShell>
 ```
 
-- Saved state for keys not in `applications` is listed under **Unavailable
-  applications**, so users can still clear it.
-- `navLocation`, such as `/Trading/Orders`, groups applications by its first
-  segment, in the order the groups first appear.
-- Without `applications`, every application with saved state is listed under
-  the title it was saved with.
-- `useSavedStateDialog().open()` opens the dialog (see
-  [Opening the Saved state dialog](#opening-the-saved-state-dialog)).
-- A workspace provider can list saved workspaces in the dialog, under
-  **Workspaces**, by passing them to `registerWorkspaces` from
-  `useOptionalSavedState()`. Clearing a workspace is delegated back to it.
+- The portal saves its own state (such as which navigation groups are
+  expanded) under the reserved application key `vuu.portal`.
+- `PortalHeader` shows the user menu with **Saved state…** and **Log out**.
+  Log out saves pending changes before signing the user out. Extra menu items
+  go in its `userMenuItems` prop.
+- `portal-examples/portal-host` registers a **Saved state demo** module
+  (`feature-simple-div`) that uses `usePersistedState` and exports
+  `stateMigrations`.

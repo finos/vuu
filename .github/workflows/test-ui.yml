@@ -161,4 +161,4 @@ jobs:
       - name: Build Vuu Libraries
         run: cd ./vuu-ui && npm run build
       - name: Build Vuu app
-        run: cd ./vuu-ui && npm run build:app
+        run: cd ./vuu-ui && npm run build:mf

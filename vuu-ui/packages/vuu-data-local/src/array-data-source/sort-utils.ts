@@ -1,6 +1,6 @@
 import type { DataSourceRowWithBigint } from "@vuu-ui/vuu-data-types";
 import type { VuuSort, VuuSortType } from "@vuu-ui/vuu-protocol-types";
-import { ColumnMap } from "@vuu-ui/vuu-utils";
+import type { ColumnMap } from "@vuu-ui/vuu-utils";
 
 export type ColIndexSortDef = [number, VuuSortType];
 type SortPredicate = (
@@ -98,8 +98,8 @@ export function binarySearch(
 ) {
   let l = 0;
   let h = items.length - 1;
-  let m;
-  let comparison;
+  let m: number;
+  let comparison: number;
 
   while (l <= h) {
     m = (l + h) >>> 1; /* equivalent to Math.floor((l + h) / 2) but faster */

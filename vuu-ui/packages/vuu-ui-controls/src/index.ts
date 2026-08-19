@@ -1,11 +1,11 @@
 export * from "./common-hooks";
 export {
+  ContextPanelProvider,
   useContextPanel,
   useContextPanelAvailable,
   useHideContextPanel,
   type ShowContextPanel,
 } from "@vuu-ui/core";
-export { ContextPanelProvider } from "./context-panel-provider/ContextPanelProvider";
 export * from "./cycle-state-button";
 export * from "./drag-drop";
 export * from "./editable";
@@ -31,7 +31,6 @@ export type {
   SelectedItemsChangeHandler,
 } from "./item-picker/useItemPicker";
 export * from "./measured-container";
-export { ModalProvider, useModal } from "./modal-provider/ModalProvider";
 export * from "./overflow-container";
 export * from "./popup-menu";
 export * from "./price-ticker";
