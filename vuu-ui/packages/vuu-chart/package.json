@@ -3,6 +3,7 @@
   "version": "4.2.12",
   "description": "support for apache echarts using vuu data",
   "main": "src/index.ts",
+  "type": "module",
   "license": "Apache-2.0",
   "scripts": {
     "build": "node ../../scripts/run-build-rslib.ts",
@@ -20,7 +21,8 @@
     "@vuu-ui/vuu-ui-controls": "4.2.12",
     "@vuu-ui/vuu-utils": "4.2.12",
     "clsx": "^2.0.0",
-    "echarts": "6.1.0"
+    "echarts": "6.1.0",
+    "@vuu-ui/vuu-ui-controls": "4.0.0-alpha.20"
   },
   "peerDependencies": {
     "react": "^19.2.3",
