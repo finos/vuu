@@ -38,7 +38,11 @@ import { isWebSocketConnectionStatus } from "./WebSocketConnection";
 import { DedicatedWorker } from "./DedicatedWorker";
 import { shouldMessageBeRoutedToDataSource } from "./data-source";
 
-export const DEFAULT_CONNECTION_ID = "portal";
+/**
+ * The connection used by the methods that take no connection id, e.g.
+ * `connect` and `serverAPI`, and by a VuuDataSource created without one.
+ */
+export const DEFAULT_CONNECTION_ID = "default";
 
 export type PostMessageToClientCallback = (
   msg: DataSourceCallbackMessage,
@@ -61,6 +65,12 @@ export type VuuConnectionResult =
     }
   | { status: "rejected" };
 
+/**
+ * How many recently closed viewport ids are remembered, so that messages
+ * already in flight for them can be dropped silently.
+ */
+const MAX_CLOSED_VIEWPORTS = 500;
+
 type RegisteredViewport = {
   postMessageToClientDataSource: PostMessageToClientCallback;
   request: ServerProxySubscribeMessage;
@@ -80,9 +90,14 @@ type RegisteredViewport = {
 class ConnectionChannel {
   #connectionStatus: ConnectionStatus = "closed";
   #deferredServerAPI = new DeferredPromise<ServerAPI>();
-  #pendingRequests = new Map<string, { resolve: (value: unknown) => void }>();
+  #pendingRequests = new Map<
+    string,
+    { resolve: (value: unknown) => void; reject: (reason: Error) => void }
+  >();
   #viewports = new Map<string, RegisteredViewport>();
-  #worker: DedicatedWorker;
+  /** Ids of viewports which have been unsubscribed, oldest first. */
+  #closedViewports = new Set<string>();
+  #dedicatedWorker: DedicatedWorker | undefined;
   readonly #serverAPI: ServerAPI;
 
   constructor(
@@ -94,14 +109,14 @@ class ConnectionChannel {
       action: ShowNotificationAction,
     ) => void,
   ) {
-    this.#worker = new DedicatedWorker(this.handleMessageFromWorker);
     this.#serverAPI = {
       subscribe: (message, callback) => {
         if (this.#viewports.get(message.viewport)) {
           throw Error(
-            `ConnectionManager attempting to subscribe with an existing viewport id`,
+            "ConnectionManager attempting to subscribe with an existing viewport id",
           );
         }
+        this.#closedViewports.delete(message.viewport);
         this.#viewports.set(message.viewport, {
           status: "subscribing",
           request: message,
@@ -111,6 +126,7 @@ class ConnectionChannel {
       },
 
       unsubscribe: (viewport) => {
+        this.#markClosed(viewport);
         this.#worker.send({ type: "unsubscribe", viewport });
       },
 
@@ -121,6 +137,7 @@ class ConnectionChannel {
       destroy: (viewportId?: string) => {
         if (viewportId && this.#viewports.has(viewportId)) {
           this.#viewports.delete(viewportId);
+          this.#markClosed(viewportId);
         }
       },
 
@@ -144,6 +161,15 @@ class ConnectionChannel {
           table,
         }),
     };
+  }
+
+  /**
+   * The worker is created on first use, so importing this module (e.g. in
+   * tests, or on a page that never connects) doesn't start one.
+   */
+  get #worker() {
+    this.#dedicatedWorker ??= new DedicatedWorker(this.handleMessageFromWorker);
+    return this.#dedicatedWorker;
   }
 
   get connectionStatus() {
@@ -184,10 +210,20 @@ class ConnectionChannel {
     this.#worker.send({ type: "enable-all-active" });
   }
 
+  /**
+   * Closes the connection to the Vuu server and forgets its viewports and
+   * pending requests, which are rejected. connect can then open a
+   * connection to any server, the same or another.
+   */
   async disconnect() {
     try {
       this.#worker.send({ type: "disconnect" });
       this.#deferredServerAPI = new DeferredPromise<ServerAPI>();
+      this.#viewports.clear();
+      for (const { reject } of this.#pendingRequests.values()) {
+        reject(Error("Disconnected from the Vuu server"));
+      }
+      this.#pendingRequests.clear();
       return "disconnected";
     } catch {
       return "rejected";
@@ -195,7 +231,17 @@ class ConnectionChannel {
   }
 
   destroy() {
-    this.#worker.terminate();
+    this.#dedicatedWorker?.terminate();
+    this.#dedicatedWorker = undefined;
+  }
+
+  #markClosed(viewportId: string) {
+    this.#closedViewports.delete(viewportId);
+    this.#closedViewports.add(viewportId);
+    if (this.#closedViewports.size > MAX_CLOSED_VIEWPORTS) {
+      const [oldest] = this.#closedViewports;
+      this.#closedViewports.delete(oldest);
+    }
   }
 
   private handleMessageFromWorker = (
@@ -205,9 +251,15 @@ class ConnectionChannel {
       const viewport = this.#viewports.get(message.clientViewportId);
       if (viewport) {
         viewport.postMessageToClientDataSource(message);
-      } else {
+      } else if (this.#closedViewports.has(message.clientViewportId)) {
+        // Messages may still be in flight for a viewport which has just been
+        // unsubscribed, e.g. when its component unmounts. They are expected.
+      } else if (message.type !== "viewport-clear") {
+        // Not viewport-clear: the worker sends it after disconnect too, for
+        // viewports already forgotten.
         console.error(
-          `[ConnectionManager] ${message.type} message received, viewport not found`,
+          "[ConnectionManager] %s message received, viewport not found",
+          message.type,
         );
       }
     } else if (isWebSocketConnectionStatus(message)) {
@@ -220,8 +272,9 @@ class ConnectionChannel {
         this.onServerNotification(message.action);
       }
       const { requestId } = message;
-      if (this.#pendingRequests.has(requestId)) {
-        const { resolve } = this.#pendingRequests.get(requestId)!;
+      const pendingRequest = this.#pendingRequests.get(requestId);
+      if (pendingRequest) {
+        const { resolve } = pendingRequest;
         this.#pendingRequests.delete(requestId);
         const { requestId: _, ...messageWithoutRequestId } = message;
 
@@ -256,8 +309,9 @@ class ConnectionChannel {
       requestId,
       ...msg,
     });
-    return new Promise<T>((resolve) => {
+    return new Promise<T>((resolve, reject) => {
       this.#pendingRequests.set(requestId, {
+        reject,
         resolve: (value) => resolve(value as T),
       });
     });
@@ -268,21 +322,19 @@ class ConnectionChannel {
  * Process-wide registry for VUU server connections.
  *
  * Consumers use the exported singleton to connect, obtain a deferred
- * `ServerAPI`, and control subscriptions. The unscoped methods operate on the
- * legacy `portal` connection, while the `*To` and `*For` methods select an
- * independent connection by ID. This allows remote modules to share the manager
- * without sharing authentication, worker state, or viewport subscriptions.
+ * `ServerAPI`, and control subscriptions. The methods that take no connection
+ * id operate on the default connection, while the `*To` and `*For` methods
+ * select an independent connection by id. Each connection has its own worker,
+ * authentication and viewport subscriptions, so an application can be
+ * connected to more than one Vuu server at once.
  *
- * Connection status and metrics events are emitted for the default connection
- * to preserve the existing application-level monitoring API.
+ * The `connection-status` and `connection-metrics` events are emitted for the
+ * default connection only. Use `onConnectionStatus` for any other connection.
  */
 class ConnectionManager extends EventEmitter<ConnectionEvents> {
   static #instance: ConnectionManager;
   #connections = new Map<string, ConnectionChannel>();
-  #connectionStatusListeners = new Map<
-    string,
-    Set<ConnectionStatusListener>
-  >();
+  #connectionStatusListeners = new Map<string, Set<ConnectionStatusListener>>();
 
   private constructor() {
     super();
@@ -303,9 +355,11 @@ class ConnectionManager extends EventEmitter<ConnectionEvents> {
 
     const connection = new ConnectionChannel(
       (status) => {
-        this.#connectionStatusListeners
-          .get(connectionId)
-          ?.forEach((listener) => listener(status));
+        for (const listener of this.#connectionStatusListeners.get(
+          connectionId,
+        ) ?? []) {
+          listener(status);
+        }
         if (connectionId === DEFAULT_CONNECTION_ID) {
           this.emit("connection-status", status);
         }
@@ -338,10 +392,7 @@ class ConnectionManager extends EventEmitter<ConnectionEvents> {
     return this.getConnection(connectionId).connected;
   }
 
-  onConnectionStatus(
-    connectionId: string,
-    listener: ConnectionStatusListener,
-  ) {
+  onConnectionStatus(connectionId: string, listener: ConnectionStatusListener) {
     const listeners =
       this.#connectionStatusListeners.get(connectionId) ??
       new Set<ConnectionStatusListener>();
