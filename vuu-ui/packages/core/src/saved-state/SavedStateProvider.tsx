@@ -9,12 +9,13 @@ import {
 } from "react";
 import type { CarryForwardReport } from "../persistence/ApplicationStateStore";
 import { useOptionalPortalPersistence } from "../persistence/PersistenceContext";
-import type { RemoteModuleDescriptor } from "../RemoteModuleDescriptor";
 import { formatList, plural } from "./saved-state-format";
 import {
   getApplicationKey,
+  type SavedStateApplicationDescriptor,
   SavedStateContext,
   type SavedStateContextValue,
+  type SavedStateWorkspaces,
   toSavedStateApplications,
 } from "./SavedStateContext";
 import { SavedStateDialog } from "./SavedStateDialog";
@@ -59,8 +60,8 @@ const describeCarryForward = (
 
 export interface SavedStateProviderProps {
   children: ReactNode;
-  /** Registered modules, for titles, order and availability (§9.3, §9.9). */
-  remoteModules?: readonly RemoteModuleDescriptor[];
+  /** Applications, for titles, order and availability (§9.3, §9.9). */
+  applications?: readonly SavedStateApplicationDescriptor[];
 }
 
 /**
@@ -68,8 +69,8 @@ export interface SavedStateProviderProps {
  * nothing extra until they are needed.
  */
 export const SavedStateProvider = ({
+  applications: applicationDescriptors,
   children,
-  remoteModules,
 }: SavedStateProviderProps) => {
   const service = useOptionalPortalPersistence();
   const { announce } = useAriaAnnouncer();
@@ -77,12 +78,18 @@ export const SavedStateProvider = ({
     { applicationKey?: string; instance: number } | undefined
   >(undefined);
   const [toasts, setToasts] = useState<SavedStateToastItem[]>([]);
+  const [workspaces, registerWorkspaces] = useState<
+    SavedStateWorkspaces | undefined
+  >(undefined);
   const nextId = useRef(1);
   const timers = useRef(new Map<number, ReturnType<typeof setTimeout>>());
 
   const applications = useMemo(
-    () => (remoteModules ? toSavedStateApplications(remoteModules) : undefined),
-    [remoteModules],
+    () =>
+      applicationDescriptors
+        ? toSavedStateApplications(applicationDescriptors)
+        : undefined,
+    [applicationDescriptors],
   );
 
   const dismiss = useCallback((id: number) => {
@@ -139,17 +146,23 @@ export const SavedStateProvider = ({
   );
 
   const applicationKeyForModule = useCallback(
-    (moduleId: RemoteModuleDescriptor["id"]) => {
-      const module = remoteModules?.find(
+    (moduleId: SavedStateApplicationDescriptor["id"]) => {
+      const module = applicationDescriptors?.find(
         ({ id }) => String(id) === String(moduleId),
       );
       return module ? getApplicationKey(module) : undefined;
     },
-    [remoteModules],
+    [applicationDescriptors],
   );
 
   const value = useMemo<SavedStateContextValue>(
-    () => ({ applicationKeyForModule, notify, open, reportCarryForward }),
+    () => ({
+      applicationKeyForModule,
+      notify,
+      open,
+      registerWorkspaces,
+      reportCarryForward,
+    }),
     [applicationKeyForModule, notify, open, reportCarryForward],
   );
 
@@ -165,6 +178,7 @@ export const SavedStateProvider = ({
             if (!isOpen) setDialog(undefined);
           }}
           open
+          workspaces={workspaces}
         />
       ) : null}
       <SavedStateToasts onDismiss={dismiss} toasts={toasts} />
