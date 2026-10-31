@@ -285,25 +285,6 @@ describe("WorkspaceRepository", () => {
       snapshot: { componentState: { component: { value: "third" } } },
     });
 
-    describe("WorkspacePersistentStateStore", () => {
-      it("provides synchronous immutable updates and scoped purge", () => {
-        const store = new WorkspacePersistentStateStore();
-        store.update("component", {
-          componentType: "test",
-          schemaVersion: 1,
-          value: { selected: 1 },
-        });
-        expect(store.get("component")?.value).toEqual({ selected: 1 });
-        store.update("component", (current) => ({
-          componentType: current?.componentType ?? "test",
-          schemaVersion: current?.schemaVersion ?? 1,
-          value: { selected: 2 },
-        }));
-        expect(store.getSnapshot().component.value).toEqual({ selected: 2 });
-        store.purge("component");
-        expect(store.get("component")).toBeUndefined();
-      });
-    });
   });
 
   it("propagates failures and prevents stale completion after disposal", async () => {
@@ -331,5 +312,25 @@ describe("WorkspaceRepository", () => {
     });
     await expect(load).rejects.toBeInstanceOf(WorkspaceRepositoryDisposedError);
     expect(repository.current).toBeUndefined();
+  });
+});
+
+describe("WorkspacePersistentStateStore", () => {
+  it("provides synchronous immutable updates and scoped purge", () => {
+    const store = new WorkspacePersistentStateStore();
+    store.update("component", {
+      componentType: "test",
+      schemaVersion: 1,
+      value: { selected: 1 },
+    });
+    expect(store.get("component")?.value).toEqual({ selected: 1 });
+    store.update("component", (current) => ({
+      componentType: current?.componentType ?? "test",
+      schemaVersion: current?.schemaVersion ?? 1,
+      value: { selected: 2 },
+    }));
+    expect(store.getSnapshot().component.value).toEqual({ selected: 2 });
+    store.purge("component");
+    expect(store.get("component")).toBeUndefined();
   });
 });
