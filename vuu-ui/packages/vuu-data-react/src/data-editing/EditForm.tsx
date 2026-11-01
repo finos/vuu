@@ -15,7 +15,7 @@ registerRules();
 
 export interface EditFormProps
   extends EditFormHookProps,
-  Omit<HTMLAttributes<HTMLDivElement>, "onSubmit"> { }
+    Omit<HTMLAttributes<HTMLDivElement>, "onSubmit"> {}
 
 export const EditForm = ({
   className,
