@@ -14,8 +14,7 @@ export interface EditModeContextProps {
 
 let warnedMissingProvider = false;
 
-/** Internal: also provided by `DataEditingModeProvider`. */
-export const EditModeContext = createContext<EditModeContextProps>({
+const EditModeContext = createContext<EditModeContextProps>({
   isEditMode: false,
   setEditMode: () => {
     if (process.env.NODE_ENV !== "production" && !warnedMissingProvider) {

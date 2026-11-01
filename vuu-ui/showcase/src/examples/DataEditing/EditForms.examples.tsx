@@ -20,10 +20,10 @@ import {
   TableEditorModeToggle,
   TableEditorNewButton,
   TableEditorPlaceholder,
-  EditableTable,
-  EditableTableToolbar,
+  TableEditorTable,
+  TableEditorToolbar,
   EditableTableMain,
-  EditableTableContainer,
+  EditableTable,
   type EditableTablePanelVisibility,
   useTableEditor,
 } from "@vuu-ui/vuu-table-extras";
@@ -97,7 +97,7 @@ const FormTemplate = ({
   const dataSource = useInstrumentsDataSource();
   return (
     <div style={{ height: 500, width: 1100 }}>
-      <EditableTableContainer
+      <EditableTable
         config={instrumentsTableConfig}
         createFields={createFields}
         createTitle="New instrument"
@@ -196,19 +196,19 @@ const InstrumentFormContent = () => {
 const TableWithCustomFormTemplate = () => {
   const dataSource = useInstrumentsDataSource();
   return (
-    <EditableTableContainer
+    <EditableTable
       dataSource={dataSource}
       editStrategy="form"
       style={{ height: 500, width: 1100 }}
     >
       <EditableTableMain>
-        <EditableTableToolbar>
+        <TableEditorToolbar>
           <Text styleAs="h3" style={{ flex: 1 }}>
             Instruments
           </Text>
           <TableEditorNewButton>New instrument</TableEditorNewButton>
-        </EditableTableToolbar>
-        <EditableTable config={instrumentsTableConfig} />
+        </TableEditorToolbar>
+        <TableEditorTable config={instrumentsTableConfig} />
       </EditableTableMain>
       <EditableTablePanel
         style={{ "--saltSidePanel-width": "360px" } as CSSProperties}
@@ -225,7 +225,7 @@ const TableWithCustomFormTemplate = () => {
           />
         </SidePanelContent>
       </EditableTablePanel>
-    </EditableTableContainer>
+    </EditableTable>
   );
 };
 
