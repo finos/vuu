@@ -577,42 +577,6 @@ export class EditSession
   }
 
   /**
-   * The change made to a row in this edit session, as known by the client,
-   * or undefined if the row is unchanged.
-   */
-  getRowAction(key: string): EditActionType | undefined {
-    if (this.#addedRowKeys.has(key)) {
-      return "addRow";
-    } else if (this.#deletedRowKeys.has(key)) {
-      return "deleteRow";
-    }
-    const cellEdits = this.#rowEdits.get(key)?.cellEdits;
-    if (
-      cellEdits &&
-      [...cellEdits.keys()].some((columnName) =>
-        this.isCellEdited(key, columnName),
-      )
-    ) {
-      return "editCell";
-    }
-    return undefined;
-  }
-
-  /**
-   * The keys of the rows added, deleted or edited in this edit session, as
-   * known by the client.
-   */
-  get changedRowKeys(): string[] {
-    const keys = new Set([...this.#addedRowKeys, ...this.#deletedRowKeys]);
-    for (const key of this.#rowEdits.keys()) {
-      if (this.getRowAction(key) !== undefined) {
-        keys.add(key);
-      }
-    }
-    return [...keys];
-  }
-
-  /**
    * The edited values for a row, keyed by column name. Includes invalid
    * edits. Returns an empty object when the row has no edits.
    */
