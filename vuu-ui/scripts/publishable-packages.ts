@@ -1,5 +1,6 @@
 export const packages = [
   "core",
+  "grid-layout",
   "vuu-chart",
   "vuu-codemirror",
   "vuu-context-menu",
