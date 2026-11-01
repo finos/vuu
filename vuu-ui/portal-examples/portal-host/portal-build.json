@@ -53,7 +53,7 @@
         "singleton": true,
         "strictVersion": true
       },
-      "@heswell/grid-layout": {
+      "@vuu-ui/grid-layout": {
         "requiredVersion": "package:@vuu-ui/core",
         "singleton": true,
         "strictVersion": true
@@ -64,11 +64,6 @@
         "strictVersion": true
       },
       "@vuu-ui/vuu-data-test": {
-        "requiredVersion": "package:@vuu-ui/core",
-        "singleton": true,
-        "strictVersion": true
-      },
-      "@vuu-ui/vuu-shell": {
         "requiredVersion": "package:@vuu-ui/core",
         "singleton": true,
         "strictVersion": true
