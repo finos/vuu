@@ -28,6 +28,10 @@ export {
 export {
   TableEditorPlaceholder,
   type TableEditorPlaceholderProps,
-  EditableTableToolbar,
-  type EditableTableToolbarProps,
+  TableEditorToolbar,
+  type TableEditorToolbarProps,
 } from "./TableEditorLayout";
+export {
+  TableEditorTable,
+  type TableEditorTableProps,
+} from "./TableEditorTable";

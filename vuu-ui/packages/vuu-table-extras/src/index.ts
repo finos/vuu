@@ -63,26 +63,22 @@ export {
 } from "./bulk-edit-dialog/useBulkEditDialog";
 export {
   EditableTable,
-  type EditableTableProps,
-} from "./editable-table/EditableTable";
-export {
-  EditableTableContainer,
-  type EditableTableContainerBaseProps,
-  type EditableTableContainerComposedProps,
-  type EditableTableContainerCreateLayoutProps,
-  type EditableTableContainerDefaultLayoutProps,
-  type EditableTableContainerFormLayoutProps,
-  type EditableTableContainerInlineLayoutProps,
-  type EditableTableContainerProps,
-  type EditableTableContainerSessionLayoutProps,
-  type EditableTableContainerSessionOnlyProps,
+  type EditableTableBaseProps,
+  type EditableTableComposedProps,
+  type EditableTableCreateLayoutProps,
   type EditableTableCreateStrategy,
+  type EditableTableDefaultLayoutProps,
   type EditableTableEditModel,
   type EditableTableEditStrategy,
   type EditableTableField,
+  type EditableTableFormLayoutProps,
+  type EditableTableInlineLayoutProps,
   type EditableTableMode,
   type EditableTablePanelVisibility,
-} from "./editable-table/EditableTableContainer";
+  type EditableTableProps,
+  type EditableTableSessionLayoutProps,
+  type EditableTableSessionOnlyProps,
+} from "./editable-table/EditableTable";
 export {
   EditableTableFooter,
   type EditableTableFooterProps,
@@ -93,7 +89,4 @@ export {
   type EditableTablePanelHeaderProps,
   type EditableTablePanelProps,
 } from "./editable-table/EditableTableLayout";
-export { type ConfirmPromptProps } from "./editable-table/ConfirmPrompt";
-export { type ConfirmDiscardOptions } from "./editable-table/useConfirmDiscard";
-export { type ConfirmSubmitOptions } from "./editable-table/useConfirmSubmit";
 export * from "./table-editor";

@@ -1,12 +1,17 @@
-import { Button, type ButtonProps, SidePanelCloseButton } from "@salt-ds/core";
+import {
+  Button,
+  type ButtonProps,
+  SidePanelCloseButton,
+  ToggleButton,
+  ToggleButtonGroup,
+  type ToggleButtonGroupProps,
+} from "@salt-ds/core";
 import {
   EditButtons,
   EditFormButtons,
-  EditModeToggle,
-  type EditModeToggleProps,
   useEditFormContext,
 } from "@vuu-ui/vuu-data-editing";
-import { forwardRef } from "react";
+import { type SyntheticEvent, forwardRef, useCallback } from "react";
 import { useTableEditorContext } from "./TableEditorContext";
 
 export interface TableEditorButtonsProps {
@@ -16,24 +21,19 @@ export interface TableEditorButtonsProps {
 }
 
 /**
- * Save and Cancel (and, for inline editing with `allowDelete`, Delete) buttons
- * for the enclosing `EditableTableContainer`. Disabled outside edit mode.
- * Within a form, they are the form's buttons: render them within the `children`
- * of `TableEditorForm` (which then omits its own buttons), or within
- * `TableEditorCreateForm` with `showButtons={false}`. Renders nothing for
- * inline direct editing, which has nothing to save.
+ * Save and Cancel (and, for inline editing with `allowDelete`, Delete)
+ * buttons for the enclosing `EditableTable`. Disabled outside edit mode.
+ * Within a form, they are the form's buttons: render them within the
+ * `children` of `TableEditorForm` (which then omits its own buttons), or
+ * within `TableEditorCreateForm` with `showButtons={false}`. Renders nothing
+ * for inline direct editing, which has nothing to save.
  */
 export const TableEditorButtons = ({
   hideCancel,
   saveLabel,
 }: TableEditorButtonsProps) => {
-  const {
-    allowDelete,
-    confirmCancel,
-    confirmSave,
-    editStrategy,
-    editableTable,
-  } = useTableEditorContext("TableEditorButtons");
+  const { allowDelete, confirmCancel, editStrategy, editableTable } =
+    useTableEditorContext("TableEditorButtons");
   const form = useEditFormContext();
 
   if (form || editStrategy === "form") {
@@ -59,7 +59,6 @@ export const TableEditorButtons = ({
         canCancel={canCancel}
         canSave={canSave}
         confirmCancel={confirmCancel}
-        confirmSave={confirmSave}
         editSession={editSession}
         hasSelection={allowDelete ? hasSelection : undefined}
         onCancel={hideCancel ? undefined : onCancel}
@@ -72,15 +71,58 @@ export const TableEditorButtons = ({
   return null;
 };
 
-export type TableEditorModeToggleProps = EditModeToggleProps;
+export interface TableEditorModeToggleProps
+  extends Omit<ToggleButtonGroupProps, "children" | "onChange" | "value"> {
+  /** Suffix appended to the `toggle-view` and `toggle-edit` test ids. */
+  testId?: string;
+}
 
 /**
- * View/Edit toggle for the enclosing `EditableTableContainer`: an
- * `EditModeToggle`. Switching to View discards changes, asking `confirmCancel`
- * first. It is disabled while a row is being created and, when editing in a
- * form, until a row is selected.
+ * View/Edit toggle for the enclosing `EditableTable`. Switching to View
+ * discards changes, asking `confirmCancel` first. It is disabled while a row
+ * is being created and, when editing in a form, until a row is selected.
  */
-export const TableEditorModeToggle = EditModeToggle;
+export const TableEditorModeToggle = ({
+  "aria-label": ariaLabel = "Mode",
+  disabled,
+  testId = "",
+  ...props
+}: TableEditorModeToggleProps) => {
+  const { cancel, editStrategy, mode, selectedRow, startEdit } =
+    useTableEditorContext("TableEditorModeToggle");
+
+  const handleChange = useCallback(
+    (e: SyntheticEvent<HTMLButtonElement>) => {
+      if (e.currentTarget.value === "edit") {
+        startEdit();
+      } else {
+        void cancel();
+      }
+    },
+    [cancel, startEdit],
+  );
+
+  return (
+    <ToggleButtonGroup
+      {...props}
+      aria-label={ariaLabel}
+      disabled={
+        disabled ||
+        mode === "create" ||
+        (editStrategy === "form" && selectedRow === undefined)
+      }
+      onChange={handleChange}
+      value={mode === "edit" ? "edit" : "view"}
+    >
+      <ToggleButton data-testid={`toggle-view${testId}`} value="view">
+        View
+      </ToggleButton>
+      <ToggleButton data-testid={`toggle-edit${testId}`} value="edit">
+        Edit
+      </ToggleButton>
+    </ToggleButtonGroup>
+  );
+};
 
 export type TableEditorEditButtonProps = Omit<ButtonProps, "onClick">;
 

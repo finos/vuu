@@ -1,6 +1,6 @@
 # Editable Tables
 
-`EditableTableContainer` (`@vuu-ui/vuu-table-extras`) is a `Table` whose rows can be
+`EditableTable` (`@vuu-ui/vuu-table-extras`) is a `Table` whose rows can be
 edited. One component covers every way of editing a table. Three props choose
 how:
 
@@ -18,16 +18,16 @@ Every strategy works with both models.
 The simplest editable table needs nothing but a `config` and a `dataSource`:
 
 ```tsx
-import { EditableTableContainer } from "@vuu-ui/vuu-table-extras";
+import { EditableTable } from "@vuu-ui/vuu-table-extras";
 
-<EditableTableContainer config={config} dataSource={dataSource} />;
+<EditableTable config={config} dataSource={dataSource} />;
 ```
 
 The simplest master–detail form needs one more prop. The form is generated
 from the columns:
 
 ```tsx
-<EditableTableContainer config={config} dataSource={dataSource} editStrategy="form" />
+<EditableTable config={config} dataSource={dataSource} editStrategy="form" />
 ```
 
 ## Which columns can be edited
@@ -63,7 +63,7 @@ A column is editable when:
    `vuuCreatedTimestamp`, `vuuUpdatedTimestamp` and `vuuMsg` never are;
 2. **the column doesn't opt out**: `editable` on the `ColumnDescriptor`
    narrows it, for example `false`, or `{ insert: true, update: false }`;
-3. **and the table is editing**: in view mode `EditableTableContainer` gives `Table`
+3. **and the table is editing**: in view mode `EditableTable` gives `Table`
    columns with editing turned off, so the same `config` works in both modes.
 
 ```tsx
@@ -83,7 +83,7 @@ const config: TableConfig = {
   ],
 };
 
-<EditableTableContainer config={config} dataSource={dataSource} />;
+<EditableTable config={config} dataSource={dataSource} />;
 ```
 
 - `ric` can be set on a new row and is read-only afterwards.
@@ -127,7 +127,7 @@ together from the footer. Saving or cancelling returns to View.
 
 ```tsx
 // Add, change and delete rows, with an undo button per changed row
-<EditableTableContainer
+<EditableTable
   allowDelete
   config={config}
   dataSource={dataSource}
@@ -143,66 +143,22 @@ are tracked by key, so undoing an added row removes it again.
 
 #### Asking before discarding changes
 
-By default, Cancel (or switching to View) with unsaved changes asks the user
-to confirm in a Vuu `Prompt`: "Discard changes", with Cancel and Confirm
-buttons. It is not shown when there is nothing to lose. Change its text or
-icon with `confirmDiscard`, or pass `false` to discard without asking.
+`useConfirmDiscard` returns a `confirmCancel` function that shows a
+confirmation dialog, only when there are changes to lose. It needs a
+`ModalProvider` above it.
 
 ```tsx
-<EditableTableContainer
+const confirmDiscard = useConfirmDiscard({
+  message: "You have unsaved changes. Discard them?",
+});
+
+<EditableTable
+  confirmCancel={confirmDiscard}
   config={config}
-  confirmDiscard={{
-    cancelButtonLabel: "Keep editing",
-    confirmButtonLabel: "Discard",
-    icon: "error",
-    message: "Your edits to these instruments have not been saved.",
-    title: "Unsaved instruments",
-  }}
   dataSource={dataSource}
-/>
+  onSaved={() => notify("Instruments saved")}
+/>;
 ```
-
-To ask in some other way, pass your own `confirmCancel`, which is used instead
-of the Prompt. `useConfirmDiscard` returns one that shows a dialog through a
-`ModalProvider`.
-
-#### Asking before saving changes
-
-With `confirmSubmit`, Save asks the user to confirm in a Vuu `Prompt`:
-"Submit changes", which shows the changed rows, read only, with Cancel and
-Confirm buttons. Rows get the same row class names as in the edit session
-(`vuuTableRow-inserted`, `vuuTableRow-deleted`). The table has the columns of the `EditableTable` unless you give
-it a `config` of its own.
-
-```tsx
-<EditableTableContainer
-  config={config}
-  confirmSubmit={{
-    // "Are you sure you want to change the following instruments"
-    entityName: "instrument",
-  }}
-  dataSource={dataSource}
-/>
-```
-
-`confirmSubmit` options, all optional:
-
-| Option | Default |
-| ------ | ------- |
-| `title` | `"Submit changes"` |
-| `message` | `"Are you sure you want to change the following <entityName>s"` |
-| `entityName` | `"row"` |
-| `icon` | `"info-circle"`. A Vuu icon name; `""` for none. |
-| `cancelButtonLabel` | `"Cancel"` |
-| `confirmButtonLabel` | `"Confirm"` |
-| `config` | The `EditableTable`'s columns. Every column is read only. |
-| `className` | None. Added to the Prompt's className. |
-
-`confirmDiscard` takes the same text, icon and `className` options, with defaults
-`"Discard changes"`, `"All your changes will be lost. Do you want to discard
-changes and exit Edit mode ?"` and `"warn-triangle"`. Set
-`--vuuConfirmSubmit-tableHeight` (default `240px`) or
-`--vuuConfirmSubmit-minWidth` (default `600px`) to size the Submit prompt.
 
 ### Direct editing
 
@@ -212,12 +168,12 @@ always editable unless you ask for View/Edit modes.
 
 ```tsx
 // Always editable, like a spreadsheet
-<EditableTableContainer config={config} dataSource={dataSource} editModel="direct" />
+<EditableTable config={config} dataSource={dataSource} editModel="direct" />
 ```
 
 ```tsx
 // Users switch to Edit first, to avoid accidental edits
-<EditableTableContainer
+<EditableTable
   config={config}
   dataSource={dataSource}
   defaultMode="view"
@@ -240,7 +196,7 @@ the same generated (or composed) create form the form strategy uses.
 
 ```tsx
 // Spreadsheet-style edits, committed as they are made; a form for new rows
-<EditableTableContainer
+<EditableTable
   config={config}
   createStrategy="form"
   createTitle="New instrument"
@@ -252,7 +208,7 @@ the same generated (or composed) create form the form strategy uses.
 
 ```tsx
 // View/Edit session for existing rows; a form for new rows
-<EditableTableContainer config={config} createStrategy="form" dataSource={dataSource} />
+<EditableTable config={config} createStrategy="form" dataSource={dataSource} />
 ```
 
 - The default layout adds a New button to the toolbar and a side panel holding
@@ -280,7 +236,7 @@ selection is locked and the panel can't be closed. With `editModel="session"`
 
 ### Generated forms
 
-With no form of your own, `EditableTableContainer` builds one from the table's schema.
+With no form of your own, `EditableTable` builds one from the table's schema.
 Each field's control comes from `getDataItemEditControl`
 (`@vuu-ui/vuu-data-editing`), the one place that decides how a
 `DataValueDescriptor` is edited. Filters, the bulk edit insert row, `EditField`
@@ -355,7 +311,7 @@ const fields: DataValueDescriptor[] = [
   },
 ];
 
-<EditableTableContainer
+<EditableTable
   config={config}
   createTitle="New instrument"
   dataSource={dataSource}
@@ -378,7 +334,7 @@ an invalid value is shown with its error and not sent. There is no Save or
 Cancel; Done returns the form to read-only.
 
 ```tsx
-<EditableTableContainer
+<EditableTable
   config={config}
   dataSource={dataSource}
   editModel="direct"
@@ -391,7 +347,7 @@ Cancel; Done returns the form to read-only.
 
 ```tsx
 // The panel is always shown, with a placeholder when no row is selected
-<EditableTableContainer
+<EditableTable
   config={config}
   dataSource={dataSource}
   editStrategy="form"
@@ -403,7 +359,7 @@ Cancel; Done returns the form to read-only.
 
 ```tsx
 // Edit existing rows only: no New button, no create form
-<EditableTableContainer
+<EditableTable
   allowCreate={false}
   config={config}
   dataSource={dataSource}
@@ -421,7 +377,7 @@ Cancel; Done returns the form to read-only.
 | `editStrategy` | How existing rows are edited: `"inline"` (default) or `"form"`. |
 | `createStrategy` | How rows are added: `"inline"` (default with inline editing) or `"form"`. |
 | `editModel` | `"session"` (default) or `"direct"`. |
-| `mode`, `defaultMode`, `onModeChange` | `"view"`, `"edit"`, or (with a create form) `"create"`. Use `mode` with `onModeChange` to control the mode from the parent. `defaultMode` is `"edit"` for inline direct editing, otherwise `"view"`. Within a `DataEditingModeProvider`, set these on the provider instead. |
+| `mode`, `defaultMode`, `onModeChange` | `"view"`, `"edit"`, or (with a create form) `"create"`. Use `mode` with `onModeChange` to control the mode from the parent. `defaultMode` is `"edit"` for inline direct editing, otherwise `"view"`. |
 | `onSaved`, `onCancelled` | Called after a successful save or cancel. |
 | `onError` | Called when begin, save, cancel or delete fails. See [Error handling](./09-ErrorHandling.mdx). |
 | `className`, `style` | For the container. |
@@ -464,34 +420,32 @@ Other `Table` props are passed through.
 
 | Prop | Description |
 | ---- | ----------- |
-| `confirmCancel` | `() => Promise<boolean>`, called before discarding unsaved changes, instead of the `confirmDiscard` Prompt. |
-| `confirmDiscard` | Ask before discarding unsaved changes, in a Prompt. Default `true`; options change its text and icon. See [Asking before discarding changes](#asking-before-discarding-changes). |
-| `confirmSubmit` | Ask before saving, in a Prompt that shows the changed rows. Inline editing. See [Asking before saving changes](#asking-before-saving-changes). |
+| `confirmCancel` | `() => Promise<boolean>`, called before discarding unsaved changes. See `useConfirmDiscard`. |
 | `deleteMode` | `soft` (default) or `hard`. See [Concepts](./02-Concepts.mdx#deleting-rows). |
 | `editSessionApi` | `createSessionDataSource` (default) or `beginEditSession`. |
 | `rowDefaults` | Values for columns the user doesn't fill in when adding a row. Pass a stable reference. |
 
 ## Composing your own layout
 
-Give `EditableTableContainer` `children` to lay out the pieces yourself. It still
+Give `EditableTable` `children` to lay out the pieces yourself. It still
 renders its container and owns all the editing state: mode, selected row, side
 panel and edit session; you decide where things go. With `children`,
-`EditableTableContainer` takes only the editing props (`editStrategy`,
+`EditableTable` takes only the editing props (`editStrategy`,
 `createStrategy`, `editModel`, `mode`, `allowDelete`, `confirmCancel`,
-`confirmDiscard`, `confirmSubmit`, `panelVisibility`, `rowDefaults`, `onSaved`, ...) and `className`/`style`.
+`panelVisibility`, `rowDefaults`, `onSaved`, ...) and `className`/`style`.
 Table props, plus `undoColumn` and `showInlineAddRow`, go on
-`EditableTable`; per-column edit options stay in its `config`. All the
+`TableEditorTable`; per-column edit options stay in its `config`. All the
 pieces are in `@vuu-ui/vuu-table-extras`.
 
 ### Pieces
 
 | Component | Strategy | Role |
 | --------- | -------- | ---- |
-| `EditableTable` | all | The table. Fills the space left in its flex column. In session edit mode it shows the session table, with editable cells and row styling for changes. With a form, selecting a row selects it for the form. |
-| `EditableTableToolbar` | all | A row for controls. |
-| `TableEditorModeToggle` | all | View/Edit toggle. The same component as `EditModeToggle`, which can also go outside the table. |
+| `TableEditorTable` | all | The table. Fills the space left in its flex column. In session edit mode it shows the session table, with editable cells and row styling for changes. With a form, selecting a row selects it for the form. |
+| `TableEditorToolbar` | all | A row for controls. |
+| `TableEditorModeToggle` | all | View/Edit toggle. |
 | `TableEditorButtons` | all | Save and Cancel (Done with direct form editing). Nothing with inline direct editing. Render inside a composed `TableEditorForm`, or a `TableEditorCreateForm` with `showButtons={false}`. |
-| `EditableTableFooter` | inline | Save/Cancel/Delete while a session is being edited; otherwise `children`, by default the row count. Styled with `--vuuTableFooter-height`, `--vuuTableFooter-background` and `--vuuTableFooter-borderTop`; scope them to `.vuuEditableTableContainer-view` or `.vuuEditableTableContainer-edit` for a different style per mode. |
+| `EditableTableFooter` | inline | Save/Cancel/Delete while a session is being edited; otherwise `children`, by default the row count. |
 | `EditableTableMain` | form, or create form | The column beside the side panel, holding the table and anything above or below it. |
 | `EditableTablePanel` | form, or create form | The Salt `SidePanel` that holds the form, on the right. Takes `SidePanel` props; set its width with `--saltSidePanel-width`. |
 | `EditableTablePanelHeader` | form, or create form | The panel's `SidePanelHeader`. Its first child fills the width and a close button follows; pass `canClose={false}` to leave it out. |
@@ -502,8 +456,8 @@ pieces are in `@vuu-ui/vuu-table-extras`.
 | `TableEditorNewButton` | form, or create form | Start a new row. |
 | `TableEditorPanelCloseButton` | form, or create form | Closes the panel; not rendered while it can't be closed. |
 
-`EditableTableContainer` provides the Salt `SidePanelProvider`, so `EditableTablePanel`
-opens and closes with the selection. Any component inside `EditableTableContainer` can
+`EditableTable` provides the Salt `SidePanelProvider`, so `EditableTablePanel`
+opens and closes with the selection. Any component inside `EditableTable` can
 call `useTableEditor()` for the state and actions: `mode`, `editStrategy`,
 `createStrategy`, `editModel`, `isEditing`, `selectedRow`, `panelOpen`,
 `canClosePanel`, `startEdit()`, `startCreate()`, `cancel()` and
@@ -513,45 +467,45 @@ call `useTableEditor()` for the state and actions: `mode`, `editStrategy`,
 
 ```tsx
 import {
-  EditableTableContainer,
+  EditableTable,
   EditableTableFooter,
   TableEditorModeToggle,
-  EditableTable,
-  EditableTableToolbar,
+  TableEditorTable,
+  TableEditorToolbar,
 } from "@vuu-ui/vuu-table-extras";
 
-<EditableTableContainer allowDelete dataSource={dataSource}>
-  <EditableTableToolbar>
+<EditableTable allowDelete dataSource={dataSource}>
+  <TableEditorToolbar>
     <H2>Instruments</H2>
     <TableEditorModeToggle />
-  </EditableTableToolbar>
-  <EditableTable config={config} showInlineAddRow />
+  </TableEditorToolbar>
+  <TableEditorTable config={config} showInlineAddRow />
   <EditableTableFooter saveLabel="Apply" />
-</EditableTableContainer>;
+</EditableTable>;
 ```
 
 ### Inline with a create form
 
 ```tsx
-<EditableTableContainer createStrategy="form" dataSource={dataSource}>
+<EditableTable createStrategy="form" dataSource={dataSource}>
   <EditableTableMain>
-    <EditableTableToolbar>
+    <TableEditorToolbar>
       <TableEditorModeToggle />
       <TableEditorNewButton>New instrument</TableEditorNewButton>
-    </EditableTableToolbar>
-    <EditableTable config={config} />
+    </TableEditorToolbar>
+    <TableEditorTable config={config} />
     <EditableTableFooter />
   </EditableTableMain>
   <EditableTablePanel>
     <EditableTablePanelHeader canClose={false}>New instrument</EditableTablePanelHeader>
     <TableEditorCreateForm />
   </EditableTablePanel>
-</EditableTableContainer>
+</EditableTable>
 ```
 
 ### Form: your own page, generated forms
 
-Lay out the page; leave the forms to `EditableTableContainer`. A `TableEditorForm` or
+Lay out the page; leave the forms to `EditableTable`. A `TableEditorForm` or
 `TableEditorCreateForm` with no `children` and no `fields` is generated, as
 with the default layout.
 
@@ -565,12 +519,12 @@ const InstrumentTitle = () => {
   );
 };
 
-<EditableTableContainer dataSource={dataSource} editStrategy="form">
+<EditableTable dataSource={dataSource} editStrategy="form">
   <EditableTableMain>
     <PageHeader title="Instruments">
       <TableEditorNewButton>New instrument</TableEditorNewButton>
     </PageHeader>
-    <EditableTable config={config} />
+    <TableEditorTable config={config} />
   </EditableTableMain>
   <EditableTablePanel>
     <EditableTablePanelHeader>
@@ -581,7 +535,7 @@ const InstrumentTitle = () => {
       <TableEditorCreateForm validate={validateInstrument} />
     </SidePanelContent>
   </EditableTablePanel>
-</EditableTableContainer>;
+</EditableTable>;
 ```
 
 ### Form: your own form content
@@ -589,9 +543,9 @@ const InstrumentTitle = () => {
 Give `TableEditorForm` `children` for tabs, custom editors or anything else.
 
 ```tsx
-<EditableTableContainer dataSource={dataSource} editStrategy="form">
+<EditableTable dataSource={dataSource} editStrategy="form">
   <EditableTableMain>
-    <EditableTable config={config} />
+    <TableEditorTable config={config} />
   </EditableTableMain>
   <EditableTablePanel>
     <EditableTablePanelHeader>
@@ -617,7 +571,7 @@ Give `TableEditorForm` `children` for tabs, custom editors or anything else.
       <TableEditorCreateForm validate={validateInstrument} />
     </SidePanelContent>
   </EditableTablePanel>
-</EditableTableContainer>
+</EditableTable>
 ```
 
 - `EditField`s inside `TableEditorForm` edit the selected row; they don't need
@@ -682,51 +636,15 @@ const CreateGroupForm = () => {
 ```tsx
 const [mode, setMode] = useState<EditableTableMode>("view");
 
-<EditableTableContainer
+<EditableTable
   dataSource={dataSource}
   editStrategy="form"
   mode={mode}
   onModeChange={setMode}
 >
   {/* ... */}
-</EditableTableContainer>;
+</EditableTable>;
 ```
-
-### The View/Edit toggle outside the table
-
-To put the View/Edit toggle somewhere else on the page, such as a page
-header, wrap the page in a `DataEditingModeProvider` and place an
-`EditModeToggle` anywhere inside it. The provider holds the mode; the
-`EditableTableContainer` inside it uses that, rather than a mode of its own.
-
-```tsx
-import {
-  DataEditingModeProvider,
-  EditModeToggle,
-} from "@vuu-ui/vuu-data-editing";
-
-<DataEditingModeProvider>
-  <PageHeader>
-    <EditModeToggle />
-  </PageHeader>
-  <EditableTableContainer dataSource={dataSource}>
-    <EditableTable config={config} />
-    <EditableTableFooter />
-  </EditableTableContainer>
-</DataEditingModeProvider>;
-```
-
-The toggle behaves as the table's own toggle does: switching to View asks
-before discarding changes, and the toggle is disabled while a
-row is being created and, with form editing, until a row is selected. It
-works through portals too, so it can be rendered into a shell toolbar.
-
-Set `mode`, `defaultMode` and `onModeChange` on the provider, not the table.
-`useDataEditing()` returns the provider's state and actions to any component
-inside it: `mode`, `isEditing`, `canChangeMode`, `startEdit()` and
-`cancel()`. `useEditSession()` returns the table's edit session.
-
-See `EditableTableContainer / ExternalModeToggle` in the showcase.
 
 ## Building your own editable table
 
@@ -748,6 +666,7 @@ const MyEditableTable = ({ config, dataSource }) => {
   const {
     canCancel,
     canSave,
+    columnsDiverge,
     dataSource: activeDataSource,
     editSchema,
     editSession,
@@ -764,6 +683,7 @@ const MyEditableTable = ({ config, dataSource }) => {
 
   const columns = useEditableColumns({
     columns: config.columns,
+    columnsDiverge,
     editSchema,
     isEditing: isEditSessionReady,
     undoColumn: true,
@@ -810,12 +730,12 @@ Things to know:
 
 ## Migrating
 
-`TableWithEditForm` has been folded into `EditableTableContainer`, and the separate
+`TableWithEditForm` has been folded into `EditableTable`, and the separate
 `editable`/`readOnly` props have moved onto the column descriptors.
 
 | Before | After |
 | ------ | ----- |
-| `<TableWithEditForm ...>` | `<EditableTableContainer editStrategy="form" ...>` |
+| `<TableWithEditForm ...>` | `<EditableTable editStrategy="form" ...>` |
 | `TableWithEditFormTablePanel` | `EditableTableMain` |
 | `TableWithEditFormPanel` | `EditableTablePanel` |
 | `TableWithEditFormPanelHeader` | `EditableTablePanelHeader` |
@@ -830,21 +750,21 @@ Things to know:
 // Before
 <TableWithEditForm dataSource={dataSource}>
   <TableWithEditFormTablePanel className="page">
-    <EditableTable config={config} />
+    <TableEditorTable config={config} />
   </TableWithEditFormTablePanel>
   <TableWithEditFormPanel>...</TableWithEditFormPanel>
 </TableWithEditForm>
 
 // After
-<EditableTableContainer dataSource={dataSource} editStrategy="form">
+<EditableTable dataSource={dataSource} editStrategy="form">
   <EditableTableMain className="page">
-    <EditableTable config={config} />
+    <TableEditorTable config={config} />
   </EditableTableMain>
   <EditableTablePanel>...</EditableTablePanel>
-</EditableTableContainer>
+</EditableTable>
 ```
 
-See the showcase examples under `DataEditing / EditableTableContainer` (one per
+See the showcase examples under `DataEditing / EditableTable` (one per
 pattern, including `SessionCreateForm`, `DirectCreateForm`, `FormEditing` and
 `DirectFormEditing`) and `DataEditing / EditForms`, and the user-admin
 `UsersPage`, `GroupsPage` and `RolesPage`.
