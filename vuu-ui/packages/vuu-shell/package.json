@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/vuu-shell",
-  "version": "5.0.0",
+  "version": "5.0.0-alpha.1",
   "description": "VUU UI Shell",
   "main": "src/index.ts",
   "author": "heswell",
@@ -11,9 +11,9 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "devDependencies": {
-    "@vuu-ui/vuu-data-types": "5.0.0",
-    "@vuu-ui/vuu-protocol-types": "5.0.0",
-    "@vuu-ui/vuu-table-types": "5.0.0"
+    "@vuu-ui/vuu-data-types": "5.0.0-alpha.1",
+    "@vuu-ui/vuu-protocol-types": "5.0.0-alpha.1",
+    "@vuu-ui/vuu-table-types": "5.0.0-alpha.1"
   },
   "dependencies": {
     "@salt-ds/core": "1.74.0",
@@ -29,7 +29,7 @@
     "@vuu-ui/vuu-ui-controls": "5.0.0",
     "@vuu-ui/vuu-utils": "5.0.0",
     "html-to-image": "^1.11.11",
-    "@heswell/grid-layout": "4.1.0",
+    "@vuu-ui/grid-layout": "5.0.0-alpha.1",
     "@module-federation/enhanced": "2.8.0",
     "@vuu-ui/core": "5.0.0"
   },

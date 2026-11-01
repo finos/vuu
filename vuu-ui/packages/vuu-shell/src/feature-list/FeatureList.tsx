@@ -6,7 +6,7 @@ import {
   useOptionalDragContext,
   type TemplateSource,
   type TypedComponentTemplate,
-} from "@heswell/grid-layout";
+} from "@vuu-ui/grid-layout";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { Icon } from "@vuu-ui/vuu-ui-controls";
@@ -71,10 +71,35 @@ export interface FeatureListProps extends HTMLAttributes<HTMLDivElement> {
   | StaticFeatureDescriptor[];
 }
 
+/**
+ * A copy of a value without the object properties that are undefined, which
+ * JSON leaves out. A column may have `editable: undefined`, for example.
+ */
+const withoutUndefinedProperties = (value: unknown): unknown => {
+  if (Array.isArray(value)) {
+    return value.map(withoutUndefinedProperties);
+  }
+  if (
+    value !== null &&
+    typeof value === "object" &&
+    Object.getPrototypeOf(value) === Object.prototype
+  ) {
+    return Object.fromEntries(
+      Object.entries(value)
+        .filter(([, propertyValue]) => propertyValue !== undefined)
+        .map(([key, propertyValue]) => [
+          key,
+          withoutUndefinedProperties(propertyValue),
+        ]),
+    );
+  }
+  return value;
+};
+
 const templateForDynamicFeature = (
   feature: DynamicFeatureProps,
 ): TypedComponentTemplate => {
-  const settings = toJsonValue(feature);
+  const settings = toJsonValue(withoutUndefinedProperties(feature));
   if (!settings.ok) {
     throw new Error(
       `Feature "${feature.title ?? feature.mfComponent}" has non-persistable settings at ${settings.error.path}`,
