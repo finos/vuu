@@ -17,7 +17,7 @@ import {
   type RowDefaultDataItemValues,
 } from "./EditSession";
 import { EDIT_ACTION_ROW_CLASS_NAME_GENERATOR } from "./editActionRowClassNameGenerator";
-import { isEditRowReadOnly, withColumns } from "./edit-utils";
+import { isEditRowReadOnly } from "./edit-utils";
 import { useEditMode } from "./EditModeProvider";
 import { type EditErrorHandler, reportEditError } from "./edit-errors";
 

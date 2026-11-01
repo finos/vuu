@@ -15,18 +15,18 @@ const useLayoutCss = () => {
   });
 };
 
-export type EditableTableToolbarProps = HTMLAttributes<HTMLDivElement>;
+export type TableEditorToolbarProps = HTMLAttributes<HTMLDivElement>;
 
 /** A row of controls, e.g. `TableEditorModeToggle` or `TableEditorNewButton`. */
-export const EditableTableToolbar = ({
+export const TableEditorToolbar = ({
   className,
   ...htmlAttributes
-}: EditableTableToolbarProps) => {
+}: TableEditorToolbarProps) => {
   useLayoutCss();
   return (
     <div
       {...htmlAttributes}
-      className={cx("vuuEditableTableToolbar", className)}
+      className={cx("vuuTableEditorToolbar", className)}
     />
   );
 };
