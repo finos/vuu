@@ -8,9 +8,11 @@ import type { TableConfig } from "@vuu-ui/vuu-table-types";
 import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { EditableTableContainer } from "../../src/editable-table/EditableTableContainer";
 import { EditableTable } from "../../src/editable-table/EditableTable";
-import { TableEditorModeToggle } from "../../src/table-editor";
+import {
+  TableEditorModeToggle,
+  TableEditorTable,
+} from "../../src/table-editor";
 
 const rendered = vi.hoisted(() => ({
   editSession: undefined as unknown,
@@ -44,7 +46,7 @@ const editableColumns = () =>
     .filter((column) => column.editable)
     .map((column) => column.name);
 
-describe("EditableTableContainer, direct editing", () => {
+describe("EditableTable, direct editing", () => {
   let container: HTMLDivElement;
   let root: Root;
 
@@ -78,7 +80,7 @@ describe("EditableTableContainer, direct editing", () => {
 
   it("is always editable, against the source dataSource, by default", async () => {
     await render(
-      <EditableTableContainer
+      <EditableTable
         config={config}
         dataSource={dataSource}
         editModel="direct"
@@ -97,7 +99,7 @@ describe("EditableTableContainer, direct editing", () => {
 
   it("supports View/Edit modes, with no Save or Cancel", async () => {
     await render(
-      <EditableTableContainer
+      <EditableTable
         config={{
           columns: config.columns.map((column) =>
             column.name === "lotSize" ? { ...column, editable: false } : column,
@@ -119,18 +121,18 @@ describe("EditableTableContainer, direct editing", () => {
     expect(editableColumns()).toEqual([]);
   });
 
-  it("composes EditableTable, with a controlled mode", async () => {
+  it("composes TableEditorTable, with a controlled mode", async () => {
     const onModeChange = vi.fn();
     await render(
-      <EditableTableContainer
+      <EditableTable
         dataSource={dataSource}
         editModel="direct"
         mode="view"
         onModeChange={onModeChange}
       >
         <TableEditorModeToggle />
-        <EditableTable config={config} />
-      </EditableTableContainer>,
+        <TableEditorTable config={config} />
+      </EditableTable>,
     );
     expect(editableColumns()).toEqual([]);
 
@@ -140,13 +142,9 @@ describe("EditableTableContainer, direct editing", () => {
     expect(editableColumns()).toEqual([]);
 
     await render(
-      <EditableTableContainer
-        dataSource={dataSource}
-        editModel="direct"
-        mode="edit"
-      >
-        <EditableTable config={config} />
-      </EditableTableContainer>,
+      <EditableTable dataSource={dataSource} editModel="direct" mode="edit">
+        <TableEditorTable config={config} />
+      </EditableTable>,
     );
     expect(editableColumns()).toEqual(["description", "lotSize"]);
   });
