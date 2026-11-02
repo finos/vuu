@@ -2,293 +2,348 @@ import {
   Banner,
   BannerContent,
   Card,
-  Code,
-  Divider,
-  H3,
-  SidePanel,
-  SidePanelCloseButton,
-  SidePanelContent,
-  SidePanelHeader,
-  SidePanelProvider,
-  SidePanelTitle,
+  ComboBox,
+  Dropdown,
+  FormField,
+  FormFieldLabel,
+  H2,
+  Input,
+  Option,
   Text,
 } from "@salt-ds/core";
+import { AddIcon, ChevronRightIcon, SearchIcon } from "@salt-ds/icons";
 import {
-  AddIcon,
-  AddUserIcon,
-  AppSwitcherIcon,
-  ChevronRightIcon,
-  KeyIcon,
-  UserGroupIcon,
-  UserIcon,
-} from "@salt-ds/icons";
-import { type ReactNode, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+  type ChangeEvent,
+  type SyntheticEvent,
+  useDeferredValue,
+  useMemo,
+  useState,
+} from "react";
 import {
   AdminButtonLink,
   AdminLink,
   AppAvatar,
-  IconTile,
-  Metric,
-  PageHeader,
-  useApplicationCategory,
+  plural,
+  StatusText,
 } from "../../components/admin-ui/AdminUi";
-import { EntityDetails } from "../../components/EntityDetails";
-import { OverviewTable } from "../../components/OverviewTable";
-import { useAdminConfig } from "../../data/AdminDataContext";
-import {
-  type AdminRecord,
-  columnFor,
-  ENTITY_LABELS,
-  type Entity,
-  NAME_FIELDS,
-} from "../../data/admin-contract";
+import { IssueList } from "../../components/IssueList";
+import { formatCount, useUserCount } from "../../components/userCount";
+import { UsersTable } from "../../components/UsersTable";
 import type { ApplicationDetails } from "../../data/applications";
 import { USER_ADMIN_TABLES } from "../../data/user-admin-tables";
+import { useAdminPaths } from "../../data/useAdminPaths";
 import { useApplicationModel } from "../../data/useApplicationModel";
+import { userSearchFilter } from "../../data/useApplicationUsers";
 import { useFilteredCount } from "../../data/useFilteredCount";
-import { SEARCH_PARAM } from "../../UserAdmin";
 import {
-  formatCount,
-  IssueBadge,
-  useUserCount,
-} from "../applications/ApplicationsPage";
+  allApplicationsFilter,
+  allOf,
+  USER_SORT_OPTIONS,
+  type UserSort,
+} from "../../data/userList";
+import { UnassignedCard } from "./UnassignedCard";
 
 import "./OverviewPage.css";
 
 const classBase = "vuuAdminOverview";
 
-const applicationLink = (name: string) =>
-  `../applications?${new URLSearchParams({ application: name })}`;
-
-const Kpi = ({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: ReactNode;
-}) => (
-  <Card className={`${classBase}-kpi`}>
-    <IconTile size="large">{icon}</IconTile>
-    <span className="vuuAdminUi-stack">
-      <span className={`${classBase}-kpiValue`}>{value}</span>
-      <Text color="secondary">{label}</Text>
-    </span>
-  </Card>
-);
-
-const Kpis = () => {
-  const { loading, model } = useApplicationModel();
-  const users = useFilteredCount(USER_ADMIN_TABLES.users, "user_id", undefined);
-  const modelCount = (count: number) => (loading ? "…" : count);
-  return (
-    <section aria-label="Summary" className={`${classBase}-kpis`}>
-      <Kpi
-        icon={<AppSwitcherIcon aria-hidden size={1.5} />}
-        label="Applications"
-        value={modelCount(model.applications.length)}
-      />
-      <Kpi
-        icon={<UserIcon aria-hidden size={1.5} />}
-        label="Users"
-        value={formatCount(users)}
-      />
-      <Kpi
-        icon={<UserGroupIcon aria-hidden size={1.5} />}
-        label="Groups"
-        value={modelCount(model.groupsById.size)}
-      />
-      <Kpi
-        icon={<KeyIcon aria-hidden size={1.5} />}
-        label="Roles"
-        value={modelCount(model.rolesById.size)}
-      />
-    </section>
+const matches = (entry: ApplicationDetails, needle: string) => {
+  const { accessRole, description = "", name, title } = entry.application;
+  return [title, name, accessRole, description].some((value) =>
+    value.toLocaleLowerCase().includes(needle),
   );
 };
 
-const ApplicationCard = ({ entry }: { entry: ApplicationDetails }) => {
-  const { application } = entry;
+/**
+ * The whole card opens the application. Its title link is stretched over the
+ * card; the count links sit above it and open the matching tab.
+ */
+const ApplicationItem = ({ entry }: { entry: ApplicationDetails }) => {
+  const { application, groups, issues, roles } = entry;
   const users = useUserCount(application.accessRole);
-  const category = useApplicationCategory(application.name);
+  const paths = useAdminPaths();
+  const groupsTab = paths.application(application.name);
+  const userCount =
+    users.count === undefined
+      ? `${formatCount(users)} users`
+      : plural(users.count, "user");
   return (
-    <Card
-      accent="top"
-      aria-label={application.title}
-      className={`${classBase}-card`}
-      role="region"
-      style={
-        category
-          ? {
-              ["--saltCard-accent-color" as string]: `var(--salt-category-${category}-bold-background)`,
-            }
-          : undefined
-      }
-    >
-      <header className={`${classBase}-cardHeader`}>
-        <AppAvatar application={application} size={1.75} />
-        <span className="vuuAdminUi-stack">
-          <H3>{application.title}</H3>
-          {application.description ? (
-            <Text color="secondary" styleAs="label">
-              {application.description}
-            </Text>
+    <li className={`${classBase}-application`}>
+      <AppAvatar application={application} size={2} />
+      <div className="vuuAdminUi-stack">
+        <span className={`${classBase}-applicationTitle`}>
+          <AdminLink className={`${classBase}-applicationLink`} to={groupsTab}>
+            {application.title}
+          </AdminLink>
+          {issues.length > 0 ? (
+            <span title={issues.map(({ message }) => message).join("\n")}>
+              <StatusText status="warning">
+                {plural(issues.length, "issue")}
+              </StatusText>
+            </span>
           ) : null}
         </span>
-        <IssueBadge issues={entry.issues} />
-      </header>
-      <Divider variant="tertiary" />
-      <div className={`${classBase}-metrics`}>
-        <Metric label="Users with access" value={formatCount(users)} />
-        <Metric label="Groups" value={entry.groups.length} />
-        <Metric label="Roles" value={entry.roles.length} />
+        {application.description ? (
+          <Text
+            className={`${classBase}-applicationDescription`}
+            color="secondary"
+          >
+            {application.description}
+          </Text>
+        ) : null}
+        <Text className={`${classBase}-counts`} styleAs="label">
+          <AdminLink
+            aria-label={`${application.title}: ${userCount}`}
+            to={paths.application(application.name, "users")}
+          >
+            {userCount}
+          </AdminLink>
+          <span aria-hidden>·</span>
+          <AdminLink
+            aria-label={`${application.title}: ${plural(groups.length, "group")}`}
+            to={groupsTab}
+          >
+            {plural(groups.length, "group")}
+          </AdminLink>
+          <span aria-hidden>·</span>
+          <AdminLink
+            aria-label={`${application.title}: ${plural(roles.length, "role")}`}
+            to={groupsTab}
+          >
+            {plural(roles.length, "role")}
+          </AdminLink>
+        </Text>
       </div>
-      {users.error ? <p role="alert">{users.error}</p> : null}
-      <footer className={`${classBase}-cardFooter`}>
-        <KeyIcon aria-label="Access role" />
-        <Code>{application.accessRole}</Code>
-        <AdminLink
-          IconComponent={ChevronRightIcon}
-          aria-label={`Manage ${application.title}`}
-          to={applicationLink(application.name)}
-        >
-          Manage
-        </AdminLink>
-      </footer>
+      <ChevronRightIcon aria-hidden className={`${classBase}-chevron`} />
+    </li>
+  );
+};
+
+const ApplicationsPanel = () => {
+  const { loading, model } = useApplicationModel();
+  const [search, setSearch] = useState("");
+  const needle = search.trim().toLocaleLowerCase();
+  const applications = model.applications.filter((entry) =>
+    matches(entry, needle),
+  );
+  return (
+    <Card
+      aria-labelledby="overview-applications"
+      className={`${classBase}-panel ${classBase}-applications`}
+      role="region"
+    >
+      <div className={`${classBase}-panelHeader`}>
+        <H2 id="overview-applications" styleAs="display4">
+          Set up an application
+        </H2>
+        <Text color="secondary">
+          Define its groups and roles, and choose who can use it.
+        </Text>
+        <Input
+          bordered
+          inputProps={{ "aria-label": "Filter applications" }}
+          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+            setSearch(event.target.value)
+          }
+          placeholder="Filter applications"
+          startAdornment={<SearchIcon aria-hidden />}
+          value={search}
+        />
+      </div>
+      {loading ? (
+        <Text className={`${classBase}-empty`} color="secondary">
+          Loading applications…
+        </Text>
+      ) : applications.length === 0 ? (
+        <Text className={`${classBase}-empty`} color="secondary">
+          {model.applications.length === 0
+            ? "No applications are registered with the portal."
+            : "No matching applications."}
+        </Text>
+      ) : (
+        <ul aria-label="Applications" className={`${classBase}-list`}>
+          {applications.map((entry) => (
+            <ApplicationItem entry={entry} key={entry.application.name} />
+          ))}
+        </ul>
+      )}
     </Card>
   );
 };
 
-const ApplicationCards = () => {
-  const { error, loading, model } = useApplicationModel();
-  const issueCount = model.issues.length;
+const sortLabel = (sort: UserSort) =>
+  USER_SORT_OPTIONS.find(({ value }) => value === sort)?.label ?? sort;
+
+const UsersPanel = () => {
+  const paths = useAdminPaths();
+  const { model } = useApplicationModel();
+  const [searchText, setSearchText] = useState("");
+  const search = useDeferredValue(searchText);
+  const [sort, setSort] = useState<UserSort>("changed");
+  const [applicationText, setApplicationText] = useState("");
+  const [applicationNames, setApplicationNames] = useState<string[]>([]);
+
+  const chosen = useMemo(
+    () =>
+      applicationNames.flatMap((name) => {
+        const entry = model.byName.get(name);
+        return entry ? [entry.application] : [];
+      }),
+    [applicationNames, model],
+  );
+  const accessRoles = useMemo(
+    () => chosen.map(({ accessRole }) => accessRole),
+    [chosen],
+  );
+  const searchFilter = useMemo(() => userSearchFilter(search), [search]);
+  const filter = useMemo(
+    () => allOf(searchFilter.filter, allApplicationsFilter(accessRoles)),
+    [accessRoles, searchFilter.filter],
+  );
+  const count = useFilteredCount(USER_ADMIN_TABLES.users, "user_id", filter);
+
+  const titleOf = (name: string) =>
+    model.byName.get(name)?.application.title ?? name;
+  const needle = applicationText.trim().toLocaleLowerCase();
+  const options = model.applications.filter((entry) => matches(entry, needle));
+
   return (
-    <>
+    <Card
+      aria-labelledby="overview-users"
+      className={`${classBase}-panel ${classBase}-users`}
+      role="region"
+    >
+      <div className={`${classBase}-panelHeader`}>
+        <div className={`${classBase}-titleRow`}>
+          <div className="vuuAdminUi-stack">
+            <H2 id="overview-users" styleAs="display4">
+              Set up a user
+            </H2>
+            <Text color="secondary">
+              Create a user, or open one to change the applications they can
+              use.
+            </Text>
+          </div>
+          <AdminButtonLink sentiment="accented" to={paths.newUser}>
+            <AddIcon aria-hidden /> New user
+          </AdminButtonLink>
+        </div>
+        <div className={`${classBase}-toolbar`}>
+          <Input
+            bordered
+            className={`${classBase}-search`}
+            inputProps={{ "aria-label": "Find a user" }}
+            onChange={(event: ChangeEvent<HTMLInputElement>) =>
+              setSearchText(event.target.value)
+            }
+            placeholder="Find a user by name, username or email"
+            startAdornment={<SearchIcon aria-hidden />}
+            value={searchText}
+          />
+          <FormField className={`${classBase}-sort`} labelPlacement="left">
+            <FormFieldLabel>Sort by</FormFieldLabel>
+            <Dropdown<UserSort>
+              bordered
+              onSelectionChange={(_event: SyntheticEvent, [value]) => {
+                if (value) setSort(value);
+              }}
+              selected={[sort]}
+              valueToString={sortLabel}
+            >
+              {USER_SORT_OPTIONS.map(({ label, value }) => (
+                <Option key={value} value={value}>
+                  {label}
+                </Option>
+              ))}
+            </Dropdown>
+          </FormField>
+        </div>
+        <ComboBox<string>
+          bordered
+          className={`${classBase}-applicationFilter`}
+          inputProps={{ "aria-label": "Find a user by application" }}
+          multiselect
+          onChange={(event: ChangeEvent<HTMLInputElement>) =>
+            setApplicationText(event.target.value)
+          }
+          onSelectionChange={(_event: SyntheticEvent, names: string[]) => {
+            setApplicationText("");
+            setApplicationNames(names);
+          }}
+          placeholder="Find a user by application(s)"
+          selected={applicationNames}
+          truncate
+          value={applicationText}
+          valueToString={titleOf}
+        >
+          {options.map(({ application }) => (
+            <Option key={application.name} value={application.name}>
+              {application.title}
+            </Option>
+          ))}
+        </ComboBox>
+        <Text aria-live="polite" color="secondary" styleAs="label">
+          {count.count === undefined
+            ? formatCount(count)
+            : plural(count.count, "user")}
+          {chosen.length > 0
+            ? ` · with access to ${chosen.map(({ title }) => title).join(" and ")}`
+            : ""}
+        </Text>
+      </div>
+      {searchFilter.error ? (
+        <Banner status="error">
+          <BannerContent role="alert">{searchFilter.error}</BannerContent>
+        </Banner>
+      ) : null}
+      <UsersTable
+        aria-label="Users"
+        className={`vuuIdentityAdmin-tableCard ${classBase}-table`}
+        filter={filter}
+        firstAccessRoles={accessRoles}
+        sort={sort}
+      />
+    </Card>
+  );
+};
+
+/**
+ * The module's only landing page: pick a workflow, application or user, and
+ * open the one to change.
+ */
+export const OverviewPage = () => {
+  const { error, model } = useApplicationModel();
+  const globalIssues = model.issues.filter(
+    ({ application }) => !application || !model.byName.has(application),
+  );
+  return (
+    <section
+      aria-label="Overview"
+      className={`vuuIdentityAdmin-page ${classBase}`}
+    >
       {error ? (
         <Banner status="error">
           <BannerContent role="alert">{error}</BannerContent>
         </Banner>
       ) : null}
-      {!loading && issueCount > 0 ? (
+      {globalIssues.length > 0 ? (
         <Banner status="warning">
-          <BannerContent role="status">
-            {issueCount} configuration {issueCount === 1 ? "issue" : "issues"}{" "}
-            found.{" "}
-            <AdminLink to="../applications">Review applications</AdminLink>
+          <BannerContent>
+            <details>
+              <summary>
+                {plural(globalIssues.length, "configuration issue")} outside any
+                application
+              </summary>
+              <IssueList issues={globalIssues} />
+            </details>
           </BannerContent>
         </Banner>
       ) : null}
-      <section aria-label="Applications" className={`${classBase}-section`}>
-        <H3>Applications</H3>
-        {model.applications.length === 0 && !loading ? (
-          <p className="vuuIdentityAdmin-empty">
-            No applications are registered with the portal.
-          </p>
-        ) : (
-          <div className={`${classBase}-cards`}>
-            {model.applications.map((entry) => (
-              <ApplicationCard entry={entry} key={entry.application.name} />
-            ))}
-          </div>
-        )}
-      </section>
-    </>
-  );
-};
-
-const SearchResults = ({ search }: { search: string }) => {
-  const [selected, setSelected] = useState<{
-    entity: Entity;
-    record: AdminRecord;
-  }>();
-  const config = useAdminConfig();
-  return (
-    <SidePanelProvider
-      open={!!selected}
-      onOpenChange={(open) => {
-        if (!open) setSelected(undefined);
-      }}
-    >
-      <div className="vuuIdentityAdmin-split">
-        <section
-          aria-label="Search results"
-          className="vuuIdentityAdmin-searchResults"
-        >
-          <H3>Results for "{search}"</H3>
-          {(["users", "groups", "roles"] as const).map((entity) => (
-            <OverviewTable
-              key={`${entity}:${search}`}
-              name={entity}
-              query={{ search }}
-              title={ENTITY_LABELS[entity]}
-              onSelect={(record) =>
-                setSelected(record ? { entity, record } : undefined)
-              }
-            />
-          ))}
-        </section>
-        <SidePanel position="right" className="vuuIdentityAdmin-panel">
-          <SidePanelHeader>
-            <SidePanelTitle>
-              {selected
-                ? String(
-                    selected.record[
-                      columnFor(
-                        config,
-                        selected.entity,
-                        NAME_FIELDS[selected.entity],
-                      )
-                    ] ?? ENTITY_LABELS[selected.entity],
-                  )
-                : "Identity details"}
-            </SidePanelTitle>
-            <SidePanelCloseButton />
-          </SidePanelHeader>
-          <SidePanelContent>
-            {selected ? (
-              <EntityDetails
-                entity={selected.entity}
-                record={selected.record}
-              />
-            ) : null}
-          </SidePanelContent>
-        </SidePanel>
+      <div className={`${classBase}-panels`}>
+        <ApplicationsPanel />
+        <UsersPanel />
       </div>
-    </SidePanelProvider>
-  );
-};
-
-export const OverviewPage = () => {
-  const [params] = useSearchParams();
-  const search = params.get(SEARCH_PARAM)?.trim() ?? "";
-  return (
-    <section className={`vuuIdentityAdmin-page ${classBase}`}>
-      <PageHeader
-        description="Who can open each portal application. Access is granted by adding users to an application's groups."
-        title="Overview"
-      >
-        <nav aria-label="Quick actions" className="vuuAdminUi-actions">
-          <AdminButtonLink to="../roles?create=true">
-            <KeyIcon aria-hidden /> Create application role
-          </AdminButtonLink>
-          <AdminButtonLink to="../groups?create=true">
-            <AddIcon aria-hidden /> Create application group
-          </AdminButtonLink>
-          <AdminButtonLink sentiment="accented" to="../users">
-            <AddUserIcon aria-hidden /> Grant application access
-          </AdminButtonLink>
-        </nav>
-      </PageHeader>
-      {search ? (
-        <SearchResults key={search} search={search} />
-      ) : (
-        <>
-          <Kpis />
-          <ApplicationCards />
-        </>
-      )}
+      <UnassignedCard />
     </section>
   );
 };
