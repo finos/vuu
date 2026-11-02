@@ -28,8 +28,8 @@
     "clsx": "^2.0.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "@vuu-ui/grid-layout": "5.0.0-alpha.1",
-    "@vuu-ui/core": "5.0.0-alpha.1"
+    "@vuu-ui/grid-layout": "5.0.0-alpha.5",
+    "@vuu-ui/core": "5.0.0-alpha.5"
   },
   "engines": {
     "node": ">=24.0.0"
