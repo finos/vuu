@@ -207,6 +207,7 @@ export const idsFilter = (column: string, ids: readonly string[]): Filter =>
 
 export interface GroupRow {
   readonly [column: string]: unknown;
+  description?: unknown;
   group_display_name?: unknown;
   group_id?: unknown;
   group_path?: unknown;
@@ -216,6 +217,7 @@ export interface GroupRow {
 export interface RoleRow {
   readonly [column: string]: unknown;
   client_identifier?: unknown;
+  description?: unknown;
   role_display_name?: unknown;
   role_id?: unknown;
   role_name?: unknown;
@@ -236,6 +238,7 @@ export interface ClientRow {
 
 export interface ApplicationRole {
   clientIdentifier: string;
+  description?: string;
   displayName: string;
   groupCount: number;
   kind?: RoleKind;
@@ -244,6 +247,8 @@ export interface ApplicationRole {
 }
 
 export interface ApplicationGroup {
+  /** The group's description in Keycloak. */
+  description?: string;
   displayName: string;
   /** Roles assigned to the group that belong to another, or no, application. */
   foreignRoles: ApplicationRole[];
@@ -326,6 +331,7 @@ export const buildApplicationModel = ({
     return [
       {
         clientIdentifier,
+        description: text(row.description) || undefined,
         displayName: text(row.role_display_name) || roleName,
         groupCount: groupCountByRole.get(roleId) ?? 0,
         kind: classifyRole(applications, roleName, clientIdentifier)?.kind,
@@ -383,6 +389,7 @@ export const buildApplicationModel = ({
     const entry = application ? details.get(application.name) : undefined;
     const roleIds = roleIdsByGroup.get(groupId) ?? [];
     const group: ApplicationGroup = {
+      description: text(row.description) || undefined,
       displayName: text(row.group_display_name) || groupName,
       foreignRoles: roleIds.flatMap((roleId) => {
         if (application && roleApplication.get(roleId) === application.name) {
