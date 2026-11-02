@@ -21,45 +21,10 @@
   margin: 0;
 }
 
-.vuuIdentityAdmin-header,
 .vuuIdentityAdmin-quickActions {
   display: flex;
   align-items: center;
   gap: var(--salt-spacing-200);
-}
-
-.vuuIdentityAdmin-header {
-  flex: none;
-  justify-content: space-between;
-  padding: var(--salt-spacing-150) var(--salt-spacing-300);
-  border-bottom: 1px solid var(--admin-border);
-  background: var(--salt-container-primary-background);
-}
-
-.vuuIdentityAdmin-brand {
-  display: flex;
-  align-items: center;
-  gap: var(--salt-spacing-150);
-  min-width: 0;
-}
-
-.vuuIdentityAdmin h1 {
-  font-size: var(--salt-text-h3-fontSize);
-  font-weight: var(--salt-text-h3-fontWeight);
-  line-height: var(--salt-text-h3-lineHeight);
-}
-
-.vuuIdentityAdmin-headerSearch.saltInput {
-  flex: 0 1 420px;
-  min-width: 200px;
-}
-
-.vuuIdentityAdmin-workspace {
-  display: flex;
-  flex-direction: row;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
 }
 
 .vuuIdentityAdmin-content {
@@ -70,29 +35,9 @@
   min-height: 0;
 }
 
-.vuuIdentityAdmin-navigation {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  flex: 0 0 216px;
-  padding: var(--salt-spacing-200) 0;
-  border-right: 1px solid var(--admin-border);
-  background: var(--salt-container-primary-background);
-  overflow-y: auto;
-}
-
-.vuuIdentityAdmin a:not(.saltVerticalNavigationItemTrigger, .saltLink, .vuuAdminUi-buttonLink) {
+.vuuIdentityAdmin a:not(.saltLink, .vuuAdminUi-buttonLink) {
   color: var(--salt-content-accent-foreground);
   text-underline-offset: 4px;
-}
-
-.vuuIdentityAdmin-navigation .saltVerticalNavigationItemTrigger {
-  gap: var(--salt-spacing-150);
-  text-decoration: none;
-}
-
-.vuuIdentityAdmin-navigation a[aria-disabled="true"] {
-  opacity: 0.5;
 }
 
 .vuuIdentityAdmin main {
@@ -354,23 +299,8 @@
 }
 
 @container identity-admin (max-width: 760px) {
-  .vuuIdentityAdmin-navigation {
-    flex-basis: 56px;
-  }
-  .vuuIdentityAdmin-navigation .saltVerticalNavigationItemLabel {
-    display: none;
-  }
   .vuuIdentityAdmin-page {
     padding: var(--salt-spacing-200);
-  }
-  .vuuIdentityAdmin-header {
-    align-items: stretch;
-    flex-direction: column;
-    gap: var(--salt-spacing-100);
-  }
-  .vuuIdentityAdmin-headerSearch.saltInput {
-    flex: none;
-    min-width: 0;
   }
   .vuuIdentityAdmin-quickActions {
     flex-wrap: wrap;
@@ -419,4 +349,55 @@
 
 .vuuIdentityAdmin .vuuItemPicker-scrollContainer .vuuItemPicker-availableList .saltOption {
   padding-left: var(--salt-spacing-100);
+}
+
+/* Unsaved changes, pinned to the bottom of a page or tab. */
+.vuuIdentityAdmin-saveBar {
+  align-items: center;
+  background: var(--salt-container-primary-background);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--salt-palette-corner, 8px);
+  bottom: 0;
+  box-shadow: var(--salt-overlayable-shadow-raised, none);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--salt-spacing-150);
+  justify-content: space-between;
+  padding: var(--salt-spacing-150) var(--salt-spacing-200);
+  position: sticky;
+  z-index: 1;
+}
+
+.vuuIdentityAdmin-saveBarText {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--salt-spacing-100);
+  min-width: 0;
+}
+
+.vuuIdentityAdmin-issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vuuIdentityAdmin-issues > li {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--salt-spacing-100);
+}
+
+.vuuAdminUi-visuallyHidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
