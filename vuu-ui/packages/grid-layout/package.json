@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/grid-layout",
-  "version": "5.0.0-alpha.1",
+  "version": "5.0.0-alpha.5",
   "description": "VUU Layout Components",
   "main": "src/index.ts",
   "author": "heswell",
