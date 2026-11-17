@@ -60,19 +60,37 @@ describe("exchangeVuuToken", () => {
     [401, "authentication-rejected", "token exchange rejected"],
     [403, "authorization-denied", "authorization denied"],
     [503, "service-unavailable", "token exchange unavailable"],
-  ] as const)("distinguishes a %i response as %s", async (status, failure, message) => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(new Response(null, { status })),
-    );
+  ] as const)(
+    "distinguishes a %i response as %s",
+    async (status, failure, message) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockResolvedValue(new Response(null, { status })),
+      );
 
-    const exchange = exchangeVuuToken("identity-token", target);
-    await expect(exchange).rejects.toMatchObject({
-      failure,
+      const exchange = exchangeVuuToken("identity-token", target);
+      await expect(exchange).rejects.toMatchObject({
+        failure,
+        name: "VuuTokenExchangeError",
+        status,
+      });
+      await expect(exchange).rejects.toThrow(message);
+    },
+  );
+
+  it("reports an unreachable server as service-unavailable, with its url", async () => {
+    const cause = new TypeError("Failed to fetch");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(cause));
+
+    await expect(
+      exchangeVuuToken("identity-token", target),
+    ).rejects.toMatchObject({
+      cause,
+      failure: "service-unavailable",
       name: "VuuTokenExchangeError",
-      status,
+      status: undefined,
+      url: target.restUrl,
     });
-    await expect(exchange).rejects.toThrow(message);
   });
 
   it("forwards a profile-specific authentication endpoint", async () => {
