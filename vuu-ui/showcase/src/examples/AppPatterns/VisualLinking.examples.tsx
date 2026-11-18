@@ -1,9 +1,9 @@
+import { useData } from "@vuu-ui/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { StackLayout } from "@salt-ds/core";
 import { GridLayout, GridLayoutItem } from "@vuu-ui/grid-layout";
 import { Table } from "@vuu-ui/vuu-table";
 import { DataSourceStats } from "@vuu-ui/vuu-table-extras";
-import { useData } from "@vuu-ui/core";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useMemo } from "react";
 

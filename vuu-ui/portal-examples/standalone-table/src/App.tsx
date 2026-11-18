@@ -1,7 +1,7 @@
-import { Flexbox, View } from "@vuu-ui/vuu-layout";
+import { useData } from "@vuu-ui/core";
 import { Table } from "@vuu-ui/vuu-table";
-import { Accent, SaltProviderNext } from "@salt-ds/core";
-import { toColumnName, useData } from "@vuu-ui/vuu-utils";
+import { Accent, FlexItem, SaltProviderNext, StackLayout } from "@salt-ds/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useMemo, useState } from "react";
 import { TableSchema } from "@vuu-ui/vuu-data-types";
 
@@ -45,15 +45,13 @@ export const App = () => {
       density="high"
       mode="light"
     >
-      <Flexbox
-        style={{ flexDirection: "column", height: "100vh", width: "100vw" }}
-      >
-        <View style={{ flex: 1 }}>
+      <StackLayout gap={0} style={{ height: "100vh", width: "100vw" }}>
+        <FlexItem grow={1} style={{ minHeight: 0 }}>
           {dataSource ? (
             <Table config={tableConfig} dataSource={dataSource} />
           ) : null}
-        </View>
-      </Flexbox>
+        </FlexItem>
+      </StackLayout>
     </SaltProviderNext>
   );
 };
