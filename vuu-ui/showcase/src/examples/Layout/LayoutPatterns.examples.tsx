@@ -1,9 +1,9 @@
+import { useData } from "@vuu-ui/core";
 import { FlexboxLayout } from "@vuu-ui/vuu-layout";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import type { TableConfig } from "@vuu-ui/vuu-table-types";
 import { Table } from "@vuu-ui/vuu-table";
 import { useMemo } from "react";
-import { useData } from "@vuu-ui/core";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 
 const tableSchema = getSchema("instruments");

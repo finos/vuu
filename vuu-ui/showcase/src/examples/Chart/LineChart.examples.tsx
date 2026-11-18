@@ -1,3 +1,4 @@
+import { useData } from "@vuu-ui/core";
 import {
   Chart,
   ChartConfig,
