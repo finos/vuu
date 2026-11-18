@@ -1,10 +1,10 @@
+import { useData, useTypeaheadSuggestions } from "@vuu-ui/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import {
   VuuInput,
   VuuTypeaheadInput,
   VuuTypeaheadInputProps,
 } from "@vuu-ui/vuu-ui-controls";
-import { useData, useTypeaheadSuggestions } from "@vuu-ui/core";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useState, type ChangeEventHandler } from "react";
 

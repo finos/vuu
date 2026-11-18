@@ -1,3 +1,4 @@
+import { useData } from "@vuu-ui/core";
 import { FlexItem, FlexLayout, H3, H4, StackLayout } from "@salt-ds/core";
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import { DataSourceFilter, type TableSchema } from "@vuu-ui/vuu-data-types";
@@ -7,7 +8,6 @@ import type {
   TableConfig,
   TableRowSelectHandler,
 } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/core";
 import { registerComponent, toColumnName } from "@vuu-ui/vuu-utils";
 import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { PinButtonCell } from "./pin-button-cell";

@@ -1,3 +1,4 @@
+import { useData } from "@vuu-ui/core";
 import { ArrayDataSource } from "@vuu-ui/vuu-data-local";
 import {
   LocalDataSourceProvider,
@@ -23,7 +24,6 @@ import {
 import { useCallback, useMemo, useState } from "react";
 import { columnGenerator, rowGenerator } from "../SimpleTableDataGenerator";
 import { VuuRpcMenuRequest } from "@vuu-ui/vuu-protocol-types";
-import { useData } from "@vuu-ui/core";
 import { useCell } from "@vuu-ui/vuu-table/src/useCell";
 
 type DataTableProps = Partial<
