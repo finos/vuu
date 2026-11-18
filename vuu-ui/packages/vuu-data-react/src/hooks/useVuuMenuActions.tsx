@@ -44,7 +44,7 @@ import {
   isCustomComponentActionMessage,
   isSessionTableActionMessage,
 } from "@vuu-ui/vuu-utils";
-import { useModal } from "@vuu-ui/core";
+import { useModal, useData } from "@vuu-ui/core";
 import { useCallback } from "react";
 import {
   type FormConfig,
