@@ -28,6 +28,7 @@ export type {
 } from "./TableEditSession";
 export { useCellEdited } from "./useCellEdited";
 export { useCanUndo } from "./useCanUndo";
+export { useRowAction } from "./useRowAction";
 export { useEditState } from "./useEditState";
 export {
   useEditSessionState,
