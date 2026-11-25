@@ -12,7 +12,7 @@ import {
 import { useEditRowReadOnly } from "@vuu-ui/vuu-data-editing";
 import cx from "clsx";
 import { type MouseEvent, memo, useCallback } from "react";
-import { TableCell, TableGroupCell } from "./table-cell";
+import { TableCell, TableGroupCell, TableTreeCell } from "./table-cell";
 
 import { VirtualColSpan } from "./VirtualColSpan";
 
@@ -35,6 +35,7 @@ export const Row = memo(
     searchPattern,
     showBookends = true,
     style: styleProp,
+    treeColumnName,
     virtualColSpan = 0,
     zebraStripes = false,
     ...htmlAttributes
@@ -73,14 +74,21 @@ export const Row = memo(
 
     const canExpand = isLeaf === false && childCount > 0;
     const ariaExpanded = isExpanded ? true : canExpand ? false : undefined;
-    const ariaLevel = isLeaf && depth === 1 ? undefined : depth;
+    const ariaLevel =
+      isLeaf && depth === 1 && treeColumnName === undefined
+        ? undefined
+        : depth;
 
     // const style = { transform: `translate3d(0px, ${offset}px, 0px)` };
     const style = { ...styleProp, top: offset };
 
     const handleGroupCellClick = useCallback(
       (evt: MouseEvent, column: RuntimeColumnDescriptor) => {
-        if (isGroupColumn(column) || isJsonGroup(column, dataRow)) {
+        if (
+          isGroupColumn(column) ||
+          isJsonGroup(column, dataRow) ||
+          column.name === treeColumnName
+        ) {
           const toggleIconClicked =
             queryClosest(evt.target, ".vuuToggleIconButton") !== null;
           if (groupToggleTarget === "toggle-icon") {
@@ -96,7 +104,7 @@ export const Row = memo(
           onToggleGroup?.(dataRow, column);
         }
       },
-      [dataRow, groupToggleTarget, onToggleGroup],
+      [dataRow, groupToggleTarget, onToggleGroup, treeColumnName],
     );
 
     return (
@@ -121,14 +129,23 @@ export const Row = memo(
         {columns.filter(isNotHidden).map((column) => {
           const isGroup = isGroupColumn(column);
           const isJsonCell = isJsonColumn(column);
-          const Cell = isGroup && !isJsonCell ? TableGroupCell : TableCell;
+          const isTreeCell = column.name === treeColumnName;
+          const Cell = isTreeCell
+            ? TableTreeCell
+            : isGroup && !isJsonCell
+              ? TableGroupCell
+              : TableCell;
 
           return (
             <Cell
               column={column}
               dataRow={dataRow}
               key={column.name}
-              onClick={isGroup || isJsonCell ? handleGroupCellClick : undefined}
+              onClick={
+                isGroup || isJsonCell || isTreeCell
+                  ? handleGroupCellClick
+                  : undefined
+              }
               searchPattern={searchPattern}
             />
           );
