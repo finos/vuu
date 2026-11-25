@@ -68,6 +68,11 @@ import { aggregateData } from "./aggregate-utils";
 import { buildDataToClientMap, toClientRow } from "./array-data-utils";
 import { type GroupMap, collapseGroup, expandGroup, groupRows } from "./group-utils";
 import {
+  TreeExpansionState,
+  buildParentTree,
+  getDescendants,
+} from "./parent-tree-utils";
+import {
   type ColIndexSortDef,
   binarySearch,
   sortComparator,
@@ -159,6 +164,8 @@ export class ArrayDataSource
   #range = Range(0, 0);
   #status: DataSourceStatus = "initialising";
   #title: string | undefined;
+  #treeChildren = new Map<string, string[]>();
+  #treeExpansion: TreeExpansionState | undefined;
   protected _menu: VuuMenu | undefined;
   protected selectedRows = new Set<string>();
   protected index = new Map<string, number>();
@@ -181,6 +188,7 @@ export class ArrayDataSource
     rangeChangeRowset = "delta",
     sort,
     title,
+    tree,
     viewport,
   }: ArrayDataSourceConstructorProps) {
     super();
@@ -217,6 +225,7 @@ export class ArrayDataSource
       filterSpec: filterSpec || this._config.filterSpec,
       groupBy: groupBy || this._config.groupBy,
       sort: sort || this._config.sort,
+      tree,
     };
 
     debug?.(`columnMap: ${JSON.stringify(this.#columnMap)}`);
@@ -232,6 +241,7 @@ export class ArrayDataSource
       sort,
       groupBy,
       filterSpec,
+      tree,
     }: DataSourceSubscribeProps,
     callback: DataSourceSubscribeCallback,
   ) {
@@ -247,7 +257,7 @@ export class ArrayDataSource
     let config = this._config;
 
     const hasConfigProps =
-      aggregations || columns || filterSpec || groupBy || sort;
+      aggregations || columns || filterSpec || groupBy || sort || tree;
 
     if (hasConfigProps) {
       config = {
@@ -258,6 +268,7 @@ export class ArrayDataSource
         filterSpec: filterSpec || this._config.filterSpec,
         groupBy: groupBy || this._config.groupBy,
         sort: sort || this._config.sort,
+        tree: tree || this._config.tree,
       };
     }
 
@@ -431,6 +442,12 @@ export class ArrayDataSource
 
   openTreeNode(keyOrIndex: string | number) {
     const key = this.getRowKey(keyOrIndex);
+    if (this.#treeExpansion) {
+      this.#treeExpansion.open(key, hasFilter(this._config));
+      this.buildTree();
+      this.setRange(this.#range.reset, true);
+      return;
+    }
     this.openTreeNodes.push(key);
     this.processedData = expandGroup(
       this.openTreeNodes,
@@ -445,6 +462,16 @@ export class ArrayDataSource
 
   closeTreeNode(keyOrIndex: string | number) {
     const key = this.getRowKey(keyOrIndex);
+    if (this.#treeExpansion) {
+      this.#treeExpansion.close(
+        key,
+        getDescendants(this.#treeChildren, key),
+        hasFilter(this._config),
+      );
+      this.buildTree();
+      this.setRange(this.#range.reset, true);
+      return;
+    }
     this.openTreeNodes = this.openTreeNodes.filter((value) => value !== key);
     if (this.processedData) {
       this.processedData = collapseGroup(key, this.processedData);
@@ -523,66 +550,38 @@ export class ArrayDataSource
 
         this._config = withConfigDefaults(newConfig);
 
-        let processedData: Array<DataSourceRowWithBigint> | undefined;
-        if (hasFilter(config) || hasBaseFilter(config)) {
-          const fn = this.getFilterPredicate();
-          processedData = this.#data.filter(fn);
-        }
-
         if (configChanges.columnsChanged) {
           this.processNewColumns(originalConfig.columns, config.columns);
         }
 
-        if (hasSort(config)) {
-          processedData = sortRows(
-            processedData ?? this.#data,
-            config.sort,
-            this.#columnMap,
-          );
-        }
-
-        if (
-          this.openTreeNodes.length > 0 &&
-          isGroupByChanged(originalConfig, config)
-        ) {
-          if (this._config.groupBy.length === 0) {
-            this.openTreeNodes.length = 0;
-          } else {
-            //TODO purge any openTreeNodes for a no-longer-present groupBy col
+        const { aggregations, groupBy, tree } = this._config;
+        if (tree) {
+          if (groupBy.length > 0) {
+            throw Error("[ArrayDataSource] tree cannot be used with groupBy");
           }
-        }
-
-        if (hasGroupBy(config)) {
-          const [groupedData, groupMap] = groupRows(
-            processedData ?? this.#data,
-            config.groupBy,
-            this.#columnMap,
-          );
-          this.groupMap = groupMap;
-          processedData = groupedData;
-
-          if (this.openTreeNodes.length > 0) {
-            processedData = expandGroup(
-              this.openTreeNodes,
-              this.#data,
-              this._config.groupBy,
-              this.#columnMap,
-              this.groupMap as GroupMap,
-              processedData as DataSourceRow[],
+          if (aggregations.length > 0) {
+            throw Error(
+              "[ArrayDataSource] tree cannot be used with aggregations",
             );
           }
-        }
-        if (processedData) {
-          this.processedData = this.indexProcessedData(processedData);
+          if (configChanges.treeChanged || !this.#treeExpansion) {
+            this.#treeExpansion = new TreeExpansionState(tree.openDepth);
+          } else if (configChanges.filterChanged) {
+            this.#treeExpansion.clearFilterState();
+          }
+          this.buildTree();
         } else {
-          this.processedData = undefined;
+          this.#treeExpansion = undefined;
+          this.#treeChildren.clear();
+          this.processConfig(originalConfig, config);
         }
       }
 
       if (
         configChanges.filterChanged ||
         configChanges.baseFilterChanged ||
-        configChanges.groupByChanged
+        configChanges.groupByChanged ||
+        configChanges.treeChanged
       ) {
         requestAnimationFrame(() => {
           this.emit("resize", this.size);
@@ -608,6 +607,155 @@ export class ArrayDataSource
           configChanges,
         );
       });
+    }
+  }
+
+  private processConfig(
+    originalConfig: WithBaseFilter<WithFullConfig>,
+    config: WithBaseFilter<WithFullConfig>,
+  ) {
+    let processedData: Array<DataSourceRowWithBigint> | undefined;
+    if (hasFilter(config) || hasBaseFilter(config)) {
+      const fn = this.getFilterPredicate();
+      processedData = this.#data.filter(fn);
+    }
+
+    if (hasSort(config)) {
+      processedData = sortRows(
+        processedData ?? this.#data,
+        config.sort,
+        this.#columnMap,
+      );
+    }
+
+    if (
+      this.openTreeNodes.length > 0 &&
+      isGroupByChanged(originalConfig, config)
+    ) {
+      if (this._config.groupBy.length === 0) {
+        this.openTreeNodes.length = 0;
+      } else {
+        //TODO purge any openTreeNodes for a no-longer-present groupBy col
+      }
+    }
+
+    if (hasGroupBy(config)) {
+      const [groupedData, groupMap] = groupRows(
+        processedData ?? this.#data,
+        config.groupBy,
+        this.#columnMap,
+      );
+      this.groupMap = groupMap;
+      processedData = groupedData;
+
+      if (this.openTreeNodes.length > 0) {
+        processedData = expandGroup(
+          this.openTreeNodes,
+          this.#data,
+          this._config.groupBy,
+          this.#columnMap,
+          this.groupMap as GroupMap,
+          processedData as DataSourceRow[],
+        );
+      }
+    }
+    if (processedData) {
+      this.processedData = this.indexProcessedData(processedData);
+    } else {
+      this.processedData = undefined;
+    }
+  }
+
+  /** The position of a column's values in the rows held in #data. */
+  private dataIndexOf(column: string) {
+    return this.dataMap
+      ? metadataKeys.count + this.dataMap[column]
+      : this.#columnMap[column];
+  }
+
+  /**
+   * Builds the visible rows of a parent-key tree. Rows outside the base
+   * filter are left out before the tree is built; the filter shows matching
+   * rows with their ancestors.
+   */
+  private buildTree() {
+    const { baseFilterSpec, filterSpec, sort, tree } = this._config;
+    if (!tree || !this.#treeExpansion) {
+      return;
+    }
+    const rows = hasBaseFilter(this._config)
+      ? this.#data.filter(
+        this.getFilterPredicate({
+          ...this._config,
+          baseFilterSpec: undefined,
+          filterSpec: baseFilterSpec as DataSourceFilter,
+        }),
+      )
+      : this.#data;
+    const filter = hasFilter(this._config)
+      ? this.getFilterPredicate({
+        ...this._config,
+        baseFilterSpec: undefined,
+        filterSpec,
+      })
+      : undefined;
+    const comparator = hasSort(this._config)
+      ? sortComparator(
+        sort.sortDefs.map<ColIndexSortDef>(({ column, sortType }) => [
+          this.dataIndexOf(column),
+          sortType,
+        ]),
+      )
+      : undefined;
+    const { children, rows: visibleRows } = buildParentTree({
+      expansion: this.#treeExpansion,
+      filter,
+      parentIndex: this.dataIndexOf(tree.parentColumn),
+      rows,
+      sort: comparator,
+    });
+    this.#treeChildren = children;
+    this.processedData = visibleRows;
+  }
+
+  /** Whether a change to this column can move rows in the tree. */
+  private isTreeStructureColumn(column?: string) {
+    const { filterSpec, sort, tree } = this._config;
+    return (
+      column === undefined ||
+      column === tree?.parentColumn ||
+      sort.sortDefs.some((sortDef) => sortDef.column === column) ||
+      filterSpec.filter.length > 0 ||
+      hasBaseFilter(this._config)
+    );
+  }
+
+  /** Applies a change to a row of a parent-key tree. */
+  private refreshTree(key: string, column?: string) {
+    if (this.isTreeStructureColumn(column)) {
+      const size = this.size;
+      this.buildTree();
+      if (this.size !== size) {
+        this.sendSizeUpdateToClient();
+        this.emit("resize", this.size);
+      }
+      this.sendRowsToClient(true);
+    } else if (this.processedData) {
+      const visibleIndex = this.processedData.findIndex(
+        (row) => row[KEY] === key,
+      );
+      const dataRow = this.#data[this.indexOfRowWithKey(key)];
+      if (visibleIndex !== -1 && dataRow) {
+        const { count } = metadataKeys;
+        const updatedRow = this.processedData[visibleIndex]
+          .slice(0, count)
+          .concat(dataRow.slice(count)) as DataSourceRowWithBigint;
+        this.processedData[visibleIndex] = updatedRow;
+        const { from, to } = this.#range;
+        if (visibleIndex >= from && visibleIndex < to) {
+          this.sendRowsToClient(false, updatedRow);
+        }
+      }
     }
   }
 
@@ -641,10 +789,12 @@ export class ArrayDataSource
     });
   }
 
-  private getFilterPredicate() {
+  private getFilterPredicate(
+    config: WithBaseFilter<WithFullConfig> = this._config,
+  ) {
     const {
       filterSpec: { filter, filterStruct: rawFilterStruct },
-    } = combineFilters(this._config);
+    } = combineFilters(config);
     // Filters on temporal columns (and serializable filters) are evaluated
     // using the resolved query, so local semantics match those of the server
     // e.g a date '=' clause resolves to a range covering the whole day.
@@ -744,6 +894,10 @@ export class ArrayDataSource
     (this.#data as Array<Array<bigint | VuuRowDataItemType>>).push(
       dataSourceRow,
     );
+    if (this.#treeExpansion) {
+      this.refreshTree(dataSourceRow[KEY]);
+      return;
+    }
     const { from, to } = this.#range;
     const [rowIdx] = dataSourceRow;
     const isSorted = hasSort(this.config);
@@ -847,6 +1001,10 @@ export class ArrayDataSource
     if (dataIndex !== -1 && dataColIndex !== undefined) {
       const dataSourceRow = this.#data[dataIndex];
       dataSourceRow[colIndex] = value;
+      if (this.#treeExpansion) {
+        this.refreshTree(keyValue, columnName);
+        return;
+      }
       const { from, to } = this.#range;
       const [rowIdx] = dataSourceRow;
       if (rowIdx >= from && rowIdx < to) {
@@ -903,6 +1061,11 @@ export class ArrayDataSource
 
       // maybe update this in place
       this.#data[dataIndex] = dataSourceRow;
+
+      if (this.#treeExpansion) {
+        this.refreshTree(`${keyValue}`, _columnName);
+        return;
+      }
 
       const { from, to } = this.rangeWithBufferWithinMaxRangeEnd;
 
@@ -987,6 +1150,11 @@ export class ArrayDataSource
     this.#data.splice(dataIndex, 1);
     for (let i = dataIndex; i < this.#data.length; i++) {
       this.#data[i][0] -= 1;
+    }
+
+    if (this.#treeExpansion) {
+      this.refreshTree(key);
+      return true;
     }
 
     this.sendSizeUpdateToClient();

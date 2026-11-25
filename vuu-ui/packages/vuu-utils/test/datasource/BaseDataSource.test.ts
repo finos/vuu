@@ -47,6 +47,7 @@ describe("BaseDataSource", () => {
     filterChanged: false,
     groupByChanged: false,
     sortChanged: false,
+    treeChanged: false,
     visualLinkChanged: false,
   };
 

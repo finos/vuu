@@ -470,6 +470,7 @@ const TableCore = ({
     tableAttributes,
     tableBodyRef,
     tableConfig,
+    treeColumnName,
     viewportMeasurements,
     ...tableProps
   } = useTable({
@@ -701,6 +702,7 @@ const TableCore = ({
                       onToggleGroup={onToggleGroup}
                       showBookends={selectionBookendWidth > 0}
                       searchPattern={lowerCaseSearchPattern}
+                      treeColumnName={treeColumnName}
                       virtualColSpan={scrollProps.virtualColSpan}
                       zebraStripes={tableAttributes.zebraStripes}
                     />
