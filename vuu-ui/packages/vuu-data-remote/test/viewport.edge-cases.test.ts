@@ -15,7 +15,7 @@ import {
   viewportHarness,
   viewportUpdate,
 } from "./server-proxy-dsl";
-import { createSubscription, testSchema } from "./test-utils";
+import { COMMON_ROW_ATTRS, createSubscription, testSchema } from "./test-utils";
 
 /* Local helpers ---------------------------------------------------- */
 
@@ -247,6 +247,49 @@ describe("Viewport edge cases", () => {
       v.receives(size(), rows(0, 20));
       v.setRange(20, 30);
       expect(v.viewport.clientRange).toEqual({ from: 0, to: 10 });
+    });
+  });
+
+  describe("parent-key tree", () => {
+    const tree = { parentColumn: "col-3", openDepth: 1 };
+    const treeRow = (rowIndex: number, rowKey: string, depth: number) => ({
+      ...COMMON_ROW_ATTRS,
+      viewPortId: "server-vp-1",
+      vpSize: 2,
+      rowIndex,
+      rowKey,
+      updateType: "U" as const,
+      // biome-ignore format: group row prefix, then the row's own values
+      data: [depth, false, rowKey, true, rowKey, 0, rowKey, `name ${rowKey}`, "", 1],
+    });
+
+    it("sends the tree in CHANGE_VP and treats the viewport as a tree", async () => {
+      const t = await serverProxyHarness();
+      t.client.config({ tree });
+      t.expectServer(changeVp({ tree }));
+      t.server.acks("CHANGE_VP");
+      t.discard();
+      expect(t.viewportState().isTree).toBe(true);
+    });
+
+    it("keeps rows keyed by the table key, which a groupBy tree would drop", async () => {
+      const t = await serverProxyHarness();
+      t.client.config({ tree });
+      t.server.acks("CHANGE_VP");
+      t.discard();
+      t.server.sends([treeRow(0, "firm", 1), treeRow(1, "le1", 2)]);
+      t.expectClient(
+        viewportUpdate({
+          size: 2,
+          // biome-ignore format: one line of metadata, one line of data
+          rows: [
+            [0, 0, true, false, 1, 0, "firm", 0, 1, false,
+              "firm", "name firm", "", 1],
+            [1, 1, true, false, 2, 0, "le1", 0, 1, false,
+              "le1", "name le1", "", 1],
+          ],
+        }),
+      );
     });
   });
 

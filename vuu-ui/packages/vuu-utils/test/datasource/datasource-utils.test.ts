@@ -13,6 +13,29 @@ describe("datasource-utils", () => {
     });
   });
 
+  describe("WHEN the tree changes", () => {
+    const tree = { parentColumn: "parentId" };
+    it("reports a tree added or removed", () => {
+      expect(isConfigChanged({}, { tree }).treeChanged).toBe(true);
+      expect(isConfigChanged({ tree }, {}).treeChanged).toBe(true);
+    });
+    it("reports a different parent column or openDepth", () => {
+      expect(
+        isConfigChanged({ tree }, { tree: { parentColumn: "owner" } })
+          .treeChanged,
+      ).toBe(true);
+      expect(
+        isConfigChanged({ tree }, { tree: { ...tree, openDepth: 2 } })
+          .treeChanged,
+      ).toBe(true);
+    });
+    it("treats a missing openDepth as 0", () => {
+      expect(
+        isConfigChanged({ tree }, { tree: { ...tree, openDepth: 0 } }).noChanges,
+      ).toBe(true);
+    });
+  });
+
   describe("WHEN configs match", () => {
     it("reports no change", () => {
       expect(
