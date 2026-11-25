@@ -611,6 +611,11 @@ export interface RowProps extends BaseRowProps {
   onToggleGroup?: (row: DataSourceRow, column: RuntimeColumnDescriptor) => void;
   searchPattern: Lowercase<string>;
   showBookends?: boolean;
+  /**
+   * When the data source shows its rows as a parent-key tree, the column
+   * rendered as the tree, with indent and toggle.
+   */
+  treeColumnName?: string;
   zebraStripes?: boolean;
 }
 

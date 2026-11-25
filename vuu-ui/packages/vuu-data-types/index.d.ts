@@ -21,6 +21,7 @@ import type {
   VuuRowDataItemType,
   VuuRpcViewportResponse,
   VuuSort,
+  VuuTree,
   VuuTable,
   VuuRpcServiceRequest,
   VuuRpcMenuRequest,
@@ -505,6 +506,8 @@ export interface WithFullConfig {
   readonly filterSpec: DataSourceFilter;
   readonly groupBy: VuuGroupBy;
   readonly sort: VuuSort;
+  /** Shows rows as a parent-key tree. Exclusive with groupBy. */
+  readonly tree?: VuuTree;
 }
 
 export interface DataSourceConfig extends Partial<WithFullConfig> {

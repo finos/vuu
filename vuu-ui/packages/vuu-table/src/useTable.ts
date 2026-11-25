@@ -282,6 +282,29 @@ export const useTable = ({
 
   const columnsRef = useStableReference(columns);
 
+  // The tree config confirmed by the data source's latest config event
+  const [treeState, setTreeState] = useState({
+    dataSource,
+    tree: dataSource.config?.tree,
+  });
+  const tree =
+    treeState.dataSource === dataSource
+      ? treeState.tree
+      : dataSource.config?.tree;
+  // In a parent-key tree, the first visible data column is the tree column
+  const treeColumnName = useMemo(
+    () =>
+      tree
+        ? columns.find(
+          (column) =>
+            !column.hidden &&
+            !column.isSystemColumn &&
+            !isGroupColumn(column),
+        )?.name
+        : undefined,
+    [columns, tree],
+  );
+
   // this is really here to capture changes to available Width - typically when we get
   // rowcount so add allowance for vertical scrollbar, reducing available width
   // including dataSource is causing us to do unnecessary work in useTableModel
@@ -436,13 +459,14 @@ export const useTable = ({
           instant: true,
         });
       }
+      setTreeState({ dataSource, tree: config.tree });
       dispatchTableModelAction({
         type: "tableConfig",
         ...config,
         confirmed,
       });
     },
-    [dispatchTableModelAction, range, setRange],
+    [dataSource, dispatchTableModelAction, range, setRange],
   );
 
   useEffect(() => {
@@ -1087,6 +1111,7 @@ export const useTable = ({
     tableAttributes,
     tableBodyRef,
     tableConfig,
+    treeColumnName,
     viewportMeasurements,
   };
 };

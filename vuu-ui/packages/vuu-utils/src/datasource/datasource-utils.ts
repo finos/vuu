@@ -117,6 +117,7 @@ export type DataSourceConfigChanges = {
   filterChanged: boolean;
   groupByChanged: boolean;
   sortChanged: boolean;
+  treeChanged: boolean;
   visualLinkChanged: boolean;
 };
 
@@ -246,6 +247,19 @@ const isSortChanged: DataConfigPredicate = (config, newConfig) => {
   );
 };
 
+const isTreeChanged: DataConfigPredicate = ({ tree: t1 }, { tree: t2 }) => {
+  if (exactlyTheSame(t1, t2)) {
+    return false;
+  }
+  if (t1 === undefined || t2 === undefined) {
+    return true;
+  }
+  return (
+    t1.parentColumn !== t2.parentColumn ||
+    (t1.openDepth ?? 0) !== (t2.openDepth ?? 0)
+  );
+};
+
 const isVisualLinkChanged: DataConfigPredicate = (
   { visualLink: v1 },
   { visualLink: v2 },
@@ -267,6 +281,7 @@ export const NO_CONFIG_CHANGES: MaybeDataSourceConfigChanges = {
   groupByChanged: false,
   noChanges: true,
   sortChanged: false,
+  treeChanged: false,
   visualLinkChanged: false,
 };
 
@@ -292,6 +307,7 @@ export const isConfigChanged = (
   const filterChanged = isFilterChanged(config, newConfig);
   const groupByChanged = isGroupByChanged(config, newConfig);
   const sortChanged = isSortChanged(config, newConfig);
+  const treeChanged = isTreeChanged(config, newConfig);
   const visualLinkChanged = isVisualLinkChanged(config, newConfig);
 
   const noChanges = !(
@@ -301,6 +317,7 @@ export const isConfigChanged = (
     filterChanged ||
     groupByChanged ||
     sortChanged ||
+    treeChanged ||
     visualLinkChanged
   );
 
@@ -312,6 +329,7 @@ export const isConfigChanged = (
     groupByChanged,
     noChanges,
     sortChanged,
+    treeChanged,
     visualLinkChanged,
   };
 };
@@ -413,6 +431,7 @@ export const withConfigDefaults = (
       filterSpec: filter = { filter: "" },
       groupBy = [],
       sort = { sortDefs: [] },
+      tree,
       visualLink,
     } = config;
 
@@ -423,6 +442,7 @@ export const withConfigDefaults = (
       filterSpec: filter,
       groupBy,
       sort,
+      tree,
       visualLink,
     };
   }
