@@ -277,6 +277,8 @@ const INITIAL_ENTITY_LIMITS: Record<string, Record<string, number>> = {
   "DESK-RATES": { max_order_notional: 100_000_000 },
   "BOOK-EQD-02": { max_order_qty: 50_000 },
   "TRD-JSMITH": { orders_per_sec: 20, drawdown: 250_000 },
+  "BOOK-RATES-03": { max_order_notional: 25_000_000 },
+  "TRD-PDIAZ": { orders_per_sec: 50 },
 };
 
 type TableRow = Array<VuuRowDataItemType>;
