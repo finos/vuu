@@ -89,6 +89,48 @@ export const LIMIT_ENTITIES: readonly LimitEntity[] = [
     name: "A Khan",
     parent_id: "DESK-CASH",
   },
+  {
+    entity_id: "BOOK-EQD-03",
+    entity_type: "Book",
+    name: "Exotics",
+    parent_id: "DESK-EQD",
+  },
+  {
+    entity_id: "TRD-LCHEN",
+    entity_type: "Trader",
+    name: "L Chen",
+    parent_id: "DESK-EQD",
+  },
+  {
+    entity_id: "BOOK-CASH-02",
+    entity_type: "Book",
+    name: "European cash",
+    parent_id: "DESK-CASH",
+  },
+  {
+    entity_id: "TRD-MROSSI",
+    entity_type: "Trader",
+    name: "M Rossi",
+    parent_id: "DESK-CASH",
+  },
+  {
+    entity_id: "BOOK-RATES-02",
+    entity_type: "Book",
+    name: "Swaps",
+    parent_id: "DESK-RATES",
+  },
+  {
+    entity_id: "BOOK-RATES-03",
+    entity_type: "Book",
+    name: "Inflation",
+    parent_id: "DESK-RATES",
+  },
+  {
+    entity_id: "TRD-PDIAZ",
+    entity_type: "Trader",
+    name: "P Diaz",
+    parent_id: "DESK-RATES",
+  },
 ];
 
 /**

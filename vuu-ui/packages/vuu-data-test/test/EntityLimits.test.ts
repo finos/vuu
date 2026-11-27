@@ -66,7 +66,7 @@ describe("validateEntityLimitValue", () => {
 describe("LimitsModule entityLimits", () => {
   it("has a row per entity, with its parent", () => {
     const { module, row } = setup();
-    expect(module.tables.entityLimits.data).toHaveLength(12);
+    expect(module.tables.entityLimits.data).toHaveLength(19);
     expect(row("DESK-EQD")).toMatchObject({
       name: "Equity derivatives",
       parent_id: "LE-UK",
