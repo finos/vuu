@@ -65,7 +65,11 @@ import { CellFocusState } from "./CellFocusState";
 import type { TableProps } from "./Table";
 import { updateTableConfig } from "./table-config";
 import { useDataSource } from "./table-data-source/useDataSource";
-import { getHeaderCell, isClosedCellDropdown } from "./table-dom-utils";
+import {
+  getAriaCellPos,
+  getHeaderCell,
+  isClosedCellDropdown,
+} from "./table-dom-utils";
 import { useCellEditing } from "./useCellEditing";
 import { type FocusCell, useCellFocus } from "./useCellFocus";
 import {
@@ -872,11 +876,12 @@ export const useTable = ({
     [handleSelectionChange, onSelectCellBlock],
   );
 
-  const { editRange, isRangeEditable } = useRangeEditing({
+  const { editRange, isRangeClearable, isRangeEditable } = useRangeEditing({
     columns,
     dataRowsRef,
     headerCount: headerState.count,
     keyColumn: tableSchemaForPinnedRows?.key,
+    treeColumnName,
   });
 
   const {
@@ -896,8 +901,10 @@ export const useTable = ({
   const tableEditSession = useTableEditSession();
 
   /**
-   * Ctrl+Z (Cmd+Z on a Mac) undoes the latest change, unless an input has
-   * focus that is being edited, or isn't a table cell's.
+   * Ctrl+Z (Cmd+Z on a Mac) undoes the latest change. Delete or Backspace on
+   * a focused cell clears it, where its column allows an empty value. In an
+   * input cell that isn't being edited, Delete clears it; Backspace edits
+   * the text.
    */
   const editingShortcutKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
@@ -912,14 +919,30 @@ export const useTable = ({
         e.key.toLowerCase() === "z" &&
         (e.ctrlKey || e.metaKey) &&
         !e.shiftKey &&
-        (!isInput || isIdleInputCell) &&
-        tableEditSession?.undoLastChange
+        (!isInput || isIdleInputCell)
       ) {
-        e.preventDefault();
-        tableEditSession.undoLastChange();
+        if (tableEditSession?.undoLastChange) {
+          e.preventDefault();
+          tableEditSession.undoLastChange();
+        }
+      } else if (
+        (e.key === "Delete" && (target.role === "cell" || isIdleInputCell)) ||
+        (e.key === "Backspace" && target.role === "cell")
+      ) {
+        const cell = target.closest<HTMLDivElement>("[role='cell']");
+        if (cell === null || cell.closest(".vuuInlineAddRow")) return;
+        const [rowIndex, colIndex] = getAriaCellPos(cell);
+        const cellBlock = {
+          columnRange: { from: colIndex, to: colIndex },
+          rowRange: { from: rowIndex, to: rowIndex },
+        };
+        if (isRangeClearable(cellBlock)) {
+          e.preventDefault();
+          editRange(cellBlock, null);
+        }
       }
     },
-    [tableEditSession],
+    [editRange, isRangeClearable, tableEditSession],
   );
 
   const handleRowClick = useCallback<TableRowClickHandlerInternal>(
