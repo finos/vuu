@@ -3,6 +3,8 @@ import {
   createSessionTableParams,
   isConfigChanged,
   NO_CONFIG_CHANGES,
+  sessionDataSourceConfig,
+  vanillaConfig,
 } from "../../src/datasource/datasource-utils";
 
 describe("datasource-utils", () => {
@@ -113,5 +115,32 @@ describe("createSessionTableParams", () => {
     expect(
       createSessionTableParams("All", "edit", { columnsToCopy: "*" }),
     ).toEqual({ copyOption: "All", sessionType: "edit", columnsToCopy: "*" });
+  });
+
+  describe("sessionDataSourceConfig", () => {
+    const sourceConfig = {
+      ...vanillaConfig,
+      columns: ["id", "parentId", "name", "label"],
+      sort: { sortDefs: [{ column: "label", sortType: "A" as const }] },
+      tree: { parentColumn: "parentId", openDepth: 1 },
+    };
+    it("is the source config when the session has no columns of its own", () => {
+      expect(sessionDataSourceConfig(sourceConfig)).toBe(sourceConfig);
+    });
+    it("keeps the tree when the session columns include its parent column", () => {
+      expect(
+        sessionDataSourceConfig(sourceConfig, ["id", "parentId", "name"]),
+      ).toEqual({
+        ...vanillaConfig,
+        columns: ["id", "parentId", "name"],
+        tree: { parentColumn: "parentId", openDepth: 1 },
+      });
+    });
+    it("drops the tree when the session has no parent column", () => {
+      expect(sessionDataSourceConfig(sourceConfig, ["id", "name"])).toEqual({
+        ...vanillaConfig,
+        columns: ["id", "name"],
+      });
+    });
   });
 });
