@@ -34,7 +34,6 @@
     "@vuu-ui/vuu-data-react": "5.0.0-alpha.5",
     "@vuu-ui/vuu-data-test": "5.0.0-alpha.5",
     "@vuu-ui/vuu-icons": "5.0.0-alpha.5",
-    "@vuu-ui/vuu-popups": "5.0.0-alpha.5",
     "@vuu-ui/vuu-shell": "5.0.0-alpha.5",
     "@vuu-ui/vuu-utils": "5.0.0-alpha.5",
     "clsx": "^2.0.0",

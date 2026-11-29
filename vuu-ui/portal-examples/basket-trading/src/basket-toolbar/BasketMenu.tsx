@@ -1,4 +1,4 @@
-import { PopupMenu } from "@vuu-ui/vuu-popups";
+import { PopupMenu } from "@vuu-ui/vuu-ui-controls";
 import { useMemo } from "react";
 import cx from "clsx";
 
@@ -63,12 +63,12 @@ export const BasketMenu = ({
   return (
     <PopupMenu
       className={cx(classBase, className)}
-      appearance="bordered"
       label="actions"
       menuBuilder={menuBuilder}
       menuActionHandler={onMenuAction}
       menuLocation={cx("basket-menu", location)}
       onMenuClose={onMenuClose}
+      tabIndex={-1}
     />
   );
 };
