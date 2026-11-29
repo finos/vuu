@@ -8,3 +8,47 @@
   font-style: italic;
   opacity: 1;
 }
+
+.vuuOwnValuesGuard-anchor {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.vuuOwnValuesGuard {
+  max-width: 320px;
+}
+
+.vuuOwnValuesGuard-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-50);
+  list-style: none;
+  margin: 0 0 var(--salt-spacing-100);
+  padding: 0;
+}
+
+.vuuOwnValuesGuard-rows > li {
+  display: flex;
+  gap: var(--salt-spacing-200);
+  justify-content: space-between;
+}
+
+.vuuOwnValuesGuard-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.vuuOwnValuesGuard-actions {
+  display: flex;
+  gap: var(--salt-spacing-100);
+}
+
+.vuuOwnValuesGuard-hint {
+  color: var(--salt-content-secondary-foreground);
+  font-size: var(--salt-text-label-fontSize);
+  margin-top: var(--salt-spacing-100);
+}
+
+.vuuTableCell:has(> .vuuOwnValuesGuard-anchor) {
+  position: relative;
+}

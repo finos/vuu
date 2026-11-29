@@ -8,6 +8,8 @@ import {
 } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import { InputCell } from "../input-cell";
+import { OwnValuesGuard } from "./OwnValuesGuard";
+import { useOwnValuesGuard } from "./useOwnValuesGuard";
 
 import inheritedValueCellCss from "./InheritedValueCell.css";
 
@@ -26,6 +28,9 @@ const isBlank = (value: unknown) =>
  * marked as inherited. When the column is editable, the cell is an input,
  * with the inherited value as its placeholder. Clearing an optional input
  * removes the row's own value, so the inherited value applies again.
+ *
+ * A value set on a row is guarded: if rows below set their own value, the
+ * user is asked whether they keep it, see {@link useOwnValuesGuard}.
  */
 export const InheritedValueCell = (props: TableCellRendererProps) => {
   const targetWindow = useWindow();
@@ -34,7 +39,7 @@ export const InheritedValueCell = (props: TableCellRendererProps) => {
     css: inheritedValueCellCss,
     window: targetWindow,
   });
-  const { column, dataRow } = props;
+  const { column, dataRow, onEdit } = props;
   const { name, type, valueFormatter } = column;
   const associatedField =
     isTypeDescriptor(type) && isColumnTypeRenderer(type.renderer)
@@ -52,13 +57,28 @@ export const InheritedValueCell = (props: TableCellRendererProps) => {
     ? valueFormatter(dataRow[associatedField])
     : undefined;
 
+  const { guard, handleEdit, keepOwnValues, resetOwnValues, undoEdit } =
+    useOwnValuesGuard({ column, dataRow, onEdit });
+
   if (column.editable) {
     return (
-      <InputCell
-        {...props}
-        className={cx({ [`${classBase}-inherited`]: isInherited })}
-        placeholder={inheritedValue}
-      />
+      <>
+        <InputCell
+          {...props}
+          className={cx({ [`${classBase}-inherited`]: isInherited })}
+          onEdit={handleEdit}
+          placeholder={inheritedValue}
+        />
+        {guard ? (
+          <OwnValuesGuard
+            {...guard}
+            formatValue={valueFormatter}
+            onKeep={keepOwnValues}
+            onReset={resetOwnValues}
+            onUndo={undoEdit}
+          />
+        ) : null}
+      </>
     );
   }
   return isInherited ? (
