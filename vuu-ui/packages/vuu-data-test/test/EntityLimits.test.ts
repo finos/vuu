@@ -13,6 +13,9 @@ const columns = limitsSchemas.entityLimits.columns.map(({ name }) => name);
 
 let viewportCount = 0;
 
+/** Waits for the source table's effective values to be resolved. */
+const resolved = () => new Promise<void>((resolve) => queueMicrotask(resolve));
+
 const setup = () => {
   const module = new LimitsModule();
   const dataSource = module.createDataSource(
@@ -93,17 +96,34 @@ describe("LimitsModule entityLimits", () => {
     expect(row("DESK-RATES").var_eff).toBe(4_000_000);
   });
 
-  it("an edit cascades to every entity below that doesn't set its own", () => {
+  it("an edit cascades to every entity below that doesn't set its own", async () => {
     const { module, row } = setup();
     const { entityLimits } = module.tables;
     entityLimits.update("FIRM", "max_order_qty", 2_000_000);
+    await resolved();
     expect(row("LE-US").max_order_qty_eff).toBe(2_000_000);
     expect(row("BOOK-RATES-01").max_order_qty_eff).toBe(2_000_000);
     expect(row("BOOK-EQD-01").max_order_qty_eff).toBe(250_000);
 
-    entityLimits.update("DESK-EQD", "max_order_qty", null as never);
+    entityLimits.update("DESK-EQD", "max_order_qty", null);
+    await resolved();
     expect(row("BOOK-EQD-01").max_order_qty_eff).toBe(2_000_000);
     expect(row("BOOK-EQD-02").max_order_qty_eff).toBe(50_000);
+  });
+
+  it("a listener is sent the changed row before the effective values that follow", async () => {
+    const { module } = setup();
+    const { entityLimits } = module.tables;
+    const { map } = entityLimits;
+    const deskUpdates: number[] = [];
+    entityLimits.on("update", (row) => {
+      if (row[map.entity_id] === "DESK-EQD") {
+        deskUpdates.push(row[map.max_order_qty_eff] as number);
+      }
+    });
+    entityLimits.update("DESK-EQD", "max_order_qty", null);
+    await resolved();
+    expect(deskUpdates.at(-1)).toBe(1_000_000);
   });
 
   it("an edit session resolves its own effective values, then saves them", async () => {

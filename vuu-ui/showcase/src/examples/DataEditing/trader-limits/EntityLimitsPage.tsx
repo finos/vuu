@@ -21,12 +21,11 @@ import { useSaveError } from "./useSaveError";
 
 import "./TraderLimits.css";
 
-const amount = { type: { name: "number", formatting: { decimals: 0 } } };
-
 /**
  * The tree column is the first visible column, the entity name. Each metric
- * shows the entity's own value, which can be edited, beside the value that
- * applies, own or inherited, which the server resolves.
+ * shows the entity's own value, which can be edited. Where an entity sets
+ * none, the value it inherits is shown instead, from the metric's effective
+ * column, which the server resolves.
  */
 const entityLimitColumns: ColumnDescriptor[] = [
   { name: "entity_id", hidden: true },
@@ -34,14 +33,21 @@ const entityLimitColumns: ColumnDescriptor[] = [
   { name: "name", label: "Entity", width: 220 },
   { name: "entity_type", label: "Type", width: 100, editable: false },
   ...ENTITY_LIMIT_METRICS.flatMap(({ column, effectiveColumn, label }) => [
-    { name: column, label, width: 130, ...amount },
     {
-      name: effectiveColumn,
-      label: `${label} (applies)`,
-      width: 150,
-      editable: false,
-      ...amount,
+      name: column,
+      label,
+      required: false,
+      type: {
+        name: "number",
+        formatting: { decimals: 0 },
+        renderer: {
+          name: "inherited-value-cell",
+          associatedField: effectiveColumn,
+        },
+      },
+      width: 160,
     },
+    { name: effectiveColumn, hidden: true },
   ]),
 ].map((column) => ({
   ...column,
@@ -83,9 +89,10 @@ export interface EntityLimitsPageProps {
  * second are overrides: the nearest value applies, higher or lower. VaR and
  * Drawdown are caps: an entity can only go lower than its parent.
  *
- * In Edit mode, changes are made in a session table. The values that apply
- * update as you type, and a value that breaks a cap is named in the Message
- * column; Save saves nothing until every cap is kept.
+ * A value an entity inherits is shown in italics. In Edit mode, changes are
+ * made in a session table, and the inherited values update as you go. Clear
+ * an entity's own value to inherit again. A value that breaks a cap is named
+ * in the Message column; Save saves nothing until every cap is kept.
  */
 export const EntityLimitsPage = ({ openDepth = 3 }: EntityLimitsPageProps) => {
   const { VuuDataSource } = useData();

@@ -43,12 +43,16 @@ const entityRow = (page: Page, name: string) =>
     .getByRole("row")
     .filter({ has: page.locator(".vuuTableTreeCell", { hasText: name }) });
 
-/** The own value inputs of a row, in metric order. */
-const ownValue = (page: Page, name: string, metric: number) =>
-  entityRow(page, name).getByRole("textbox").nth(metric);
+/** The cell of a row, for a column. */
+const cell = (page: Page, name: string, column: string) =>
+  entityRow(page, name).locator(`[data-field="${column}"]`);
 
-const MAX_ORDER_QTY = 0;
-const VAR = 3;
+/** The input of a row's own value, in Edit mode. */
+const ownValue = (page: Page, name: string, column: string) =>
+  cell(page, name, column).getByRole("textbox");
+
+const MAX_ORDER_QTY = "max_order_qty";
+const VAR = "var";
 
 test.describe("Entity limits tree", () => {
   test("shows the entity hierarchy, expanded to openDepth", async ({
@@ -76,11 +80,14 @@ test.describe("Entity limits tree", () => {
     await page.keyboard.type("750000");
     await page.keyboard.press("Enter");
     // Cash equities sets no Max order quantity of its own, so UK Ltd's applies
-    await expect(entityRow(page, "Cash equities")).toContainText("750,000");
-    // Equity derivatives sets its own
-    await expect(entityRow(page, "Equity derivatives")).toContainText(
-      "250,000",
+    await expect(ownValue(page, "Cash equities", MAX_ORDER_QTY)).toHaveAttribute(
+      "placeholder",
+      "750,000",
     );
+    // Equity derivatives sets its own
+    await expect(
+      ownValue(page, "Equity derivatives", MAX_ORDER_QTY),
+    ).toHaveValue("250000");
 
     await page.getByRole("button", { exact: true, name: "Save" }).click();
     await expect(page.getByRole("radio", { name: "View" })).toHaveAttribute(
@@ -90,6 +97,50 @@ test.describe("Entity limits tree", () => {
     await expect(entityCells(page)).toHaveText(ENTITIES);
     await expect(entityRow(page, "Cash equities")).toContainText("750,000");
     expect(errors).toEqual([]);
+  });
+
+  test("a value an entity inherits is shown as inherited", async ({
+    mount,
+    page,
+  }) => {
+    await mountPage(mount, page);
+    const ukMaxOrderQty = cell(page, "UK Ltd", MAX_ORDER_QTY);
+    await expect(ukMaxOrderQty).toHaveText("1,000,000");
+    await expect(
+      ukMaxOrderQty.locator(".vuuTableInheritedValueCell-inherited"),
+    ).toBeVisible();
+    const deskMaxOrderQty = cell(page, "Equity derivatives", MAX_ORDER_QTY);
+    await expect(deskMaxOrderQty).toHaveText("250,000");
+    await expect(
+      deskMaxOrderQty.locator(".vuuTableInheritedValueCell-inherited"),
+    ).toHaveCount(0);
+  });
+
+  test("clearing an own value in Edit inherits again, and is saved", async ({
+    mount,
+    page,
+  }) => {
+    await mountPage(mount, page);
+
+    await page.getByRole("radio", { name: "Edit" }).click();
+    const deskMaxOrderQty = ownValue(page, "Equity derivatives", MAX_ORDER_QTY);
+    await deskMaxOrderQty.click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Enter");
+    await expect(deskMaxOrderQty).toHaveValue("");
+    await expect(deskMaxOrderQty).toHaveAttribute("placeholder", "1,000,000");
+
+    await page.getByRole("button", { exact: true, name: "Save" }).click();
+    await expect(page.getByRole("radio", { name: "View" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    const savedMaxOrderQty = cell(page, "Equity derivatives", MAX_ORDER_QTY);
+    await expect(savedMaxOrderQty).toHaveText("1,000,000");
+    await expect(
+      savedMaxOrderQty.locator(".vuuTableInheritedValueCell-inherited"),
+    ).toBeVisible();
   });
 
   test("a value above its parent's cap is named, and nothing is saved", async ({

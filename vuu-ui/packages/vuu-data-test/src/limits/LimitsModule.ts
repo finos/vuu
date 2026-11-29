@@ -436,23 +436,31 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
   };
 
   #resolvingEntityLimits = false;
+  #entityLimitsResolveQueued = false;
 
   constructor() {
     super("LIMITS");
     const { entityLimits } = this.#tables;
     const resolve = () => {
-      if (!this.#resolvingEntityLimits) {
-        this.#resolvingEntityLimits = true;
-        try {
-          resolveEntityLimits(entityLimits);
-        } finally {
-          this.#resolvingEntityLimits = false;
-        }
+      this.#entityLimitsResolveQueued = false;
+      this.#resolvingEntityLimits = true;
+      try {
+        resolveEntityLimits(entityLimits);
+      } finally {
+        this.#resolvingEntityLimits = false;
       }
     };
-    entityLimits.on("insert", resolve);
-    entityLimits.on("update", resolve);
-    entityLimits.on("delete", resolve);
+    // Resolved once every listener has the change, so that none is sent the
+    // changed row after the effective values that follow from it.
+    const queueResolve = () => {
+      if (!this.#resolvingEntityLimits && !this.#entityLimitsResolveQueued) {
+        this.#entityLimitsResolveQueued = true;
+        queueMicrotask(resolve);
+      }
+    };
+    entityLimits.on("insert", queueResolve);
+    entityLimits.on("update", queueResolve);
+    entityLimits.on("delete", queueResolve);
     resolve();
   }
 
