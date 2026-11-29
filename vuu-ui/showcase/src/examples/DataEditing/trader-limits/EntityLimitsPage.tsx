@@ -13,6 +13,7 @@ import {
   type EditableTableMode,
   EditableTableToolbar,
   TableEditorModeToggle,
+  TableEditorUndoButton,
 } from "@vuu-ui/vuu-table-extras";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/vuu-utils";
@@ -93,6 +94,11 @@ export interface EntityLimitsPageProps {
  * made in a session table, and the inherited values update as you go. Clear
  * an entity's own value to inherit again. A value that breaks a cap is named
  * in the Message column; Save saves nothing until every cap is kept.
+ *
+ * Setting a value that entities below don't take, because they set their
+ * own, asks whether to keep theirs or reset them. Drag, or Shift+click,
+ * to select a block of cells: type a value and press Enter to set them all,
+ * or Delete to clear them. Undo, or Ctrl+Z, undoes the latest change.
  */
 export const EntityLimitsPage = ({ openDepth = 3 }: EntityLimitsPageProps) => {
   const { VuuDataSource } = useData();
@@ -125,8 +131,10 @@ export const EntityLimitsPage = ({ openDepth = 3 }: EntityLimitsPageProps) => {
         >
           <EditableTableToolbar>
             <TableEditorModeToggle />
+            {mode === "edit" ? <TableEditorUndoButton /> : null}
           </EditableTableToolbar>
           <EditableTable
+            allowCellBlockEditing
             className="TraderLimits-table"
             config={config}
             undoColumn

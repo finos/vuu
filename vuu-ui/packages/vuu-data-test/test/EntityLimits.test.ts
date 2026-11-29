@@ -48,7 +48,7 @@ const setup = () => {
     };
   };
 
-  return { editSession, module, row };
+  return { dataSource, editSession, module, row };
 };
 
 describe("validateEntityLimitValue", () => {
@@ -167,5 +167,47 @@ describe("LimitsModule entityLimits", () => {
     expect(sessionRow("TRD-JSMITH").vuuMsg).toBe(
       "Drawdown 250000 is above 200000, the limit of DESK-EQD",
     );
+  });
+});
+
+describe("getOwnValuesBelow", () => {
+  const ownValuesBelow = (
+    dataSource: TickingArrayDataSource,
+    key: string,
+    column: string,
+  ) =>
+    dataSource.rpcRequest?.({
+      params: { column, key },
+      rpcName: "getOwnValuesBelow",
+      type: "RPC_REQUEST",
+    });
+
+  it("lists the rows below, at any depth, that set their own value", async () => {
+    const { dataSource } = setup();
+    expect(await ownValuesBelow(dataSource, "LE-UK", "max_order_qty")).toEqual({
+      data: [
+        { key: "DESK-EQD", value: 250_000 },
+        { key: "BOOK-EQD-02", value: 50_000 },
+      ],
+      type: "SUCCESS_RESULT",
+    });
+    expect(
+      await ownValuesBelow(dataSource, "DESK-CASH", "max_order_qty"),
+    ).toEqual({ data: [], type: "SUCCESS_RESULT" });
+  });
+
+  it("an edit session lists its own values", async () => {
+    const { editSession } = setup();
+    const { session } = await editSession();
+    await session.editCell("BOOK-CASH-01", "var", 1_000_000);
+    await session.editCell("DESK-EQD", "max_order_qty", null);
+    expect(await ownValuesBelow(session, "LE-UK", "var")).toEqual({
+      data: [{ key: "BOOK-CASH-01", value: 1_000_000 }],
+      type: "SUCCESS_RESULT",
+    });
+    expect(await ownValuesBelow(session, "LE-UK", "max_order_qty")).toEqual({
+      data: [{ key: "BOOK-EQD-02", value: 50_000 }],
+      type: "SUCCESS_RESULT",
+    });
   });
 });
