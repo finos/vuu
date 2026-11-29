@@ -1,4 +1,3 @@
-import { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import {
   Accent,
   Density,
@@ -68,7 +67,7 @@ export const ApplicationProvider = ({
   }, [persistenceManager]);
 
   const onUserSettingChanged = useCallback(
-    (propertyName: string, value: VuuRowDataItemType) => {
+    (propertyName: string, value: string | number | boolean) => {
       setSettings((currentSettings) => {
         const newSettings = { ...currentSettings, [propertyName]: value };
         persistenceManager?.saveUserSettings(newSettings);

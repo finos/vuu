@@ -75,7 +75,7 @@ export class DirectEditSession
     key: string,
     columnName: string,
     _originalValue: VuuRowDataItemType,
-    typedValue: string | number | boolean,
+    typedValue: VuuRowDataItemType,
     isValid: boolean,
   ): Promise<RpcResult> {
     if (!isValid) {

@@ -1,0 +1,10 @@
+.vuuTableInheritedValueCell-inherited {
+  color: var(--vuuTableInheritedValueCell-color, var(--salt-content-secondary-foreground));
+  font-style: italic;
+}
+
+.vuuTableInputCell.vuuTableInheritedValueCell-inherited .saltInput-input::placeholder {
+  color: var(--vuuTableInheritedValueCell-color, var(--salt-content-secondary-foreground));
+  font-style: italic;
+  opacity: 1;
+}
