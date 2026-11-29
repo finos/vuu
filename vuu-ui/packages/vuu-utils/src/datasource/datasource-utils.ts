@@ -48,6 +48,7 @@ export const vanillaConfig: WithFullConfig = {
  * Derive the config for a session (edit) datasource from the source (view) datasource config.
  * When the edit table declares its own columns, the view config's filter, groupBy, sort and
  * aggregations are discarded rather than inherited - they may reference view-only columns.
+ * A tree is kept when the edit table's columns include its parent column.
  */
 export const sessionDataSourceConfig = (
   sourceConfig: WithFullConfig,
@@ -56,9 +57,11 @@ export const sessionDataSourceConfig = (
   if (overrideColumns === undefined) {
     return sourceConfig;
   }
+  const { tree } = sourceConfig;
   return {
     ...vanillaConfig,
     columns: overrideColumns,
+    ...(tree && overrideColumns.includes(tree.parentColumn) ? { tree } : {}),
   };
 };
 
