@@ -15,6 +15,7 @@ import {
   ENTITY_LIMIT_METRICS,
   LIMIT_ENTITIES,
   entityLimitColumns,
+  ownValuesBelow,
   resolveEntityLimits,
   validateEntityLimitValue,
 } from "./entity-limits";
@@ -399,6 +400,24 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     return { type: "SUCCESS_RESULT", data: undefined };
   };
 
+  /**
+   * getOwnValuesBelow {key, column}: the rows below a row, at any depth,
+   * that set their own value in a column, as [{key, value}].
+   */
+  #getOwnValuesBelow =
+    (
+      table: (rpcRequest: Parameters<ServiceHandler>[0]) => Table,
+    ): ServiceHandler =>
+    async (rpcRequest) => {
+      const { column, key } = rpcRequest.params as {
+        column: string;
+        key: string;
+      };
+      return {
+        type: "SUCCESS_RESULT",
+        data: ownValuesBelow(table(rpcRequest), key, column),
+      };
+    };
 
   protected editableTables: readonly LimitsTableName[] = [
     "entityLimits",
@@ -409,7 +428,17 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     "edit-entityLimits": {
       columns: entityLimitColumns,
       key: "entity_id",
-      services: [{ rpcName: "endEditSession", service: this.#saveEntityLimits }],
+      services: [
+        { rpcName: "endEditSession", service: this.#saveEntityLimits },
+        {
+          rpcName: "getOwnValuesBelow",
+          service: this.#getOwnValuesBelow((rpcRequest) =>
+            this.getSessionTable(
+              (rpcRequest.context as { viewPortId: string }).viewPortId,
+            ),
+          ),
+        },
+      ],
     },
     "edit-limitDefinitions": {
       columns: [
@@ -515,13 +544,20 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     return undefined;
   }
   /**
+   * getOwnValuesBelow, on an entityLimits viewport, lists the rows below a
+   * row that set their own value in a column.
    * activatePendingLimits, on a limitDefinitions viewport, activates
    * Pending limits at once, as at the start of the next business day.
    */
   get services(): Record<LimitsTableName, RpcService[]> {
     return {
       entities: [],
-      entityLimits: [],
+      entityLimits: [
+        {
+          rpcName: "getOwnValuesBelow",
+          service: this.#getOwnValuesBelow(() => this.#tables.entityLimits),
+        },
+      ],
       limitDefinitions: [
         {
           rpcName: "activatePendingLimits",
