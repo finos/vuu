@@ -2,7 +2,10 @@ import type { DataSourceConfig, TableSchema } from "@vuu-ui/vuu-data-types";
 import { beforeEach, describe, expect, it } from "vitest";
 import { buildDataColumnMapFromSchema, Table } from "../src/Table";
 import type { TickingArrayDataSource } from "../src/TickingArrayDataSource";
-import { VuuModule } from "../src/core/module/VuuModule";
+import {
+  sessionTableDefsFor,
+  VuuModule,
+} from "../src/core/module/VuuModule";
 
 const schema: TableSchema = {
   columns: [
@@ -18,6 +21,8 @@ class EditingModule extends VuuModule<"items"> {
   protected schemas = { items: schema };
   protected tables: Record<"items", Table>;
   protected visualLinks = undefined;
+  protected editableTables = ["items"] as const;
+  protected sessionTableDefs = sessionTableDefsFor(schema, ["edit"]);
 
   constructor(table: Table) {
     super("EDIT_TEST");
