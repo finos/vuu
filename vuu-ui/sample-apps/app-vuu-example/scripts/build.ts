@@ -215,7 +215,6 @@ async function main() {
             "/packages/vuu-filters/",
             "/packages/vuu-layout/",
             "/packages/vuu-notifications/",
-            "/packages/vuu-popups/",
             "/packages/vuu-shell/",
             "/packages/vuu-chart/",
             "/packages/vuu-table/",
