@@ -133,7 +133,7 @@ async function writeFeatureEntriesToConfigJson(
       features[featureName] = {
         title: packageJson.description ?? featureName,
         name: featureName,
-        url: `../${featureEntry}/index.js`,
+        url: `./${featureEntry}/index.js`,
         ...((await fileExists(cssPath))
           ? { css: `./${featureEntry}/index.css` }
           : {}),
@@ -213,14 +213,12 @@ async function main() {
             "/packages/vuu-context-menu/",
             "/packages/vuu-data-react/",
             "/packages/vuu-filters/",
-            "/packages/vuu-layout/",
             "/packages/vuu-notifications/",
-            "/packages/vuu-popups/",
-            "/packages/vuu-shell/",
             "/packages/vuu-chart/",
             "/packages/vuu-table/",
             "/packages/vuu-table-extras/",
             "/packages/vuu-ui-controls/",
+            "/packages/workspace/",
           ],
         }),
       ],
