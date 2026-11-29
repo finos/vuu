@@ -1,3 +1,4 @@
+import { EntityLimitsPage } from "./trader-limits/EntityLimitsPage";
 import { TraderLimitsHeaderTogglePage } from "./trader-limits/TraderLimitsHeaderTogglePage";
 import { TraderLimitsPage } from "./trader-limits/TraderLimitsPage";
 
@@ -54,4 +55,17 @@ export const TraderLimitsConfirmPrompts = () => (
  */
 export const TraderLimitsHeaderToggleConfirmPrompts = () => (
   <TraderLimitsHeaderTogglePage confirmPrompts showNextBusinessDay />
+);
+
+/**
+ * Limits by entity, shown as a tree from the entityLimits table's parent_id
+ * column. A value set on an entity applies to the entities below that don't
+ * set their own; the server resolves the value that applies to each. Edit
+ * mode edits a session table, which reports a broken cap in its Message
+ * column and saves nothing until every cap is kept. Runs on local or remote
+ * data; remote data needs a Vuu server with the LIMITS module.
+ * @tags data-consumer @title Entity limits tree
+ */
+export const EntityLimitsTree = ({ openDepth }: { openDepth?: number }) => (
+  <EntityLimitsPage openDepth={openDepth} />
 );

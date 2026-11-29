@@ -3,6 +3,7 @@ import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import {
   type RpcMenuService,
   type RpcService,
+  type ServiceHandler,
   type SessionTableDef,
   VuuModule,
 } from "../core/module/VuuModule";
@@ -10,46 +11,27 @@ import { NextDayChanges } from "../core/module/NextDayChanges";
 import tableContainer from "../core/table/TableContainer";
 import { VUU_DEFAULT_COLUMNS } from "../default-column-definitions";
 import { buildDataColumnMap, type Table } from "../Table";
+import {
+  ENTITY_LIMIT_METRICS,
+  LIMIT_ENTITIES,
+  entityLimitColumns,
+  resolveEntityLimits,
+  validateEntityLimitValue,
+} from "./entity-limits";
 
-export type LimitsTableName = "limitDefinitions";
+export type LimitsTableName = "limitDefinitions" | "entities" | "entityLimits";
 
 export const LIMIT_DEFINITIONS_TABLE = {
   module: "LIMITS",
   table: "limitDefinitions",
 } as const;
 
-export type LimitEntityType =
-  | "Firm"
-  | "Legal entity"
-  | "Desk"
-  | "Book"
-  | "Trader";
+export const ENTITIES_TABLE = { module: "LIMITS", table: "entities" } as const;
 
-export interface LimitEntity {
-  entity_id: string;
-  entity_type: LimitEntityType;
-  name: string;
-}
-
-/** The entities limits attach to. A hierarchy table will replace this. */
-export const LIMIT_ENTITIES: readonly LimitEntity[] = [
-  { entity_id: "FIRM", entity_type: "Firm", name: "Firm" },
-  { entity_id: "LE-UK", entity_type: "Legal entity", name: "UK Ltd" },
-  { entity_id: "LE-US", entity_type: "Legal entity", name: "US Inc" },
-  { entity_id: "DESK-EQD", entity_type: "Desk", name: "Equity derivatives" },
-  { entity_id: "DESK-CASH", entity_type: "Desk", name: "Cash equities" },
-  { entity_id: "DESK-RATES", entity_type: "Desk", name: "Rates" },
-  { entity_id: "BOOK-EQD-01", entity_type: "Book", name: "Index options" },
-  {
-    entity_id: "BOOK-EQD-02",
-    entity_type: "Book",
-    name: "Single stock options",
-  },
-  { entity_id: "BOOK-CASH-01", entity_type: "Book", name: "UK cash" },
-  { entity_id: "BOOK-RATES-01", entity_type: "Book", name: "Govt bonds" },
-  { entity_id: "TRD-JSMITH", entity_type: "Trader", name: "J Smith" },
-  { entity_id: "TRD-AKHAN", entity_type: "Trader", name: "A Khan" },
-];
+export const ENTITY_LIMITS_TABLE = {
+  module: "LIMITS",
+  table: "entityLimits",
+} as const;
 
 export type LimitPeriod =
   | "Per order"
@@ -168,6 +150,21 @@ const limitKeyColumn: SchemaColumn = {
 };
 
 export const limitsSchemas: Record<LimitsTableName, TableSchema> = {
+  entities: {
+    columns: [
+      { name: "entity_id", serverDataType: "string" },
+      { name: "parent_id", serverDataType: "string" },
+      { name: "name", serverDataType: "string" },
+      { name: "entity_type", serverDataType: "string" },
+    ],
+    key: "entity_id",
+    table: ENTITIES_TABLE,
+  },
+  entityLimits: {
+    columns: entityLimitColumns,
+    key: "entity_id",
+    table: ENTITY_LIMITS_TABLE,
+  },
   limitDefinitions: {
     columns: [
       limitKeyColumn,
@@ -264,6 +261,46 @@ export const validateLimitDefinition = (
   return undefined;
 };
 
+/** Own values of the entity limits the module starts with, by entity. */
+const INITIAL_ENTITY_LIMITS: Record<string, Record<string, number>> = {
+  FIRM: {
+    max_order_qty: 1_000_000,
+    max_order_notional: 50_000_000,
+    orders_per_sec: 500,
+    var: 10_000_000,
+    drawdown: 2_000_000,
+  },
+  "LE-US": { var: 4_000_000 },
+  "DESK-EQD": { max_order_qty: 250_000, orders_per_sec: 200 },
+  "DESK-CASH": { drawdown: 500_000 },
+  "DESK-RATES": { max_order_notional: 100_000_000 },
+  "BOOK-EQD-02": { max_order_qty: 50_000 },
+  "TRD-JSMITH": { orders_per_sec: 20, drawdown: 250_000 },
+};
+
+type TableRow = Array<VuuRowDataItemType>;
+
+const entityRows = (): TableRow[] =>
+  LIMIT_ENTITIES.map(({ entity_id, entity_type, name, parent_id }) => [
+    entity_id,
+    parent_id,
+    name,
+    entity_type,
+  ]);
+
+/** Effective values are blank until resolved. */
+const entityLimitRows = (): TableRow[] =>
+  LIMIT_ENTITIES.map(({ entity_id, entity_type, name, parent_id }) => [
+    entity_id,
+    parent_id,
+    name,
+    entity_type,
+    ...ENTITY_LIMIT_METRICS.flatMap(({ column }) => [
+      (INITIAL_ENTITY_LIMITS[entity_id]?.[column] ?? null) as number,
+      null as unknown as number,
+    ]),
+  ]);
+
 const startOfToday = () => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -271,6 +308,14 @@ const startOfToday = () => {
 };
 
 /**
+ * Limits, in two shapes:
+ * - entityLimits: one row per entity, in the entity hierarchy. Each metric
+ *   has the entity's own value, blank when not set, and the effective value
+ *   resolved down the tree, see {@link resolveEntityLimits}. Edited directly
+ *   or in an `edit-entityLimits` session, whose save is refused while any
+ *   row breaks a cap.
+ * - limitDefinitions, described below.
+ *
  * Limit definitions, one row per limit. Changes are made in a session table,
  * created from a blueprint, and take effect on the next business day, see
  * {@link NextDayChanges}.
@@ -284,6 +329,16 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
   #nextLimitKey = 1;
 
   #tables: Record<LimitsTableName, Table> = {
+    entities: tableContainer.createTable(
+      limitsSchemas.entities,
+      entityRows(),
+      buildDataColumnMap(limitsSchemas, "entities"),
+    ),
+    entityLimits: tableContainer.createTable(
+      limitsSchemas.entityLimits,
+      entityLimitRows(),
+      buildDataColumnMap(limitsSchemas, "entityLimits"),
+    ),
     limitDefinitions: tableContainer.createTable(
       limitsSchemas.limitDefinitions,
       [],
@@ -310,9 +365,52 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     this.getSessionTable(viewPortId),
   );
 
-  protected editableTables: readonly LimitsTableName[] = ["limitDefinitions"];
+  /**
+   * Saves an edit-entityLimits session: every changed own value, or nothing
+   * while any row breaks a cap.
+   */
+  #saveEntityLimits: ServiceHandler = async (rpcRequest) => {
+    if ((rpcRequest.params as { save?: boolean }).save !== true) {
+      return { type: "SUCCESS_RESULT", data: undefined };
+    }
+    const { viewPortId } = rpcRequest.context as { viewPortId: string };
+    const sessionTable = this.getSessionTable(viewPortId);
+    const { map } = sessionTable;
+    const breach = sessionTable.data.find((row) => row[map.vuuMsg]);
+    if (breach) {
+      return {
+        type: "ERROR_RESULT",
+        errorMessage: `nothing saved: ${breach[map.vuuMsg]}`,
+      };
+    }
+    const { entityLimits } = this.#tables;
+    for (const row of sessionTable.data) {
+      if (row[map.vuuAction] !== "editCell") continue;
+      const key = String(row[map.entity_id]);
+      const sourceRow = entityLimits.findByKey(key);
+      if (sourceRow === undefined) continue;
+      for (const { column } of ENTITY_LIMIT_METRICS) {
+        const value = row[map[column]];
+        if (sourceRow[entityLimits.map[column]] !== value) {
+          entityLimits.update(key, column, value);
+        }
+      }
+    }
+    return { type: "SUCCESS_RESULT", data: undefined };
+  };
+
+
+  protected editableTables: readonly LimitsTableName[] = [
+    "entityLimits",
+    "limitDefinitions",
+  ];
 
   protected sessionTableDefs: Record<string, SessionTableDef> = {
+    "edit-entityLimits": {
+      columns: entityLimitColumns,
+      key: "entity_id",
+      services: [{ rpcName: "endEditSession", service: this.#saveEntityLimits }],
+    },
     "edit-limitDefinitions": {
       columns: [
         limitKeyColumn,
@@ -337,16 +435,63 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     },
   };
 
+  #resolvingEntityLimits = false;
+
   constructor() {
     super("LIMITS");
+    const { entityLimits } = this.#tables;
+    const resolve = () => {
+      if (!this.#resolvingEntityLimits) {
+        this.#resolvingEntityLimits = true;
+        try {
+          resolveEntityLimits(entityLimits);
+        } finally {
+          this.#resolvingEntityLimits = false;
+        }
+      }
+    };
+    entityLimits.on("insert", resolve);
+    entityLimits.on("update", resolve);
+    entityLimits.on("delete", resolve);
+    resolve();
   }
 
-  /** editChange describes, for each row, the change saving will make. */
+  /**
+   * An edit-entityLimits session resolves its effective values after every
+   * change, and names the cap each row breaks in vuuMsg. In a
+   * limitDefinitions session, editChange describes, for each row, the change
+   * saving will make.
+   */
   protected sessionTableChanged(
-    _tableName: LimitsTableName,
+    tableName: LimitsTableName,
     sessionTable: Table,
   ) {
-    this.#limits.describeEdits(sessionTable);
+    if (tableName === "entityLimits") {
+      const { entityLimits } = this.#tables;
+      const breaches = resolveEntityLimits(
+        sessionTable,
+        (parentKey, effectiveColumn) => {
+          const value =
+            entityLimits.findByKey(parentKey)?.[
+              entityLimits.map[effectiveColumn]
+            ];
+          return value === undefined || value === null || value === ""
+            ? null
+            : Number(value);
+        },
+      );
+      const keyIndex = sessionTable.map.entity_id;
+      const msgIndex = sessionTable.map.vuuMsg;
+      for (const row of sessionTable.data) {
+        const key = String(row[keyIndex]);
+        const message = breaches.get(key) ?? "";
+        if (row[msgIndex] !== message) {
+          sessionTable.update(key, "vuuMsg", message);
+        }
+      }
+    } else if (tableName === "limitDefinitions") {
+      this.#limits.describeEdits(sessionTable);
+    }
   }
 
   /**
@@ -367,6 +512,8 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
    */
   get services(): Record<LimitsTableName, RpcService[]> {
     return {
+      entities: [],
+      entityLimits: [],
       limitDefinitions: [
         {
           rpcName: "activatePendingLimits",
@@ -399,11 +546,13 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
   }
 
   protected validateEdit(
-    _tableName: LimitsTableName,
+    tableName: LimitsTableName,
     column: string,
     value: VuuRowDataItemType,
   ) {
-    return validateLimitValue(column, value);
+    return tableName === "entityLimits"
+      ? validateEntityLimitValue(column, value)
+      : validateLimitValue(column, value);
   }
 }
 
