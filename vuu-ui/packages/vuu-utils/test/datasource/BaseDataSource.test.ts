@@ -94,6 +94,11 @@ describe("BaseDataSource", () => {
         sort,
       });
     });
+    it("Given a tree, config includes it", () => {
+      const tree = { parentColumn: "test2", openDepth: 1 };
+      const ds = new TestDataSource({ columns, tree });
+      expect(ds.config).toEqual({ ...vanillaConfig, columns, tree });
+    });
   });
 
   describe("subscribe", () => {

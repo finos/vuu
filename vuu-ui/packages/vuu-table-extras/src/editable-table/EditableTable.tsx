@@ -39,6 +39,7 @@ const TableCellEditorTable = ({
   const {
     dataSource,
     editSchema,
+    isEditMode,
     isEditSessionReady,
     isRowSelectable,
     rowClassNameGenerators,
@@ -48,18 +49,23 @@ const TableCellEditorTable = ({
   // A session data source may subscribe fewer columns than the view, when
   // the session table has its own schema. Until it is ready, show only the
   // columns it subscribes; once it is, only those in the session schema.
-  // A remote data source has no schema until subscribed, so until then view
-  // mode also shows only the columns it subscribes.
+  // In edit mode the config may name session columns before the session is
+  // ready, while the view data source is still in use, so those are left out
+  // until it is. A remote data source has no schema until subscribed, so
+  // until then view mode also shows only the columns it subscribes.
   const { tableSchema } = dataSource;
   const configColumns = useMemo(
     () =>
       !isEditSessionReady &&
-      (dataSource !== sourceDataSource || tableSchema === undefined)
+      (isEditMode ||
+        dataSource !== sourceDataSource ||
+        tableSchema === undefined)
         ? config.columns.filter(subscribedOnly(dataSource.columns))
         : config.columns,
     [
       config.columns,
       dataSource,
+      isEditMode,
       isEditSessionReady,
       sourceDataSource,
       tableSchema,
