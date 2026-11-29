@@ -786,8 +786,8 @@ test.describe("Inline add row with optional columns", () => {
       await price.fill("607.5");
       await price.press("Tab");
 
-      // WebKit's Tab key skips checkboxes by default
-      if (browserName !== "webkit") {
+      // WebKit on macOS skips checkboxes when tabbing
+      if (browserName !== "webkit" || process.platform !== "darwin") {
         const enabled = page
           .locator(".vuuInlineAddRow")
           .locator('[data-field="enabled"] input');

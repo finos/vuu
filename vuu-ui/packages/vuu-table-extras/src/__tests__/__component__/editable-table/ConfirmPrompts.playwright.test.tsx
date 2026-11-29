@@ -18,8 +18,8 @@ const startEditing = async (page: Page, description: string) => {
 };
 
 const expectMode = (page: Page, mode: "edit" | "view") =>
-  expect(editableTable(page)).toHaveClass(
-    new RegExp(`vuuEditableTableContainer-${mode}`),
+  expect(editableTable(page)).toContainClass(
+    `vuuEditableTableContainer-${mode}`,
   );
 
 test.describe("EditableTableContainer confirmation Prompts", () => {
