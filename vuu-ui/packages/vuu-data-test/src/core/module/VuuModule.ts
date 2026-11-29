@@ -599,6 +599,10 @@ export abstract class VuuModule<T extends string = string>
     );
   }
 
+  /**
+   * For a session table created from a blueprint, the blueprint's services,
+   * which replace built-in services with the same rpcName.
+   */
   getServices(tableName: T) {
     const sessionInfo = this.#sessionInfo.get(tableName);
     if (sessionInfo) {
