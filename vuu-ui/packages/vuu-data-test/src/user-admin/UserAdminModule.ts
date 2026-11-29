@@ -10,6 +10,7 @@ import {
 import { InMemoryUserAdminStore } from "@heswell/user-admin/in-memory";
 import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import {
+  sessionTableDefsFor,
   VuuModule,
   type RpcService,
   type ServiceHandler,
@@ -218,9 +219,36 @@ const parseSessionPermissions = (
   );
 };
 
+/** Columns edited in a session table that the source table doesn't have. */
+const sessionOnlyColumns = (tableName: string): TableSchema["columns"] =>
+  tableName === "users"
+    ? [{ name: "permissions", serverDataType: "string" }]
+    : tableName === "groups"
+      ? [
+          { name: "group_name", serverDataType: "string" },
+          { name: "role_assignments", serverDataType: "string" },
+        ]
+      : [];
+
 export class UserAdminModule extends VuuModule<UserAdminTableName> {
   #tables: UserAdminTables;
   readonly store: InMemoryUserAdminStore;
+  protected editableTables = Object.keys(schema) as UserAdminTableName[];
+  protected sessionTableDefs = Object.assign(
+    {},
+    ...Object.values(schema).map((tableSchema) =>
+      sessionTableDefsFor(
+        {
+          ...tableSchema,
+          columns: [
+            ...tableSchema.columns,
+            ...sessionOnlyColumns(tableSchema.table.table),
+          ],
+        },
+        ["edit"],
+      ),
+    ),
+  );
 
   constructor(snapshot: UserAdminSnapshot = USER_ADMIN_INITIAL_SNAPSHOT) {
     super("USER_ADMIN");
@@ -311,15 +339,7 @@ export class UserAdminModule extends VuuModule<UserAdminTableName> {
       dataSource,
       sessionType,
     );
-    const extraColumns =
-      sourceTable.name === "users"
-        ? [{ name: "permissions", serverDataType: "string" as const }]
-        : sourceTable.name === "groups"
-          ? [
-              { name: "group_name", serverDataType: "string" as const },
-              { name: "role_assignments", serverDataType: "string" as const },
-            ]
-          : [];
+    const extraColumns = sessionOnlyColumns(sourceTable.name);
     const columnsToAdd = extraColumns.filter(
       ({ name }) =>
         !sessionTable.schema.columns.some((column) => column.name === name),

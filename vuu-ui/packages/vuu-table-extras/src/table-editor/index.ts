@@ -35,8 +35,8 @@ export {
 export {
   TableEditorPlaceholder,
   type TableEditorPlaceholderProps,
-  TableEditorToolbar,
-  type TableEditorToolbarProps,
+  EditableTableToolbar,
+  type EditableTableToolbarProps,
 } from "./TableEditorLayout";
 export type {
   TableEditorCsvProps,
@@ -44,7 +44,3 @@ export type {
   TableEditorImportOptions,
   TableEditorTemplateOptions,
 } from "./useTableEditorCsv";
-export {
-  TableEditorTable,
-  type TableEditorTableProps,
-} from "./TableEditorTable";
