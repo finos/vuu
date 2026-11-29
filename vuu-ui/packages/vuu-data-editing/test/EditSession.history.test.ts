@@ -55,7 +55,7 @@ describe("EditSession change history", () => {
   it("commits several cells as one change, undone together, latest first", async () => {
     const { editCell, editSession } = await setup();
     await editSession.commitChange([
-      { key: "r1", column: "var", previous: 3, value: 8 },
+      { key: "r1", column: "var", previous: null, value: 8 },
       { key: "r2", column: "var", previous: 5, value: 8 },
     ]);
     expect(editCell).toHaveBeenCalledTimes(2);
@@ -65,7 +65,7 @@ describe("EditSession change history", () => {
     await editSession.undoLastChange();
     expect(editCell.mock.calls).toEqual([
       ["r2", "var", 5],
-      ["r1", "var", 3],
+      ["r1", "var", null],
     ]);
     expect(editSession.editCount).toBe(0);
     expect(editSession.canUndo).toBe(false);
@@ -75,7 +75,7 @@ describe("EditSession change history", () => {
     const { editCell, editSession } = await setup();
     await editSession.commit("desk", "qty", 10, 20, true);
     await editSession.commitChange(
-      [{ key: "book", column: "qty", previous: 25, value: 20 }],
+      [{ key: "book", column: "qty", previous: 25, value: null }],
       { extendLastChange: true },
     );
 

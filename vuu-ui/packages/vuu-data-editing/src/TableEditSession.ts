@@ -1,3 +1,4 @@
+import type { DataSource } from "@vuu-ui/vuu-data-types";
 import type { RpcResult, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 
 /** The edit of one cell, as part of a change. */
@@ -29,6 +30,8 @@ export interface TableEditSession {
    * DirectEditSession.
    */
   readonly inEditMode: boolean;
+  /** The dataSource edits are sent to: a session's, while one is open. */
+  readonly dataSource?: DataSource;
   commit(
     key: string,
     columnName: string,

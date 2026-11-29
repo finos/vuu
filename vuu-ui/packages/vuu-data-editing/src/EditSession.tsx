@@ -974,7 +974,10 @@ export class EditSession
     const wasEdited = this.isCellEdited(key, column);
     const existingCellEdit = cellEdits.get(column);
     const cellEdit: CellEdit = {
-      originalValue: existingCellEdit?.originalValue ?? originalValue,
+      // the original may be null, so this can't use ??
+      originalValue: existingCellEdit
+        ? existingCellEdit.originalValue
+        : originalValue,
       editedValue,
       isValid,
     };
