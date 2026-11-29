@@ -356,6 +356,7 @@ export class EditSession
     const values = { ...newRowState.values };
     if (
       value === undefined ||
+      value === null ||
       (typeof value === "string" && value.trim() === "")
     ) {
       delete values[column];
@@ -418,6 +419,7 @@ export class EditSession
           const value = this.#newRowState.values[column];
           return (
             value === undefined ||
+            value === null ||
             (typeof value === "string" && value.trim() === "")
           );
         })

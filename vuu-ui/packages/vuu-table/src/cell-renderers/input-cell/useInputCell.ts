@@ -160,7 +160,7 @@ export const useInputCell = <T extends string | number | boolean = string>({
       //save initial value,it could be reset by time async operation completes
       try {
         const typedValue = isEmptyOptional
-          ? ""
+          ? null
           : (parseValue(value, true) as VuuRowDataItemType);
         const response = await onEdit?.(
           {

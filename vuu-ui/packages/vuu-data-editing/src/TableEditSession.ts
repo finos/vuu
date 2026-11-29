@@ -33,7 +33,7 @@ export interface TableEditSession {
     key: string,
     columnName: string,
     originalValue: VuuRowDataItemType,
-    typedValue: string | number | boolean,
+    typedValue: VuuRowDataItemType,
     isValid: boolean,
   ): Promise<RpcResult>;
   /**
