@@ -52,7 +52,42 @@ const ownValue = (page: Page, name: string, column: string) =>
   cell(page, name, column).getByRole("textbox");
 
 const MAX_ORDER_QTY = "max_order_qty";
+const ORDERS_PER_SEC = "orders_per_sec";
 const VAR = "var";
+
+const editMode = (page: Page) =>
+  page.getByRole("radio", { name: "Edit" }).click();
+
+/** Sets a row's own value, as the user types it. */
+const setOwnValue = async (
+  page: Page,
+  name: string,
+  column: string,
+  value: string,
+) => {
+  await ownValue(page, name, column).click();
+  await page.keyboard.type(value);
+  await page.keyboard.press("Enter");
+};
+
+/** Selects the cells of a column, from one row to another, with the mouse. */
+const selectCells = async (
+  page: Page,
+  column: string,
+  fromName: string,
+  toName: string,
+) => {
+  const from = await cell(page, fromName, column).boundingBox();
+  const to = await cell(page, toName, column).boundingBox();
+  if (from === null || to === null) throw Error("cells not visible");
+  await page.mouse.move(from.x + 10, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + 10, to.y + to.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator(".vuuCellBlock")).toBeFocused();
+};
+
+const guard = (page: Page) => page.getByRole("dialog");
 
 test.describe("Entity limits tree", () => {
   test("shows the entity hierarchy, expanded to openDepth", async ({
@@ -79,11 +114,13 @@ test.describe("Entity limits tree", () => {
     await ukMaxOrderQty.click();
     await page.keyboard.type("750000");
     await page.keyboard.press("Enter");
+    // Equity derivatives sets its own: keep it
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Enter");
     // Cash equities sets no Max order quantity of its own, so UK Ltd's applies
-    await expect(ownValue(page, "Cash equities", MAX_ORDER_QTY)).toHaveAttribute(
-      "placeholder",
-      "750,000",
-    );
+    await expect(
+      ownValue(page, "Cash equities", MAX_ORDER_QTY),
+    ).toHaveAttribute("placeholder", "750,000");
     // Equity derivatives sets its own
     await expect(
       ownValue(page, "Equity derivatives", MAX_ORDER_QTY),
@@ -164,5 +201,143 @@ test.describe("Entity limits tree", () => {
       "aria-checked",
       "true",
     );
+  });
+
+  test.describe("commit guard", () => {
+    test("lists the rows below that set their own value, and keeps them", async ({
+      mount,
+      page,
+    }) => {
+      await mountPage(mount, page);
+      await editMode(page);
+      await setOwnValue(page, "UK Ltd", MAX_ORDER_QTY, "300000");
+
+      await expect(guard(page)).toContainText(
+        "2 rows below set their own value",
+      );
+      await expect(guard(page)).toContainText("DESK-EQD");
+      await expect(guard(page)).toContainText("BOOK-EQD-02");
+      await page.keyboard.press("Enter");
+
+      await expect(guard(page)).toHaveCount(0);
+      await expect(ownValue(page, "UK Ltd", MAX_ORDER_QTY)).toHaveValue(
+        "300000",
+      );
+      await expect(
+        ownValue(page, "Equity derivatives", MAX_ORDER_QTY),
+      ).toHaveValue("250000");
+    });
+
+    test("Reset clears them, and Undo undoes it all", async ({
+      mount,
+      page,
+    }) => {
+      await mountPage(mount, page);
+      await editMode(page);
+      await setOwnValue(page, "UK Ltd", MAX_ORDER_QTY, "300000");
+      await guard(page)
+        .getByRole("button", { name: "Reset to 300,000" })
+        .click();
+
+      const deskMaxOrderQty = ownValue(
+        page,
+        "Equity derivatives",
+        MAX_ORDER_QTY,
+      );
+      await expect(deskMaxOrderQty).toHaveValue("");
+      await expect(deskMaxOrderQty).toHaveAttribute("placeholder", "300,000");
+
+      await page.getByRole("button", { exact: true, name: "Undo" }).click();
+      await expect(deskMaxOrderQty).toHaveValue("250000");
+      await expect(ownValue(page, "UK Ltd", MAX_ORDER_QTY)).toHaveValue("");
+      await expect(
+        page.getByRole("button", { exact: true, name: "Undo" }),
+      ).toBeDisabled();
+    });
+
+    test("Esc undoes the edit", async ({ mount, page }) => {
+      await mountPage(mount, page);
+      await editMode(page);
+      await setOwnValue(page, "UK Ltd", MAX_ORDER_QTY, "300000");
+      await expect(guard(page)).toBeVisible();
+      await page.keyboard.press("Escape");
+
+      await expect(guard(page)).toHaveCount(0);
+      const ukMaxOrderQty = ownValue(page, "UK Ltd", MAX_ORDER_QTY);
+      await expect(ukMaxOrderQty).toHaveValue("");
+      await expect(ukMaxOrderQty).toHaveAttribute("placeholder", "1,000,000");
+    });
+
+    test("isn't shown when no row below sets its own value", async ({
+      mount,
+      page,
+    }) => {
+      await mountPage(mount, page);
+      await editMode(page);
+      await setOwnValue(page, "Cash equities", MAX_ORDER_QTY, "300000");
+      await expect(ownValue(page, "Cash equities", MAX_ORDER_QTY)).toHaveValue(
+        "300000",
+      );
+      await expect(guard(page)).toHaveCount(0);
+    });
+  });
+
+  test.describe("range editing", () => {
+    test("sets a block of cells, clears them, and undoes each change", async ({
+      mount,
+      page,
+    }) => {
+      await mountPage(mount, page);
+      await editMode(page);
+      await selectCells(page, ORDERS_PER_SEC, "UK Ltd", "Cash equities");
+
+      await page.keyboard.type("150");
+      await expect(
+        page.getByRole("textbox", { name: "Value for the selected cells" }),
+      ).toHaveValue("150");
+      await page.keyboard.press("Enter");
+      const rows = ["UK Ltd", "Equity derivatives", "Cash equities"];
+      for (const name of rows) {
+        await expect(ownValue(page, name, ORDERS_PER_SEC)).toHaveValue("150");
+      }
+
+      await page.keyboard.press("Delete");
+      for (const name of rows) {
+        await expect(ownValue(page, name, ORDERS_PER_SEC)).toHaveValue("");
+      }
+      await expect(
+        ownValue(page, "Equity derivatives", ORDERS_PER_SEC),
+      ).toHaveAttribute("placeholder", "500");
+
+      await page.keyboard.press("ControlOrMeta+z");
+      for (const name of rows) {
+        await expect(ownValue(page, name, ORDERS_PER_SEC)).toHaveValue("150");
+      }
+      await page.keyboard.press("ControlOrMeta+z");
+      await expect(ownValue(page, "UK Ltd", ORDERS_PER_SEC)).toHaveValue("");
+      await expect(
+        ownValue(page, "Equity derivatives", ORDERS_PER_SEC),
+      ).toHaveValue("200");
+    });
+
+    test("Delete on a cell reverts it to inherited", async ({
+      mount,
+      page,
+    }) => {
+      await mountPage(mount, page);
+      await editMode(page);
+      const deskOrdersPerSec = ownValue(
+        page,
+        "Equity derivatives",
+        ORDERS_PER_SEC,
+      );
+      await deskOrdersPerSec.click();
+      await page.keyboard.press("Delete");
+      await expect(deskOrdersPerSec).toHaveValue("");
+      await expect(deskOrdersPerSec).toHaveAttribute("placeholder", "500");
+
+      await page.keyboard.press("ControlOrMeta+z");
+      await expect(deskOrdersPerSec).toHaveValue("200");
+    });
   });
 });
