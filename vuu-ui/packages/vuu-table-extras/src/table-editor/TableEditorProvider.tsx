@@ -5,11 +5,21 @@ import {
   type EditableTableHookProps,
   type EditFormValues,
   getDataRowValues,
+  useDataEditingEditor,
+  useDataEditingMode,
   useEditableTable,
 } from "@vuu-ui/vuu-data-editing";
 import type { DataSource, DataValueDescriptor } from "@vuu-ui/vuu-data-types";
 import type { DataRow } from "@vuu-ui/vuu-table-types";
 import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
+import {
+  type ConfirmDiscardOptions,
+  useConfirmDiscardPrompt,
+} from "../editable-table/useConfirmDiscard";
+import {
+  type ConfirmSubmitOptions,
+  useConfirmSubmit,
+} from "../editable-table/useConfirmSubmit";
 import {
   TableEditorContext,
   type TableEditorContextValue,
@@ -32,8 +42,23 @@ export interface TableEditorProviderProps
    */
   allowDelete?: boolean;
   children: ReactNode;
-  /** Asked before changes are discarded. See `useConfirmDiscard`. */
+  /**
+   * Asked before unsaved changes are discarded, instead of the
+   * `confirmDiscard` Prompt.
+   */
   confirmCancel?: () => boolean | Promise<boolean>;
+  /**
+   * Before unsaved changes are discarded, ask the user to confirm, in a
+   * Prompt. Pass options to change its text or icon, false to discard
+   * without asking. @default true
+   */
+  confirmDiscard?: boolean | ConfirmDiscardOptions;
+  /**
+   * Inline session editing: on Save, ask the user to confirm, in a Prompt
+   * that shows the changed rows. Pass options to change its text or the
+   * columns of its table.
+   */
+  confirmSubmit?: boolean | ConfirmSubmitOptions;
   /** Inline session editing: rows copied into the edit session. @default "All" */
   copyOption?: EditableTableHookProps["copyOption"];
   /**
@@ -42,46 +67,19 @@ export interface TableEditorProviderProps
    */
   createStrategy?: TableEditorCreateStrategy;
   dataSource: DataSource;
-  /** Uncontrolled initial mode. @default "view" */
-  defaultMode?: TableEditorMode;
   /** @default "session" */
   editModel?: TableEditorEditModel;
   /** @default "inline" */
   editStrategy?: TableEditorEditStrategy;
-  /** Controlled mode. Pair with `onModeChange`. */
-  mode?: TableEditorMode;
   /** Called once changes have been discarded. */
   onCancelled?: () => void;
-  onModeChange?: (mode: TableEditorMode) => void;
   /** Called once changes (or a new row) have been saved. */
   onSaved?: () => void;
   /** Form editing: when the side panel is open. @default "on-select" */
   panelVisibility?: TableEditorPanelVisibility;
 }
 
-type ModeProps = Pick<
-  TableEditorProviderProps,
-  "defaultMode" | "mode" | "onModeChange"
->;
-
-const useModeState = ({
-  defaultMode = "view",
-  mode: modeProp,
-  onModeChange,
-}: ModeProps) => {
-  const [modeState, setModeState] = useState<TableEditorMode>(defaultMode);
-  const isControlled = modeProp !== undefined;
-  const setMode = useCallback(
-    (mode: TableEditorMode) => {
-      if (!isControlled) {
-        setModeState(mode);
-      }
-      onModeChange?.(mode);
-    },
-    [isControlled, onModeChange],
-  );
-  return [modeProp ?? modeState, setMode] as const;
-};
+const COMPONENT_NAME = "EditableTableContainer";
 
 /** State shared by every variant: the table's columns and the mounted form. */
 const useFormState = () => {
@@ -173,6 +171,7 @@ const InlineSessionProvider = ({
   allowDelete = false,
   children,
   confirmCancel,
+  confirmSubmit,
   copyOption,
   createStrategy = "inline",
   dataSource,
@@ -182,9 +181,8 @@ const InlineSessionProvider = ({
   onError,
   onSaved,
   rowDefaults,
-  ...modeProps
 }: Omit<TableEditorProviderProps, "editModel" | "editStrategy">) => {
-  const [mode, setMode] = useModeState(modeProps);
+  const { mode, setMode } = useDataEditingMode(COMPONENT_NAME);
   // the session stays active while a new row is added to it
   const isEditing = mode !== "view";
   const { columns, formHandleRef, setColumns } = useFormState();
@@ -211,6 +209,11 @@ const InlineSessionProvider = ({
     rowDefaults,
   });
   const { editSession, onCancel: cancelEdit } = editableTable;
+  const { confirmSave, prompt: confirmSubmitPrompt } = useConfirmSubmit(
+    confirmSubmit,
+    editableTable,
+    columns,
+  );
 
   // the new row joins the session, which is then saved or cancelled as a whole
   const { canCreate, createKey, endCreate, panelOpen, startCreate } =
@@ -239,6 +242,13 @@ const InlineSessionProvider = ({
 
   const startEdit = useCallback(() => setMode("edit"), [setMode]);
 
+  useDataEditingEditor(COMPONENT_NAME, {
+    canChangeMode: mode !== "create",
+    cancel,
+    editSession,
+    startEdit,
+  });
+
   const value = useMemo<TableEditorContextValue>(
     () => ({
       allowDelete,
@@ -247,6 +257,7 @@ const InlineSessionProvider = ({
       cancel,
       columns,
       confirmCancel,
+      confirmSave,
       createKey,
       createStrategy,
       dataSource,
@@ -274,6 +285,7 @@ const InlineSessionProvider = ({
       cancel,
       columns,
       confirmCancel,
+      confirmSave,
       createKey,
       createStrategy,
       dataSource,
@@ -294,6 +306,7 @@ const InlineSessionProvider = ({
     <Providers value={value}>
       <DataEditingProvider editSession={editSession}>
         {children}
+        {confirmSubmitPrompt}
       </DataEditingProvider>
     </Providers>
   );
@@ -310,12 +323,11 @@ const InlineDirectProvider = ({
   onError,
   onSaved,
   rowDefaults,
-  ...modeProps
 }: Omit<
   TableEditorProviderProps,
   "allowDelete" | "copyOption" | "editModel" | "editStrategy"
 >) => {
-  const [mode, setMode] = useModeState(modeProps);
+  const { mode, setMode } = useDataEditingMode(COMPONENT_NAME);
   const isEditing = mode !== "view";
   const { columns, formHandleRef, setColumns } = useFormState();
 
@@ -348,6 +360,13 @@ const InlineDirectProvider = ({
     }
   }, [confirmCancel, formHandleRef, mode, onCreateDone, setMode]);
   const startEdit = useCallback(() => setMode("edit"), [setMode]);
+
+  useDataEditingEditor(COMPONENT_NAME, {
+    canChangeMode: mode !== "create",
+    cancel,
+    editSession,
+    startEdit,
+  });
 
   const value = useMemo<TableEditorContextValue>(
     () => ({
@@ -429,12 +448,11 @@ const FormProvider = ({
   onSaved,
   panelVisibility = "on-select",
   rowDefaults,
-  ...modeProps
 }: Omit<
   TableEditorProviderProps,
   "allowDelete" | "copyOption" | "createStrategy" | "editStrategy"
 >) => {
-  const [mode, setMode] = useModeState(modeProps);
+  const { mode, setMode } = useDataEditingMode(COMPONENT_NAME);
   const [selectedRow, setSelectedRow] = useState<DataRow | undefined>();
   const [createKey, setCreateKey] = useState(0);
   const [panelOpenState, setPanelOpenState] = useState(false);
@@ -527,6 +545,13 @@ const FormProvider = ({
     onEditCancelled,
   ]);
 
+  // the form edits the selected row, through its own edit session
+  useDataEditingEditor(COMPONENT_NAME, {
+    canChangeMode: mode !== "create" && selectedRow !== undefined,
+    cancel,
+    startEdit,
+  });
+
   const value = useMemo<TableEditorContextValue>(
     () => ({
       allowDelete: false,
@@ -587,18 +612,20 @@ const FormProvider = ({
 };
 
 /**
- * Internal: the provider behind `EditableTable`. Owns the editing state
- * shared by the `TableEditor` components: the mode (view, edit or create),
- * the edit session and, with a side panel, the selected row and the panel.
- * Lay out `TableEditorTable`, `TableEditorForm`, `TableEditorButtons` etc
- * anywhere inside it; read its state with `useTableEditor`.
+ * Internal: the provider behind `EditableTableContainer`. Owns the editing
+ * state shared by the `TableEditor` components: the edit session and, with a
+ * side panel, the selected row and the panel. The mode (view, edit or create)
+ * is owned by the enclosing `DataEditingModeProvider`, with which this
+ * registers how the table enters and leaves edit mode. Lay out `EditableTable`,
+ * `TableEditorForm`, `TableEditorButtons` etc anywhere inside it; read its
+ * state with `useTableEditor`.
  *
- * - `editStrategy="inline"`: cells are edited in `TableEditorTable`. With
+ * - `editStrategy="inline"`: cells are edited in `EditableTable`. With
  *   `editModel="session"` edits are staged in a session table and applied
  *   on Save; with `editModel="direct"` each edit is sent straight to
  *   `dataSource`. With `createStrategy="form"`, new rows are added in
  *   `TableEditorCreateForm`.
- * - `editStrategy="form"`: selecting a row in `TableEditorTable` shows it in
+ * - `editStrategy="form"`: selecting a row in `EditableTable` shows it in
  *   `TableEditorForm`. Row selection is locked, and the panel cannot be
  *   closed, while the form is being edited.
  *
@@ -606,15 +633,40 @@ const FormProvider = ({
  * opens and closes with the form.
  */
 export const TableEditorProvider = ({
+  confirmCancel: confirmCancelProp,
+  confirmDiscard,
+  confirmSubmit,
   createStrategy,
   editModel = "session",
   editStrategy = "inline",
   ...props
-}: TableEditorProviderProps) =>
-  editStrategy === "form" ? (
-    <FormProvider {...props} editModel={editModel} />
-  ) : editModel === "direct" ? (
-    <InlineDirectProvider {...props} createStrategy={createStrategy} />
-  ) : (
-    <InlineSessionProvider {...props} createStrategy={createStrategy} />
+}: TableEditorProviderProps) => {
+  const { confirmCancel: confirmDiscardCancel, prompt } =
+    useConfirmDiscardPrompt(confirmCancelProp ? false : confirmDiscard);
+  const confirmCancel = confirmCancelProp ?? confirmDiscardCancel;
+  return (
+    <>
+      {editStrategy === "form" ? (
+        <FormProvider
+          {...props}
+          confirmCancel={confirmCancel}
+          editModel={editModel}
+        />
+      ) : editModel === "direct" ? (
+        <InlineDirectProvider
+          {...props}
+          confirmCancel={confirmCancel}
+          createStrategy={createStrategy}
+        />
+      ) : (
+        <InlineSessionProvider
+          {...props}
+          confirmCancel={confirmCancel}
+          confirmSubmit={confirmSubmit}
+          createStrategy={createStrategy}
+        />
+      )}
+      {prompt}
+    </>
   );
+};

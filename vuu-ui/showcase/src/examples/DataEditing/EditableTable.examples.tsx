@@ -1,15 +1,20 @@
+import { StackLayout, Text } from "@salt-ds/core";
 import {
+  DataEditingModeProvider,
   type EditFormValidator,
+  EditModeToggle,
   useConfirmDiscard,
 } from "@vuu-ui/vuu-data-editing";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import {
-  EditableTable,
+  EditableTableContainer,
+  type EditableTableContainerProps,
+  type EditableTableEditStrategy,
   EditableTableFooter,
   type EditableTableMode,
   TableEditorModeToggle,
-  TableEditorTable,
-  TableEditorToolbar,
+  EditableTable,
+  EditableTableToolbar,
 } from "@vuu-ui/vuu-table-extras";
 import { ModalProvider, useData } from "@vuu-ui/core";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
@@ -86,7 +91,10 @@ const ViewEditToggleTemplate = () => {
   const dataSource = useInstrumentsDataSource();
   return (
     <div style={{ height: 400, width: 900 }}>
-      <EditableTable config={readOnlyRicConfig} dataSource={dataSource} />
+      <EditableTableContainer
+        config={readOnlyRicConfig}
+        dataSource={dataSource}
+      />
     </div>
   );
 };
@@ -101,11 +109,65 @@ export const ViewEditToggle = () => (
   </LocalDataSourceProvider>
 );
 
+const ExternalModeToggleTemplate = ({
+  editStrategy = "inline",
+}: {
+  editStrategy?: EditableTableEditStrategy;
+}) => {
+  const dataSource = useInstrumentsDataSource();
+  const confirmDiscard = useConfirmDiscard();
+  return (
+    <DataEditingModeProvider>
+      <StackLayout gap={1} style={{ height: 440, width: 1000 }}>
+        <StackLayout align="center" direction="row" gap={2}>
+          <Text styleAs="h3">Instruments</Text>
+          <EditModeToggle testId="-page" />
+        </StackLayout>
+        {editStrategy === "form" ? (
+          <EditableTableContainer
+            config={readOnlyRicConfig}
+            confirmCancel={confirmDiscard}
+            dataSource={dataSource}
+            editStrategy="form"
+          />
+        ) : (
+          <EditableTableContainer
+            confirmCancel={confirmDiscard}
+            dataSource={dataSource}
+          >
+            <EditableTable config={readOnlyRicConfig} />
+            <EditableTableFooter />
+          </EditableTableContainer>
+        )}
+      </StackLayout>
+    </DataEditingModeProvider>
+  );
+};
+
+/**
+ * Pattern 1b. The View/Edit toggle is in the page header, outside the table.
+ * `DataEditingModeProvider` holds the editing mode, so an `EditModeToggle`
+ * anywhere inside it controls the `EditableTableContainer`, with the same
+ * behaviour as the table's own toggle: switching to View asks before discarding
+ * unsaved changes.
+ */
+export const ExternalModeToggle = ({
+  editStrategy,
+}: {
+  editStrategy?: EditableTableEditStrategy;
+}) => (
+  <LocalDataSourceProvider>
+    <ModalProvider>
+      <ExternalModeToggleTemplate editStrategy={editStrategy} />
+    </ModalProvider>
+  </LocalDataSourceProvider>
+);
+
 const InsertUpdateDeleteTemplate = () => {
   const dataSource = useInstrumentsDataSource();
   return (
     <div style={{ height: 400, width: 1000 }}>
-      <EditableTable
+      <EditableTableContainer
         allowDelete
         config={keyColumnConfig}
         copyOption="All"
@@ -130,7 +192,10 @@ const CustomEditorsTemplate = () => {
   const dataSource = useInstrumentsDataSource();
   return (
     <div style={{ height: 400, width: 900 }}>
-      <EditableTable config={customEditorsConfig} dataSource={dataSource} />
+      <EditableTableContainer
+        config={customEditorsConfig}
+        dataSource={dataSource}
+      />
     </div>
   );
 };
@@ -149,7 +214,7 @@ const DirectEditTemplate = () => {
   const dataSource = useInstrumentsDataSource();
   return (
     <div style={{ height: 400, width: 900 }}>
-      <EditableTable
+      <EditableTableContainer
         config={directEditConfig}
         dataSource={dataSource}
         editModel="direct"
@@ -173,7 +238,7 @@ const DirectEditWithModesTemplate = () => {
   const dataSource = useInstrumentsDataSource();
   return (
     <div style={{ height: 400, width: 900 }}>
-      <EditableTable
+      <EditableTableContainer
         config={directEditConfig}
         dataSource={dataSource}
         defaultMode="view"
@@ -201,19 +266,19 @@ const UnsavedChangesTemplate = () => {
   const confirmDiscard = useConfirmDiscard();
   return (
     <div style={{ height: 400, width: 900 }}>
-      <EditableTable
+      <EditableTableContainer
         confirmCancel={confirmDiscard}
         dataSource={dataSource}
         mode={mode}
         onModeChange={setMode}
       >
-        <TableEditorToolbar>
+        <EditableTableToolbar>
           <TableEditorModeToggle />
           <span>Mode: {mode}</span>
-        </TableEditorToolbar>
-        <TableEditorTable config={readOnlyRicConfig} />
+        </EditableTableToolbar>
+        <EditableTable config={readOnlyRicConfig} />
         <EditableTableFooter />
-      </EditableTable>
+      </EditableTableContainer>
     </div>
   );
 };
@@ -235,7 +300,7 @@ const SessionCreateFormTemplate = () => {
   const dataSource = useInstrumentsDataSource();
   return (
     <div style={{ height: 400, width: 1100 }}>
-      <EditableTable
+      <EditableTableContainer
         config={keyColumnConfig}
         createStrategy="form"
         createTitle="New instrument"
@@ -262,7 +327,7 @@ const DirectCreateFormTemplate = () => {
   const dataSource = useInstrumentsDataSource();
   return (
     <div style={{ height: 400, width: 1100 }}>
-      <EditableTable
+      <EditableTableContainer
         config={keyColumnConfig}
         createStrategy="form"
         createTitle="New instrument"
@@ -292,7 +357,7 @@ const FormEditingTemplate = ({
   const dataSource = useInstrumentsDataSource();
   return (
     <div style={{ height: 400, width: 1100 }}>
-      <EditableTable
+      <EditableTableContainer
         config={keyColumnConfig}
         createTitle="New instrument"
         dataSource={dataSource}
@@ -323,5 +388,133 @@ export const FormEditing = () => (
 export const DirectFormEditing = () => (
   <LocalDataSourceProvider>
     <FormEditingTemplate editModel="direct" />
+  </LocalDataSourceProvider>
+);
+
+const TEST_EDIT = { module: "TEST", table: "TestEdit" } as const;
+
+const testEditConfig: TableConfig = {
+  columns: [
+    { name: "id", serverDataType: "string", width: 100 },
+    { name: "description", serverDataType: "string", width: 160 },
+    { name: "quantity", serverDataType: "int", width: 100 },
+    { name: "price", serverDataType: "double", width: 100 },
+    { name: "enabled", serverDataType: "boolean", width: 100 },
+  ],
+  rowSeparators: true,
+  zebraStripes: true,
+};
+
+const SessionBlueprintTemplate = () => {
+  const { VuuDataSource } = useData();
+  const dataSource = useMemo(
+    () =>
+      new VuuDataSource({
+        columns: testEditConfig.columns.map(({ name }) => name),
+        session: {
+          columns: ["id", "quantity", "price"],
+          sessionTableName: "edit-TestEdit-prices",
+        },
+        table: TEST_EDIT,
+      }),
+    [VuuDataSource],
+  );
+  return (
+    <div style={{ height: 400, width: 900 }}>
+      <EditableTableContainer dataSource={dataSource}>
+        <EditableTableToolbar>
+          <TableEditorModeToggle />
+        </EditableTableToolbar>
+        <EditableTable config={testEditConfig} selectionModel="checkbox" />
+        <EditableTableFooter />
+      </EditableTableContainer>
+    </div>
+  );
+};
+
+/**
+ * Pattern 11. The edit session table has its own columns, from the server's
+ * edit-TestEdit-prices blueprint, chosen by the DataSource `session` config.
+ * View shows every column, Edit only the prices. In View, rows can be checked,
+ * e.g. for an action on the selected rows.
+ */
+export const SessionBlueprint = () => (
+  <LocalDataSourceProvider>
+    <SessionBlueprintTemplate />
+  </LocalDataSourceProvider>
+);
+
+const confirmSubmitConfig: TableConfig = {
+  columns: instrumentColumns.filter(({ name }) =>
+    ["ric", "description", "currency", "lotSize"].includes(name),
+  ),
+  rowSeparators: true,
+};
+
+const ConfirmPromptsTemplate = ({
+  confirmDiscard,
+  confirmSubmit = true,
+}: Pick<
+  EditableTableContainerProps,
+  "confirmDiscard" | "confirmSubmit"
+>) => {
+  const dataSource = useInstrumentsDataSource();
+  return (
+    <div style={{ height: 400, width: 1000 }}>
+      <EditableTableContainer
+        allowDelete
+        config={keyColumnConfig}
+        confirmDiscard={confirmDiscard}
+        confirmSubmit={confirmSubmit}
+        dataSource={dataSource}
+      />
+    </div>
+  );
+};
+
+/**
+ * Pattern 12. Save asks the user to confirm, in a Prompt that shows the
+ * changed rows, read only, in the columns of the editable table. Cancel,
+ * with unsaved changes, asks before discarding them. That Prompt is shown
+ * by default.
+ */
+export const ConfirmPrompts = () => (
+  <LocalDataSourceProvider>
+    <ConfirmPromptsTemplate confirmSubmit={{ entityName: "instrument" }} />
+  </LocalDataSourceProvider>
+);
+
+/**
+ * Pattern 12, with the text and icons of both Prompts changed, and fewer
+ * columns in the table of changed rows.
+ */
+export const ConfirmPromptsCustomised = () => (
+  <LocalDataSourceProvider>
+    <ConfirmPromptsTemplate
+      confirmDiscard={{
+        cancelButtonLabel: "Keep editing",
+        confirmButtonLabel: "Discard",
+        icon: "error",
+        message: "Your edits to these instruments have not been saved.",
+        title: "Unsaved instruments",
+      }}
+      confirmSubmit={{
+        cancelButtonLabel: "Back",
+        config: confirmSubmitConfig,
+        confirmButtonLabel: "Submit",
+        icon: "tick",
+        message: "These instruments will be updated:",
+        title: "Update instruments",
+      }}
+    />
+  </LocalDataSourceProvider>
+);
+
+/**
+ * Pattern 12, without the Prompts: Save saves, Cancel discards.
+ */
+export const NoConfirmPrompts = () => (
+  <LocalDataSourceProvider>
+    <ConfirmPromptsTemplate confirmDiscard={false} confirmSubmit={false} />
   </LocalDataSourceProvider>
 );

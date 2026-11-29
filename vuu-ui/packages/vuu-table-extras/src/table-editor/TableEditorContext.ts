@@ -1,4 +1,5 @@
 import type {
+  DataEditingMode,
   EditFormHookProps,
   EditFormValues,
   EditSession,
@@ -32,7 +33,7 @@ export type TableEditorCreateStrategy = "inline" | "form";
 export type TableEditorEditModel = "session" | "direct";
 
 /** `create` is only used with a create form. */
-export type TableEditorMode = "view" | "edit" | "create";
+export type TableEditorMode = DataEditingMode;
 
 /**
  * With a side panel (form editing, or a create form).
@@ -42,7 +43,7 @@ export type TableEditorMode = "view" | "edit" | "create";
  */
 export type TableEditorPanelVisibility = "on-select" | "always";
 
-/** State and actions of the enclosing `EditableTable`. */
+/** State and actions of the enclosing `EditableTableContainer`. */
 export interface TableEditorState {
   /**
    * Whether the side panel can be closed. False while editing and when
@@ -90,11 +91,13 @@ export interface TableEditorFormHandle {
 export interface TableEditorContextValue extends TableEditorState {
   allowDelete: boolean;
   /**
-   * The columns of the `TableEditorTable`, registered by it. Generated forms
+   * The columns of the `EditableTable`, registered by it. Generated forms
    * take labels, editors etc from them.
    */
   columns?: readonly DataValueDescriptor[];
   confirmCancel?: () => boolean | Promise<boolean>;
+  /** Inline session editing: asked before changes are saved. */
+  confirmSave?: () => Promise<boolean>;
   // forms
   createKey: number;
   formHandleRef: { current: TableEditorFormHandle | undefined };
@@ -119,11 +122,13 @@ export const TableEditorContext = createContext<
 export const useTableEditorContext = (componentName: string) => {
   const context = useContext(TableEditorContext);
   if (context === undefined) {
-    throw Error(`${componentName} must be used within an EditableTable`);
+    throw Error(
+      `${componentName} must be used within an EditableTableContainer`,
+    );
   }
   return context;
 };
 
-/** State and actions of the enclosing `EditableTable`. */
+/** State and actions of the enclosing `EditableTableContainer`. */
 export const useTableEditor = (): TableEditorState =>
   useTableEditorContext("useTableEditor");
