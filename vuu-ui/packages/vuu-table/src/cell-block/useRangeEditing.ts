@@ -1,5 +1,9 @@
 import { type CellChange, useTableEditSession } from "@vuu-ui/vuu-data-editing";
-import type { RpcResult, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
+import type {
+  RpcResult,
+  VuuEditValue,
+  VuuRowDataItemType,
+} from "@vuu-ui/vuu-protocol-types";
 import type { DataRow, RuntimeColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import {
   dataDescriptorTypeToVuuRowDataItemType,
@@ -25,7 +29,7 @@ export interface RangeEditingHookProps {
 const typedValue = (
   column: RuntimeColumnDescriptor,
   value: string | null,
-): VuuRowDataItemType | undefined => {
+): VuuEditValue | undefined => {
   if (value === null || value.trim() === "") {
     return column.required === false ? null : undefined;
   }

@@ -18,6 +18,7 @@ import type {
   VuuLinkDescriptor,
   VuuMenu,
   VuuRange,
+  VuuEditValue,
   VuuRowDataItemType,
   VuuRpcViewportResponse,
   VuuSort,
@@ -744,7 +745,7 @@ export interface DataSourceBase<
   editCell?: (
     rowKey: string,
     column: string,
-    value: VuuRowDataItemType,
+    value: VuuEditValue,
   ) => Promise<RpcResult> | undefined;
   undoRowChange?: (key: string) => Promise<RpcResult> | undefined;
   /**

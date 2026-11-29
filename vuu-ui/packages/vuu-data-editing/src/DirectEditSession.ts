@@ -1,5 +1,5 @@
 import type { DataSource } from "@vuu-ui/vuu-data-types";
-import type { RpcResult, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
+import type { RpcResult, VuuEditValue } from "@vuu-ui/vuu-protocol-types";
 import { EventEmitter, isRpcError } from "@vuu-ui/vuu-utils";
 import type {
   CellChange,
@@ -13,7 +13,7 @@ import type {
 export type DirectEditValidator = (
   key: string,
   columnName: string,
-  value: VuuRowDataItemType,
+  value: VuuEditValue,
 ) => string | undefined;
 
 export type DirectEditSessionConstructorProps = {
@@ -55,7 +55,7 @@ export class DirectEditSession
   async cancel(
     _key: string,
     _columnName: string,
-    _restoredValue: VuuRowDataItemType,
+    _restoredValue: VuuEditValue,
   ): Promise<RpcResult> {
     return { data: undefined, type: "SUCCESS_RESULT" };
   }
@@ -74,8 +74,8 @@ export class DirectEditSession
   async commit(
     key: string,
     columnName: string,
-    _originalValue: VuuRowDataItemType,
-    typedValue: VuuRowDataItemType,
+    _originalValue: VuuEditValue,
+    typedValue: VuuEditValue,
     isValid: boolean,
   ): Promise<RpcResult> {
     if (!isValid) {
