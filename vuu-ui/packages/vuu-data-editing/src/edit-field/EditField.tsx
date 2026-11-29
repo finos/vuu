@@ -222,7 +222,7 @@ const TypedEditField = ({
         deferNewRow &&
         editSession?.isNewRow(dataRow.key)
       ) {
-        setNewRowValue(name, value);
+        setNewRowValue(name, value ?? undefined);
         return { data: undefined, type: "SUCCESS_RESULT" };
       }
     },

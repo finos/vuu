@@ -1,5 +1,5 @@
 import { TableSchema } from "@vuu-ui/vuu-data-types";
-import { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
+import { VuuEditValue, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { ColumnMap, EventEmitter } from "@vuu-ui/vuu-utils";
 import { UpdateGenerator } from "./rowUpdates";
 
@@ -92,7 +92,7 @@ export class Table extends EventEmitter<TableEvents> {
     return this.#data[index];
   }
 
-  update(key: string, columnName: string, value: bigint | VuuRowDataItemType) {
+  update(key: string, columnName: string, value: bigint | VuuEditValue) {
     const rowIndex = this.#data.findIndex(
       (row) => row[this.#indexOfKey] === key,
     );
@@ -100,7 +100,8 @@ export class Table extends EventEmitter<TableEvents> {
     if (rowIndex !== -1) {
       const row = this.#data[rowIndex];
       const newRow = row.slice();
-      newRow[colIndex] = value;
+      // a cleared cell holds null, which the row type does not include
+      newRow[colIndex] = value as VuuRowDataItemType;
 
       const tsIndex = this.#dataMap.vuuUpdatedTimestamp;
       if (typeof tsIndex === "number") {
