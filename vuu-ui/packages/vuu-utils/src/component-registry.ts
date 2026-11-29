@@ -13,7 +13,6 @@ import {
   hasCustomRenderer,
   isColumnTypeRenderer,
   isTemporalColumn,
-  isDataValueEditable,
   isTypeDescriptor,
 } from "./column-utils";
 
@@ -316,10 +315,7 @@ function dataCellRenderer(column: ColumnDescriptor) {
     // temporal values are edited in a canonical, locale independent
     // format, in the column time zone and encoding.
     return cellRenderersMap.get("temporal-input-cell");
-  } else if (
-    isDataValueEditable(column, "update") &&
-    !hasCustomRenderer(column.type)
-  ) {
+  } else if (column.editable && !hasCustomRenderer(column.type)) {
     // we can only offer a text input edit as a generic editor.
     // If a more specialised editor is required, user must configure
     // it in column config.
