@@ -30,6 +30,7 @@ import type {
   VuuGroupBy,
   VuuMenu,
   VuuRange,
+  VuuEditValue,
   VuuRowDataItemType,
   VuuRpcMenuRequest,
   VuuRpcResponse,
@@ -811,7 +812,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
       ///
     }
   }
-  async editCell(key: string, column: string, data: VuuRowDataItemType) {
+  async editCell(key: string, column: string, data: VuuEditValue) {
     return this.rpcRequest?.({
       type: "RPC_REQUEST",
       rpcName: "editCell",

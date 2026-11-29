@@ -10,6 +10,7 @@ import type {
   RpcResult,
   SelectRequest,
   VuuAggType,
+  VuuEditValue,
   VuuRowDataItemType,
   VuuSortType,
   VuuTable,
@@ -81,8 +82,8 @@ export interface EditEventState {
   dataRow?: DataRow;
   editType?: EditType;
   isValid?: boolean;
-  previousValue?: VuuRowDataItemType;
-  value: VuuRowDataItemType;
+  previousValue?: VuuEditValue;
+  value: VuuEditValue;
 }
 
 export interface TableCellProps {
