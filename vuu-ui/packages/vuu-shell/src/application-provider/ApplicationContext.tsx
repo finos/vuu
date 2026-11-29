@@ -1,11 +1,9 @@
-import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { createContext } from "react";
-
 
 export interface ApplicationContextProps {
   onUserSettingChanged: (
     propertyName: string,
-    value: VuuRowDataItemType,
+    value: string | number | boolean,
   ) => void;
   logout?: () => void;
 }

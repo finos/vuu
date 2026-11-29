@@ -38,6 +38,7 @@ import {
   VuuMenu,
   VuuRange,
   VuuRow,
+  VuuRowDataItemType,
   VuuSort,
   VuuTable,
   VuuGroupDataRow,
@@ -1002,7 +1003,8 @@ const toClientRow = (
   { rowIndex, rowKey, sel: isSelected, data, ts }: VuuRow,
   keys: KeySet,
 ) => {
-  return [
+  return (
+    [
     rowIndex,
     keys.keyFor(rowIndex),
     true,
@@ -1013,7 +1015,8 @@ const toClientRow = (
     isSelected,
     ts,
     isNew,
-  ].concat(data) as DataSourceRow;
+  ] as VuuRowDataItemType[]
+  ).concat(data) as DataSourceRow;
 };
 
 const toClientRowTree = (
@@ -1023,7 +1026,8 @@ const toClientRowTree = (
   const [depth, isExpanded /* path */, , isLeaf /* label */, , count, ...rest] =
     data as VuuGroupDataRow;
 
-  return [
+  return (
+    [
     rowIndex,
     keys.keyFor(rowIndex),
     isLeaf,
@@ -1034,5 +1038,6 @@ const toClientRowTree = (
     isSelected,
     ts,
     isNew,
-  ].concat(rest) as DataSourceRow;
+  ] as VuuRowDataItemType[]
+  ).concat(rest) as DataSourceRow;
 };

@@ -893,7 +893,7 @@ export interface VuuMenu {
   menus: (VuuMenuItem | VuuMenu)[];
 }
 
-export declare type VuuRowDataItemType = string | number | boolean;
+export declare type VuuRowDataItemType = string | number | boolean | null;
 
 export declare type VuuGroupDepth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export declare type VuuGroupExpanded = true | false;
