@@ -1,0 +1,134 @@
+import type { SessionDataSourceOverrides } from "@vuu-ui/vuu-data-types";
+import { Text } from "@salt-ds/core";
+import {
+  ENTITY_LIMIT_METRICS,
+  ENTITY_LIMITS_TABLE,
+  limitsSchemas,
+} from "@vuu-ui/vuu-data-test";
+import {
+  DataSourceStats,
+  EditableTable,
+  EditableTableContainer,
+  EditableTableFooter,
+  type EditableTableMode,
+  EditableTableToolbar,
+  TableEditorModeToggle,
+} from "@vuu-ui/vuu-table-extras";
+import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
+import { useData } from "@vuu-ui/vuu-utils";
+import { useMemo, useState } from "react";
+import { useSaveError } from "./useSaveError";
+
+import "./TraderLimits.css";
+
+const amount = { type: { name: "number", formatting: { decimals: 0 } } };
+
+/**
+ * The tree column is the first visible column, the entity name. Each metric
+ * shows the entity's own value, which can be edited, beside the value that
+ * applies, own or inherited, which the server resolves.
+ */
+const entityLimitColumns: ColumnDescriptor[] = [
+  { name: "entity_id", hidden: true },
+  { name: "parent_id", hidden: true },
+  { name: "name", label: "Entity", width: 220 },
+  { name: "entity_type", label: "Type", width: 100, editable: false },
+  ...ENTITY_LIMIT_METRICS.flatMap(({ column, effectiveColumn, label }) => [
+    { name: column, label, width: 130, ...amount },
+    {
+      name: effectiveColumn,
+      label: `${label} (applies)`,
+      width: 150,
+      editable: false,
+      ...amount,
+    },
+  ]),
+].map((column) => ({
+  ...column,
+  serverDataType: limitsSchemas.entityLimits.columns.find(
+    ({ name }) => name === column.name,
+  )?.serverDataType,
+})) as ColumnDescriptor[];
+
+const columnNames = entityLimitColumns.map(({ name }) => name);
+
+/** vuuMsg names a cap the row breaks. */
+const sessionConfig: SessionDataSourceOverrides = {
+  columns: [...columnNames, "vuuMsg"],
+};
+
+const tableConfig = (mode: EditableTableMode): TableConfig => ({
+  columns:
+    mode === "view"
+      ? entityLimitColumns
+      : entityLimitColumns.concat({
+          name: "vuuMsg",
+          label: "Message",
+          serverDataType: "string",
+          width: 320,
+        }),
+  rowSeparators: true,
+  zebraStripes: true,
+});
+
+export interface EntityLimitsPageProps {
+  /** Rows at this depth and above start expanded, 1 is the Firm. */
+  openDepth?: number;
+}
+
+/**
+ * Limits by entity, as a tree: Firm, legal entities, desks, then books and
+ * traders. A value set on an entity applies to every entity below it that
+ * doesn't set its own. Max order quantity, Max order notional and Orders per
+ * second are overrides: the nearest value applies, higher or lower. VaR and
+ * Drawdown are caps: an entity can only go lower than its parent.
+ *
+ * In Edit mode, changes are made in a session table. The values that apply
+ * update as you type, and a value that breaks a cap is named in the Message
+ * column; Save saves nothing until every cap is kept.
+ */
+export const EntityLimitsPage = ({ openDepth = 3 }: EntityLimitsPageProps) => {
+  const { VuuDataSource } = useData();
+  const dataSource = useMemo(
+    () =>
+      new VuuDataSource({
+        columns: columnNames,
+        session: sessionConfig,
+        table: ENTITY_LIMITS_TABLE,
+        tree: { parentColumn: "parent_id", openDepth },
+      }),
+    [VuuDataSource, openDepth],
+  );
+  const [mode, setMode] = useState<EditableTableMode>("view");
+  const saveError = useSaveError();
+  const config = useMemo(() => tableConfig(mode), [mode]);
+
+  return (
+    <div className="TraderLimits">
+      <div className="TraderLimits-main">
+        <div className="TraderLimits-header">
+          <Text styleAs="h2">Entity limits</Text>
+        </div>
+        {saveError.banner}
+        <EditableTableContainer
+          dataSource={dataSource}
+          {...saveError.handlers}
+          mode={mode}
+          onModeChange={setMode}
+        >
+          <EditableTableToolbar>
+            <TableEditorModeToggle />
+          </EditableTableToolbar>
+          <EditableTable
+            className="TraderLimits-table"
+            config={config}
+            undoColumn
+          />
+          <EditableTableFooter>
+            <DataSourceStats dataSource={dataSource} />
+          </EditableTableFooter>
+        </EditableTableContainer>
+      </div>
+    </div>
+  );
+};
