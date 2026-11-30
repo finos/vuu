@@ -28,7 +28,6 @@
     "build:worker": "cd packages/vuu-data-remote && npm run build:worker",
     "launch:app": "node ./scripts/launch-app.ts",
     "launch:table": "node ./scripts/launch-table.mjs",
-    "launch:demo:electron": "cd tools/electron && node ./node_modules/.bin/electron .",
     "deploy:websocket-test": "node ./tools/deploy-websocket-test.mjs",
     "type-defs": "node ./scripts/build-all-type-defs.mjs",
     "showcase": "npm run build:theme-model && cd showcase && tsx ../tools/vuu-showcase/scripts/showcase-dev.ts",
