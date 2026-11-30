@@ -103,6 +103,21 @@ const readPackages = () => {
   return packages;
 };
 
+// A subpath the target package declares in its "exports" map is public API.
+const isPublicSubpath = (
+  packages: Map<string, string>,
+  target: string,
+  specifier: string,
+) => {
+  const packageJson = path.join(packages.get(target)!, "package.json");
+  const { exports } = JSON.parse(fs.readFileSync(packageJson, "utf8"));
+  return (
+    typeof exports === "object" &&
+    exports !== null &&
+    `.${specifier.slice(target.length)}` in exports
+  );
+};
+
 const collectEdges = (packages: Map<string, string>): Edges => {
   const edges: Edges = new Map();
   for (const [name, dir] of packages) {
@@ -252,7 +267,8 @@ const main = () => {
   const allowList: AllowList = JSON.parse(fs.readFileSync(allowListPath, "utf8"));
   const allowedEdges = new Set(allowList.runtimeEdges);
   const allowedDeepImports = new Set(allowList.deepImports);
-  const edges = collectEdges(readPackages());
+  const packages = readPackages();
+  const edges = collectEdges(packages);
   const gated = (ref: ImportRef) => ref.runtime && !ref.isTest;
   const problems: string[] = [];
 
@@ -292,9 +308,13 @@ const main = () => {
   // Deep imports into another package's internals.
   const deepImports = new Map<string, ImportRef[]>();
   for (const [from, targets] of edges)
-    for (const refs of targets.values())
+    for (const [target, refs] of targets)
       for (const ref of refs)
-        if (!ref.isTest && ref.specifier.includes("/", SCOPE.length)) {
+        if (
+          !ref.isTest &&
+          ref.specifier.includes("/", SCOPE.length) &&
+          !isPublicSubpath(packages, target, ref.specifier)
+        ) {
           const key = `${shortName(from)} -> ${ref.specifier}`;
           deepImports.set(key, [...(deepImports.get(key) ?? []), ref]);
         }
