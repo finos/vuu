@@ -1,10 +1,13 @@
 import { SidePanelProvider } from "@salt-ds/core";
 import {
+  type ConfirmSubmitHandler,
   DataEditingProvider,
   DirectEditSession,
   type EditableTableHookProps,
   type EditFormValues,
   getDataRowValues,
+  runExclusive,
+  saveEditSession,
   useDataEditingEditor,
   useDataEditingMode,
   useEditableTable,
@@ -16,10 +19,8 @@ import {
   type ConfirmDiscardOptions,
   useConfirmDiscardPrompt,
 } from "../editable-table/useConfirmDiscard";
-import {
-  type ConfirmSubmitOptions,
-  useConfirmSubmit,
-} from "../editable-table/useConfirmSubmit";
+import type { ConfirmSubmitOptions } from "../editable-table/ConfirmSubmitPrompt";
+import { useConfirmSubmit } from "../editable-table/useConfirmSubmit";
 import {
   TableEditorContext,
   type TableEditorContextValue,
@@ -56,9 +57,9 @@ export interface TableEditorProviderProps
   /**
    * Inline session editing: on Save, ask the user to confirm, in a Prompt
    * that shows the changed rows. Pass options to change its text or the
-   * columns of its table.
+   * columns of its table, or a function to ask in some other way.
    */
-  confirmSubmit?: boolean | ConfirmSubmitOptions;
+  confirmSubmit?: boolean | ConfirmSubmitOptions | ConfirmSubmitHandler;
   /** Inline session editing: rows copied into the edit session. @default "All" */
   copyOption?: EditableTableHookProps["copyOption"];
   /**
@@ -152,6 +153,7 @@ const useInlineCreate = ({
 
 const NO_FORM_SESSION_PROPS = undefined;
 const noop = () => undefined;
+const noSave = async () => undefined;
 
 const Providers = ({
   children,
@@ -208,11 +210,20 @@ const InlineSessionProvider = ({
     onSave: handleSaved,
     rowDefaults,
   });
-  const { editSession, onCancel: cancelEdit } = editableTable;
-  const { confirmSave, prompt: confirmSubmitPrompt } = useConfirmSubmit(
-    confirmSubmit,
-    editableTable,
-    columns,
+  const { editSession, onCancel: cancelEdit, onSave: saveEdit } = editableTable;
+  const customConfirm =
+    typeof confirmSubmit === "function" ? confirmSubmit : undefined;
+  const { confirmSave: promptConfirm, prompt: confirmSubmitPrompt } =
+    useConfirmSubmit(
+      typeof confirmSubmit === "function" ? undefined : confirmSubmit,
+      editableTable,
+    );
+  const confirmSave = customConfirm ?? promptConfirm;
+
+  const save = useCallback(
+    () =>
+      saveEditSession({ confirmSave, editSession, onError, onSave: saveEdit }),
+    [confirmSave, editSession, onError, saveEdit],
   );
 
   // the new row joins the session, which is then saved or cancelled as a whole
@@ -224,9 +235,13 @@ const InlineSessionProvider = ({
       await cancelForm(formHandleRef.current, confirmCancel, endCreate);
     } else if (
       isEditing &&
-      (!confirmCancel ||
-        editSession.editState === "clean" ||
-        (await confirmCancel()))
+      (await runExclusive(
+        editSession,
+        () =>
+          !confirmCancel ||
+          editSession.editState === "clean" ||
+          confirmCancel(),
+      ))
     ) {
       cancelEdit();
     }
@@ -272,8 +287,10 @@ const InlineSessionProvider = ({
       onCreateDone: endCreate,
       onEditCancelled: noop,
       onEditSaved: noop,
+      onError,
       onSelect: noop,
       panelOpen,
+      save,
       setColumns,
       setPanelOpen: noop,
       startCreate,
@@ -295,7 +312,9 @@ const InlineSessionProvider = ({
       formHandleRef,
       isEditing,
       mode,
+      onError,
       panelOpen,
+      save,
       setColumns,
       startCreate,
       startEdit,
@@ -390,6 +409,7 @@ const InlineDirectProvider = ({
       onEditSaved: noop,
       onSelect: noop,
       panelOpen,
+      save: noSave,
       setColumns,
       setPanelOpen: noop,
       startCreate,
@@ -574,6 +594,7 @@ const FormProvider = ({
       onEditSaved,
       onSelect,
       panelOpen,
+      save: noSave,
       selectedRow,
       setColumns,
       setPanelOpen,

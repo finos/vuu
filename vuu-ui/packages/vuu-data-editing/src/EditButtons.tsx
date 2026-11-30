@@ -1,6 +1,12 @@
 import { Button } from "@salt-ds/core";
+import type { EditErrorHandler } from "./edit-errors";
 import type { EditSession } from "./EditSession";
 import { useCallback } from "react";
+import {
+  type ConfirmSubmitHandler,
+  runExclusive,
+  saveEditSession,
+} from "./saveEditSession";
 import { useEditSessionState } from "./useEditSessionState";
 
 export interface EditButtonProps {
@@ -18,10 +24,12 @@ export interface EditButtonProps {
   hasSelection?: boolean;
   onCancel?: () => void;
   onDelete?: () => void;
+  /** Called when `confirmSave` fails. Defaults to console.error. */
+  onError?: EditErrorHandler;
   onSave: (force?: boolean) => void;
   saveLabel?: string;
   /** Return false (or resolve false) to abort the save. */
-  confirmSave?: () => boolean | Promise<boolean>;
+  confirmSave?: ConfirmSubmitHandler;
   /**
    * Called before cancelling a session with unsaved changes. Return false
    * (or resolve false) to keep editing. See `useConfirmDiscard`.
@@ -42,6 +50,7 @@ export const EditButtons = ({
   hasSelection = false,
   onCancel,
   onDelete,
+  onError,
   onSave,
   saveLabel = "Save",
 }: EditButtonProps) => {
@@ -54,21 +63,20 @@ export const EditButtons = ({
   const canSave = canSaveProp !== false && sessionCanSave;
   const canCancel = canCancelProp ?? sessionCanCancel;
 
-  const handleSave = useCallback(async () => {
-    if (confirmSave) {
-      const confirmed = await confirmSave();
-      if (!confirmed) return;
-    }
-    onSave(editState === "stale");
-  }, [confirmSave, editState, onSave]);
+  const handleSave = useCallback(
+    () => saveEditSession({ confirmSave, editSession, onError, onSave }),
+    [confirmSave, editSession, onError, onSave],
+  );
 
   const handleCancel = useCallback(async () => {
-    if (confirmCancel && isDirty) {
-      const confirmed = await confirmCancel();
-      if (!confirmed) return;
+    const confirmed = await runExclusive(
+      editSession,
+      () => !confirmCancel || !isDirty || confirmCancel(),
+    );
+    if (confirmed) {
+      onCancel?.();
     }
-    onCancel?.();
-  }, [confirmCancel, isDirty, onCancel]);
+  }, [confirmCancel, editSession, isDirty, onCancel]);
 
   return (
     <>

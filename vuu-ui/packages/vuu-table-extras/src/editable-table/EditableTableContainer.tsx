@@ -2,6 +2,7 @@ import { SidePanelContent, SidePanelTitle } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import {
+  type ConfirmSubmitHandler,
   DataEditingModeProvider,
   type EditableTableHookProps,
   type EditFormValidator,
@@ -30,7 +31,7 @@ import {
 import { TableEditorProvider } from "../table-editor/TableEditorProvider";
 import { EditableTable } from "./EditableTable";
 import type { ConfirmDiscardOptions } from "./useConfirmDiscard";
-import type { ConfirmSubmitOptions } from "./useConfirmSubmit";
+import type { ConfirmSubmitOptions } from "./ConfirmSubmitPrompt";
 
 import editableTableContainerCss from "./EditableTableContainer.css";
 import {
@@ -123,11 +124,12 @@ export interface EditableTableContainerSessionOnlyProps {
    */
   allowDelete?: boolean;
   /**
-   * On Save, ask the user to confirm, in a Prompt: "Submit changes", which
-   * shows the changed rows, read only. Pass options to change its text or
-   * icon, or the columns of its table, which default to those of the table.
+   * Confirms a save. true shows the built-in "Submit changes" Prompt, and
+   * options configure it. A function replaces the Prompt with your own step
+   * (a dialog, a reason, a server call): resolve true to save, false to keep
+   * editing. `ConfirmSubmitPrompt` is the built-in Prompt, to extend.
    */
-  confirmSubmit?: boolean | ConfirmSubmitOptions;
+  confirmSubmit?: boolean | ConfirmSubmitOptions | ConfirmSubmitHandler;
   /** Rows copied into the edit session. @default "All" */
   copyOption?: EditableTableHookProps["copyOption"];
 }

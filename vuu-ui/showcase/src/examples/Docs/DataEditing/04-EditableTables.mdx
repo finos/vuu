@@ -168,7 +168,17 @@ of the Prompt. `useConfirmDiscard` returns one that shows a dialog through a
 
 #### Asking before saving changes
 
-With `confirmSubmit`, Save asks the user to confirm in a Vuu `Prompt`:
+`confirmSubmit` sets what Save does first. It applies to inline session
+editing, with either `createStrategy`:
+
+| `confirmSubmit` | On Save |
+| --------------- | ------- |
+| not set / `false` | Saves at once. |
+| `true` | Shows the built-in "Submit changes" Prompt. |
+| `ConfirmSubmitOptions` | Shows the built-in Prompt, with options. |
+| `(context) => boolean \| Promise<boolean>` | Calls your function. There is no built-in Prompt, unless you [render it yourself](#extending-the-built-in-prompt). |
+
+The built-in Prompt is a Vuu `Prompt`:
 "Submit changes", which shows the changed rows, read only, with Cancel and
 Confirm buttons. Rows get the same row class names as in the edit session
 (`vuuTableRow-inserted`, `vuuTableRow-deleted`). The table has the columns of the `EditableTable` unless you give
@@ -203,6 +213,100 @@ it a `config` of its own.
 changes and exit Edit mode ?"` and `"warn-triangle"`. Set
 `--vuuConfirmSubmit-tableHeight` (default `240px`) or
 `--vuuConfirmSubmit-minWidth` (default `600px`) to size the Submit prompt.
+
+#### Asking in your own way
+
+Pass a function, a `ConfirmSubmitHandler`, to replace the Prompt with your own
+step: a dialog, a reason, a server call. Resolve `true` to save, or `false` to
+keep editing.
+
+```tsx
+const askReason = useReasonDialog(); // resolves the reason, or undefined on Back
+
+<EditableTableContainer
+  confirmSubmit={async ({ editSession }) => {
+    const reason = await askReason(editSession.changedRowKeys);
+    if (!reason) return false;
+    await sendRpc("setLimitChangeReason", { reason });
+    return true;
+  }}
+  config={config}
+  dataSource={dataSource}
+/>
+```
+
+The function is passed a `ConfirmSubmitContext`:
+
+| Property | Description |
+| -------- | ----------- |
+| `editSession` | The `EditSession` being saved. Use `changedRowKeys`, `getRowAction(key)` and `getEditedValues(key)` to see what changed. |
+| `force` | `true` when the save will be forced, because the last one was rejected as [stale](./09-ErrorHandling.mdx#stale-updates). |
+
+- If the function throws or rejects, nothing is saved, the session stays open and
+  `onError` is called with operation `"save"`.
+- If the save itself fails, `onError` is called and the session stays open.
+  Saving again calls the function again.
+- While it is pending, Save, Cancel and the View/Edit toggle are ignored, so
+  always settle the promise, however your dialog is closed.
+- If the session ends, or an edit becomes invalid, before the function
+  resolves, nothing is saved.
+
+Both types are exported from `@vuu-ui/vuu-data-editing`.
+
+#### Extending the built-in Prompt
+
+`ConfirmSubmitPrompt` is the built-in "Submit changes" Prompt, with its table of
+changed rows. Render it yourself to add to it: its `children` are shown below the
+table. `usePromptRequest` opens it and passes the answer back: `ask` is the
+`confirmSubmit` function, there is a `request` while it is waiting, and
+`settle` answers it.
+
+```tsx
+import type { ConfirmSubmitContext } from "@vuu-ui/vuu-data-editing";
+import {
+  ConfirmSubmitPrompt,
+  EditableTableContainer,
+  usePromptRequest,
+} from "@vuu-ui/vuu-table-extras";
+
+const { ask, request, settle } = usePromptRequest<ConfirmSubmitContext>();
+const [agreed, setAgreed] = useState(false);
+
+<EditableTableContainer
+  config={config}
+  confirmSubmit={(context) => {
+    setAgreed(false);
+    return ask(context);
+  }}
+  dataSource={dataSource}
+/>
+{request ? (
+  <ConfirmSubmitPrompt
+    config={config}
+    confirmButtonProps={{ disabled: !agreed }}
+    editSession={request.value.editSession}
+    onSettle={settle}
+  >
+    <Checkbox
+      checked={agreed}
+      label="I have checked these changes"
+      onChange={(e) => setAgreed(e.target.checked)}
+    />
+  </ConfirmSubmitPrompt>
+) : null}
+```
+
+| Prop | Description |
+| ---- | ----------- |
+| `editSession` | Required. The session being saved, from the `ConfirmSubmitContext`. |
+| `onSettle` | Required. Called once per answer: `true` for Confirm, `false` for Cancel, Escape or the close button. |
+| `children` | Shown below the table of changed rows. |
+| `config` | The table of changed rows. Inside an `EditableTableContainer`, defaults to the `EditableTable`'s columns; outside, to those of the edit session. |
+
+It also takes the other `confirmSubmit` options above, and `Prompt` props such as
+`confirmButtonProps`, `customAction` and `headerTag`. Confirm is focused when it
+opens, unless it has `children`; set `initialFocusedItem` to choose. The
+`ConfirmSubmitReason` example adds a required reason.
 
 ### Direct editing
 
@@ -466,7 +570,7 @@ Other `Table` props are passed through.
 | ---- | ----------- |
 | `confirmCancel` | `() => Promise<boolean>`, called before discarding unsaved changes, instead of the `confirmDiscard` Prompt. |
 | `confirmDiscard` | Ask before discarding unsaved changes, in a Prompt. Default `true`; options change its text and icon. See [Asking before discarding changes](#asking-before-discarding-changes). |
-| `confirmSubmit` | Ask before saving, in a Prompt that shows the changed rows. Inline editing. See [Asking before saving changes](#asking-before-saving-changes). |
+| `confirmSubmit` | Ask before saving: `true` or options for a Prompt that shows the changed rows, or your own function. Inline editing. See [Asking before saving changes](#asking-before-saving-changes). |
 | `deleteMode` | `soft` (default) or `hard`. See [Concepts](./02-Concepts.mdx#deleting-rows). |
 | `editSessionApi` | `createSessionDataSource` (default) or `beginEditSession`. |
 | `rowDefaults` | Values for columns the user doesn't fill in when adding a row. Pass a stable reference. |
@@ -506,8 +610,10 @@ pieces are in `@vuu-ui/vuu-table-extras`.
 opens and closes with the selection. Any component inside `EditableTableContainer` can
 call `useTableEditor()` for the state and actions: `mode`, `editStrategy`,
 `createStrategy`, `editModel`, `isEditing`, `selectedRow`, `panelOpen`,
-`canClosePanel`, `startEdit()`, `startCreate()`, `cancel()` and
-`setPanelOpen()`.
+`canClosePanel`, `startEdit()`, `startCreate()`, `save()`, `cancel()` and
+`setPanelOpen()`. `save()` does what the Save button does, including
+`confirmSubmit`, so your own toolbar can save. It is for inline session editing,
+and does nothing otherwise.
 
 ### Inline: your own toolbar
 
