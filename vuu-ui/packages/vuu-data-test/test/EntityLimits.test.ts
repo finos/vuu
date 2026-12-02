@@ -57,7 +57,7 @@ describe("validateEntityLimitValue", () => {
     expect(validateEntityLimitValue("var", "")).toBeUndefined();
     expect(validateEntityLimitValue("var", 10)).toBeUndefined();
     expect(validateEntityLimitValue("var", 0)).toBe(
-      "var must be a number greater than zero",
+      "VaR must be a number greater than zero",
     );
     expect(validateEntityLimitValue("name", "anything")).toBeUndefined();
   });
