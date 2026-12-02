@@ -105,7 +105,7 @@ describe("VP_BULK_EDIT_COLUMN_CELLS_RPC", () => {
     const result = await bulkEdit("hard", -1);
     expect(result).toMatchObject({
       type: "ERROR_RESULT",
-      errorMessage: "hard must be a number greater than zero",
+      errorMessage: "Hard must be a number greater than zero",
     });
     expect(sessionRows()).toEqual(before);
   });

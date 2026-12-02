@@ -194,15 +194,15 @@ export const validateEntityLimitValue = (
   column: string,
   value: VuuRowDataItemType,
 ): string | undefined => {
-  if (
-    isBlank(value) ||
-    !ENTITY_LIMIT_METRICS.some((metric) => metric.column === column)
-  ) {
+  const metric = ENTITY_LIMIT_METRICS.find(
+    (metric) => metric.column === column,
+  );
+  if (isBlank(value) || metric === undefined) {
     return undefined;
   }
   return typeof value === "number" && Number.isFinite(value) && value > 0
     ? undefined
-    : `${column} must be a number greater than zero`;
+    : `${metric.label} must be a number greater than zero`;
 };
 
 type EffectiveValue = number | null;
