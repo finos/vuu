@@ -116,20 +116,32 @@ export const LIMITS_USER = "trader";
 const insertOnly = { editable: { insert: true, update: false } } as const;
 const readOnly = { editable: false } as const;
 
-/** Columns of a limit that the user enters. */
-const definitionColumns: SchemaColumn[] = [
-  { name: "entity_id", serverDataType: "string", ...insertOnly },
-  { name: "metric", serverDataType: "string", ...insertOnly },
-  { name: "scope", serverDataType: "string", ...insertOnly },
-  { name: "period", serverDataType: "string", ...insertOnly },
-  { name: "warning", serverDataType: "double" },
-  { name: "soft", serverDataType: "double" },
-  { name: "hard", serverDataType: "double" },
-  { name: "currency", serverDataType: "string" },
-  { name: "effective_from", serverDataType: "epochtimestamp" },
-  { name: "effective_to", serverDataType: "epochtimestamp" },
-  { name: "owner", serverDataType: "string" },
+/**
+ * Columns of a limit that the user enters, labelled as the limits table
+ * shows them.
+ */
+const definitionColumns: (SchemaColumn & { label: string })[] = [
+  {
+    name: "entity_id",
+    label: "Entity",
+    serverDataType: "string",
+    ...insertOnly,
+  },
+  { name: "metric", label: "Metric", serverDataType: "string", ...insertOnly },
+  { name: "scope", label: "Scope", serverDataType: "string", ...insertOnly },
+  { name: "period", label: "Period", serverDataType: "string", ...insertOnly },
+  { name: "warning", label: "Warning", serverDataType: "double" },
+  { name: "soft", label: "Soft", serverDataType: "double" },
+  { name: "hard", label: "Hard", serverDataType: "double" },
+  { name: "currency", label: "Ccy", serverDataType: "string" },
+  { name: "effective_from", label: "From", serverDataType: "epochtimestamp" },
+  { name: "effective_to", label: "To", serverDataType: "epochtimestamp" },
+  { name: "owner", label: "Owner", serverDataType: "string" },
 ];
+
+/** The label of a limit column, as the limits table shows it. */
+const label = (column: string) =>
+  definitionColumns.find(({ name }) => name === column)?.label ?? column;
 
 /** Columns of a limit, in CSV template order, that are entered by the user. */
 export const LIMIT_DEFINITION_COLUMNS = definitionColumns.map(
@@ -205,25 +217,25 @@ export const validateLimitValue = (
     case "entity_id":
       return LIMIT_ENTITIES.some(({ entity_id }) => entity_id === value)
         ? undefined
-        : `entity ${value} is not known`;
+        : `${label("entity_id")} ${value} is not known`;
     case "metric":
       return LIMIT_METRIC_NAMES.includes(String(value))
         ? undefined
-        : `metric ${value} is not known`;
+        : `${label("metric")} ${value} is not known`;
     case "period":
       return (LIMIT_PERIODS as readonly unknown[]).includes(value)
         ? undefined
-        : `period must be one of ${LIMIT_PERIODS.join(", ")}`;
+        : `${label("period")} must be one of ${LIMIT_PERIODS.join(", ")}`;
     case "warning":
     case "soft":
     case "hard":
       return isNumber(value) && Number(value) > 0
         ? undefined
-        : `${column} must be a number greater than zero`;
+        : `${label(column)} must be a number greater than zero`;
     case "currency":
       return (LIMIT_CURRENCIES as readonly unknown[]).includes(value)
         ? undefined
-        : `currency must be one of ${LIMIT_CURRENCIES.join(", ")}`;
+        : `${label("currency")} must be one of ${LIMIT_CURRENCIES.join(", ")}`;
     default:
       return undefined;
   }
@@ -238,7 +250,7 @@ export const validateLimitDefinition = (
 ): string | undefined => {
   for (const column of LIMIT_REQUIRED_COLUMNS) {
     if (isBlank(limit[column])) {
-      return `${column} is required`;
+      return `${label(column)} is required`;
     }
   }
   for (const column of LIMIT_DEFINITION_COLUMNS) {
@@ -248,16 +260,16 @@ export const validateLimitDefinition = (
   const { effective_from, effective_to, hard, metric, period, soft, warning } =
     limit;
   if (!LIMIT_METRICS[String(metric)].periods.includes(period as LimitPeriod)) {
-    return `period of ${metric} must be ${LIMIT_METRICS[String(metric)].periods.join(" or ")}`;
+    return `${label("period")} of ${metric} must be ${LIMIT_METRICS[String(metric)].periods.join(" or ")}`;
   }
   if (!isBlank(soft) && Number(soft) > Number(hard)) {
-    return "soft must not be greater than hard";
+    return `${label("soft")} must not be greater than ${label("hard")}`;
   }
   if (!isBlank(warning) && Number(warning) > Number(soft || hard)) {
-    return "warning must not be greater than soft or hard";
+    return `${label("warning")} must not be greater than ${label("soft")} or ${label("hard")}`;
   }
   if (!isBlank(effective_to) && Number(effective_to) < Number(effective_from)) {
-    return "effective_to must not be before effective_from";
+    return `${label("effective_to")} must not be before ${label("effective_from")}`;
   }
   return undefined;
 };

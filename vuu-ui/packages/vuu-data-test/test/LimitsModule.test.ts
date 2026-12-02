@@ -77,11 +77,11 @@ describe("validateLimitValue", () => {
 
   it("checks values against the reference data", () => {
     expect(validateLimitValue("entity_id", "NOPE")).toBe(
-      "entity NOPE is not known",
+      "Entity NOPE is not known",
     );
     expect(validateLimitValue("metric", "Vega")).toBeUndefined();
     expect(validateLimitValue("hard", -1)).toBe(
-      "hard must be a number greater than zero",
+      "Hard must be a number greater than zero",
     );
   });
 });
@@ -90,16 +90,16 @@ describe("validateLimitDefinition", () => {
   it("checks required columns and rules across columns", () => {
     expect(validateLimitDefinition(vega)).toBeUndefined();
     expect(validateLimitDefinition({ ...vega, hard: "" })).toBe(
-      "hard is required",
+      "Hard is required",
     );
     expect(validateLimitDefinition({ ...vega, period: "Daily" })).toBe(
-      "period of Vega must be Intraday or Overnight",
+      "Period of Vega must be Intraday or Overnight",
     );
     expect(validateLimitDefinition({ ...vega, soft: 200 })).toBe(
-      "soft must not be greater than hard",
+      "Soft must not be greater than Hard",
     );
     expect(validateLimitDefinition({ ...vega, warning: 95 })).toBe(
-      "warning must not be greater than soft or hard",
+      "Warning must not be greater than Soft or Hard",
     );
     expect(
       validateLimitDefinition({
@@ -107,7 +107,7 @@ describe("validateLimitDefinition", () => {
         effective_from: Date.UTC(2027, 0, 2),
         effective_to: Date.UTC(2027, 0, 1),
       }),
-    ).toBe("effective_to must not be before effective_from");
+    ).toBe("To must not be before From");
   });
 });
 
@@ -132,7 +132,7 @@ describe("LimitsModule", () => {
     await session.addRow(vega);
     await session.addRow({ ...vega, soft: 200 });
     await expect(session.endEditSession(true)).rejects.toThrow(
-      "1 limit could not be saved. LIM-0002: soft must not be greater than hard",
+      "1 limit could not be saved. LIM-0002: Soft must not be greater than Hard",
     );
     expect(module.tables.limitDefinitions.data).toHaveLength(0);
     expect(row("LIM-0001")).toBeUndefined();
@@ -166,7 +166,7 @@ describe("LimitsModule", () => {
     await session.editCell("LIM-0001", "hard", 150);
     await session.endEditSession(true);
     expect(row("LIM-0001")).toMatchObject({
-      change: "hard changed to 150",
+      change: "Hard changed to 150",
       changed_by: "trader",
       hard: 100,
       active: true,
@@ -192,7 +192,7 @@ describe("LimitsModule", () => {
     await session.deleteRow("LIM-0002", "soft");
     await session.addRow({ ...vega, entity_id: "DESK-RATES" });
     expect(editChanges(session)).toEqual({
-      "LIM-0001": "soft changed to 95, hard changed to 150",
+      "LIM-0001": "Soft changed to 95, Hard changed to 150",
       "LIM-0002": "Set to delete",
       "LIM-0003": "New limit",
     });
@@ -210,10 +210,10 @@ describe("LimitsModule", () => {
     const second = await editSession();
     expect(editChanges(second)).toEqual({ "LIM-0001": "" });
     await second.editCell("LIM-0001", "soft", 95);
-    expect(editChanges(second)).toEqual({ "LIM-0001": "soft changed to 95" });
+    expect(editChanges(second)).toEqual({ "LIM-0001": "Soft changed to 95" });
     await second.endEditSession(true);
     expect(row("LIM-0001")).toMatchObject({
-      change: "soft changed to 95, hard changed to 150",
+      change: "Soft changed to 95, Hard changed to 150",
       hard: 100,
       soft: 90,
       active: true,
@@ -270,7 +270,7 @@ describe("LimitsModule", () => {
     await session.addRow({ ...vega, vuuRowNum: 1 });
     await session.addRow({ ...vega, period: "Daily", vuuRowNum: 2 });
     await expect(session.endEditSession(true)).rejects.toThrow(
-      "1 limit could not be saved. line 3: period of Vega must be Intraday or Overnight",
+      "1 limit could not be saved. line 3: Period of Vega must be Intraday or Overnight",
     );
     expect(module.tables.limitDefinitions.data).toHaveLength(0);
   });

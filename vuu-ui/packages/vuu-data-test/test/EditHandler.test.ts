@@ -7,7 +7,7 @@ import { Table } from "../src/Table";
 
 const ruleColumns = [
   { name: "name", serverDataType: "string" },
-  { name: "threshold", serverDataType: "int" },
+  { name: "threshold", label: "Threshold", serverDataType: "int" },
 ] as const;
 
 const rulesSchema: TableSchema = {
@@ -107,11 +107,11 @@ describe("EditHandler", () => {
 
     const edit = session({ ...add, threshold: 20, vuuAction: "editCell" });
     changes.describeEdits(edit);
-    expect(edit.data[0][edit.map.editChange]).toBe("threshold changed to 20");
+    expect(edit.data[0][edit.map.editChange]).toBe("Threshold changed to 20");
     changes.save(edit);
     expect(rule("R1")).toMatchObject({
       active: true,
-      change: "threshold changed to 20",
+      change: "Threshold changed to 20",
       threshold: 10,
     });
     changes.activatePending();
@@ -151,11 +151,11 @@ describe("EditHandler", () => {
       vuuAction: "editCell",
     });
     changes.describeEdits(edit);
-    expect(edit.data[0][edit.map.editChange]).toBe("threshold changed to 20");
+    expect(edit.data[0][edit.map.editChange]).toBe("Threshold changed to 20");
     changes.save(edit);
     expect(rule("R1")).toMatchObject({
       active: true,
-      change: "threshold changed to 20",
+      change: "Threshold changed to 20",
       threshold: 10,
     });
   });

@@ -1,5 +1,5 @@
-import type { SchemaColumn } from "@vuu-ui/vuu-data-types";
 import type { RpcResult, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
+import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import type { Table } from "../../Table";
 import type { ServiceHandler } from "./VuuModule";
 
@@ -11,8 +11,11 @@ export interface EditHandlerProps {
    * `active`, `change`, `changed_by` and the Vuu default columns.
    */
   table: Table;
-  /** The columns the user enters, in display order. */
-  columns: readonly SchemaColumn[];
+  /**
+   * The columns the user enters, in display order. Messages name a column
+   * by its label, or its name if it has none.
+   */
+  columns: readonly ColumnDescriptor[];
   /** The entity's name, e.g. "limit": "New limit", "2 limits could not be saved". */
   entityName: string;
   /** The user who makes every change, written to changed_by. Default "". */
@@ -52,11 +55,13 @@ const isBlank = (value: unknown) =>
 
 /** The first required column without a value, as an error. */
 const requiredValues =
-  (columns: readonly SchemaColumn[]) => (values: EntityValues) => {
+  (columns: readonly ColumnDescriptor[]) => (values: EntityValues) => {
     const missing = columns.find(
       ({ name, required }) => required && isBlank(values[name]),
     );
-    return missing === undefined ? undefined : `${missing.name} is required`;
+    return missing === undefined
+      ? undefined
+      : `${columnLabel(missing)} is required`;
   };
 
 const changedValues = (current: EntityValues, values: EntityValues) =>
@@ -65,6 +70,8 @@ const changedValues = (current: EntityValues, values: EntityValues) =>
       ([column, value]) => current[column] !== value,
     ),
   );
+
+const columnLabel = ({ label, name }: ColumnDescriptor) => label ?? name;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -87,7 +94,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  */
 export class EditHandler {
   #pendingChanges = new Map<string, PendingChange>();
-  #columns: readonly SchemaColumn[];
+  #columns: readonly ColumnDescriptor[];
   #columnNames: readonly string[];
   #entityName: string;
   #newValues: (values: EntityValues) => EntityValues;
@@ -363,19 +370,25 @@ export class EditHandler {
     return this.#describeChanges(changedValues(current, values));
   }
 
-  /** e.g. "soft changed to 120, hard changed to 150", in column order */
+  /** e.g. "Soft changed to 120, Hard changed to 150", in column order */
   #describeChanges(values: EntityValues) {
     return this.#columns
       .filter(({ name }) => name in values)
       .map(
-        ({ name, serverDataType }) =>
-          `${name} changed to ${formatValue(serverDataType, values[name])}`,
+        (column) =>
+          `${columnLabel(column)} changed to ${formatValue(
+            column.serverDataType,
+            values[column.name],
+          )}`,
       )
       .join(", ");
   }
 }
 
-const formatValue = (serverDataType: string, value: VuuRowDataItemType) => {
+const formatValue = (
+  serverDataType: string | undefined,
+  value: VuuRowDataItemType,
+) => {
   if (serverDataType === "epochtimestamp" && typeof value === "number") {
     const date = new Date(value);
     const month = pad(date.getMonth() + 1);
