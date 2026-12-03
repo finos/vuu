@@ -19,6 +19,7 @@ import type {
   EditableTableMode,
 } from "@vuu-ui/vuu-table-extras";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
+import "./ChangeCell";
 import "./LimitStatusCell";
 import "./PeriodCell";
 
@@ -38,6 +39,28 @@ const insertOnly = { editable: { insert: true, update: false } } as const;
 const readOnly = { editable: false } as const;
 
 /**
+ * change and editChange list column changes separated by commas, so a
+ * free text value can't contain one.
+ */
+const noCommas = (label: string) => ({
+  type: {
+    name: "string",
+    rules: [
+      {
+        name: "vuu-pattern",
+        value: "^[^,]*$",
+        message: `${label} must not contain a comma`,
+      },
+    ],
+  },
+});
+
+/** change and editChange name columns, the ChangeCell shows their labels. */
+const changeCell = {
+  type: { name: "string", renderer: { name: "limit-change-cell" } },
+} as const;
+
+/**
  * Which columns can be edited comes from the session table blueprint the
  * edit session is created from. A Vuu server reports a column as editable
  * or not, so the columns that can only be set when a limit is added, and
@@ -50,7 +73,7 @@ export const limitColumns: ColumnDescriptor[] = [
     width: 100,
     type: { name: "boolean", renderer: { name: "limit-status-cell" } },
   },
-  { name: "change", label: "Change", width: 240 },
+  { name: "change", label: "Change", width: 240, ...changeCell },
   { name: "limit_key", label: "Limit key", width: 100 },
   {
     name: "entity_id",
@@ -68,7 +91,13 @@ export const limitColumns: ColumnDescriptor[] = [
     ...dropdown(LIMIT_METRIC_NAMES),
   },
   { name: "metric_family", label: "Family", width: 120 },
-  { name: "scope", label: "Scope", width: 160, ...insertOnly },
+  {
+    name: "scope",
+    label: "Scope",
+    width: 160,
+    ...insertOnly,
+    ...noCommas("Scope"),
+  },
   // the periods offered depend on the metric
   {
     name: "period",
@@ -88,7 +117,7 @@ export const limitColumns: ColumnDescriptor[] = [
   },
   { name: "effective_from", label: "From", width: 110, ...date },
   { name: "effective_to", label: "To", width: 110, ...date },
-  { name: "owner", label: "Owner", width: 100 },
+  { name: "owner", label: "Owner", width: 100, ...noCommas("Owner") },
   { name: "changed_by", label: "Changed by", width: 100 },
   {
     name: "vuuCreatedTimestamp",
@@ -111,6 +140,7 @@ export const limitColumns: ColumnDescriptor[] = [
     serverDataType: "string",
     width: 240,
     ...readOnly,
+    ...changeCell,
   },
 ].map((column) => ({
   ...column,
