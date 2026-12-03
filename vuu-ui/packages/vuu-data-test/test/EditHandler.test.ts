@@ -1,7 +1,10 @@
 import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { describe, expect, it } from "vitest";
-import { EditHandler } from "../src/core/module/EditHandler";
+import {
+  EditHandler,
+  parseChangeDescription,
+} from "../src/core/module/EditHandler";
 import { VUU_DEFAULT_COLUMNS } from "../src/default-column-definitions";
 import { Table } from "../src/Table";
 
@@ -107,11 +110,11 @@ describe("EditHandler", () => {
 
     const edit = session({ ...add, threshold: 20, vuuAction: "editCell" });
     changes.describeEdits(edit);
-    expect(edit.data[0][edit.map.editChange]).toBe("Threshold changed to 20");
+    expect(edit.data[0][edit.map.editChange]).toBe("threshold changed to 20");
     changes.save(edit);
     expect(rule("R1")).toMatchObject({
       active: true,
-      change: "Threshold changed to 20",
+      change: "threshold changed to 20",
       threshold: 10,
     });
     changes.activatePending();
@@ -151,11 +154,11 @@ describe("EditHandler", () => {
       vuuAction: "editCell",
     });
     changes.describeEdits(edit);
-    expect(edit.data[0][edit.map.editChange]).toBe("Threshold changed to 20");
+    expect(edit.data[0][edit.map.editChange]).toBe("threshold changed to 20");
     changes.save(edit);
     expect(rule("R1")).toMatchObject({
       active: true,
-      change: "Threshold changed to 20",
+      change: "threshold changed to 20",
       threshold: 10,
     });
   });
@@ -176,5 +179,28 @@ describe("EditHandler", () => {
       errorMessage: "1 rule could not be saved. R1: name is required",
     });
     expect(rule("R2")).toBeUndefined();
+  });
+});
+
+describe("parseChangeDescription", () => {
+  it("gives the change to each column, in order", () => {
+    expect(
+      parseChangeDescription("soft changed to 1000, warning changed to 2000"),
+    ).toEqual([
+      { column: "soft", value: "1000" },
+      { column: "warning", value: "2000" },
+    ]);
+  });
+
+  it("keeps a value with spaces whole", () => {
+    expect(
+      parseChangeDescription("metric changed to Max order quantity"),
+    ).toEqual([{ column: "metric", value: "Max order quantity" }]);
+  });
+
+  it("gives undefined for a description that isn't column changes", () => {
+    expect(parseChangeDescription("")).toBeUndefined();
+    expect(parseChangeDescription("New limit")).toBeUndefined();
+    expect(parseChangeDescription("Set to delete")).toBeUndefined();
   });
 });

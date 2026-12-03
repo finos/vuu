@@ -12,8 +12,9 @@ export interface EditHandlerProps {
    */
   table: Table;
   /**
-   * The columns the user enters, in display order. Messages name a column
-   * by its label, or its name if it has none.
+   * The columns the user enters, in display order. Error messages name a
+   * column by its label, or its name if it has none. `change` and
+   * `editChange` name it by its name, see {@link parseChangeDescription}.
    */
   columns: readonly ColumnDescriptor[];
   /** The entity's name, e.g. "limit": "New limit", "2 limits could not be saved". */
@@ -370,13 +371,16 @@ export class EditHandler {
     return this.#describeChanges(changedValues(current, values));
   }
 
-  /** e.g. "Soft changed to 120, Hard changed to 150", in column order */
+  /**
+   * e.g. "soft changed to 120, hard changed to 150", in column order. Columns
+   * are named, not labelled: the UI shows its own labels.
+   */
   #describeChanges(values: EntityValues) {
     return this.#columns
       .filter(({ name }) => name in values)
       .map(
         (column) =>
-          `${columnLabel(column)} changed to ${formatValue(
+          `${column.name} changed to ${formatValue(
             column.serverDataType,
             values[column.name],
           )}`,
@@ -395,4 +399,30 @@ const formatValue = (
     return `${date.getFullYear()}-${month}-${pad(date.getDate())}`;
   }
   return String(value);
+};
+
+/** One column's change, from a change description. */
+export interface ColumnChange {
+  column: string;
+  value: string;
+}
+
+const columnChangePattern = /^(\S+) changed to (.*)$/;
+
+/**
+ * Parses a `change` or `editChange` description, e.g. "soft changed to 120,
+ * hard changed to 150", into the change to each column. A description that
+ * isn't a list of column changes, e.g. "New limit", gives undefined.
+ */
+export const parseChangeDescription = (
+  description: string,
+): ColumnChange[] | undefined => {
+  if (description === "") return undefined;
+  const changes: ColumnChange[] = [];
+  for (const part of description.split(", ")) {
+    const match = columnChangePattern.exec(part);
+    if (match === null) return undefined;
+    changes.push({ column: match[1], value: match[2] });
+  }
+  return changes;
 };
