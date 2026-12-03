@@ -56,6 +56,23 @@
   width: 12px;
 }
 
+.ChangeCell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ChangeCell-value {
+  color: var(--salt-content-primary-foreground);
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+.ChangeCell-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-50);
+}
+
 /* The Submit changes Prompt is wide enough for the edited columns. */
 .vuuConfirmSubmit {
   --vuuConfirmSubmit-minWidth: min(1100px, 90vw);

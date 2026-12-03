@@ -204,7 +204,8 @@ const isNumber = (value: unknown) =>
  * Rules for a single value, applied to cell edits, added rows and imported
  * CSV values. A blank value is accepted: required columns, and rules across
  * columns, are checked when changes are saved, see
- * {@link validateLimitDefinition}.
+ * {@link validateLimitDefinition}. No value may contain a comma: `change`
+ * and `editChange` list column changes separated by commas.
  */
 export const validateLimitValue = (
   column: string,
@@ -212,6 +213,9 @@ export const validateLimitValue = (
 ): string | undefined => {
   if (isBlank(value)) {
     return undefined;
+  }
+  if (typeof value === "string" && value.includes(",")) {
+    return `${label(column)} must not contain a comma`;
   }
   switch (column) {
     case "entity_id":
