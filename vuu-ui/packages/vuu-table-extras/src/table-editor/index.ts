@@ -6,6 +6,7 @@ export {
   type TableEditorPanelVisibility,
   type TableEditorState,
   useTableEditor,
+  useTableEditorColumns,
 } from "./TableEditorContext";
 export {
   TableEditorButtons,

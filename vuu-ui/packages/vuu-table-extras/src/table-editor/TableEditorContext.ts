@@ -132,3 +132,14 @@ export const useTableEditorContext = (componentName: string) => {
 /** State and actions of the enclosing `EditableTableContainer`. */
 export const useTableEditor = (): TableEditorState =>
   useTableEditorContext("useTableEditor");
+
+/**
+ * The columns of the `EditableTable` in the enclosing
+ * `EditableTableContainer`, hidden columns included. A cell renderer, which
+ * is given only its own column, can use them to show another column's label.
+ * Undefined outside an `EditableTableContainer`, or before the
+ * `EditableTable` has registered its columns.
+ */
+export const useTableEditorColumns = ():
+  | readonly DataValueDescriptor[]
+  | undefined => useContext(TableEditorContext)?.columns;
