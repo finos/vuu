@@ -8,7 +8,8 @@ import {
 import type { DataSource, DataValueDescriptor } from "@vuu-ui/vuu-data-types";
 import { Table } from "@vuu-ui/vuu-table";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
-import { isTextColumnInSchema, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { isTextColumnInSchema } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo } from "react";
 import {
   ConfirmPrompt,

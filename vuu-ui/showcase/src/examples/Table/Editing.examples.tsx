@@ -42,16 +42,12 @@ import {
   TableContextMenuOptions,
   TableMenuLocation,
 } from "@vuu-ui/vuu-table-types";
-import {
-  ModalProvider,
-  useModal,
-} from "@vuu-ui/vuu-ui-controls";
+import { ModalProvider, useModal, useData } from "@vuu-ui/core";
 import {
   DataSourceProvider,
   EventEmitter,
   registerComponent,
   toColumnName,
-  useData,
 } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import {
@@ -635,14 +631,18 @@ const UseEditableTableSessionReadinessTemplate = ({
 
   return (
     <div style={{ height: 320 }}>
-      <button onClick={() => setEditMode("edit")}>Start edit session</button>
+      <button type="button" onClick={() => setEditMode("edit")}>
+        Start edit session
+      </button>
       <button
+        type="button"
         disabled={!canReleaseSubscription}
         onClick={() => releaseSubscriptionRef.current?.()}
       >
         Release subscription
       </button>
       <button
+        type="button"
         disabled={!sessionDataSource}
         onClick={() => sessionDataSource?.unsubscribe()}
       >
@@ -729,7 +729,9 @@ export const UseEditableTableWithEditColumns = () => {
 
   return (
     <div>
-      <button onClick={() => setEditMode("edit")}>Start edit session</button>
+      <button type="button" onClick={() => setEditMode("edit")}>
+        Start edit session
+      </button>
       <output
         data-diverge={columnsDiverge}
         data-edit-schema={editSchema?.columns.map(toColumnName).join(",") ?? ""}
