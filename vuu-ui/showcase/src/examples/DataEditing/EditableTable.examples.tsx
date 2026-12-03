@@ -27,6 +27,7 @@ import {
   instrumentColumns,
   instrumentsTableConfig,
 } from "./instruments";
+import "./AssociatedLabelCell";
 
 /**
  * Edit options live on the column descriptors: `editable` narrows what the
@@ -517,5 +518,51 @@ export const ConfirmPromptsCustomised = () => (
 export const NoConfirmPrompts = () => (
   <LocalDataSourceProvider>
     <ConfirmPromptsTemplate confirmDiscard={false} confirmSubmit={false} />
+  </LocalDataSourceProvider>
+);
+
+const associatedLabelConfig: TableConfig = {
+  ...instrumentsTableConfig,
+  columns: instrumentColumns.map((column) =>
+    column.name === "description"
+      ? {
+          ...column,
+          editable: false,
+          type: {
+            name: "string",
+            renderer: {
+              name: "example.associated-label",
+              associatedField: "currency",
+            },
+          },
+          width: 280,
+        }
+      : column.name === "currency"
+        ? { ...column, hidden: true, label: "Ccy" }
+        : column,
+  ),
+};
+
+const AssociatedLabelTemplate = () => {
+  const dataSource = useInstrumentsDataSource();
+  return (
+    <div style={{ height: 400, width: 900 }}>
+      <EditableTableContainer
+        config={associatedLabelConfig}
+        dataSource={dataSource}
+      />
+    </div>
+  );
+};
+
+/**
+ * Pattern 13. A cell renderer is given only its own column. Inside an
+ * EditableTableContainer, `useTableEditorColumns` gives it the columns of the
+ * table, hidden ones included. Here the Description cell shows the currency
+ * under the Currency column's label, Ccy, though that column is hidden.
+ */
+export const ColumnLabelsInCellRenderer = () => (
+  <LocalDataSourceProvider>
+    <AssociatedLabelTemplate />
   </LocalDataSourceProvider>
 );
