@@ -354,8 +354,10 @@ export class PwTable extends PwComponent {
   }
 
   /**
-   * The total row count, read from aria-rowcount on the element with role="table".
-   * This is the dataSource size, not the number of rendered rows.
+   * The total number of data rows (pinned rows plus body rows), not the
+   * number of rendered rows. Derived from aria-rowcount on the element with
+   * role="table", which counts every row in the table, so the column header
+   * rows are subtracted.
    *
    * @example
    * test("loads all instruments", async ({ page }) => {
@@ -364,13 +366,15 @@ export class PwTable extends PwComponent {
    * });
    */
   async rowCount(): Promise<number> {
-    const ariaRowCount = await this.locator
-      .getByRole("table")
-      .getAttribute("aria-rowcount");
+    const table = this.locator.getByRole("table");
+    const ariaRowCount = await table.getAttribute("aria-rowcount");
     if (ariaRowCount === null) {
       throw Error("PwTable, rowCount, table does not have an aria-rowcount");
     }
-    return parseInt(ariaRowCount, 10);
+    const headerRowCount = await table
+      .locator('.vuuTableHeader [role="row"]')
+      .count();
+    return Math.max(0, parseInt(ariaRowCount, 10) - headerRowCount);
   }
 
   /**
