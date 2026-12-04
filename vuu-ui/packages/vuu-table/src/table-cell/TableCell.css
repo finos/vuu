@@ -65,8 +65,10 @@
     outline: none;
   }
 }
-/* In a table with editable cells, focused editable cells are outlined, so
-   focused non-editable cells are too. */
+/* With cell navigation, the focused cell is outlined. In a table with
+   editable cells, focused editable cells are outlined, so focused
+   non-editable cells are too. */
+.vuuTable-cellNavigation .vuuTableCell:not(.vuuTableCell-editable):focus,
 .vuuTable-editable .vuuTableCell:not(.vuuTableCell-editable):focus {
   outline: var(
     --vuuTableCell-outline,

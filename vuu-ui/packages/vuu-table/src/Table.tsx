@@ -563,6 +563,8 @@ const TableCore = ({
         <div
           {...tableProps}
           className={cx(`${classBase}-table`, {
+            [`${classBase}-cellNavigation`]:
+              navigationStyle === "cell" || navigationStyle === "editable-cell",
             [`${classBase}-editing`]: editSessionInProgress,
             [`${classBase}-editable`]: hasEditableColumns,
           })}
