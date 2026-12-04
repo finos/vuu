@@ -1,0 +1,64 @@
+/*
+  CSS API, set on .vuuTickingPricePair or any ancestor. Defaults are Salt
+  tokens. Each price is a TickingPrice, its own CSS API applies too.
+
+  --vuuTickingPricePair-gap               --salt-spacing-100
+  --vuuTickingPricePair-label-color       --salt-content-secondary-foreground
+  --vuuTickingPricePair-label-fontSize    --salt-text-eyebrow-fontSize
+  --vuuTickingPricePair-spread-background     transparent, in a FormField --salt-container-primary-background
+  --vuuTickingPricePair-spread-borderColor    --salt-separable-primary-borderColor
+  --vuuTickingPricePair-spread-borderRadius   --salt-palette-corner-strongest
+  --vuuTickingPricePair-spread-color          --salt-content-primary-foreground
+
+  inside a Salt FormField
+  --vuuTickingPricePair-formField-background  --salt-container-secondary-background
+  --vuuTickingPricePair-formField-padding     --salt-spacing-75
+*/
+.vuuTickingPricePair {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--vuuTickingPricePair-gap, var(--salt-spacing-100));
+}
+
+.vuuTickingPricePair-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-25);
+}
+
+.vuuTickingPricePair-ask {
+  align-items: flex-end;
+}
+
+.vuuTickingPricePair-label {
+  color: var(--vuuTickingPricePair-label-color, var(--salt-content-secondary-foreground));
+  font-family: var(--salt-text-eyebrow-fontFamily);
+  font-size: var(--vuuTickingPricePair-label-fontSize, var(--salt-text-eyebrow-fontSize));
+  font-weight: var(--salt-text-eyebrow-fontWeight);
+  letter-spacing: var(--salt-text-eyebrow-letterSpacing);
+  line-height: var(--salt-text-eyebrow-lineHeight);
+  padding-inline: var(--salt-spacing-25);
+  text-transform: var(--salt-text-eyebrow-textTransform);
+}
+
+.vuuTickingPricePair-spread {
+  background: var(--vuuTickingPricePair-spread-background, var(--tickingPricePair-spread-background, transparent));
+  border: var(--salt-size-border) var(--salt-separable-borderStyle) var(--vuuTickingPricePair-spread-borderColor, var(--salt-separable-primary-borderColor));
+  border-radius: var(--vuuTickingPricePair-spread-borderRadius, var(--salt-palette-corner-strongest));
+  color: var(--vuuTickingPricePair-spread-color, var(--salt-content-primary-foreground));
+  font-family: var(--salt-text-label-fontFamily);
+  font-size: var(--salt-text-label-fontSize);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--salt-text-label-fontWeight-strong);
+  line-height: var(--salt-text-label-lineHeight);
+  padding: var(--salt-spacing-25) var(--salt-spacing-75);
+}
+
+/* inside a FormField the pair sits on the field's read-only surface */
+.vuuTickingPricePair-formField {
+  --tickingPricePair-spread-background: var(--salt-container-primary-background);
+  align-self: stretch;
+  background-color: var(--vuuTickingPricePair-formField-background, var(--salt-container-secondary-background));
+  justify-content: space-between;
+  padding: var(--vuuTickingPricePair-formField-padding, var(--salt-spacing-75));
+}
