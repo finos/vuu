@@ -105,4 +105,21 @@ test.describe("Cell navigation with keyboard", () => {
       });
     });
   });
+
+  test.describe("when a cell in an unselected row is focused", () => {
+    test("the focused cell is outlined", async ({ mount, page }) => {
+      await mount("Table/TableNavigation/CellNavigation");
+      const table = new PwTable(page);
+      await table.assertVisible();
+
+      await table.locateCell(2, 2).click();
+      await page.keyboard.press("ArrowDown");
+      const cell = table.locateCell(3, 2);
+      await expect(cell).toBeFocused();
+      await expect(cell.locator("xpath=..")).not.toHaveClass(
+        /vuuTableRow-selected/,
+      );
+      await expect(cell).toHaveCSS("outline-style", "solid");
+    });
+  });
 });
