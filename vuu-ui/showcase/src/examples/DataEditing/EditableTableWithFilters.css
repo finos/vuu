@@ -1,0 +1,22 @@
+.EditableTableWithFilters {
+  display: flex;
+  height: 100%;
+}
+
+.EditableTableWithFilters-main {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  min-width: 0;
+  padding: var(--salt-spacing-300);
+}
+
+.EditableTableWithFilters-spacer {
+  flex: 1;
+}
+
+.EditableTableWithFilters .vuuFilterContainer {
+  height: 100%;
+}
