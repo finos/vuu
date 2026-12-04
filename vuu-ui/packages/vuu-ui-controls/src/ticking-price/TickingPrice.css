@@ -4,6 +4,7 @@
   --vuuTickingPrice-fontSize          inherited
   --vuuTickingPrice-fontWeight        --salt-text-fontWeight-strong
   --vuuTickingPrice-fontFamily        --salt-text-fontFamily
+  --vuuTickingPrice-lineHeight        1.2 (relative to the font size)
   --vuuTickingPrice-text-color        --salt-content-primary-foreground
   --vuuTickingPrice-text-color-noPrice  --salt-content-secondary-foreground
   --vuuTickingPrice-borderRadius      --salt-palette-corner-weaker
@@ -48,7 +49,8 @@
   font-variant-numeric: tabular-nums;
   font-weight: var(--vuuTickingPrice-fontWeight, var(--salt-text-fontWeight-strong));
   gap: var(--vuuTickingPrice-gap, var(--salt-spacing-25));
-  line-height: var(--salt-text-lineHeight);
+  /* relative, the font size is set by the caller */
+  line-height: var(--vuuTickingPrice-lineHeight, 1.2);
   padding: var(--vuuTickingPrice-padding, var(--salt-spacing-25) var(--salt-spacing-50) var(--salt-spacing-25) var(--salt-spacing-25));
   /* a hot price's tint fades out when it cools down */
   transition: background-color var(--vuuTickingPrice-cool-duration, var(--salt-duration-notable));
