@@ -110,7 +110,7 @@ export const useConfirmSubmit = (
       columns: (config?.columns ?? columns) as ColumnDescriptor[],
       isEditing: false,
       schema: editSchema,
-    });
+    }).map<ColumnDescriptor>((column) => ({ ...column, sortable: false }));
     const hasActionColumn =
       editSchema?.columns.some(({ name }) => name === "vuuAction") &&
       !readOnlyColumns.some(({ name }) => name === "vuuAction");
@@ -185,6 +185,7 @@ const ConfirmSubmitPrompt = ({
           height="var(--vuuConfirmSubmit-tableHeight, 240px)"
           renderBufferSize={10}
           selectionModel="none"
+          showColumnHeaderMenus={false}
         />
       </div>
     </ConfirmPrompt>
