@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/vuu-ui-controls",
-  "version": "4.3.1",
+  "version": "4.3.2",
   "description": "VUU UI Controls",
   "main": "src/index.ts",
   "author": "heswell",
@@ -10,15 +10,15 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "devDependencies": {
-    "@vuu-ui/vuu-data-types": "4.3.1",
-    "@vuu-ui/vuu-protocol-types": "4.3.1",
-    "@vuu-ui/vuu-table-types": "4.3.1"
+    "@vuu-ui/vuu-data-types": "4.3.2",
+    "@vuu-ui/vuu-protocol-types": "4.3.2",
+    "@vuu-ui/vuu-table-types": "4.3.2"
   },
   "dependencies": {
-    "@vuu-ui/vuu-context-menu": "4.3.1",
-    "@vuu-ui/vuu-layout": "4.3.1",
-    "@vuu-ui/vuu-table": "4.3.1",
-    "@vuu-ui/vuu-utils": "4.3.1",
+    "@vuu-ui/vuu-context-menu": "4.3.2",
+    "@vuu-ui/vuu-layout": "4.3.2",
+    "@vuu-ui/vuu-table": "4.3.2",
+    "@vuu-ui/vuu-utils": "4.3.2",
     "@salt-ds/core": "1.74.0",
     "@salt-ds/date-adapters": "1.0.2",
     "@salt-ds/date-components": "1.1.3",
