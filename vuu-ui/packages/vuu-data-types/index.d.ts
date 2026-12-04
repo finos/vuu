@@ -21,9 +21,11 @@ import type {
   VuuLinkDescriptor,
   VuuMenu,
   VuuRange,
+  VuuEditValue,
   VuuRowDataItemType,
   VuuRpcViewportResponse,
   VuuSort,
+  VuuTree,
   VuuTable,
   VuuRpcServiceRequest,
   VuuRpcMenuRequest,
@@ -508,6 +510,8 @@ export interface WithFullConfig {
   readonly filterSpec: DataSourceFilter;
   readonly groupBy: VuuGroupBy;
   readonly sort: VuuSort;
+  /** Shows rows as a parent-key tree. Exclusive with groupBy. */
+  readonly tree?: VuuTree;
 }
 
 export interface DataSourceConfig extends Partial<WithFullConfig> {
@@ -728,7 +732,7 @@ export interface DataSourceBase<
   editCell?: (
     rowKey: string,
     column: string,
-    value: VuuRowDataItemType,
+    value: VuuEditValue,
   ) => Promise<RpcResult> | undefined;
   undoRowChange?: (key: string) => Promise<RpcResult> | undefined;
   /**

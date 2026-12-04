@@ -33,10 +33,12 @@ import {
   VuuViewportRangeRequest,
   LinkDescriptorWithLabel,
   VuuViewportCreateSuccessResponse,
+  VuuTree,
   VuuAggregation,
   VuuMenu,
   VuuRange,
   VuuRow,
+  VuuRowDataItemType,
   VuuSort,
   VuuTable,
   VuuGroupDataRow,
@@ -121,8 +123,13 @@ type LastUpdateStatus = {
   ts: number;
 };
 
+/** A leaf row of a groupBy tree, sent after the groupBy is applied. */
 const isLeafUpdate = ({ rowKey, updateType }: VuuRow) =>
   updateType === "U" && !rowKey.startsWith("$root");
+
+/** Rows are tree rows, from a groupBy or a parent-key tree. */
+const isTreeConfig = (groupBy: string[] = [], tree?: VuuTree) =>
+  groupBy.length > 0 || tree !== undefined;
 
 export const NO_DATA_UPDATE: Readonly<[undefined, undefined]> = [
   undefined,
@@ -151,6 +158,7 @@ export class Viewport {
   private dataWindow: ArrayBackedMovingWindow;
   private filter: DataSourceFilter;
   private groupBy: string[];
+  private tree: VuuTree | undefined;
   private sort: VuuSort;
   private hasUpdates = false;
   private pendingUpdates: VuuRow[] = [];
@@ -199,6 +207,7 @@ export class Viewport {
       range,
       sort,
       title,
+      tree,
       viewport,
       visualLink,
     }: ServerProxySubscribeMessage,
@@ -216,6 +225,7 @@ export class Viewport {
     this.columns = columns;
     this.filter = filter;
     this.groupBy = groupBy;
+    this.tree = tree;
     this.keys = new KeySet(range);
     this.pendingLinkedParent = visualLink;
     this.table = table;
@@ -292,6 +302,7 @@ export class Viewport {
       sort: this.sort,
       groupBy: this.groupBy,
       filterSpec: { filter },
+      ...(this.tree ? { tree: this.tree } : undefined),
     } as VuuViewportCreateRequest;
   }
 
@@ -305,6 +316,7 @@ export class Viewport {
       sort,
       groupBy,
       table,
+      tree,
     }: VuuViewportCreateSuccessResponse,
     baseTableSchema: TableSchema,
   ) {
@@ -313,7 +325,8 @@ export class Viewport {
     this.aggregations = aggregations;
     this.columns = columns;
     this.groupBy = groupBy;
-    this.isTree = groupBy && groupBy.length > 0;
+    this.tree = tree;
+    this.isTree = isTreeConfig(groupBy, tree);
     this.dataWindow.setRange(range.from, range.to);
 
     // If the table we have subscribed to is a session table, the tablename will
@@ -344,6 +357,7 @@ export class Viewport {
       range,
       sort,
       tableSchema,
+      tree,
     } as DataSourceSubscribedMessage;
   }
 
@@ -416,17 +430,15 @@ export class Viewport {
         filterSpec: filter,
         groupBy,
         sort,
+        tree,
       } = pendingOperation.data;
       this.aggregations = aggregations;
       this.columns = columns;
       this.filter = filter;
       this.groupBy = groupBy;
       this.sort = sort;
-      if (groupBy.length > 0) {
-        this.isTree = true;
-      } else if (this.isTree) {
-        this.isTree = false;
-      }
+      this.tree = tree;
+      this.isTree = isTreeConfig(groupBy, tree);
 
       debug?.(`config change confirmed, isTree : ${this.isTree}`);
 
@@ -733,7 +745,7 @@ export class Viewport {
       ? debug?.(`setConfig ${JSON.stringify(config)}`)
       : info?.(`setConfig`);
 
-    if (!this.isTree && config.groupBy.length > 0) {
+    if (!this.isTree && isTreeConfig(config.groupBy, config.tree)) {
       this.dataWindow?.clear();
     }
 
@@ -828,7 +840,7 @@ export class Viewport {
     }
 
     for (const row of rows) {
-      if (this.isTree && isLeafUpdate(row)) {
+      if (this.isTree && this.groupBy.length > 0 && isLeafUpdate(row)) {
         // Ignore blank rows sent after GroupBy;
         // is it safe to bomb out here ? ie assume all rows in set will be same
         continue;
@@ -978,6 +990,7 @@ export class Viewport {
         filterSpec: {
           filter: this.filter.filter,
         },
+        ...(this.tree ? { tree: this.tree } : undefined),
         ...params,
       } as VuuViewportChangeRequest;
     }
@@ -990,7 +1003,8 @@ const toClientRow = (
   { rowIndex, rowKey, sel: isSelected, data, ts }: VuuRow,
   keys: KeySet,
 ) => {
-  return [
+  return (
+    [
     rowIndex,
     keys.keyFor(rowIndex),
     true,
@@ -1001,7 +1015,8 @@ const toClientRow = (
     isSelected,
     ts,
     isNew,
-  ].concat(data) as DataSourceRow;
+  ] as VuuRowDataItemType[]
+  ).concat(data) as DataSourceRow;
 };
 
 const toClientRowTree = (
@@ -1011,7 +1026,8 @@ const toClientRowTree = (
   const [depth, isExpanded /* path */, , isLeaf /* label */, , count, ...rest] =
     data as VuuGroupDataRow;
 
-  return [
+  return (
+    [
     rowIndex,
     keys.keyFor(rowIndex),
     isLeaf,
@@ -1022,5 +1038,6 @@ const toClientRowTree = (
     isSelected,
     ts,
     isNew,
-  ].concat(rest) as DataSourceRow;
+  ] as VuuRowDataItemType[]
+  ).concat(rest) as DataSourceRow;
 };

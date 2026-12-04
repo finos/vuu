@@ -51,6 +51,7 @@ class VuuDataSource {
     session,
     sort,
     table,
+    tree,
     viewport,
     visualLink,
   }: DataSourceConstructorProps) {
@@ -64,6 +65,7 @@ class VuuDataSource {
       groupBy,
       session,
       sort,
+      tree,
       visualLink,
     };
 

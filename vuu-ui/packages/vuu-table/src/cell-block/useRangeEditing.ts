@@ -1,5 +1,9 @@
 import { type CellChange, useTableEditSession } from "@vuu-ui/vuu-data-editing";
-import type { RpcResult, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
+import type {
+  RpcResult,
+  VuuEditValue,
+  VuuRowDataItemType,
+} from "@vuu-ui/vuu-protocol-types";
 import type { DataRow, RuntimeColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import {
   dataDescriptorTypeToVuuRowDataItemType,
@@ -15,13 +19,20 @@ export interface RangeEditingHookProps {
   headerCount: number;
   /** The key column of the data source, which a block edit never sets. */
   keyColumn?: string;
+  treeColumnName?: string;
 }
 
-/** The value to set, typed for the column. Throws when it isn't valid. */
+/**
+ * The value to set, typed for the column. null clears the cell, which only
+ * an optional column allows.
+ */
 const typedValue = (
   column: RuntimeColumnDescriptor,
-  value: string,
-): VuuRowDataItemType => {
+  value: string | null,
+): VuuEditValue | undefined => {
+  if (value === null || value.trim() === "") {
+    return column.required === false ? null : undefined;
+  }
   const check = column.clientSideEditValidationCheck?.(value, "*");
   if (check?.ok === false) {
     throw Error(
@@ -36,29 +47,31 @@ const typedValue = (
 };
 
 /**
- * Edits every editable cell of a cell block as one change, setting each to
- * the same value. Cells of unique columns, the key column among them, are
- * left as they are.
+ * Edits every editable cell of a cell block as one change: sets each to the
+ * same value, or clears each. Cells of unique columns, the key column among
+ * them, and of the tree column are left as they are.
  */
 export const useRangeEditing = ({
   columns,
   dataRowsRef,
   headerCount,
   keyColumn,
+  treeColumnName,
 }: RangeEditingHookProps) => {
   const editSession = useTableEditSession();
 
   const blockColumns = useCallback(
     ({ columnRange }: TableCellBlock) =>
       columns.filter(
-        ({ ariaColIndex, ...column }) =>
+        ({ ariaColIndex, name, ...column }) =>
           ariaColIndex >= columnRange.from &&
           ariaColIndex <= columnRange.to &&
           !column.unique &&
-          column.name !== keyColumn &&
+          name !== keyColumn &&
+          name !== treeColumnName &&
           isDataValueEditable(column, "update"),
       ),
-    [columns, keyColumn],
+    [columns, keyColumn, treeColumnName],
   );
 
   /** True when the block has a cell that can be edited. */
@@ -68,13 +81,21 @@ export const useRangeEditing = ({
     [blockColumns, editSession],
   );
 
+  /** True when the block has a cell that can be cleared. */
+  const isRangeClearable = useCallback(
+    (cellBlock: TableCellBlock) =>
+      editSession !== undefined &&
+      blockColumns(cellBlock).some(({ required }) => required === false),
+    [blockColumns, editSession],
+  );
+
   const editRange = useCallback(
-    async (cellBlock: TableCellBlock, value: string): Promise<RpcResult> => {
+    async (
+      cellBlock: TableCellBlock,
+      value: string | null,
+    ): Promise<RpcResult> => {
       if (editSession === undefined) {
         return { errorMessage: "Not editing", type: "ERROR_RESULT" };
-      }
-      if (value.trim() === "") {
-        return { errorMessage: "Enter a value", type: "ERROR_RESULT" };
       }
       const { rowRange } = cellBlock;
       const blockRows = (dataRowsRef.current ?? []).filter(({ index }) => {
@@ -86,8 +107,9 @@ export const useRangeEditing = ({
       try {
         for (const column of blockColumns(cellBlock)) {
           const newValue = typedValue(column, value);
+          if (newValue === undefined) continue;
           for (const dataRow of blockRows) {
-            const previous = dataRow[column.name];
+            const previous = dataRow[column.name] ?? null;
             if (previous !== newValue) {
               edits.push({
                 key: dataRow.key,
@@ -109,5 +131,5 @@ export const useRangeEditing = ({
     [blockColumns, dataRowsRef, editSession, headerCount],
   );
 
-  return { editRange, isRangeEditable };
+  return { editRange, isRangeClearable, isRangeEditable };
 };
