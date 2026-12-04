@@ -30,9 +30,9 @@ import type {
   DataRow,
   TableConfig,
 } from "@vuu-ui/vuu-table-types";
-import { Range, toColumnName } from "@vuu-ui/vuu-utils";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import { Button } from "@salt-ds/core";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 const LOCAL_TABLE_NAME = "instruments";
 const instrumentsSchema = getSchema(LOCAL_TABLE_NAME);
@@ -414,8 +414,6 @@ const CsvUploadUseDataUploadPreviewHookExampleContent = () => {
     () =>
       simulModule.createDataSource(LOCAL_TABLE_NAME, undefined, {
         columns: instrumentsSchema.columns.map(toColumnName),
-        range: Range(0, 100),
-        table: instrumentsSchema.table,
       }),
     [],
   );
@@ -425,14 +423,6 @@ const CsvUploadUseDataUploadPreviewHookExampleContent = () => {
     EditSession | undefined
   >();
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
-
-  useEffect(() => {
-    const noop = () => undefined;
-    dataSource.subscribe({ range: Range(0, 100) }, noop);
-    return () => {
-      dataSource.unsubscribe(noop);
-    };
-  }, [dataSource]);
 
   const handleOpenUpload = useCallback(() => {
     setErrorMessage(undefined);
