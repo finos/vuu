@@ -12,9 +12,37 @@ import { getSchema } from "@vuu-ui/vuu-data-test";
 import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import { dataRowFactory } from "@vuu-ui/vuu-table";
 import type { DataRow } from "@vuu-ui/vuu-table-types";
-import { TickingPrice, TickingPricePair } from "@vuu-ui/vuu-ui-controls";
+import { TickingPrice, TickingPricePair } from "./ticking-price";
 import { numericFormatter, Range, useData } from "@vuu-ui/vuu-utils";
 import { useEffect, useState } from "react";
+
+const instrumentPrices = getSchema("instrumentPrices");
+const priceColumns = ["ric", "description", "bid", "ask", "last"];
+
+const formatPrice = numericFormatter({
+  type: { name: "number", formatting: { decimals: 2, zeroPad: true } },
+});
+
+/** Displays one value, formatted. It re-renders whenever the value changes. */
+const UpdatingValue = ({ value }: { value?: number }) => (
+  <span style={{ fontVariantNumeric: "tabular-nums" }}>
+    {formatPrice(value)}
+  </span>
+);
+
+/**
+ * The simplest example: a single price that updates as it ticks. The bid
+ * from one instrumentPrices row is passed to a component that does nothing
+ * but format it. useVuuRow, below, makes the Vuu subscription.
+ */
+export const SingleUpdatingPrice = () => {
+  const row = useVuuRow(instrumentPrices, priceColumns);
+  return (
+    <div style={{ padding: "var(--salt-spacing-300)" }}>
+      <UpdatingValue value={row?.bid as number} />
+    </div>
+  );
+};
 
 /**
  * Subscribes to one row of a Vuu table and returns it as a DataRow, whose
@@ -48,34 +76,6 @@ const useVuuRow = (schema: TableSchema, columns: string[], rowIndex = 0) => {
   }, [VuuDataSource, columns, rowIndex, schema]);
 
   return row;
-};
-
-const instrumentPrices = getSchema("instrumentPrices");
-const priceColumns = ["ric", "description", "bid", "ask", "last"];
-
-const formatPrice = numericFormatter({
-  type: { name: "number", formatting: { decimals: 2, zeroPad: true } },
-});
-
-/** Displays one value, formatted. It re-renders whenever the value changes. */
-const UpdatingValue = ({ value }: { value?: number }) => (
-  <span style={{ fontVariantNumeric: "tabular-nums" }}>
-    {formatPrice(value)}
-  </span>
-);
-
-/**
- * The simplest example: a single price that updates as it ticks. The bid
- * from one instrumentPrices row is passed to a component that does nothing
- * but format it.
- */
-export const SingleUpdatingPrice = () => {
-  const row = useVuuRow(instrumentPrices, priceColumns);
-  return (
-    <div style={{ padding: "var(--salt-spacing-300)" }}>
-      <UpdatingValue value={row?.bid as number} />
-    </div>
-  );
 };
 
 const instrumentsExtended = getSchema("instrumentsExtended");

@@ -32,7 +32,6 @@ export * from "./split-pane";
 export * from "./table-search";
 export * from "./tabs-next";
 export * from "./tabstrip";
-export * from "./ticking-price";
 export {
   TimeInput,
   type TimeInputMillisecondsProps,

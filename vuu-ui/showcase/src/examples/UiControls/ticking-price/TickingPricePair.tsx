@@ -1,12 +1,10 @@
 import { useFormFieldProps } from "@salt-ds/core";
-import { useComponentCssInjection } from "@salt-ds/styles";
-import { useWindow } from "@salt-ds/window";
 import { isValidNumber } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import { type HTMLAttributes, useId } from "react";
 import { type FlashStyle, TickingPriceBase } from "./TickingPriceBase";
 
-import tickingPricePairCss from "./TickingPricePair.css";
+import "./TickingPricePair.css";
 
 const classBase = "vuuTickingPricePair";
 
@@ -53,12 +51,6 @@ export const TickingPricePair = ({
   showSpread = true,
   ...htmlAttributes
 }: TickingPricePairProps) => {
-  const targetWindow = useWindow();
-  useComponentCssInjection({
-    testId: "vuu-ticking-price-pair",
-    css: tickingPricePairCss,
-    window: targetWindow,
-  });
   const { a11yProps } = useFormFieldProps();
   const id = useId();
 

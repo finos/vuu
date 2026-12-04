@@ -1,12 +1,10 @@
-import { useComponentCssInjection } from "@salt-ds/styles";
-import { useWindow } from "@salt-ds/window";
+import { Icon } from "@vuu-ui/vuu-ui-controls";
 import { isValidNumber, numericFormatter } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import { type HTMLAttributes, memo, useMemo } from "react";
-import { Icon } from "../icon-button";
 import { usePriceMove } from "./usePriceMove";
 
-import tickingPriceCss from "./TickingPrice.css";
+import "./TickingPrice.css";
 
 const classBase = "vuuTickingPrice";
 
@@ -74,13 +72,6 @@ export const TickingPriceBase = memo(function TickingPriceBase({
   price,
   ...htmlAttributes
 }: TickingPriceBaseProps) {
-  const targetWindow = useWindow();
-  useComponentCssInjection({
-    testId: "vuu-ticking-price",
-    css: tickingPriceCss,
-    window: targetWindow,
-  });
-
   const { direction, flash, hot } = usePriceMove(price, decimals);
   const format = useMemo(() => getFormatter(decimals), [decimals]);
 
