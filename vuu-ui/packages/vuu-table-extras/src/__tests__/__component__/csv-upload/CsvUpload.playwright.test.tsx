@@ -331,6 +331,51 @@ test.describe("Given a DataUploadPreview", () => {
       "1",
     );
   });
+
+  test("allows uploaded rows to be edited with useDataUploadPreview hook and custom consumer table", async ({
+    mount,
+    page,
+  }) => {
+    await mount(
+      "Apps/CsvUploadRpcExample/CsvUploadUseDataUploadPreviewHookExample",
+    );
+
+    await expect(page.locator("[role='dialog']")).toBeVisible();
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "instruments-import.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        "bbg,currency,description,exchange,isin,lotSize,ric\nHOOK1 US,USD,Hook Imported One,NASDAQ,US0000000011,100,HOOK1.O\nHOOK2 US,USD,Hook Imported Two,NASDAQ,US0000000012,200,HOOK2.O\n",
+      ),
+    });
+
+    await expect(
+      page.getByRole("button", { name: "Import", exact: true }),
+    ).toBeEnabled({ timeout: 5000 });
+    await page.getByRole("button", { name: "Import", exact: true }).click();
+
+    await expect(page.locator("[role='dialog']")).not.toBeVisible();
+    await expect(
+      page.getByTestId("custom-consumer-upload-preview"),
+    ).toBeVisible();
+    await expect(page.locator('input[value="HOOK1.O"]')).toBeVisible();
+
+    const description = page
+      .getByRole("textbox", { name: "description", exact: true })
+      .first();
+    await description.fill("Edited via Hook");
+    await description.press("Enter");
+    await expect(description).toHaveValue("Edited via Hook");
+
+    await page.getByRole("button", { name: "Submit", exact: true }).click();
+
+    await expect(
+      page.getByTestId("custom-consumer-upload-preview"),
+    ).not.toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Open Upload Dialog" }),
+    ).toBeVisible();
+  });
 });
 
 test.describe("Given a CsvUpload with a missing key column", () => {
