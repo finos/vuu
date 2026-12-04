@@ -21,6 +21,11 @@ export {
   type DataUploadPreviewProps,
 } from "./data-upload-preview/DataUploadPreview";
 export {
+  getSessionDataSource,
+  useDataUploadPreview,
+  type UseDataUploadPreviewProps,
+} from "./data-upload-preview/useDataUploadPreview";
+export {
   validateCsvAgainstSchema,
   type CsvColumnValidator,
   type CsvValidationOptions,
