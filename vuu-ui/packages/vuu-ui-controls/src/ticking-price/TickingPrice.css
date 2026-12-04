@@ -1,0 +1,171 @@
+/*
+  CSS API, set on .vuuTickingPrice or any ancestor. Defaults are Salt tokens.
+
+  --vuuTickingPrice-fontSize          inherited
+  --vuuTickingPrice-fontWeight        --salt-text-fontWeight-strong
+  --vuuTickingPrice-fontFamily        --salt-text-fontFamily
+  --vuuTickingPrice-text-color        --salt-content-primary-foreground
+  --vuuTickingPrice-text-color-noPrice  --salt-content-secondary-foreground
+  --vuuTickingPrice-borderRadius      --salt-palette-corner-weaker
+  --vuuTickingPrice-padding           --salt-spacing-25 / --salt-spacing-50
+  --vuuTickingPrice-gap               --salt-spacing-25
+
+  direction of the last move, as text (and arrow)
+  --vuuTickingPrice-up-color          --salt-sentiment-positive-foreground-informative
+  --vuuTickingPrice-down-color        --salt-sentiment-negative-foreground-informative
+
+  flash on a move
+  --vuuTickingPrice-up-flash-background    --salt-actionable-positive-bold-background
+  --vuuTickingPrice-up-flash-color         --salt-actionable-positive-bold-foreground
+  --vuuTickingPrice-down-flash-background  --salt-actionable-negative-bold-background
+  --vuuTickingPrice-down-flash-color       --salt-actionable-negative-bold-foreground
+  --vuuTickingPrice-flash-duration         --salt-duration-notable
+
+  hot: a steady tint while the price ticks faster than it can usefully flash
+  --vuuTickingPrice-hot-tint          18% (of the direction colour)
+  --vuuTickingPrice-cool-duration     --salt-duration-notable
+
+  inside a Salt FormField
+  --vuuTickingPrice-formField-background  --salt-container-secondary-background
+  --vuuTickingPrice-formField-height      --salt-size-base
+*/
+.vuuTickingPrice {
+  /* internal, set by the state classes below */
+  --tickingPrice-color: var(--vuuTickingPrice-text-color, var(--salt-content-primary-foreground));
+  --tickingPrice-background: transparent;
+  --tickingPrice-arrow-color: currentColor;
+  --tickingPrice-direction-color: transparent;
+  --tickingPrice-flash-background: transparent;
+  --tickingPrice-flash-color: inherit;
+
+  align-items: center;
+  background-color: var(--tickingPrice-background);
+  border-radius: var(--vuuTickingPrice-borderRadius, var(--salt-palette-corner-weaker));
+  color: var(--tickingPrice-color);
+  display: inline-flex;
+  font-family: var(--vuuTickingPrice-fontFamily, var(--salt-text-fontFamily));
+  font-size: var(--vuuTickingPrice-fontSize, inherit);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--vuuTickingPrice-fontWeight, var(--salt-text-fontWeight-strong));
+  gap: var(--vuuTickingPrice-gap, var(--salt-spacing-25));
+  line-height: var(--salt-text-lineHeight);
+  padding: var(--vuuTickingPrice-padding, var(--salt-spacing-25) var(--salt-spacing-50) var(--salt-spacing-25) var(--salt-spacing-25));
+  /* a hot price's tint fades out when it cools down */
+  transition: background-color var(--vuuTickingPrice-cool-duration, var(--salt-duration-notable));
+  white-space: nowrap;
+}
+
+/* The arrow scales with the font and keeps its space when there is no move,
+   so the value never shifts sideways. */
+.vuuTickingPrice-arrow {
+  --vuu-icon-color: var(--tickingPrice-arrow-color);
+  --vuu-icon-size: 0.75em;
+  --vuu-icon-top: 0.125em;
+  flex: none;
+  height: 1em;
+  visibility: hidden;
+  width: 0.75em;
+}
+
+.vuuTickingPrice-up {
+  --tickingPrice-direction-color: var(--vuuTickingPrice-up-color, var(--salt-sentiment-positive-foreground-informative));
+  --tickingPrice-flash-background: var(--vuuTickingPrice-up-flash-background, var(--salt-actionable-positive-bold-background));
+  --tickingPrice-flash-color: var(--vuuTickingPrice-up-flash-color, var(--salt-actionable-positive-bold-foreground));
+}
+.vuuTickingPrice-down {
+  --tickingPrice-direction-color: var(--vuuTickingPrice-down-color, var(--salt-sentiment-negative-foreground-informative));
+  --tickingPrice-flash-background: var(--vuuTickingPrice-down-flash-background, var(--salt-actionable-negative-bold-background));
+  --tickingPrice-flash-color: var(--vuuTickingPrice-down-flash-color, var(--salt-actionable-negative-bold-foreground));
+}
+.vuuTickingPrice-up > .vuuTickingPrice-arrow,
+.vuuTickingPrice-down > .vuuTickingPrice-arrow {
+  visibility: visible;
+}
+.vuuTickingPrice-down > .vuuTickingPrice-arrow {
+  --vuu-icon-transform: rotate(180deg);
+}
+
+/* background and text flash styles colour the price, arrow style only the arrow */
+.vuuTickingPrice-flashBackground:is(.vuuTickingPrice-up, .vuuTickingPrice-down),
+.vuuTickingPrice-flashText:is(.vuuTickingPrice-up, .vuuTickingPrice-down) {
+  --tickingPrice-color: var(--tickingPrice-direction-color);
+}
+.vuuTickingPrice-flashArrow {
+  --tickingPrice-arrow-color: var(--tickingPrice-direction-color);
+}
+
+.vuuTickingPrice-noPrice {
+  --tickingPrice-color: var(--vuuTickingPrice-text-color-noPrice, var(--salt-content-secondary-foreground));
+}
+
+/* A move flashes, holds, then the background fades quickly. The text keeps
+   the flash colour until the background has mostly gone, then switches in
+   one step to the direction colour, so text and background never fade
+   through the same colour. Moves in the same direction alternate between
+   the 1 and 2 animations, so a new flash restarts. */
+.vuuTickingPrice-up1,
+.vuuTickingPrice-down1 {
+  animation: vuuTickingPrice-flash1 var(--vuuTickingPrice-flash-duration, var(--salt-duration-notable)) linear;
+}
+.vuuTickingPrice-up2,
+.vuuTickingPrice-down2 {
+  animation: vuuTickingPrice-flash2 var(--vuuTickingPrice-flash-duration, var(--salt-duration-notable)) linear;
+}
+
+@keyframes vuuTickingPrice-flash1 {
+  0%,
+  70% {
+    background-color: var(--tickingPrice-flash-background);
+    color: var(--tickingPrice-flash-color);
+  }
+  85% {
+    color: var(--tickingPrice-flash-color);
+  }
+  86% {
+    color: var(--tickingPrice-color);
+  }
+}
+@keyframes vuuTickingPrice-flash2 {
+  0%,
+  70% {
+    background-color: var(--tickingPrice-flash-background);
+    color: var(--tickingPrice-flash-color);
+  }
+  85% {
+    color: var(--tickingPrice-flash-color);
+  }
+  86% {
+    color: var(--tickingPrice-color);
+  }
+}
+
+/* changing faster than it can usefully flash: a steady tint, no animation */
+.vuuTickingPrice-hot {
+  --tickingPrice-background: color-mix(in srgb, var(--tickingPrice-direction-color) var(--vuuTickingPrice-hot-tint, 18%), var(--tickingPrice-surface, transparent));
+  transition: none;
+}
+
+/* FX big figure: pips large, fractional pip raised */
+.vuuTickingPrice-bigFigure {
+  align-items: baseline;
+  display: inline-flex;
+}
+.vuuTickingPrice-handle,
+.vuuTickingPrice-fractionalPip {
+  font-size: 0.5em;
+}
+.vuuTickingPrice-fractionalPip {
+  align-self: flex-start;
+  margin-top: 0.15em;
+}
+
+/* inside a FormField the price sits on the field's read-only surface */
+.vuuTickingPrice-formField {
+  --tickingPrice-surface: var(--vuuTickingPrice-formField-background, var(--salt-container-secondary-background));
+  --tickingPrice-background: var(--tickingPrice-surface);
+  align-self: stretch;
+  box-sizing: border-box;
+  font-size: var(--vuuTickingPrice-fontSize, var(--salt-text-fontSize));
+  min-height: var(--vuuTickingPrice-formField-height, var(--salt-size-base));
+  padding-inline: var(--salt-spacing-75) var(--salt-spacing-100);
+}
