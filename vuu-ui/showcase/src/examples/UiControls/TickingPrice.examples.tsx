@@ -9,59 +9,49 @@ import {
   Text,
 } from "@salt-ds/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
-import type { DataSourceRow } from "@vuu-ui/vuu-data-types";
-import {
-  TickingPrice,
-  TickingPricePair,
-  type FlashStyle,
-} from "@vuu-ui/vuu-ui-controls";
-import {
-  buildColumnMap,
-  type ColumnMap,
-  numericFormatter,
-  Range,
-  useData,
-} from "@vuu-ui/vuu-utils";
+import type { TableSchema } from "@vuu-ui/vuu-data-types";
+import { dataRowFactory } from "@vuu-ui/vuu-table";
+import type { DataRow } from "@vuu-ui/vuu-table-types";
+import { TickingPrice, TickingPricePair } from "@vuu-ui/vuu-ui-controls";
+import { numericFormatter, Range, useData } from "@vuu-ui/vuu-utils";
 import { useEffect, useState } from "react";
 
 /**
- * Moves a price by one tick at a time, at irregular intervals between
- * minDelay and maxDelay ms. Short intervals show the 'hot' state, longer
- * ones a flash.
+ * Subscribes to one row of a Vuu table and returns it as a DataRow, whose
+ * properties are the row's columns by name. The row is replaced on every
+ * update from the server, so a component that renders a value from it
+ * re-renders when that value ticks.
+ *
+ * DataRow also converts scaleddecimal values, which the server sends as
+ * scaled integers ("1874200" for 187.42 as scaleddecimal4), into decimal
+ * strings ("187.4200"), as the Table does.
+ *
+ * columns must not change between renders: declare them outside the
+ * component.
  */
-const useRandomWalk = (
-  start: number,
-  tickSize: number,
-  minDelay = 150,
-  maxDelay = 2500,
-) => {
-  const [price, setPrice] = useState(start);
+const useVuuRow = (schema: TableSchema, columns: string[], rowIndex = 0) => {
+  const { VuuDataSource } = useData();
+  const [row, setRow] = useState<DataRow>();
+
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>;
-    const tick = () => {
-      const ticks = Math.ceil(Math.random() * 3) * (Math.random() < 0.5 ? -1 : 1);
-      setPrice((p) => p + ticks * tickSize);
-      timer = setTimeout(tick, minDelay + Math.random() * (maxDelay - minDelay));
-    };
-    timer = setTimeout(tick, maxDelay * Math.random());
-    return () => clearTimeout(timer);
-  }, [maxDelay, minDelay, tickSize]);
-  return price;
+    const dataSource = new VuuDataSource({ columns, table: schema.table });
+    const [createDataRow] = dataRowFactory(dataSource.columns, schema.columns);
+    dataSource.subscribe(
+      { range: Range(rowIndex, rowIndex + 1) },
+      (message) => {
+        if (message.type === "viewport-update" && message.rows?.length) {
+          setRow(createDataRow(message.rows[0]));
+        }
+      },
+    );
+    return () => dataSource.unsubscribe();
+  }, [VuuDataSource, columns, rowIndex, schema]);
+
+  return row;
 };
 
-/** best bid and ask that move independently, ask always above bid */
-const useRandomQuote = (start: number, tickSize: number) => {
-  const bid = useRandomWalk(start, tickSize);
-  const spreadTicks = useRandomWalk(4, 1, 300, 3000);
-  const ask = bid + Math.max(1, Math.abs(spreadTicks % 6)) * tickSize;
-  return { bid, ask };
-};
-
-const Caption = ({ children }: { children: string }) => (
-  <Text styleAs="label" color="secondary">
-    {children}
-  </Text>
-);
+const instrumentsExtended = getSchema("instrumentsExtended");
+const closePriceColumns = ["ric", "closePrice"];
 
 const formatScaledDecimal4 = numericFormatter({
   serverDataType: "scaleddecimal4",
@@ -69,85 +59,67 @@ const formatScaledDecimal4 = numericFormatter({
 });
 
 /**
- * The simplest solution: no flash, no arrow, no TickingPrice. A Vuu
- * scaleddecimal value arrives as a decimal string and is only formatted.
- * The formatter rounds the string itself, it is never converted to a float.
+ * The simplest connection: no TickingPrice, no flash. closePrice is a
+ * scaleddecimal4 column. useVuuRow gives it as a decimal string, which is
+ * formatted as it is, never converted to a float. (The first rows of
+ * instrumentsExtended hold edge case values, so this uses row 6.)
  */
 export const PlainFormattedPrice = () => {
-  // a scaleddecimal4 value as it arrives from the server
-  const price = useRandomWalk(187.42, 0.0001).toFixed(4);
-  const formattedPrice = formatScaledDecimal4(price);
+  const row = useVuuRow(instrumentsExtended, closePriceColumns, 6);
+  const closePrice = formatScaledDecimal4(row?.closePrice);
   return (
     <StackLayout
-      gap={3}
+      gap={2}
       style={{ padding: "var(--salt-spacing-300)", width: 280 }}
     >
-      <Text styleAs="h2">{formattedPrice}</Text>
+      <Text>{row?.ric}</Text>
       <FormField readOnly>
-        <FormFieldLabel>Last price</FormFieldLabel>
-        <Input readOnly textAlign="right" value={formattedPrice} />
+        <FormFieldLabel>Close price</FormFieldLabel>
+        <Input readOnly textAlign="right" value={closePrice} />
       </FormField>
     </StackLayout>
   );
 };
 
-export const LastPrice = () => {
-  const price = useRandomWalk(187.42, 0.01);
-  const flashStyles: FlashStyle[] = ["background", "text", "arrow"];
+const instrumentPrices = getSchema("instrumentPrices");
+const priceColumns = ["ric", "description", "bid", "ask", "last"];
+
+/**
+ * One ticking price. The value from the row is passed straight to
+ * TickingPrice, which works out the direction of each move itself.
+ * (In the local test data bid and ask tick, last does not.)
+ */
+export const TickingBid = () => {
+  const row = useVuuRow(instrumentPrices, priceColumns);
   return (
-    <StackLayout gap={4} style={{ padding: "var(--salt-spacing-300)" }}>
-      <FlowLayout gap={4} align="end">
-        {[14, 20, 32, 48].map((fontSize) => (
-          <StackLayout gap={1} key={fontSize}>
-            <TickingPrice price={price} style={{ fontSize }} />
-            <Caption>{`${fontSize}px`}</Caption>
-          </StackLayout>
-        ))}
-      </FlowLayout>
-      <FlowLayout gap={4}>
-        {flashStyles.map((flashStyle) => (
-          <StackLayout gap={1} key={flashStyle}>
-            <TickingPrice
-              flashStyle={flashStyle}
-              price={price}
-              style={{ fontSize: 28 }}
-            />
-            <Caption>{`flashStyle ${flashStyle}`}</Caption>
-          </StackLayout>
-        ))}
-      </FlowLayout>
-      <StackLayout gap={1}>
-        <TickingPrice style={{ fontSize: 28 }} />
-        <Caption>No price</Caption>
-      </StackLayout>
+    <StackLayout gap={1} style={{ padding: "var(--salt-spacing-300)" }}>
+      <Text>{row?.ric}</Text>
+      <TickingPrice price={row?.bid as number} style={{ fontSize: 32 }} />
     </StackLayout>
   );
 };
 
-export const BidAskPair = () => {
-  const equity = useRandomQuote(187.41, 0.01);
-  const fx = useRandomQuote(1.08418, 0.00001);
+/** Best bid and ask from the same subscription. */
+export const TickingBidAsk = () => {
+  const row = useVuuRow(instrumentPrices, priceColumns);
   return (
-    <StackLayout gap={4} style={{ padding: "var(--salt-spacing-300)" }}>
-      <StackLayout gap={1}>
-        <TickingPricePair {...equity} style={{ fontSize: 32 }} />
-        <Caption>Equity, 2 decimals</Caption>
-      </StackLayout>
-      <StackLayout gap={1}>
-        <TickingPricePair {...fx} bigFigure decimals={5} style={{ fontSize: 48 }} />
-        <Caption>FX, big figure, spread in pips</Caption>
-      </StackLayout>
-      <StackLayout gap={1}>
-        <TickingPricePair {...equity} showSpread={false} style={{ fontSize: 20 }} />
-        <Caption>No spread</Caption>
-      </StackLayout>
+    <StackLayout gap={1} style={{ padding: "var(--salt-spacing-300)" }}>
+      <Text>{row?.ric}</Text>
+      <TickingPricePair
+        ask={row?.ask as number}
+        bid={row?.bid as number}
+        style={{ fontSize: 32 }}
+      />
     </StackLayout>
   );
 };
 
+/**
+ * Prices from a Vuu subscription in a form. Within a FormField the
+ * controls take the field's label and helper text.
+ */
 export const InFormField = () => {
-  const { bid, ask } = useRandomQuote(72.44, 0.01);
-  const last = useRandomWalk(72.46, 0.01);
+  const row = useVuuRow(instrumentPrices, priceColumns);
   return (
     <StackLayout
       as="form"
@@ -156,13 +128,23 @@ export const InFormField = () => {
     >
       <FormField readOnly>
         <FormFieldLabel>Instrument</FormFieldLabel>
-        <Input readOnly value="VOD.L · Vodafone Group" />
-        <FormFieldHelperText>LSE · GBX</FormFieldHelperText>
+        <Input
+          readOnly
+          value={`${row?.ric ?? ""} · ${row?.description ?? ""}`}
+        />
       </FormField>
       <FormField readOnly>
         <FormFieldLabel>Best bid / ask</FormFieldLabel>
-        <TickingPricePair ask={ask} bid={bid} style={{ fontSize: 24 }} />
-        <FormFieldHelperText>Level 1 · live</FormFieldHelperText>
+        <TickingPricePair
+          ask={row?.ask as number}
+          bid={row?.bid as number}
+          style={{ fontSize: 24 }}
+        />
+        <FormFieldHelperText>SIMUL instrumentPrices</FormFieldHelperText>
+      </FormField>
+      <FormField readOnly>
+        <FormFieldLabel>Last</FormFieldLabel>
+        <TickingPrice price={row?.last as number} />
       </FormField>
       <FlowLayout gap={2} style={{ flexWrap: "nowrap" }}>
         <FormField>
@@ -171,13 +153,9 @@ export const InFormField = () => {
         </FormField>
         <FormField>
           <FormFieldLabel>Limit price</FormFieldLabel>
-          <Input defaultValue="72.45" textAlign="right" />
+          <Input textAlign="right" />
         </FormField>
       </FlowLayout>
-      <FormField readOnly>
-        <FormFieldLabel>Last</FormFieldLabel>
-        <TickingPrice price={last} />
-      </FormField>
       <FlowLayout gap={1} style={{ flexWrap: "nowrap" }}>
         <Button sentiment="positive" style={{ flex: 1 }}>
           Buy
@@ -186,70 +164,6 @@ export const InFormField = () => {
           Sell
         </Button>
       </FlowLayout>
-    </StackLayout>
-  );
-};
-
-export const InFormFieldLabelLeft = () => {
-  const { bid, ask } = useRandomQuote(187.41, 0.01);
-  const last = useRandomWalk(187.44, 0.01);
-  return (
-    <StackLayout gap={2} style={{ padding: "var(--salt-spacing-300)", width: 400 }}>
-      <FormField labelPlacement="left" readOnly>
-        <FormFieldLabel>Last price</FormFieldLabel>
-        <TickingPrice price={last} />
-      </FormField>
-      <FormField labelPlacement="left" readOnly>
-        <FormFieldLabel>Bid / ask</FormFieldLabel>
-        <TickingPricePair ask={ask} bid={bid} />
-      </FormField>
-      <FormField labelPlacement="left" readOnly>
-        <FormFieldLabel>Close</FormFieldLabel>
-        <TickingPrice />
-        <FormFieldHelperText>Market open</FormFieldHelperText>
-      </FormField>
-    </StackLayout>
-  );
-};
-
-const instrumentPrices = getSchema("instrumentPrices");
-const columns = ["description", "bid", "ask", "last"];
-
-/** first row of the instrumentPrices table, from a Vuu DataSource */
-export const WithVuuData = () => {
-  const { VuuDataSource } = useData();
-  const [row, setRow] = useState<DataSourceRow>();
-  const [columnMap, setColumnMap] = useState<ColumnMap>({});
-
-  useEffect(() => {
-    const dataSource = new VuuDataSource({
-      columns,
-      table: instrumentPrices.table,
-    });
-    setColumnMap(buildColumnMap(dataSource.columns));
-    dataSource.subscribe({ range: Range(0, 1) }, (message) => {
-      if (message.type === "viewport-update" && message.rows?.length) {
-        setRow(message.rows[0]);
-      }
-    });
-    return () => dataSource.unsubscribe();
-  }, [VuuDataSource]);
-
-  return (
-    <StackLayout gap={2} style={{ padding: "var(--salt-spacing-300)", width: 360 }}>
-      <Text styleAs="h3">{row?.[columnMap.description] as string}</Text>
-      <FormField readOnly>
-        <FormFieldLabel>Best bid / ask</FormFieldLabel>
-        <TickingPricePair
-          ask={row?.[columnMap.ask] as number}
-          bid={row?.[columnMap.bid] as number}
-          style={{ fontSize: 24 }}
-        />
-      </FormField>
-      <FormField readOnly>
-        <FormFieldLabel>Last</FormFieldLabel>
-        <TickingPrice price={row?.[columnMap.last] as number} />
-      </FormField>
     </StackLayout>
   );
 };
