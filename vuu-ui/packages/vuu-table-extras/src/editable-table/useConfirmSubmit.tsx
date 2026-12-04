@@ -110,7 +110,11 @@ export const useConfirmSubmit = (
       columns: (config?.columns ?? columns) as ColumnDescriptor[],
       isEditing: false,
       schema: editSchema,
-    }).map<ColumnDescriptor>((column) => ({ ...column, sortable: false }));
+    }).map<ColumnDescriptor>((column) => ({
+      ...column,
+      resizeable: false,
+      sortable: false,
+    }));
     const hasActionColumn =
       editSchema?.columns.some(({ name }) => name === "vuuAction") &&
       !readOnlyColumns.some(({ name }) => name === "vuuAction");
