@@ -25,8 +25,7 @@ export {
   remoteModuleConfigUrl,
   type RemoteModuleConfig,
 } from "./remote-module/remote-module-config";
-export { DataContext } from "./context-definitions/DataContext";
-export { DataProvider, useData } from "./context-definitions/DataProvider";
+export * from "./data-context";
 export {
   type SelectedSourceTable,
   TableRegistrationContext,
