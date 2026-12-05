@@ -87,6 +87,10 @@ import {
 } from "./useTableModel";
 import { type ScrollRequestHandler, useTableScroll } from "./useTableScroll";
 import { useTableViewport } from "./useTableViewport";
+import {
+  copiedTextMessage,
+  useCopiedTooltip,
+} from "./copied-tooltip/CopiedTooltip";
 
 type HeaderState = {
   height: number;
@@ -857,6 +861,15 @@ export const useTable = ({
     [handleSelectionChange, onSelectCellBlock],
   );
 
+  const { copiedTooltip, showCopied } = useCopiedTooltip(
+    editOptions?.showCopiedTooltip,
+  );
+  const showCopiedCellBlock = useCallback(
+    (cellBlock: HTMLElement, cellCount: number) =>
+      showCopied(cellBlock, `Copied ${cellCount} cells`),
+    [showCopied],
+  );
+
   const { editRange, isBlockCell, isRangeEditable } = useRangeEditing({
     columns,
     dataRowsRef,
@@ -874,6 +887,7 @@ export const useTable = ({
     canEditCellBlock: allowCellBlockEditing ? isRangeEditable : undefined,
     columnCount,
     containerRef,
+    onCopyCellBlock: showCopiedCellBlock,
     onEditCellBlock: editRange,
     onSelectCellBlock: handleSelectCellBlock,
     rowCount,
@@ -934,9 +948,15 @@ export const useTable = ({
       !e.shiftKey
     ) {
       e.preventDefault();
-      navigator.clipboard?.writeText(getCellText(target));
+      const text = getCellText(target);
+      navigator.clipboard
+        ?.writeText(text)
+        .then(
+          () => showCopied(target, copiedTextMessage(text)),
+          () => undefined,
+        );
     }
-  }, []);
+  }, [showCopied]);
 
   const handleRowClick = useCallback<TableRowClickHandlerInternal>(
     (evt, dataRow, rangeSelect, keepExistingSelection) => {
@@ -1093,6 +1113,7 @@ export const useTable = ({
   return {
     ...containerProps,
     allRowsSelected,
+    copiedTooltip,
     "aria-rowcount": Math.max(0, headerState.count) + dataSource.size,
     cellBlock,
     columns,

@@ -95,6 +95,11 @@ export interface TableEditOptions {
    * Default is `focus`.
    */
   clickAction?: "focus" | "edit";
+  /**
+   * Show a brief "Copied" tooltip on the cell or cell block whose content
+   * has been copied with Ctrl+C (Cmd+C on a Mac). Default is true.
+   */
+  showCopiedTooltip?: boolean;
 }
 
 export interface TableProps extends Omit<
@@ -434,6 +439,7 @@ const TableCore = ({
     allRowsSelected,
     cellBlock,
     columnHeaderState,
+    copiedTooltip,
     columns,
     dataRows,
     draggableRow,
@@ -735,6 +741,7 @@ const TableCore = ({
         style={cssScrollbarSize}
       />
       {draggableRow}
+      {copiedTooltip}
       </PendingCellValueProvider>
     </TableProvider>
   );

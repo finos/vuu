@@ -1983,6 +1983,34 @@ test.describe("Copy and paste on a focused cell", () => {
     expect(await readClipboard(page)).toBe(value);
   });
 
+  test("copy shows a brief confirmation of the value copied", async ({ mount, page }) => {
+    await mount("Table/TableEditing/EditableTable");
+    const table = new PwTable(page);
+    const cell = table.locateCell(3, 2);
+    const value = await cell.getByRole("textbox").inputValue();
+    await cell.click();
+    await page.keyboard.press("ControlOrMeta+c");
+    const tooltip = page.getByRole("tooltip");
+    await expect(tooltip).toHaveText(`Copied "${value}"`);
+    await expect(tooltip).toHaveCount(0);
+    await table.assertCellIsFocused(table.locateCell(3, 2));
+  });
+
+  test("with showCopiedTooltip false, copy shows no confirmation", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/TableEditing/EditableTable");
+    await page.getByText("Copied tooltip").click();
+    const table = new PwTable(page);
+    const cell = table.locateCell(3, 2);
+    const value = await cell.getByRole("textbox").inputValue();
+    await cell.click();
+    await page.keyboard.press("ControlOrMeta+c");
+    await expect.poll(() => readClipboard(page)).toBe(value);
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+  });
+
   test("copy copies the text of a cell that is not editable", async ({
     mount,
     page,

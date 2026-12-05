@@ -58,6 +58,20 @@ test.describe("Table cell block editing", () => {
         .toBe(values.join("\n"));
     });
 
+    test("shows a brief confirmation of the cells copied", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      await selectCells(page, [1, "lotSize"], [2, "lotSize"]);
+      await page.keyboard.press("ControlOrMeta+c");
+      const tooltip = page.getByRole("tooltip");
+      await expect(tooltip).toHaveText("Copied 2 cells");
+      await expect(tooltip).toHaveCount(0);
+      await expect(page.locator(".vuuCellBlock")).toBeFocused();
+    });
+
     const pending = (page: Page) =>
       page.locator(".vuuTableInputCell-pending");
 

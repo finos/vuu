@@ -119,6 +119,7 @@ const defaultEditableString: DataValueType = {
 export const EditableTable = () => {
   const [clickToEdit, setClickToEdit] = useState(false);
   const [cellBlockEditing, setCellBlockEditing] = useState(false);
+  const [showCopiedTooltip, setShowCopiedTooltip] = useState(true);
   const getDefaultColumnConfig = useMemo<DefaultColumnConfiguration>(
     () => (_, columnName) => {
       switch (columnName) {
@@ -193,10 +194,20 @@ export const EditableTable = () => {
               setCellBlockEditing(e.target.checked)
             }
           />
+          <Switch
+            checked={showCopiedTooltip}
+            label="Copied tooltip"
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              setShowCopiedTooltip(e.target.checked)
+            }
+          />
         </div>
         <TableTemplate
           allowCellBlockEditing={cellBlockEditing}
-          editOptions={{ clickAction: clickToEdit ? "edit" : "focus" }}
+          editOptions={{
+            clickAction: clickToEdit ? "edit" : "focus",
+            showCopiedTooltip,
+          }}
           getDefaultColumnConfig={getDefaultColumnConfig}
           navigationStyle="editable-cell"
         />

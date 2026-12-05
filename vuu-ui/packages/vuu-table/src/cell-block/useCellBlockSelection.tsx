@@ -71,6 +71,11 @@ export interface CellblockSelectionHookProps {
   canEditCellBlock?: (cellBlock: TableCellBlock) => boolean;
   columnCount?: number;
   containerRef: RefObject<HTMLElement | null>;
+  /**
+   * Invoked once the block has been copied, with the block element and the
+   * number of cells copied.
+   */
+  onCopyCellBlock?: (cellBlock: HTMLElement, cellCount: number) => void;
   /** Sets every editable cell of the block to value. */
   onEditCellBlock?: (
     cellBlock: TableCellBlock,
@@ -85,6 +90,7 @@ export const useCellBlockSelection = ({
   canEditCellBlock,
   columnCount = 0,
   containerRef,
+  onCopyCellBlock,
   onEditCellBlock,
   onSelectCellBlock,
   rowCount = 0,
@@ -96,10 +102,16 @@ export const useCellBlockSelection = ({
   // latest editing callbacks through a ref.
   const editingRef = useRef({
     canEditCellBlock,
+    onCopyCellBlock,
     onEditCellBlock,
     onSelectCellBlock,
   });
-  editingRef.current = { canEditCellBlock, onEditCellBlock, onSelectCellBlock };
+  editingRef.current = {
+    canEditCellBlock,
+    onCopyCellBlock,
+    onEditCellBlock,
+    onSelectCellBlock,
+  };
 
   const selectedCellBlock = useCallback(() => {
     const { endCell, startCell } = stateRef.current;
@@ -135,6 +147,14 @@ export const useCellBlockSelection = ({
       const blob = new Blob([tsvText], { type });
       const data = [new ClipboardItem({ [type]: blob })];
       await navigator.clipboard.write(data);
+      const { cellBlock } = stateRef.current;
+      if (cellBlock) {
+        const [startRow, startCol] = getAriaCellPos(startCell);
+        const [endRow, endCol] = getAriaCellPos(endCell);
+        const cellCount =
+          (Math.abs(endRow - startRow) + 1) * (Math.abs(endCol - startCol) + 1);
+        editingRef.current.onCopyCellBlock?.(cellBlock, cellCount);
+      }
     }
   }, []);
 
