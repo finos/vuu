@@ -27,7 +27,6 @@ import type {
 import { Table } from "@vuu-ui/vuu-table";
 import cx from "clsx";
 import { Button, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
-import { useData } from "@vuu-ui/core";
 import {
   metadataKeys,
   registerComponent,
