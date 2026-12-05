@@ -192,6 +192,15 @@ test.describe("ItemPicker", () => {
       });
     });
 
+    test.describe("WHEN supplied with list headings", () => {
+      test("THEN they replace the item counts", async ({ mount }) => {
+        const component = await mount(
+          "UiControls/ItemPicker/CustomHeadingsItemPicker",
+        );
+        await expectListHeadings(component, "Shown columns", "Add columns");
+      });
+    });
+
     test.describe("WHEN supplied with no maxSelections prop", () => {
       test("THEN the component displays correctly on initial render", async ({
         browserName,
