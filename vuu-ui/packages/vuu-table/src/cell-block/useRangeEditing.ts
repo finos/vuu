@@ -109,5 +109,23 @@ export const useRangeEditing = ({
     [blockColumns, dataRowsRef, editSession, headerCount],
   );
 
-  return { editRange, isRangeEditable };
+  /** True when a block edit of cellBlock sets the cell. */
+  const isBlockCell = useCallback(
+    (
+      cellBlock: TableCellBlock,
+      dataRow: DataRow,
+      column: RuntimeColumnDescriptor,
+    ) => {
+      const { rowRange } = cellBlock;
+      const ariaRowIndex = dataRow.index + headerCount + 1;
+      return (
+        ariaRowIndex >= rowRange.from &&
+        ariaRowIndex <= rowRange.to &&
+        blockColumns(cellBlock).some(({ name }) => name === column.name)
+      );
+    },
+    [blockColumns, headerCount],
+  );
+
+  return { editRange, isBlockCell, isRangeEditable };
 };

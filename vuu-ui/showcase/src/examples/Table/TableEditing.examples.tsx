@@ -30,6 +30,7 @@ registerComponent("icon-button-cell", IconButtonCell, "cell-renderer", {
 });
 
 const TableTemplate = ({
+  allowCellBlockEditing,
   columns: columnProps,
   dataSource: dataSourceProp,
   editOptions,
@@ -41,7 +42,8 @@ const TableTemplate = ({
 }: Partial<
   Pick<
     TableProps,
-    "dataSource"
+    | "allowCellBlockEditing"
+    | "dataSource"
     | "editOptions"
     | "navigationStyle"
     | "rowActionHandlers"
@@ -82,6 +84,7 @@ const TableTemplate = ({
   return (
     <DataEditingProvider editSession={editSession}>
       <Table
+        allowCellBlockEditing={allowCellBlockEditing}
         config={config}
         dataSource={dataSource}
         editOptions={editOptions}
@@ -108,9 +111,14 @@ const defaultEditableString: DataValueType = {
  * With click to edit off, a click on a text or dropdown cell focuses the
  * cell, then Enter, typing or a double click starts editing. With it on, a
  * click starts editing.
+ *
+ * With cell block editing on, drag across cells, or use Shift and the arrow
+ * keys, to select a block of cells, then type a value to set it on every
+ * editable cell of the block.
  */
 export const EditableTable = () => {
   const [clickToEdit, setClickToEdit] = useState(false);
+  const [cellBlockEditing, setCellBlockEditing] = useState(false);
   const getDefaultColumnConfig = useMemo<DefaultColumnConfiguration>(
     () => (_, columnName) => {
       switch (columnName) {
@@ -170,14 +178,24 @@ export const EditableTable = () => {
   return (
     <LocalDataSourceProvider>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <Switch
-          checked={clickToEdit}
-          label="Click to edit"
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            setClickToEdit(e.target.checked)
-          }
-        />
+        <div style={{ display: "flex", gap: 24 }}>
+          <Switch
+            checked={clickToEdit}
+            label="Click to edit"
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              setClickToEdit(e.target.checked)
+            }
+          />
+          <Switch
+            checked={cellBlockEditing}
+            label="Cell block editing"
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              setCellBlockEditing(e.target.checked)
+            }
+          />
+        </div>
         <TableTemplate
+          allowCellBlockEditing={cellBlockEditing}
           editOptions={{ clickAction: clickToEdit ? "edit" : "focus" }}
           getDefaultColumnConfig={getDefaultColumnConfig}
           navigationStyle="editable-cell"

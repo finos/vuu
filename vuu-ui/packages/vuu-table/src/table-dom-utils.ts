@@ -164,6 +164,17 @@ export const getRowElementByAriaIndex = (
 export const getIndexFromCellElement = (cellElement: HTMLElement | null) =>
   getAriaColIndex(cellElement);
 
+/**
+ * The text a cell presents: the value of its text field, if it has one,
+ * otherwise its text content.
+ */
+export const getCellText = (cell: Element) => {
+  const input = cell.querySelector<HTMLInputElement>(
+    "input:not([type='checkbox']):not([type='radio'])",
+  );
+  return input ? input.value : (cell.textContent ?? "");
+};
+
 export const getAriaCellPos = (tableCell: HTMLDivElement): CellPos => {
   const focusedRow = tableCell.closest("[role='row']") as HTMLElement;
   return [getAriaRowIndex(focusedRow), getAriaColIndex(tableCell)];

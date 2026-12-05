@@ -51,6 +51,15 @@ const setInputValue = (input: HTMLInputElement, value: string) => {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 };
 
+const isPasteKey = ({
+  altKey,
+  ctrlKey,
+  key,
+  metaKey,
+  shiftKey,
+}: ReactKeyboardEvent<HTMLElement>) =>
+  key.toLowerCase() === "v" && (ctrlKey || metaKey) && !altKey && !shiftKey;
+
 const isDeleteKey = ({
   altKey,
   ctrlKey,
@@ -107,16 +116,32 @@ export const useCellEditing = ({
     }
   }, []);
 
+  /**
+   * Paste on a focused cell starts editing. Focus moves to the input, with
+   * its value selected, before the browser pastes, so the pasted text
+   * replaces the value. It is committed, as typed text is, by Enter, Tab or
+   * moving focus away.
+   */
+  const pasteIntoInput = useCallback((e: ReactKeyboardEvent<HTMLElement>) => {
+    const input = (e.target as HTMLElement).querySelector("input");
+    if (input && !input.readOnly) {
+      input.focus();
+    }
+  }, []);
+
   const handleKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLElement>) => {
       const el = e.target as HTMLElement;
       if (cellIsTextInput(el)) {
-        if (isCharacterKey(e.key)) {
+        // Shortcuts, e.g. Cmd+C, are not typing
+        if (isCharacterKey(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
           editInput(e);
         } else if (e.key === "Enter") {
           focusInput(e);
         } else if (isDeleteKey(e)) {
           clearInput(e);
+        } else if (isPasteKey(e)) {
+          pasteIntoInput(e);
         }
       } else if (el.role === "cell") {
         const dropdown = getCellDropdown(el);
@@ -139,7 +164,7 @@ export const useCellEditing = ({
         }
       }
     },
-    [clearInput, editInput, focusInput],
+    [clearInput, editInput, focusInput, pasteIntoInput],
   );
 
   /**

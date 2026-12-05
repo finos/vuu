@@ -67,6 +67,32 @@ const stringValueOf = (value?: VuuRowDataItemType) => value?.toString() ?? "";
 const focusCell = (input: HTMLInputElement) =>
   queryClosest<HTMLElement>(input, ".vuuTableCell")?.focus();
 
+/**
+ * Move the caret to the start (Home) or end (End) of the input, Shift
+ * extending the selection. On macOS the browser would otherwise scroll the
+ * table, not move the caret.
+ */
+const moveCaret = (
+  input: HTMLInputElement,
+  key: "Home" | "End",
+  extendSelection: boolean,
+) => {
+  const position = key === "Home" ? 0 : input.value.length;
+  if (extendSelection) {
+    const { selectionDirection, selectionEnd, selectionStart } = input;
+    const anchor =
+      (selectionDirection === "backward" ? selectionEnd : selectionStart) ??
+      position;
+    input.setSelectionRange(
+      Math.min(anchor, position),
+      Math.max(anchor, position),
+      position < anchor ? "backward" : "forward",
+    );
+  } else {
+    input.setSelectionRange(position, position);
+  }
+};
+
 export const useInputCell = <T extends string | number | boolean = string>({
   column,
   value,
@@ -257,13 +283,17 @@ export const useInputCell = <T extends string | number | boolean = string>({
         key === "ArrowRight" ||
         key === "ArrowLeft" ||
         key === "ArrowUp" ||
-        key === "ArrowDown" ||
-        key === "Home" ||
-        key === "End"
+        key === "ArrowDown"
       ) {
         // While editing, these move the caret, not the table focus
         if (editState.editing) {
           evt.stopPropagation();
+        }
+      } else if (key === "Home" || key === "End") {
+        if (editState.editing) {
+          evt.preventDefault();
+          evt.stopPropagation();
+          moveCaret(input, key, evt.shiftKey);
         }
       } else if (evt.key === "Escape") {
         toggleActivation(input, true);

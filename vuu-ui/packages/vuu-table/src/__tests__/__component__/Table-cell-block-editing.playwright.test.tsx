@@ -40,6 +40,133 @@ const lotSizes = (page: Page, rows: number[]) =>
   Promise.all(rows.map((row) => cellInput(page, row, "lotSize").inputValue()));
 
 test.describe("Table cell block editing", () => {
+  test.describe("copy and paste", () => {
+    test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+    test.skip(
+      ({ browserName }) => browserName !== "chromium",
+      "clipboard permissions are Chromium only",
+    );
+
+    test("copies the values of input cells", async ({ mount, page }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      const values = await lotSizes(page, [1, 2]);
+      await selectCells(page, [1, "lotSize"], [2, "lotSize"]);
+      await page.keyboard.press("ControlOrMeta+c");
+      await expect
+        .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+        .toBe(values.join("\n"));
+    });
+
+    const pending = (page: Page) =>
+      page.locator(".vuuTableInputCell-pending");
+
+    /** Selects lotSize of rows 1 to 3 and pastes text into the block. */
+    const pasteIntoBlock = async (page: Page, text: string) => {
+      await page.evaluate((text) => navigator.clipboard.writeText(text), text);
+      await selectCells(page, [1, "lotSize"], [3, "lotSize"]);
+      await page.keyboard.press("ControlOrMeta+v");
+    };
+
+    for (const [description, text] of [
+      ["a single value", "25"],
+      ["a value copied from a spreadsheet cell", "25\n"],
+    ]) {
+      test(`pasting ${description} puts every cell in edit state, Enter sets them`, async ({
+        mount,
+        page,
+      }) => {
+        await mount(EXAMPLE);
+        await editMode(page);
+        await pasteIntoBlock(page, text);
+        await expect(pending(page)).toHaveCount(3);
+        expect(await lotSizes(page, [1, 2, 3])).toEqual(["25", "25", "25"]);
+        // nothing is committed yet
+        await expect(undoButton(page)).toBeDisabled();
+
+        await page.keyboard.press("Enter");
+        await expect(pending(page)).toHaveCount(0);
+        await expect(undoButton(page)).toBeEnabled();
+        expect(await lotSizes(page, [1, 2, 3])).toEqual(["25", "25", "25"]);
+        await expect(page.locator(".vuuCellBlock")).toBeFocused();
+      });
+    }
+
+    for (const key of ["Escape", "ControlOrMeta+z"]) {
+      test(`${key} discards a pasted value`, async ({ mount, page }) => {
+        await mount(EXAMPLE);
+        await editMode(page);
+        const before = await lotSizes(page, [1, 2, 3]);
+        await pasteIntoBlock(page, "25");
+        await expect(pending(page)).toHaveCount(3);
+
+        await page.keyboard.press(key);
+        await expect(pending(page)).toHaveCount(0);
+        expect(await lotSizes(page, [1, 2, 3])).toEqual(before);
+        await expect(undoButton(page)).toBeDisabled();
+      });
+    }
+
+    test("Cmd+Z undoes a pasted value once it is set", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      const before = await lotSizes(page, [1, 2, 3]);
+      await pasteIntoBlock(page, "25");
+      await page.keyboard.press("Enter");
+      await expect(undoButton(page)).toBeEnabled();
+
+      await page.keyboard.press("ControlOrMeta+z");
+      await expect
+        .poll(() => lotSizes(page, [1, 2, 3]))
+        .toEqual(before);
+    });
+
+    test("an arrow key moves away from the block and sets a pasted value", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      await pasteIntoBlock(page, "25");
+      await page.keyboard.press("ArrowDown");
+      await expect(page.locator(".vuuCellBlock")).toHaveCount(0);
+      await expect(pending(page)).toHaveCount(0);
+      await expect(undoButton(page)).toBeEnabled();
+      await expect
+        .poll(() => lotSizes(page, [1, 2, 3]))
+        .toEqual(["25", "25", "25"]);
+    });
+
+    test("a pasted value that is rejected opens the editor with the value", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      await pasteIntoBlock(page, "abc");
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("textbox", { name: "Value for the selected cells" }),
+      ).toHaveValue("abc");
+      await expect(undoButton(page)).toBeDisabled();
+    });
+
+    test("pasting more than one value does not open the editor", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      await page.evaluate(() => navigator.clipboard.writeText("25\t30"));
+      await selectCells(page, [1, "lotSize"], [3, "lotSize"]);
+      await page.keyboard.press("ControlOrMeta+v");
+      await expect(page.locator(".vuuCellBlock-editor")).toHaveCount(0);
+    });
+  });
+
   test("Enter sets every cell of the block, as one change that Ctrl+Z undoes", async ({
     mount,
     page,

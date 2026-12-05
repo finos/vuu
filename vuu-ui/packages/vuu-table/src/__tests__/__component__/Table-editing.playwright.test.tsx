@@ -1867,6 +1867,7 @@ test.describe("Backspace and Delete on a focused cell", () => {
       const table = new PwTable(page);
       // description
       const cell = table.locateCell(3, 3);
+      await expect(cell.getByRole("textbox")).toBeVisible();
       const originalValue = await cell.getByRole("textbox").inputValue();
       await cell.click();
       await table.assertCellIsFocused(cell);
@@ -1892,6 +1893,7 @@ test.describe("Backspace and Delete on a focused cell", () => {
     const table = new PwTable(page);
     // lotSize
     const cell = table.locateCell(3, 6);
+    await expect(cell.getByRole("textbox")).toBeVisible();
     const nextCell = table.locateCell(4, 6);
     await cell.click();
     await page.keyboard.press("Delete");
@@ -1910,18 +1912,19 @@ test.describe("Backspace and Delete on a focused cell", () => {
     const table = new PwTable(page);
     // description
     const cell = table.locateCell(3, 3);
+    await expect(cell.getByRole("textbox")).toBeVisible();
     const originalValue = await cell.getByRole("textbox").inputValue();
     await cell.click();
     await page.keyboard.press("Enter");
-    // Enter selects the value, ArrowRight puts the caret at the end
-    await page.keyboard.press("ArrowRight");
+    // Enter selects the value, End puts the caret at the end
+    await page.keyboard.press("End");
     await page.keyboard.press("Backspace");
     await table.assertCellIsEditing(cell);
     await table.assertCellValue(cell, originalValue.slice(0, -1), "textbox");
   });
 });
 
-test("Home and End while editing stay in the textbox", async ({
+test("Home and End while editing move the caret, Shift extends the selection", async ({
   mount,
   page,
 }) => {
@@ -1930,13 +1933,102 @@ test("Home and End while editing stay in the textbox", async ({
   const table = new PwTable(page);
   // description
   const cell = table.locateCell(3, 3);
+  await expect(cell.getByRole("textbox")).toBeVisible();
   await cell.click();
+  await table.assertCellIsFocused(cell);
   await page.keyboard.press("Enter");
-  for (const key of ["End", "Home"]) {
-    await page.keyboard.press(key);
+  await table.assertCellIsFocused(cell, "textbox");
+  await table.assertCellIsEditing(cell);
+  const textbox = cell.getByRole("textbox");
+  const { length } = await textbox.inputValue();
+
+  await page.keyboard.press("End");
+  await expect(textbox).toHaveSelection(length, length);
+  await page.keyboard.press("Home");
+  await expect(textbox).toHaveSelection(0, 0);
+  await page.keyboard.press("Shift+End");
+  await expect(textbox).toHaveSelection(0, length);
+  await page.keyboard.press("End");
+  await page.keyboard.press("Shift+Home");
+  await expect(textbox).toHaveSelection(0, length);
+
+  await table.assertCellIsFocused(cell, "textbox");
+  await table.assertCellIsEditing(cell);
+});
+
+test.describe("Copy and paste on a focused cell", () => {
+  test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+  test.skip(
+    ({ browserName }) => browserName !== "chromium",
+    "clipboard permissions are Chromium only",
+  );
+
+  const readClipboard = (page: Page) =>
+    page.evaluate(() => navigator.clipboard.readText());
+
+  // bbg (column 2) is an editable input cell, description (column 4) is not
+  // editable
+  test("copy copies the value of an input cell, which is not edited", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/TableEditing/EditableTable");
+    const table = new PwTable(page);
+    const cell = table.locateCell(3, 2);
+    const value = await cell.getByRole("textbox").inputValue();
+    await cell.click();
+    await page.keyboard.press("ControlOrMeta+c");
+    await table.assertCellIsFocused(cell);
+    await table.assertCellIsEditing(cell, NOT_EDITING);
+    expect(await readClipboard(page)).toBe(value);
+  });
+
+  test("copy copies the text of a cell that is not editable", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/TableEditing/EditableTable");
+    const table = new PwTable(page);
+    const cell = table.locateCell(3, 4);
+    await cell.click();
+    await page.keyboard.press("ControlOrMeta+c");
+    await table.assertCellIsFocused(cell);
+    expect(await readClipboard(page)).toBe(await cell.textContent());
+  });
+
+  test("paste replaces the value and starts editing, Escape restores it", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/TableEditing/EditableTable");
+    await page.evaluate(() => navigator.clipboard.writeText("PASTED"));
+    const table = new PwTable(page);
+    const cell = table.locateCell(3, 2);
+    const value = await cell.getByRole("textbox").inputValue();
+    await cell.click();
+    await page.keyboard.press("ControlOrMeta+v");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
-  }
+    await table.assertCellValue(cell, "PASTED", "textbox");
+
+    await page.keyboard.press("Escape");
+    await table.assertCellIsFocused(cell);
+    await table.assertCellValue(cell, value, "textbox");
+  });
+
+  test("a pasted value is committed by Enter", async ({ mount, page }) => {
+    await mount("Table/TableEditing/EditableTable");
+    await page.evaluate(() => navigator.clipboard.writeText("PASTED"));
+    const table = new PwTable(page);
+    const cell = table.locateCell(3, 2);
+    await cell.click();
+    await page.keyboard.press("ControlOrMeta+v");
+    await table.assertCellIsEditing(cell);
+    await page.keyboard.press("Enter");
+    await table.assertCellIsEditing(cell, NOT_EDITING);
+    await table.assertCellValue(cell, "PASTED", "textbox");
+    await table.assertCellIsFocused(table.locateCell(4, 2));
+  });
 });
 
 test.describe("Cell editing", () => {

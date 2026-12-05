@@ -54,6 +54,7 @@ import { useTable } from "./useTable";
 import { ScrollingAPI } from "./useTableScroll";
 
 import tableCss from "./Table.css";
+import { PendingCellValueProvider } from "./cell-block/PendingCellValueContext";
 
 const classBase = "vuuTable";
 
@@ -455,6 +456,7 @@ const TableCore = ({
     onRowClick,
     onSortColumn,
     onToggleGroup,
+    pendingCellValue,
     pinnedRows: pinnedRowsModel,
     rowClassNameGenerator,
     scrollLimitInEffect,
@@ -535,6 +537,7 @@ const TableCore = ({
       menuActionHandler={handleColumnAction}
       rowActionHandlers={rowActionHandlers}
     >
+      <PendingCellValueProvider value={pendingCellValue}>
       {showPaginationControls !== true ? (
         <div
           className={`${classBase}-scrollbarContainer`}
@@ -732,6 +735,7 @@ const TableCore = ({
         style={cssScrollbarSize}
       />
       {draggableRow}
+      </PendingCellValueProvider>
     </TableProvider>
   );
 };
