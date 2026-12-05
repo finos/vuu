@@ -6,7 +6,6 @@ import {
   VuuTypeaheadInput,
   type VuuTypeaheadInputProps,
 } from "@vuu-ui/vuu-ui-controls";
-import { useData } from "@vuu-ui/core";
 import {
   CommitHandler,
   DataSourceProvider,
