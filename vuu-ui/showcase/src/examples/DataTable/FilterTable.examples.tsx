@@ -7,7 +7,8 @@ import type { FilterBarProps } from "@vuu-ui/vuu-filters";
 import { View } from "@vuu-ui/vuu-layout";
 import { TableProps } from "@vuu-ui/vuu-table";
 import type { TableConfig } from "@vuu-ui/vuu-table-types";
-import { toColumnName, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import { CSSProperties, useCallback, useMemo, useState } from "react";
 
 type FilterTableTemplateProps = {

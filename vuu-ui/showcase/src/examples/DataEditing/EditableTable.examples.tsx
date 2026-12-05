@@ -29,7 +29,7 @@ import {
 } from "@vuu-ui/vuu-table-extras";
 import { ModalProvider } from "@vuu-ui/vuu-ui-controls";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
 import { type ChangeEvent, useMemo, useRef, useState } from "react";
 import {
   CURRENCIES,

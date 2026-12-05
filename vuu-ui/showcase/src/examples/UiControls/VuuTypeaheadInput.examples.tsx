@@ -5,12 +5,12 @@ import {
   VuuTypeaheadInput,
   type VuuTypeaheadInputProps,
 } from "@vuu-ui/vuu-ui-controls";
+import { useData } from "@vuu-ui/core";
 import {
   CommitHandler,
   DataSourceProvider,
   Range,
   toColumnName,
-  useData,
 } from "@vuu-ui/vuu-utils";
 import { CSSProperties, ReactNode, useMemo, useState } from "react";
 

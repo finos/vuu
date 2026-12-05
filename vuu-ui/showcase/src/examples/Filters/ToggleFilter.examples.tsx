@@ -8,11 +8,11 @@ import { SingleValueFilterClause, Filter } from "@vuu-ui/vuu-filter-types";
 import { ToggleFilter, ToggleFilterProps } from "@vuu-ui/vuu-filters";
 import { Table } from "@vuu-ui/vuu-table";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
+import { useData } from "@vuu-ui/core";
 import {
   CommitHandler,
   DataSourceProvider,
   toColumnName,
-  useData,
 } from "@vuu-ui/vuu-utils";
 import { useMemo, useState } from "react";
 

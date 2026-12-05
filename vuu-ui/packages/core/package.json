@@ -1,0 +1,23 @@
+{
+  "name": "@vuu-ui/core",
+  "version": "5.0.0",
+  "description": "Core Vuu APIs: the data context that provides data sources and the server API",
+  "author": "heswell",
+  "main": "src/index.ts",
+  "license": "Apache-2.0",
+  "types": "src/index.ts",
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/run-build-rslib.ts",
+    "type-defs": "node ../../scripts/build-type-defs.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@vuu-ui/vuu-data-types": "5.0.0"
+  },
+  "peerDependencies": {
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "sideEffects": false
+}

@@ -6,7 +6,8 @@ import { SchemaColumn } from "@vuu-ui/vuu-data-types";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { DemoTableContainer } from "./DemoTableContainer";
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
-import { getMaxScrollHeight, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { getMaxScrollHeight } from "@vuu-ui/vuu-utils";
 
 const extendColumnConfig = (
   columns: readonly SchemaColumn[],

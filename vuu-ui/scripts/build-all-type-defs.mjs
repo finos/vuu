@@ -11,6 +11,7 @@ function buildPackage(packageName) {
 }
 
 const packages = [
+  "core",
   "grid-layout",
   "vuu-context-menu",
   "vuu-codemirror",

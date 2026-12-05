@@ -8,7 +8,7 @@ import { ArrayDataSource } from "@vuu-ui/vuu-data-local";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { Table } from "@vuu-ui/vuu-table";
 import type { BaseRowProps, TableConfig } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
 import { useMemo, useState } from "react";
 import {
   generateStockData,

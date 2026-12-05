@@ -21,7 +21,8 @@ import {
   IconButton,
   useContextPanel,
 } from "@vuu-ui/vuu-ui-controls";
-import { DataSourceProvider, toColumnName, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { DataSourceProvider, toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo } from "react";
 import { DemoTableContainer } from "../Table/DemoTableContainer";
 import { FormField, FormFieldLabel } from "@salt-ds/core";

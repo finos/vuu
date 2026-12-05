@@ -25,7 +25,8 @@ import {
   type ItemDescriptor,
   useContextPanel,
 } from "@vuu-ui/vuu-ui-controls";
-import { toColumnName, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { DemoTableContainer } from "../Table/DemoTableContainer";
 

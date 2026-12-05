@@ -14,7 +14,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
 import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import {

@@ -21,13 +21,13 @@ import {
   IconButton,
   useContextPanel,
 } from "@vuu-ui/vuu-ui-controls";
+import { useData } from "@vuu-ui/core";
 import {
   DataSourceProvider,
   filterAsQuery,
   getColumnsByName,
   getColumnsByNameForFilter,
   toColumnName,
-  useData,
 } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DemoTableContainer } from "../Table/DemoTableContainer";

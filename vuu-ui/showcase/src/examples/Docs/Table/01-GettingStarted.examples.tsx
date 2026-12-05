@@ -5,7 +5,7 @@ import type {
   TableConfig,
   TableConfigChangeHandler,
 } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
 import { useMemo, useState } from "react";
 import { stockColumns, stockData } from "./sample-data";
 

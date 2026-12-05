@@ -6,7 +6,7 @@ import {
   VuuTable,
 } from "@vuu-ui/vuu-protocol-types";
 import { SelectionChangeHandler } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 export const useTableEditManager = (vuuTable: VuuTable) => {

@@ -40,6 +40,7 @@ import {
   ShowContextPanel,
   Toolbar,
 } from "@vuu-ui/vuu-ui-controls";
+import { useData } from "@vuu-ui/core";
 import {
   applyDefaultColumnConfig,
   defaultValueFormatter,
@@ -48,7 +49,6 @@ import {
   Range,
   registerComponent,
   toColumnName,
-  useData,
   VuuShellLocation,
 } from "@vuu-ui/vuu-utils";
 import {

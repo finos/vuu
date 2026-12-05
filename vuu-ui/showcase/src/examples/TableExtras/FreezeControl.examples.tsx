@@ -10,7 +10,8 @@ import { Button } from "@salt-ds/core";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
 import { DataSource } from "@vuu-ui/vuu-data-types";
 import { VuuRpcServiceRequest } from "@vuu-ui/vuu-protocol-types";
-import { toColumnName, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 
 export const DefaultFreezeControl = ({
   frozen = false,

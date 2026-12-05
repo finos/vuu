@@ -17,7 +17,8 @@ import {
   TableRowSelectHandler,
   TableSelectionModel,
 } from "@vuu-ui/vuu-table-types";
-import { toColumnName, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import { SyntheticEvent, useCallback, useMemo, useState } from "react";
 
 import "./Misc.examples.css";

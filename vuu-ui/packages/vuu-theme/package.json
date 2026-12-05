@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/vuu-theme",
-  "version": "4.3.3",
+  "version": "5.0.0",
   "license": "Apache-2.0",
   "style": "./index.css",
   "type": "module",

@@ -4,7 +4,7 @@ import { BasketSelectorProps } from "feature-basket-trading/src/basket-selector"
 import { BasketChangeHandler } from "feature-basket-trading/src/basket-toolbar";
 import { BasketStatus } from "feature-basket-trading/src/VuuBasketTradingFeature";
 import { getSchema } from "@vuu-ui/vuu-data-test";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
 
 const testBasket: Basket = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

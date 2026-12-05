@@ -82,9 +82,12 @@ export {
   useSortable,
 };
 
+export {
+  DataContext,
+  DataProvider,
+  useData,
+} from "./context-definitions/DataProvider";
 /** Context declarations hosted in utils to minimize intra package dependencies */
-export { DataContext } from "./context-definitions/DataContext";
-export * from "./context-definitions/DataProvider";
 export {
   DataSourceProvider,
   useDataSource,
