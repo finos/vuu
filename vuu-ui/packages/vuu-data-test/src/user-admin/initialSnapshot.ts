@@ -328,6 +328,7 @@ export const USER_ADMIN_INITIAL_SNAPSHOT: UserAdminSnapshot = {
         {
             id: "group-user-admin-read",
             name: "user-admin-read",
+            description: "Can open User Admin and view users, groups and roles.",
             groupDisplayName: "read",
             moduleAccessDefaultRoles: ["user-admin-access"],
             path: "/vuu/user-admin-read",
@@ -335,6 +336,7 @@ export const USER_ADMIN_INITIAL_SNAPSHOT: UserAdminSnapshot = {
         {
             id: "group-module-admin-read",
             name: "module-admin-read",
+            description: "Can open Module Admin and view module configuration.",
             groupDisplayName: "read",
             moduleAccessDefaultRoles: ["module-admin-access"],
             path: "/vuu/module-admin-read",
@@ -342,6 +344,7 @@ export const USER_ADMIN_INITIAL_SNAPSHOT: UserAdminSnapshot = {
         {
             id: "group-basket-trading-read",
             name: "basket-trading-read",
+            description: "Can open Basket Trading and view baskets.",
             groupDisplayName: "read",
             moduleAccessDefaultRoles: ["basket-trading-access"],
             path: "/vuu/basket-trading-read",
@@ -349,6 +352,7 @@ export const USER_ADMIN_INITIAL_SNAPSHOT: UserAdminSnapshot = {
         {
             id: "group-feature-filter-table-read",
             name: "feature-filter-table-read",
+            description: "Can open Instruments and view instrument tables.",
             groupDisplayName: "read",
             moduleAccessDefaultRoles: ["feature-filter-table-access"],
             path: "/vuu/feature-filter-table-read",
@@ -356,18 +360,21 @@ export const USER_ADMIN_INITIAL_SNAPSHOT: UserAdminSnapshot = {
         {
             id: "group-user-admin-admin",
             name: "user-admin-admin",
+            description: "Can change users, groups and roles.",
             groupDisplayName: "admin",
             path: "/vuu/user-admin-admin",
         },
         {
             id: "group-module-admin-admin",
             name: "module-admin-admin",
+            description: "Can change module configuration.",
             groupDisplayName: "admin",
             path: "/vuu/module-admin-admin",
         },
         {
             id: "group-basket-trading-trade",
             name: "basket-trading-trade",
+            description: "Can create, edit and send baskets.",
             groupDisplayName: "trade",
             path: "/vuu/basket-trading-trade",
         },
