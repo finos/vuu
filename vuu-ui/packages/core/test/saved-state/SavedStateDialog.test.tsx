@@ -473,7 +473,7 @@ describe("Saved state dialog", () => {
 });
 
 describe("PortalUserMenu without saved state", () => {
-  it("supports extra items, skips disabled items and closes after selection", async () => {
+  it("supports extra items, focuses disabled items and closes after selection", async () => {
     // @ts-expect-error React test flag
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
     const container = document.createElement("div");
@@ -501,9 +501,19 @@ describe("PortalUserMenu without saved state", () => {
         settings.focus();
         fireEvent.keyDown(settings, { key: "ArrowDown" });
       });
+      // Salt menus focus a disabled item, marked aria-disabled.
+      const unavailable = getByRole(document.body, "menuitem", {
+        name: "Unavailable",
+      });
+      expect(document.activeElement).toBe(unavailable);
+      expect(unavailable.getAttribute("aria-disabled")).toBe("true");
+      await act(async () =>
+        fireEvent.keyDown(unavailable, { key: "ArrowDown" }),
+      );
       const logout = getByRole(document.body, "menuitem", { name: "Log out" });
       expect(document.activeElement).toBe(logout);
       await act(async () => fireEvent.keyDown(logout, { key: "ArrowUp" }));
+      await act(async () => fireEvent.keyDown(unavailable, { key: "ArrowUp" }));
       expect(document.activeElement).toBe(settings);
       await act(async () => fireEvent.click(settings));
       expect(onSettings).toHaveBeenCalledOnce();
