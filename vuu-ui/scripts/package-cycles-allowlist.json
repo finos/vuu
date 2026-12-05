@@ -12,7 +12,8 @@
     "core -> vuu-notifications",
     "core -> vuu-table",
     "core -> vuu-table-extras",
-    "core -> vuu-ui-controls"
+    "core -> vuu-ui-controls",
+    "vuu-utils -> core"
   ],
   "deepImports": [
     "vuu-utils -> @vuu-ui/vuu-filters/src/filter-container/ExtendedSingleValueFilterClause",
