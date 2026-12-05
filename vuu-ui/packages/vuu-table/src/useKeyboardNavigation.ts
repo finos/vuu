@@ -260,7 +260,14 @@ export const useKeyboardNavigation = ({
         // click handler.
         const focusedCell = getFocusedCell(document.activeElement);
         if (focusedCell) {
-          cellFocusStateRef.current.cell = focusedCell;
+          const { current: state } = cellFocusStateRef;
+          // Focus may go directly to a control within a cell, e.g. a click
+          // on a text field. The cell becomes the tab stop.
+          if (state.el !== focusedCell) {
+            state.el?.removeAttribute("tabindex");
+            focusedCell.setAttribute("tabindex", "0");
+          }
+          state.cell = focusedCell;
           if (navigationStyle === "row") {
             setHighlightedIdx(cellFocusStateRef.current.cellPos?.[0]);
           }

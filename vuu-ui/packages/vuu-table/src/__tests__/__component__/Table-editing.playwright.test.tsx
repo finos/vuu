@@ -1341,7 +1341,7 @@ test.describe("Editable table navigation", () => {
     const cell2 = table.locateCell(3, 1);
     const cell3 = table.locateCell(3, 2);
     await cell1.click();
-    await table.assertCellIsFocused(cell1, "textbox");
+    await table.assertCellIsFocused(cell1);
     await cell1.press("ArrowDown");
     await table.assertCellIsFocused(cell2);
     await cell2.press("ArrowRight");
@@ -1388,17 +1388,17 @@ test.describe("Editable table navigation", () => {
     await table.assertCellIsFocused(currencyRow3, "combobox");
     await expect(listbox).toBeVisible();
 
-    // Escape closes the dropdown, which keeps focus, as an input cell does
+    // Escape closes the dropdown and returns focus to the cell, as Escape
+    // in an input cell does
     await dropdownRow3.press("Escape");
     await expect(listbox).not.toBeVisible();
-    await table.assertCellIsFocused(currencyRow3, "combobox");
+    await table.assertCellIsFocused(currencyRow3);
 
     // The focus outline stays while the pointer is over the dropdown
     await dropdownRow3.hover();
     await expect(dropdownRow3).toHaveCSS("outline-style", "solid");
 
-    // A focused, closed dropdown leaves arrow keys to table navigation
-    await dropdownRow3.press("ArrowDown");
+    await currencyRow3.press("ArrowDown");
     await table.assertCellIsFocused(currencyRow4);
     await expect(listbox).not.toBeVisible();
   });
@@ -1556,20 +1556,17 @@ test.describe("Editable table navigation", () => {
     // get the description  cell
     const cell = table.locateCell(3, 3);
     await cell.click();
-    await table.assertCellIsFocused(cell, "textbox");
+    await table.assertCellIsFocused(cell);
+    await table.assertCellIsEditing(cell, NOT_EDITING);
     await cell.press("Enter");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
   });
 
-  test("clicking a dropdown cell applies focus and shows dropdown, current value is focused, Enter again closes", async ({
-    browserName,
+  test("clicking a dropdown cell applies focus, Enter shows dropdown, current value is focused, Enter again closes", async ({
     mount,
     page,
   }) => {
-    // The very last assetion doesn't work in Safari - the transfer of focus on 'vuu-commit'
-    test.skip(browserName === "webkit");
-
     await mount("Table/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
@@ -1577,21 +1574,25 @@ test.describe("Editable table navigation", () => {
 
     // get the currency cell
     const cell = table.locateCell(3, 2);
-    const nextCell = table.locateCell(4, 2);
     const originalValue =
       (await cell.getByRole("combobox").textContent()) ?? "";
     await cell.click();
+    await table.assertCellIsFocused(cell);
+    await expect(page.getByRole("listbox")).not.toBeVisible();
 
+    await cell.press("Enter");
     await table.assertCellIsFocused(cell, "combobox");
     await expect(page.getByRole("listbox")).toBeVisible();
-    await cell.press("Enter");
+    await page.keyboard.press("Enter");
     await expect(page.getByRole("listbox")).not.toBeVisible();
     await table.assertCellContent(cell, originalValue, "combobox");
 
-    await table.assertCellIsFocused(nextCell);
+    // Choosing the current value is not an edit. As with Enter in an
+    // unchanged input cell, focus returns to the cell.
+    await table.assertCellIsFocused(cell);
   });
 
-  test("clicking Escape in a cell in edit mode, before actual editing, exits edit mode, textbox retains focus", async ({
+  test("clicking Escape in a cell in edit mode, before actual editing, exits edit mode, cell regains focus", async ({
     mount,
     page,
   }) => {
@@ -1603,13 +1604,13 @@ test.describe("Editable table navigation", () => {
     // get the description  cell
     const cell = table.locateCell(3, 3);
     await cell.click();
-    await table.assertCellIsFocused(cell, "textbox");
+    await table.assertCellIsFocused(cell);
     await cell.press("Enter");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
-    await cell.press("Escape");
+    await page.keyboard.press("Escape");
     await table.assertCellIsEditing(cell, NOT_EDITING);
-    await table.assertCellIsFocused(cell, "textbox");
+    await table.assertCellIsFocused(cell);
   });
   test("clicking Arrow keys in a cell in edit mode, moves cursor within textbox", async ({
     mount,
@@ -1623,24 +1624,24 @@ test.describe("Editable table navigation", () => {
     // get the description  cell
     const cell = table.locateCell(3, 3);
     await cell.click();
-    await table.assertCellIsFocused(cell, "textbox");
+    await table.assertCellIsFocused(cell);
     await cell.press("Enter");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
-    await cell.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
     const textbox = cell.getByRole("textbox");
     await expect(textbox).toHaveSelection(18, 18);
-    await cell.press("ArrowUp");
+    await page.keyboard.press("ArrowUp");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
     await expect(textbox).toHaveSelection(0, 0);
-    await cell.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
     await expect(textbox).toHaveSelection(1, 1);
-    await cell.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
     await expect(textbox).toHaveSelection(0, 0);
@@ -1717,7 +1718,7 @@ test.describe("Edit mode navigation with selection and inline add row", () => {
     const checkboxRow5 = table.locateCell(5, 1).getByRole("checkbox");
 
     await bbgRow3.click();
-    await table.assertCellIsFocused(bbgRow3, "textbox");
+    await table.assertCellIsFocused(bbgRow3);
     await bbgRow3.press("ArrowDown");
     await table.assertCellIsFocused(bbgRow4);
 
@@ -1771,6 +1772,90 @@ test.describe("Edit mode navigation with selection and inline add row", () => {
   });
 });
 
+test.describe("editOptions clickAction", () => {
+  // bbg (column 2) is an input cell, currency (column 3) a dropdown cell
+  test.describe("focus (default)", () => {
+    test("a click on an input cell focuses the cell, not the input", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/TableEditing/EditableTable");
+      const table = new PwTable(page);
+      const cell = table.locateCell(3, 2);
+      await cell.click();
+      await table.assertCellIsFocused(cell);
+      await table.assertCellIsEditing(cell, NOT_EDITING);
+
+      // Enter starts editing, Escape returns focus to the cell
+      await page.keyboard.press("Enter");
+      await table.assertCellIsFocused(cell, "textbox");
+      await table.assertCellIsEditing(cell);
+      await page.keyboard.press("Escape");
+      await table.assertCellIsFocused(cell);
+      await table.assertCellIsEditing(cell, NOT_EDITING);
+    });
+
+    test("a click on a dropdown cell focuses the cell, a double click opens the dropdown", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/TableEditing/EditableTable");
+      const table = new PwTable(page);
+      const cell = table.locateCell(3, 3);
+      const listbox = page.getByRole("listbox");
+      await cell.click();
+      await table.assertCellIsFocused(cell);
+      await expect(listbox).not.toBeVisible();
+
+      await cell.dblclick();
+      await table.assertCellIsFocused(cell, "combobox");
+      await expect(listbox).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(listbox).not.toBeVisible();
+      await table.assertCellIsFocused(cell);
+    });
+  });
+
+  test.describe("edit", () => {
+    test("a click on an input cell starts editing, with the caret where the click was", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/TableEditing/EditableTable");
+      await page.getByText("Click to edit").click();
+      const table = new PwTable(page);
+      const cell = table.locateCell(3, 2);
+      const textbox = cell.getByRole("textbox");
+      await textbox.click({ position: { x: 4, y: 8 } });
+      await table.assertCellIsFocused(cell, "textbox");
+      await table.assertCellIsEditing(cell);
+      await expect(textbox).toHaveSelection(0, 0);
+
+      await page.keyboard.press("Escape");
+      await table.assertCellIsFocused(cell);
+      await table.assertCellIsEditing(cell, NOT_EDITING);
+    });
+
+    test("a click on a dropdown cell opens the dropdown", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/TableEditing/EditableTable");
+      await page.getByText("Click to edit").click();
+      const table = new PwTable(page);
+      const cell = table.locateCell(3, 3);
+      const listbox = page.getByRole("listbox");
+      await cell.click();
+      await table.assertCellIsFocused(cell, "combobox");
+      await expect(listbox).toBeVisible();
+
+      await page.keyboard.press("Escape");
+      await expect(listbox).not.toBeVisible();
+      await table.assertCellIsFocused(cell);
+    });
+  });
+});
+
 test.describe("Cell editing", () => {
   test("cancelling an edit restores the original value when locating by column name", async ({
     mount,
@@ -1807,13 +1892,13 @@ test.describe("Cell editing", () => {
     const originalValue = await cell.getByRole("textbox").inputValue();
     await cell.dblclick();
     await table.assertCellIsFocused(cell, "textbox");
-    await cell.pressSequentially("123");
+    await page.keyboard.type("123");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
 
     await table.assertCellValue(cell, "123", "textbox");
 
-    await cell.press("Escape");
+    await page.keyboard.press("Escape");
     await table.assertCellIsEditing(cell, NOT_EDITING);
 
     await table.assertCellValue(cell, originalValue, "textbox");
@@ -1833,19 +1918,19 @@ test.describe("Cell editing", () => {
     const nextCell = table.locateCell(4, 6);
     await cell.dblclick();
     await table.assertCellIsFocused(cell, "textbox");
-    await cell.pressSequentially("123");
+    await page.keyboard.type("123");
     await table.assertCellIsFocused(cell, "textbox");
     await table.assertCellIsEditing(cell);
 
     await table.assertCellValue(cell, "123", "textbox");
 
-    await cell.press("Enter");
+    await page.keyboard.press("Enter");
     await table.assertCellIsEditing(cell, NOT_EDITING);
     await table.assertCellValue(cell, "123", "textbox");
     await table.assertCellIsFocused(nextCell);
   });
 
-  test("navigate to a cell, Enter to enter edit mode, Enter again without editing exits", async ({
+  test("navigate to a cell, Enter to enter edit mode, Enter again without editing exits, cell regains focus", async ({
     mount,
     page,
   }) => {
@@ -1859,7 +1944,7 @@ test.describe("Cell editing", () => {
     const cell = table.locateCell(3, 1);
     const nextCell = table.locateCell(4, 1);
     await preceedingCell.click();
-    await table.assertCellIsFocused(preceedingCell, "textbox");
+    await table.assertCellIsFocused(preceedingCell);
 
     await preceedingCell.press("ArrowDown");
     await table.assertCellIsFocused(cell);
@@ -1869,7 +1954,7 @@ test.describe("Cell editing", () => {
     await table.assertCellIsEditing(cell);
 
     await cell.getByRole("textbox").press("Enter");
-    await table.assertCellIsFocused(cell, "textbox");
+    await table.assertCellIsFocused(cell);
     await table.assertCellIsEditing(cell, NOT_EDITING);
 
     await cell.press("ArrowDown");
@@ -1891,7 +1976,7 @@ test.describe("Cell editing", () => {
     const cell = table.locateCell(3, 1);
     const nextCell = table.locateCell(4, 1);
     await preceedingCell.click();
-    await table.assertCellIsFocused(preceedingCell, "textbox");
+    await table.assertCellIsFocused(preceedingCell);
 
     await preceedingCell.press("ArrowDown");
     await table.assertCellIsFocused(cell);
@@ -1902,7 +1987,7 @@ test.describe("Cell editing", () => {
     await table.assertCellIsEditing(cell);
 
     await cell.getByRole("textbox").press("Escape");
-    await table.assertCellIsFocused(cell, "textbox");
+    await table.assertCellIsFocused(cell);
     await table.assertCellIsEditing(cell, NOT_EDITING);
     await table.assertCellValue(cell, originalValue, "textbox");
 
@@ -2066,8 +2151,8 @@ test.describe("Edit conflicts", () => {
       const originalValue = await cell.getByRole("textbox").inputValue();
       await cell.dblclick();
       await table.assertCellIsFocused(cell, "textbox");
-      await cell.pressSequentially("123");
-      await cell.press("Escape");
+      await page.keyboard.type("123");
+      await page.keyboard.press("Escape");
 
       await table.assertCellIsEditing(cell, NOT_EDITING);
       await table.assertCellValue(cell, originalValue, "textbox");
@@ -2090,18 +2175,18 @@ test.describe("Edit conflicts", () => {
       const input = cell.locator(".saltInput");
 
       await cell.dblclick();
-      await cell.pressSequentially("123");
-      await cell.press("Enter");
+      await page.keyboard.type("123");
+      await page.keyboard.press("Enter");
       await expect(input).toContainClass("vuuTableInputCell-edited");
       await expect(saveButton).toBeEnabled();
 
       await cell.dblclick();
-      await cell.pressSequentially("abc");
-      await cell.press("Enter");
+      await page.keyboard.type("abc");
+      await page.keyboard.press("Enter");
       await expect(input).toContainClass("vuuTableInputCell-error");
       await expect(saveButton).toBeDisabled();
 
-      await cell.press("Escape");
+      await page.keyboard.press("Escape");
       await expect(input).not.toContainClass("vuuTableInputCell-error");
       await expect(input).toContainClass("vuuTableInputCell-edited");
       await table.assertCellValue(cell, "123", "textbox");
@@ -2126,20 +2211,20 @@ test.describe("Edit conflicts", () => {
       const cell1 = table.locateCell(3, 6);
       await cell1.dblclick();
       await table.assertCellIsFocused(cell1, "textbox");
-      await cell1.pressSequentially("123");
+      await page.keyboard.type("123");
 
       const cell2 = table.locateCell(4, 6);
       await cell2.dblclick();
       await table.assertCellIsFocused(cell2, "textbox");
-      await cell2.pressSequentially("abc");
-      await cell2.press("Enter");
+      await page.keyboard.type("abc");
+      await page.keyboard.press("Enter");
       await expect(cell2.locator(".saltInput")).toContainClass(
         "vuuTableInputCell-error",
       );
       await expect(saveButton).toBeDisabled();
       await expect(cancelButton).toBeEnabled();
 
-      await cell2.press("Escape");
+      await page.keyboard.press("Escape");
       await expect(cell2.locator(".saltInput")).not.toContainClass(
         "vuuTableInputCell-error",
       );
@@ -2424,14 +2509,15 @@ test.describe("Session table editing (createSessionTable)", () => {
     const table = new PwTable(page);
     // Column 2 = bbg
     const cell = table.locateCell(2, 2);
+    // A double click selects the value, so typing replaces it
     await cell.dblclick();
-    await cell.pressSequentially("EDITED");
-    await cell.press("Enter");
+    await page.keyboard.type("EDITED");
+    await page.keyboard.press("Enter");
 
     const undoButton = table.row(2).getByRole("button", { name: "Undo" });
     await expect(undoButton).toBeVisible();
     await expect(table.locateCell(2, 2).getByRole("textbox")).toHaveValue(
-      "AAOO EDITED",
+      "EDITED",
     );
     await expect(page.getByRole("button", { name: "Submit" })).toBeEnabled();
   });

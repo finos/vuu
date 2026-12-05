@@ -116,6 +116,7 @@ export interface TableHookProps
     | "config"
     | "dataSource"
     | "disableFocus"
+    | "editOptions"
     | "highlightedIndex"
     | "id"
     | "isRowSelectable"
@@ -165,6 +166,7 @@ export const useTable = ({
   containerRef,
   dataSource,
   disableFocus,
+  editOptions,
   highlightedIndex: highlightedIndexProp,
   id,
   isRowSelectable,
@@ -765,7 +767,9 @@ export const useTable = ({
     onDoubleClick: editingDoubleClick,
     onKeyDown: editingKeyDown,
     onFocus: editingFocus,
+    onMouseDown: editingMouseDown,
   } = useCellEditing({
+    clickAction: editOptions?.clickAction,
     navigate,
   });
 
@@ -1030,6 +1034,7 @@ export const useTable = ({
 
   const handleMouseDown = useCallback<MouseEventHandler>(
     (evt) => {
+      editingMouseDown(evt);
       // Pinned rows do not support row drag drop or cell block selection
       if (isWithinPinnedRows(evt.target)) {
         return;
@@ -1039,7 +1044,7 @@ export const useTable = ({
         cellBlockHookMouseDown?.(evt);
       }
     },
-    [rowDragMouseDown, cellBlockHookMouseDown],
+    [editingMouseDown, rowDragMouseDown, cellBlockHookMouseDown],
   );
 
   const { maxRangeEnd = Number.MAX_SAFE_INTEGER, size: totalRowCount } = dataSource;

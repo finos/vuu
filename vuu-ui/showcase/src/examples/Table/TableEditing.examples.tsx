@@ -1,3 +1,4 @@
+import { Switch } from "@salt-ds/core";
 import {
   DataEditingProvider,
   DirectEditSession,
@@ -17,7 +18,7 @@ import {
 } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
 import { applyDefaultColumnConfig, registerComponent } from "@vuu-ui/vuu-utils";
-import { useMemo } from "react";
+import { type ChangeEvent, useMemo, useState } from "react";
 import { DataSourceStats, DropdownCell } from "@vuu-ui/vuu-table-extras";
 import { IconButtonCell } from "@vuu-ui/vuu-table-extras";
 
@@ -31,6 +32,7 @@ registerComponent("icon-button-cell", IconButtonCell, "cell-renderer", {
 const TableTemplate = ({
   columns: columnProps,
   dataSource: dataSourceProp,
+  editOptions,
   getDefaultColumnConfig,
   navigationStyle,
   rowActionHandlers,
@@ -39,7 +41,11 @@ const TableTemplate = ({
 }: Partial<
   Pick<
     TableProps,
-    "dataSource" | "navigationStyle" | "rowActionHandlers" | "selectionModel"
+    "dataSource"
+    | "editOptions"
+    | "navigationStyle"
+    | "rowActionHandlers"
+    | "selectionModel"
   >
 > & {
   getDefaultColumnConfig?: DefaultColumnConfiguration;
@@ -78,6 +84,7 @@ const TableTemplate = ({
       <Table
         config={config}
         dataSource={dataSource}
+        editOptions={editOptions}
         height={645}
         navigationStyle={navigationStyle}
         renderBufferSize={10}
@@ -97,7 +104,13 @@ const defaultEditableString: DataValueType = {
   },
 };
 
+/**
+ * With click to edit off, a click on a text or dropdown cell focuses the
+ * cell, then Enter, typing or a double click starts editing. With it on, a
+ * click starts editing.
+ */
 export const EditableTable = () => {
+  const [clickToEdit, setClickToEdit] = useState(false);
   const getDefaultColumnConfig = useMemo<DefaultColumnConfiguration>(
     () => (_, columnName) => {
       switch (columnName) {
@@ -156,10 +169,20 @@ export const EditableTable = () => {
 
   return (
     <LocalDataSourceProvider>
-      <TableTemplate
-        getDefaultColumnConfig={getDefaultColumnConfig}
-        navigationStyle="editable-cell"
-      />
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <Switch
+          checked={clickToEdit}
+          label="Click to edit"
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            setClickToEdit(e.target.checked)
+          }
+        />
+        <TableTemplate
+          editOptions={{ clickAction: clickToEdit ? "edit" : "focus" }}
+          getDefaultColumnConfig={getDefaultColumnConfig}
+          navigationStyle="editable-cell"
+        />
+      </div>
     </LocalDataSourceProvider>
   );
 };

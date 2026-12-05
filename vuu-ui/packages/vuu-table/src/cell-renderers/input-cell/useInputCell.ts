@@ -13,6 +13,7 @@ import {
   getTypedValue,
   isRpcError,
   isRpcSuccess,
+  queryClosest,
 } from "@vuu-ui/vuu-utils";
 import {
   type FocusEventHandler,
@@ -58,6 +59,13 @@ type EditState = {
 };
 
 const stringValueOf = (value?: VuuRowDataItemType) => value?.toString() ?? "";
+
+/**
+ * The input has focus only while editing. Leaving edit state without
+ * moving to another cell returns focus to the enclosing cell.
+ */
+const focusCell = (input: HTMLInputElement) =>
+  queryClosest<HTMLElement>(input, ".vuuTableCell")?.focus();
 
 export const useInputCell = <T extends string | number | boolean = string>({
   column,
@@ -209,6 +217,7 @@ export const useInputCell = <T extends string | number | boolean = string>({
               value: initialValueRef.current,
               message: undefined,
             });
+            focusCell(input);
             onEdit?.(
               {
                 editType: "cancel",
@@ -228,6 +237,7 @@ export const useInputCell = <T extends string | number | boolean = string>({
           }
         } else {
           setEditState((editState) => ({ ...editState, editing: false }));
+          focusCell(input);
         }
       } else if (!cancel) {
         setEditState((editState) => ({ ...editState, editing: true }));
@@ -264,19 +274,28 @@ export const useInputCell = <T extends string | number | boolean = string>({
     [editState, toggleActivation],
   );
 
+  /**
+   * The input has focus only while editing. Focus from the enclosing cell
+   * (Enter or typing) selects the value. Focus from a click leaves the caret
+   * where the click put it.
+   */
   const handleFocus = useCallback<FocusEventHandler<HTMLElement>>(
     (e) => {
-      // If focus is transferred from enclosing cell element, we are explicitl entering edit mode
       const input = e.target as HTMLInputElement;
       const source = e.relatedTarget as HTMLElement;
+      if (input.readOnly || editState.editing) {
+        return;
+      }
       if (
         source?.classList.contains("vuuTableCell") &&
         source.contains(input)
       ) {
         toggleActivation(input);
+      } else {
+        setEditState((editState) => ({ ...editState, editing: true }));
       }
     },
-    [toggleActivation],
+    [editState.editing, toggleActivation],
   );
 
   const handleBlur = useCallback<FocusEventHandler<HTMLElement>>(async () => {

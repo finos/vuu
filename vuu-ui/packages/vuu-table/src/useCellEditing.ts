@@ -1,4 +1,4 @@
-import { isCharacterKey } from "@vuu-ui/vuu-utils";
+import { isCharacterKey, queryClosest } from "@vuu-ui/vuu-utils";
 import {
   FocusEventHandler,
   KeyboardEvent as ReactKeyboardEvent,
@@ -6,6 +6,20 @@ import {
   useCallback,
 } from "react";
 import { cellIsTextInput, getCellDropdown } from "./table-dom-utils";
+import type { TableEditOptions } from "./Table";
+
+/**
+ * The edit control, a text field or dropdown, the event target is in, and
+ * the table cell it is in.
+ */
+const getCellEditControl = (target: EventTarget | null) => {
+  const control = queryClosest(
+    target,
+    ".vuuTableInputCell,.vuuTableDropdownCell",
+  );
+  const cell = queryClosest<HTMLElement>(control, ".vuuTableCell");
+  return control && cell ? { cell, control } : undefined;
+};
 
 /**
  * Re-dispatch a keydown on a control that has just received focus, so the
@@ -26,11 +40,15 @@ const forwardKeyDown = (
   );
 };
 
-export interface CellEditingHookProps {
+export interface CellEditingHookProps
+  extends Pick<TableEditOptions, "clickAction"> {
   navigate: () => void;
 }
 
-export const useCellEditing = ({ navigate }: CellEditingHookProps) => {
+export const useCellEditing = ({
+  clickAction = "focus",
+  navigate,
+}: CellEditingHookProps) => {
   const commitHandler = useCallback(() => {
     navigate();
   }, [navigate]);
@@ -93,12 +111,41 @@ export const useCellEditing = ({ navigate }: CellEditingHookProps) => {
     [editInput, focusInput],
   );
 
+  /**
+   * With clickAction `focus`, a press on a text field or dropdown that does
+   * not have focus gives focus to its cell instead.
+   */
+  const handleMouseDown = useCallback(
+    (e: MouseEvent) => {
+      if (clickAction === "focus" && e.button === 0) {
+        const editControl = getCellEditControl(e.target);
+        if (
+          editControl &&
+          !editControl.control.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          editControl.cell.tabIndex = 0;
+          editControl.cell.focus();
+        }
+      }
+    },
+    [clickAction],
+  );
+
   const handleDoubleClick = useCallback(
     (e: MouseEvent<HTMLElement>) => {
       const el = e.target as HTMLElement;
       if (el.matches("input") || el.querySelector("input")) {
         editInput(e);
         e.stopPropagation();
+      } else {
+        const cell = queryClosest(el, ".vuuTableCell");
+        const dropdown = cell ? getCellDropdown(cell) : null;
+        if (dropdown && dropdown !== document.activeElement) {
+          // The Dropdown opens when it receives focus from its cell
+          dropdown.focus();
+          e.stopPropagation();
+        }
       }
     },
     [editInput],
@@ -125,5 +172,6 @@ export const useCellEditing = ({ navigate }: CellEditingHookProps) => {
     onDoubleClick: handleDoubleClick,
     onFocus: handleFocus,
     onKeyDown: handleKeyDown,
+    onMouseDown: handleMouseDown,
   };
 };
