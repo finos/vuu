@@ -1,5 +1,5 @@
 import { Button, FormField, FormFieldLabel } from "@salt-ds/core";
-import { useData } from "@vuu-ui/core";
+import { DataSourceProvider, useData } from "@vuu-ui/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { TableSchemaTable } from "@vuu-ui/vuu-data-types";
 import type {
@@ -22,7 +22,6 @@ import {
   useSavedFilters,
 } from "@vuu-ui/vuu-filters";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import { DataSourceProvider, useData } from "@vuu-ui/core";
 import { filterAsQuery, getColumnsByName } from "@vuu-ui/vuu-utils";
 import { ReactNode, useCallback, useMemo, useState } from "react";
 import {

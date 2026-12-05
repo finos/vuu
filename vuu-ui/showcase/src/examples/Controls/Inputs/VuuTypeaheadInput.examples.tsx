@@ -1,12 +1,11 @@
 import { Input } from "@salt-ds/core";
-import { useData } from "@vuu-ui/core";
+import { useData, useTypeaheadSuggestions } from "@vuu-ui/core";
 import { getSchema, type VuuTableName } from "@vuu-ui/vuu-data-test";
 import { DataSource } from "@vuu-ui/vuu-data-types";
 import {
   VuuTypeaheadInput,
   type VuuTypeaheadInputProps,
 } from "@vuu-ui/vuu-ui-controls";
-import { useData, useTypeaheadSuggestions } from "@vuu-ui/core";
 import { CommitHandler, Range, toColumnName } from "@vuu-ui/vuu-utils";
 import { CSSProperties, ReactNode, useMemo, useState } from "react";
 

@@ -1,4 +1,4 @@
-import { useData } from "@vuu-ui/core";
+import { DataSourceProvider, useData } from "@vuu-ui/core";
 import {
   Table as DataTable,
   getSchema,
@@ -9,7 +9,6 @@ import { SingleValueFilterClause, Filter } from "@vuu-ui/vuu-filter-types";
 import { ToggleFilter, ToggleFilterProps } from "@vuu-ui/vuu-filters";
 import { Table } from "@vuu-ui/vuu-table";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
-import { DataSourceProvider, useData } from "@vuu-ui/core";
 import { CommitHandler, toColumnName } from "@vuu-ui/vuu-utils";
 import { useMemo, useState } from "react";
 
