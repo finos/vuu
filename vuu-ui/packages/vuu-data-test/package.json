@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/vuu-data-test",
-  "version": "4.3.3",
+  "version": "5.0.0",
   "main": "src/index.ts",
   "author": "heswell",
   "license": "Apache-2.0",
@@ -9,14 +9,14 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "dependencies": {
-    "@vuu-ui/core": "4.3.3",
-    "@vuu-ui/vuu-data-local": "4.3.3",
-    "@vuu-ui/vuu-utils": "4.3.3"
+    "@vuu-ui/core": "5.0.0",
+    "@vuu-ui/vuu-data-local": "5.0.0",
+    "@vuu-ui/vuu-utils": "5.0.0"
   },
   "devDependencies": {
-    "@vuu-ui/vuu-protocol-types": "4.3.3",
-    "@vuu-ui/vuu-data-types": "4.3.3",
-    "@vuu-ui/vuu-table-types": "4.3.3"
+    "@vuu-ui/vuu-protocol-types": "5.0.0",
+    "@vuu-ui/vuu-data-types": "5.0.0",
+    "@vuu-ui/vuu-table-types": "5.0.0"
   },
   "sideEffects": false
 }

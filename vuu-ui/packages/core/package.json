@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/core",
-  "version": "4.3.3",
+  "version": "5.0.0",
   "description": "Core Vuu APIs: the data context that provides data sources and the server API",
   "author": "heswell",
   "main": "src/index.ts",
@@ -13,7 +13,7 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@vuu-ui/vuu-data-types": "4.3.3"
+    "@vuu-ui/vuu-data-types": "5.0.0"
   },
   "peerDependencies": {
     "react": "^19.2.3",
