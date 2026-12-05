@@ -36,13 +36,13 @@ import type {
   TableContextMenuOptions,
   TableMenuLocation,
 } from "@vuu-ui/vuu-table-types";
+import { useData } from "@vuu-ui/core";
 import {
   getLayoutComponent,
   getServerNotificationStatus,
   isActionMessage,
   isCustomComponentActionMessage,
   isSessionTableActionMessage,
-  useData,
 } from "@vuu-ui/vuu-utils";
 import { useCallback } from "react";
 import {

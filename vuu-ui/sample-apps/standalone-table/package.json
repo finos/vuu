@@ -17,6 +17,7 @@
   "devDependencies": {},
   "dependencies": {
     "@fontsource/open-sans": "^5.0.0",
+    "@vuu-ui/core": "4.3.3",
     "@vuu-ui/vuu-icons": "4.3.3",
     "@vuu-ui/vuu-layout": "4.3.3",
     "@vuu-ui/vuu-shell": "4.3.3",

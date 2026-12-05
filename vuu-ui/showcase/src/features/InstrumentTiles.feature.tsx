@@ -1,4 +1,4 @@
-// import { useData } from "@vuu-ui/vuu-utils";
+// import { useData } from "@vuu-ui/core";
 import VuuInstrumentTilesFeature, {
   InstrumentTilesFeatureProps,
 } from "feature-vuu-instrument-tiles";

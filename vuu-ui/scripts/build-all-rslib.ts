@@ -10,6 +10,7 @@ export const buildAll = async () => {
     );
 
   const wave1 = [
+    "core",
     "vuu-data-types",
     "vuu-table-types",
     "vuu-filter-types",

@@ -15,6 +15,7 @@
     "@vuu-ui/vuu-protocol-types": "4.3.3"
   },
   "dependencies": {
+    "@vuu-ui/core": "4.3.3",
     "@vuu-ui/vuu-codemirror": "4.3.3",
     "@vuu-ui/vuu-data-editing": "4.3.3",
     "@vuu-ui/vuu-data-react": "4.3.3",

@@ -8,7 +8,8 @@ import type {
   TableCellRendererProps,
   TableConfig,
 } from "@vuu-ui/vuu-table-types";
-import { registerComponent, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { registerComponent } from "@vuu-ui/vuu-utils";
 import { type ChangeEvent, useMemo, useState } from "react";
 import { stockColumns, useStockDataSource } from "./sample-data";
 

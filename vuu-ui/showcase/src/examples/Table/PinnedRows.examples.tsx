@@ -10,7 +10,8 @@ import type {
   TableRowSelectHandler,
 } from "@vuu-ui/vuu-table-types";
 import type { DataSourceConstructorProps } from "@vuu-ui/vuu-data-types";
-import { DataProvider, toColumnName, useData } from "@vuu-ui/vuu-utils";
+import { DataProvider, useData } from "@vuu-ui/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import {
   type ChangeEvent,
   StrictMode,

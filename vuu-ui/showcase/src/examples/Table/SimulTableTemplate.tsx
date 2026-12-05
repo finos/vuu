@@ -15,11 +15,8 @@ import {
   DefaultColumnConfiguration,
   TableContextMenuDef,
 } from "@vuu-ui/vuu-table-types";
-import {
-  applyDefaultColumnConfig,
-  toColumnName,
-  useData,
-} from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { applyDefaultColumnConfig, toColumnName } from "@vuu-ui/vuu-utils";
 import { ReactNode, useMemo } from "react";
 import { DemoTableContainer } from "./DemoTableContainer";
 import { ModalProvider } from "@vuu-ui/vuu-ui-controls";

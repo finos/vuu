@@ -25,7 +25,8 @@ import {
   ShowContextPanel,
   useContextPanel,
 } from "@vuu-ui/vuu-ui-controls";
-import { toColumnName, useData, VuuShellLocation } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { toColumnName, VuuShellLocation } from "@vuu-ui/vuu-utils";
 import {
   isValidElement,
   useCallback,

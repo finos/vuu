@@ -5,7 +5,8 @@ import {
   TestTableName,
 } from "@vuu-ui/vuu-data-test";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
-import { toColumnName, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useMemo, useState } from "react";
 import { DemoTableContainer } from "../DemoTableContainer";
 

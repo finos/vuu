@@ -13,7 +13,8 @@ import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import { dataRowFactory } from "@vuu-ui/vuu-table";
 import type { DataRow } from "@vuu-ui/vuu-table-types";
 import { TickingPrice, TickingPricePair } from "./ticking-price";
-import { numericFormatter, Range, useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { numericFormatter, Range } from "@vuu-ui/vuu-utils";
 import { useEffect, useState } from "react";
 
 const instrumentPrices = getSchema("instrumentPrices");

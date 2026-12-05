@@ -6,7 +6,7 @@ import type {
   WithBaseFilter,
 } from "@vuu-ui/vuu-data-types";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
-import { DataProvider } from "@vuu-ui/vuu-utils";
+import { DataProvider } from "@vuu-ui/core";
 import { ReactNode } from "react";
 import moduleContainer from "../core/module/ModuleContainer";
 import tableContainer from "../core/table/TableContainer";

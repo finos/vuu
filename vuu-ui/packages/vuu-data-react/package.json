@@ -16,6 +16,7 @@
     "@vuu-ui/vuu-table-types": "4.3.3"
   },
   "dependencies": {
+    "@vuu-ui/core": "4.3.3",
     "@vuu-ui/vuu-context-menu": "4.3.3",
     "@vuu-ui/vuu-data-editing": "4.3.3",
     "@vuu-ui/vuu-data-remote": "4.3.3",

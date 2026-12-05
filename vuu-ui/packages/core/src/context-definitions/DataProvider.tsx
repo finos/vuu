@@ -1,5 +1,5 @@
-import { ReactNode, useContext } from "react";
-import { DataContext, DataContextProps } from "./DataContext";
+import { type ReactNode, useContext } from "react";
+import { DataContext, type DataContextProps } from "./DataContext";
 
 export const DataProvider = ({
   children,

@@ -21,11 +21,11 @@ import {
   useSavedFilters,
 } from "@vuu-ui/vuu-filters";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
+import { useData } from "@vuu-ui/core";
 import {
   DataSourceProvider,
   filterAsQuery,
   getColumnsByName,
-  useData,
 } from "@vuu-ui/vuu-utils";
 import { ReactNode, useCallback, useMemo, useState } from "react";
 import {

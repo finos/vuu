@@ -15,11 +15,8 @@ import {
   RowActionHandler,
   TableConfig,
 } from "@vuu-ui/vuu-table-types";
-import {
-  applyDefaultColumnConfig,
-  registerComponent,
-  useData,
-} from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
+import { applyDefaultColumnConfig, registerComponent } from "@vuu-ui/vuu-utils";
 import { useMemo } from "react";
 import { DataSourceStats, DropdownCell } from "@vuu-ui/vuu-table-extras";
 import { IconButtonCell } from "@vuu-ui/vuu-table-extras";

@@ -14,6 +14,7 @@ import fs from "node:fs";
 
 const registry = "https://registry.npmjs.org";
 const packages = [
+  "core",
   "vuu-chart",
   "vuu-codemirror",
   "vuu-context-menu",

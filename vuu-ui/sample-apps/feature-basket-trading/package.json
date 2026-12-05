@@ -21,6 +21,7 @@
     "@vuu-ui/vuu-table-types": "4.3.3"
   },
   "dependencies": {
+    "@vuu-ui/core": "4.3.3",
     "@vuu-ui/vuu-data-remote": "4.3.3",
     "@vuu-ui/vuu-data-react": "4.3.3",
     "@vuu-ui/vuu-filters": "4.3.3",
