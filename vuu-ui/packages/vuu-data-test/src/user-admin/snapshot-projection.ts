@@ -117,6 +117,7 @@ export const projectUserAdminSnapshot = (
     groups: snapshot.groups.map((group) =>
       toRow(tables.groups, {
         ...system,
+        description: group.description ?? "",
         group_display_name: groupDisplayName(group),
         group_id: group.id,
         group_path: group.path ?? `/${group.name}`,
@@ -167,6 +168,7 @@ export const projectUserAdminSnapshot = (
     user_groups: membershipRows.map(({ group, membership_id, user }) =>
       toRow(tables.user_groups, {
         ...system,
+        description: group.description ?? "",
         group_display_name: groupDisplayName(group),
         group_id: group.id,
         group_name: group.name,
