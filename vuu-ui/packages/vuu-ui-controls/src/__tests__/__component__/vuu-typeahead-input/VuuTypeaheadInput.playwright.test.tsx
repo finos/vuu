@@ -225,6 +225,35 @@ test.describe("VuuTypeaheadInput", () => {
     });
   });
 
+  test.describe("Given a TypeaheadInput that shows currency suggestions but does not highlight the first", () => {
+    for (const text of ["G", "GB"]) {
+      test(`Then typing ${text} shows suggestions, none highlighted, and Enter commits the typed text`, async ({
+        mount,
+        page,
+      }) => {
+        await mount(
+          "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadNoHighlight",
+        );
+
+        const combobox = page.getByRole("combobox");
+        await combobox.click();
+        await combobox.pressSequentially(text, { delay: 50 });
+
+        const options = page.getByRole("option");
+        await expect(options).toHaveCount(2);
+        await expect(options.nth(0)).toHaveText("GBP");
+        // Give late suggestions time to arrive before checking nothing is highlighted
+        await page.waitForTimeout(200);
+        await expect(options.nth(0)).not.toContainClass("saltOption-active");
+        await expect(options.nth(1)).not.toContainClass("saltOption-active");
+
+        await combobox.press("Enter");
+
+        await expect(page.getByTestId("commit-value")).toHaveValue(text);
+      });
+    }
+  });
+
   test.describe("Given a TypeaheadInput that shows currency suggestions and DISALLOWS free text", () => {
     test("Then a non-matched input pattern will show no suggestions", async ({
       mount,
