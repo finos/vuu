@@ -1,6 +1,7 @@
 package org.finos.vuu.util
 
 import java.nio.charset.StandardCharsets.UTF_8
+import java.security.MessageDigest
 import java.util.Base64
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -17,9 +18,10 @@ object HMACUtils {
    * @return a string that contains both the data (in base64) and the signature, delimited by a .
    */
   def sign(data: String, secret: Array[Byte]): String = {
-    val signature = getSignature(data, secret)
+    val rawSig = getRawSignature(data, secret)
+    val base64Signature = Base64.getUrlEncoder.withoutPadding.encodeToString(rawSig)
     val base64Data = Base64.getUrlEncoder.withoutPadding.encodeToString(data.getBytes(UTF_8))
-    s"$base64Data.$signature"
+    s"$base64Data.$base64Signature"
   }
 
   /**
@@ -29,34 +31,39 @@ object HMACUtils {
    * @return Either the rawData that was signed (Right) or an error message (Left)
    */
   def verifyAndRemoveSignature(signed: String, secret: Array[Byte]): Either[String, String] = {
-    val parts = signed.split("\\.")
+    val parts = signed.split("\\.", -1)
     if (parts.length != 2)
       return Left("Invalid number of parts")
 
-    val data = safeDecodeBase64(parts(0)) match  {
+    val data = safeDecodeBase64(parts(0)) match {
       case Success(value) => value
-      case Failure(_) => return Left("Invalid data input")
+      case Failure(_)     => return Left("Invalid data input")
     }
-    val receivedSig = parts(1)
 
-    val encodedExpectedSig = getSignature(data, secret)
-    if (encodedExpectedSig != receivedSig)
+    val receivedSigBytes = safeDecodeBase64Bytes(parts(1)) match {
+      case Success(bytes) => bytes
+      case Failure(_)     => return Left("Invalid signature")
+    }
+
+    val expectedSigBytes = getRawSignature(data, secret)
+    if (!MessageDigest.isEqual(expectedSigBytes, receivedSigBytes))
       return Left("Invalid signature")
 
     Right(data)
   }
 
   private def safeDecodeBase64(input: String): Try[String] = {
-    Try {
-      String(Base64.getUrlDecoder.decode(input), UTF_8)
-    }
+    safeDecodeBase64Bytes(input).map(new String(_, UTF_8))
   }
 
-  private def getSignature(data: String, secret: Array[Byte]): String = {
+  private def safeDecodeBase64Bytes(input: String): Try[Array[Byte]] = {
+    Try(Base64.getUrlDecoder.decode(input))
+  }
+
+  private def getRawSignature(data: String, secret: Array[Byte]): Array[Byte] = {
     val mac = Mac.getInstance(ALGORITHM)
     mac.init(SecretKeySpec(secret, ALGORITHM))
-    val raw = mac.doFinal(data.getBytes(UTF_8))
-    Base64.getUrlEncoder.withoutPadding.encodeToString(raw)
+    mac.doFinal(data.getBytes(UTF_8))
   }
 
 }
