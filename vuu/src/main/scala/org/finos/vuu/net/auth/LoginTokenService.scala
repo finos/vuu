@@ -35,7 +35,7 @@ object LoginTokenService extends StrictLogging {
   def apply(): LoginTokenService = {
     val bytes = Array.ofDim[Byte](128)
     SecureRandom().nextBytes(bytes)
-    apply(bytes)
+    LoginTokenServiceImpl(bytes)
   }
 
   /**
