@@ -33,6 +33,7 @@ export const TableEditorButtons = ({
     confirmSave,
     editStrategy,
     editableTable,
+    onError,
   } = useTableEditorContext("TableEditorButtons");
   const form = useEditFormContext();
 
@@ -64,6 +65,7 @@ export const TableEditorButtons = ({
         hasSelection={allowDelete ? hasSelection : undefined}
         onCancel={hideCancel ? undefined : onCancel}
         onDelete={allowDelete ? onDelete : undefined}
+        onError={onError}
         onSave={onSave}
         saveLabel={saveLabel}
       />

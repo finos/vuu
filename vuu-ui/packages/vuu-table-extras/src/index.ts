@@ -93,7 +93,15 @@ export {
   type EditableTablePanelHeaderProps,
   type EditableTablePanelProps,
 } from "./editable-table/EditableTableLayout";
-export { type ConfirmPromptProps } from "./editable-table/ConfirmPrompt";
+export {
+  type ConfirmPromptProps,
+  type PromptRequest,
+  usePromptRequest,
+} from "./editable-table/ConfirmPrompt";
 export { type ConfirmDiscardOptions } from "./editable-table/useConfirmDiscard";
-export { type ConfirmSubmitOptions } from "./editable-table/useConfirmSubmit";
+export {
+  type ConfirmSubmitOptions,
+  ConfirmSubmitPrompt,
+  type ConfirmSubmitPromptProps,
+} from "./editable-table/ConfirmSubmitPrompt";
 export * from "./table-editor";

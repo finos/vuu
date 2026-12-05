@@ -1,5 +1,13 @@
-import { StackLayout, Text } from "@salt-ds/core";
 import {
+  Button,
+  FormField,
+  FormFieldLabel,
+  Input,
+  StackLayout,
+  Text,
+} from "@salt-ds/core";
+import {
+  type ConfirmSubmitContext,
   DataEditingModeProvider,
   type EditFormValidator,
   EditModeToggle,
@@ -7,6 +15,7 @@ import {
 } from "@vuu-ui/vuu-data-editing";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import {
+  ConfirmSubmitPrompt,
   EditableTableContainer,
   type EditableTableContainerProps,
   type EditableTableEditStrategy,
@@ -15,11 +24,13 @@ import {
   TableEditorModeToggle,
   EditableTable,
   EditableTableToolbar,
+  usePromptRequest,
+  useTableEditor,
 } from "@vuu-ui/vuu-table-extras";
 import { ModalProvider } from "@vuu-ui/vuu-ui-controls";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/vuu-utils";
-import { useMemo, useState } from "react";
+import { type ChangeEvent, useMemo, useRef, useState } from "react";
 import {
   CURRENCIES,
   INSTRUMENTS,
@@ -564,5 +575,153 @@ const AssociatedLabelTemplate = () => {
 export const ColumnLabelsInCellRenderer = () => (
   <LocalDataSourceProvider>
     <AssociatedLabelTemplate />
+  </LocalDataSourceProvider>
+);
+
+const ConfirmSubmitReasonTemplate = () => {
+  const dataSource = useInstrumentsDataSource();
+  const { ask, request, settle } = usePromptRequest<ConfirmSubmitContext>();
+  const [reason, setReason] = useState("");
+  const [savedReason, setSavedReason] = useState("");
+  // read once the user has answered, by a function created before they typed
+  const reasonRef = useRef(reason);
+  reasonRef.current = reason;
+
+  const confirmSubmit = async (context: ConfirmSubmitContext) => {
+    setReason("");
+    if (!(await ask(context))) {
+      return false;
+    }
+    // this is where the reason would be sent to the server
+    setSavedReason(reasonRef.current);
+    return true;
+  };
+
+  return (
+    <div style={{ width: 1000 }}>
+      <div style={{ height: 400 }}>
+        <EditableTableContainer
+          config={keyColumnConfig}
+          confirmSubmit={confirmSubmit}
+          dataSource={dataSource}
+        />
+      </div>
+      <Text data-testid="saved-reason">{savedReason}</Text>
+      {request ? (
+        <ConfirmSubmitPrompt
+          config={confirmSubmitConfig}
+          confirmButtonProps={{ disabled: reason.trim() === "" }}
+          editSession={request.value.editSession}
+          entityName="instrument"
+          onSettle={settle}
+        >
+          <FormField>
+            <FormFieldLabel>Reason</FormFieldLabel>
+            <Input
+              bordered
+              inputProps={{
+                onChange: (e: ChangeEvent<HTMLInputElement>) =>
+                  setReason(e.target.value),
+              }}
+              value={reason}
+            />
+          </FormField>
+        </ConfirmSubmitPrompt>
+      ) : null}
+    </div>
+  );
+};
+
+/**
+ * Pattern 14. `confirmSubmit` is a function that shows the built-in Submit
+ * changes Prompt, `ConfirmSubmitPrompt`, extended with a reason. Confirm is
+ * disabled until a reason is given.
+ */
+export const ConfirmSubmitReason = () => (
+  <LocalDataSourceProvider>
+    <ConfirmSubmitReasonTemplate />
+  </LocalDataSourceProvider>
+);
+
+const SaveFromToolbar = () => {
+  const { cancel, save } = useTableEditor();
+  return (
+    <>
+      <Button onClick={save}>Apply</Button>
+      <Button onClick={cancel}>Revert</Button>
+    </>
+  );
+};
+
+interface Answer {
+  reject: (error: Error) => void;
+  resolve: (confirmed: boolean) => void;
+}
+
+const ConfirmSubmitFunctionTemplate = () => {
+  const dataSource = useInstrumentsDataSource();
+  const [answer, setAnswer] = useState<Answer>();
+  const [log, setLog] = useState<string[]>([]);
+  const addToLog = (entry: string) => setLog((entries) => [...entries, entry]);
+
+  const confirmSubmit = ({ editSession, force }: ConfirmSubmitContext) => {
+    addToLog(`asked: ${editSession.changedRowKeys.length} row, force ${force}`);
+    return new Promise<boolean>((resolve, reject) =>
+      setAnswer({ reject, resolve }),
+    ).finally(() => setAnswer(undefined));
+  };
+
+  return (
+    <div style={{ width: 1000 }}>
+      <div style={{ height: 400 }}>
+        <EditableTableContainer
+          confirmDiscard={false}
+          confirmSubmit={confirmSubmit}
+          dataSource={dataSource}
+          onError={({ message }, operation) =>
+            addToLog(`${operation} error: ${message}`)
+          }
+          onSaved={() => addToLog("saved")}
+        >
+          <EditableTableToolbar>
+            <TableEditorModeToggle />
+            <SaveFromToolbar />
+          </EditableTableToolbar>
+          <EditableTable config={keyColumnConfig} />
+          <EditableTableFooter />
+        </EditableTableContainer>
+      </div>
+      <StackLayout direction="row" gap={1}>
+        <Button disabled={!answer} onClick={() => answer?.resolve(true)}>
+          Approve
+        </Button>
+        <Button disabled={!answer} onClick={() => answer?.resolve(false)}>
+          Decline
+        </Button>
+        <Button
+          disabled={!answer}
+          onClick={() => answer?.reject(Error("approval unavailable"))}
+        >
+          Fail
+        </Button>
+      </StackLayout>
+      <ul data-testid="log">
+        {log.map((entry, i) => (
+          <li key={i}>{entry}</li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+/**
+ * Pattern 14. `confirmSubmit` is a function that waits for an answer given
+ * elsewhere on the page. Apply, in the toolbar, saves with
+ * `useTableEditor().save`, which asks just as Save does. While waiting, Save,
+ * Cancel, Apply and Revert are ignored.
+ */
+export const ConfirmSubmitFunction = () => (
+  <LocalDataSourceProvider>
+    <ConfirmSubmitFunctionTemplate />
   </LocalDataSourceProvider>
 );

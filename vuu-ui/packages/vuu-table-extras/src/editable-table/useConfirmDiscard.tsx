@@ -43,8 +43,9 @@ export const useConfirmDiscardPrompt = (
         className={className}
         confirmButtonLabel={confirmButtonLabel}
         icon={icon}
+        data-testid="confirm-discard"
+        initialFocusedItem="confirm"
         onSettle={settle}
-        testId="confirm-discard"
         title={title}
       >
         {message}

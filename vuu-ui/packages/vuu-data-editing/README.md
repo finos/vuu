@@ -322,6 +322,13 @@ Pre-built action buttons wired to `EditSession`:
 />
 ```
 
+`confirmSave`, a `ConfirmSubmitHandler`, is asked before saving. It is passed a
+`ConfirmSubmitContext`, `{ editSession, force }`. Resolve `true` to save, `false`
+to keep editing. If it throws or rejects, nothing is saved and `onError` is
+called with operation `"save"` (by default, the error is logged).
+`confirmCancel` is asked before unsaved changes are discarded. While either is
+pending, Save and Cancel are ignored.
+
 ### `UndoCellRenderer`
 
 Registered as `"vuu.undo-cell"`. Renders an Undo button in the row's action column:

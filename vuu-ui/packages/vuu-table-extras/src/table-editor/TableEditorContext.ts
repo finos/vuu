@@ -1,5 +1,7 @@
 import type {
+  ConfirmSubmitHandler,
   DataEditingMode,
+  EditErrorHandler,
   EditFormHookProps,
   EditFormValues,
   EditSession,
@@ -69,6 +71,11 @@ export interface TableEditorState {
   /** Whether the side panel is open. */
   panelOpen: boolean;
   /**
+   * Saves the edit session through the same path as the Save button
+   * (confirmSubmit first). Inline session editing only; a no-op otherwise.
+   */
+  save: () => Promise<void>;
+  /**
    * Form editing: a snapshot of the selected row, updated with the saved
    * values after a successful save.
    */
@@ -97,7 +104,7 @@ export interface TableEditorContextValue extends TableEditorState {
   columns?: readonly DataValueDescriptor[];
   confirmCancel?: () => boolean | Promise<boolean>;
   /** Inline session editing: asked before changes are saved. */
-  confirmSave?: () => Promise<boolean>;
+  confirmSave?: ConfirmSubmitHandler;
   // forms
   createKey: number;
   formHandleRef: { current: TableEditorFormHandle | undefined };
@@ -108,6 +115,8 @@ export interface TableEditorContextValue extends TableEditorState {
   onCreateDone: (saved?: boolean) => void;
   onEditCancelled: () => void;
   onEditSaved: (values?: EditFormValues) => void;
+  /** Inline session editing: told when `confirmSave` fails. */
+  onError?: EditErrorHandler;
   onSelect: (dataRow: DataRow | null) => void;
   setColumns: (columns: readonly DataValueDescriptor[] | undefined) => void;
   // inline session editing
