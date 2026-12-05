@@ -93,7 +93,7 @@
     "serve-handler": "^6.1.6",
     "tsx": "^4.19.1",
     "typescript": "7.0.2",
-    "vite": "6.4.5",
+    "vite": "6.4.6",
     "vitest": "5.1.2"
   },
   "engines": {
