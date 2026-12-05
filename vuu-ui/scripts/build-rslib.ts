@@ -26,6 +26,31 @@ const VENDORED_PACKAGE_ROOTS = {
   "@preact/signals-core": "signals-core",
 } as const;
 
+const INLINED_WORKER = "src/inlined-worker.js";
+
+// Imported from a data: url, the module is ESM whatever the package type.
+const readWorkerSourceCode = async (file: string): Promise<string> => {
+  const code = await fs.promises.readFile(file);
+  const { workerSourceCode } = await import(
+    `data:text/javascript;base64,${code.toString("base64")}`
+  );
+  return workerSourceCode;
+};
+
+async function assertInlinedWorkerIsCurrent(outPathSrc: string) {
+  if (!fs.existsSync(INLINED_WORKER)) return;
+  const builtWorker = path.resolve(outPathSrc, "inlined-worker.js");
+  const [expected, actual] = await Promise.all([
+    readWorkerSourceCode(INLINED_WORKER),
+    readWorkerSourceCode(builtWorker),
+  ]);
+  if (actual !== expected) {
+    throw Error(
+      `${builtWorker} does not match ${INLINED_WORKER}, the build output is stale`,
+    );
+  }
+}
+
 function rewriteCssFiles(cssFiles: string[], outDir: string) {
   return Promise.all(
     cssFiles.map(async (cssFile) => {
@@ -220,6 +245,7 @@ export default async function main() {
     assets?.flatMap(({ name }) => (name.endsWith(".css") ? [name] : [])) ?? [];
 
   await rewriteCssFiles(cssFiles, outPathSrc);
+  await assertInlinedWorkerIsCurrent(outPathSrc);
   if (shouldBundleDependencies) {
     await copyBundledDependencies(outPath);
   }
