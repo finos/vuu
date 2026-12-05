@@ -29,7 +29,6 @@ import {
 } from "@salt-ds/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/core";
 import {
   DataSourceProvider,
   toColumnName,
