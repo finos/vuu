@@ -12,9 +12,11 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RemoteModuleDescriptor } from "../../src/RemoteModuleDescriptor";
 
-vi.mock("@salt-ds/core", async () => {
+vi.mock("@salt-ds/core", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@salt-ds/core")>();
   const { forwardRef } = await import("react");
   return {
+    ...actual,
     Button: forwardRef<HTMLButtonElement, HTMLAttributes<HTMLButtonElement>>(
       function Button(
         {

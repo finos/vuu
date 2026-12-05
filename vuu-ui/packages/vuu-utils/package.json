@@ -12,8 +12,8 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "dependencies": {
-    "@salt-ds/core": "1.74.0",
-    "@vuu-ui/core": "5.0.0"
+    "@salt-ds/core": "1.77.0",
+    "@vuu-ui/core": "5.0.0-alpha.5"
   },
   "devDependencies": {
     "@dnd-kit/react": "^0.5.0",
