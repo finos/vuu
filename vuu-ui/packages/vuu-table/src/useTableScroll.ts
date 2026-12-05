@@ -16,8 +16,11 @@ import {
 } from "react";
 import type { ViewportMeasurements } from "./useTableViewport";
 import {
+  getCellClientPosition,
   getRowElementByAriaIndex,
+  howFarIsCellOutsideViewport,
   howFarIsRowOutsideViewport,
+  rowQuery,
 } from "./table-dom-utils";
 import type { RuntimeColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { ICellFocusState } from "./CellFocusState";
@@ -44,6 +47,15 @@ export interface ScrollRequestRow {
   rowIndex: number;
   type: "scroll-row";
 }
+/**
+ * scroll horizontally, to bring into view the cell at given aria row and
+ * column index.
+ */
+export interface ScrollRequestCell {
+  colIndex: number;
+  rowIndex: number;
+  type: "scroll-cell";
+}
 export interface ScrollRequestEnd {
   type: "scroll-end";
   direction: "home" | "end";
@@ -55,6 +67,7 @@ export interface ScrollRequestPage {
 }
 
 export type ScrollRequest =
+  | ScrollRequestCell
   | ScrollRequestPage
   | ScrollRequestEnd
   | ScrollRequestRow
@@ -320,6 +333,25 @@ export const useTableScroll = ({
     columnsWithinViewportRef.current = visibleColumns;
   }, [viewportWidth, columns]);
 
+  const refreshColumnsWithinViewport = useCallback(
+    (scrollLeft: number) => {
+      lastHorizontalScrollCheckPoint.current = scrollLeft;
+
+      const [visibleColumns, pre] = getColumnsInViewport(
+        columns,
+        scrollLeft,
+        scrollLeft + viewportWidth + HORIZONTAL_SCROLL_BUFFER,
+      );
+
+      if (itemsChanged(columnsWithinViewportRef.current, visibleColumns)) {
+        preSpanRef.current = pre;
+        columnsWithinViewportRef.current = visibleColumns;
+        forceRefresh({});
+      }
+    },
+    [columns, viewportWidth],
+  );
+
   const handleHorizontalScroll = useCallback(
     (scrollLeft: number) => {
       contentContainerPosRef.current.scrollLeft = scrollLeft;
@@ -329,22 +361,10 @@ export const useTableScroll = ({
         Math.abs(scrollLeft - lastHorizontalScrollCheckPoint.current) >
         SCROLL_MOVE_CHECK_THRESHOLD
       ) {
-        lastHorizontalScrollCheckPoint.current = scrollLeft;
-
-        const [visibleColumns, pre] = getColumnsInViewport(
-          columns,
-          scrollLeft,
-          scrollLeft + viewportWidth + HORIZONTAL_SCROLL_BUFFER,
-        );
-
-        if (itemsChanged(columnsWithinViewportRef.current, visibleColumns)) {
-          preSpanRef.current = pre;
-          columnsWithinViewportRef.current = visibleColumns;
-          forceRefresh({});
-        }
+        refreshColumnsWithinViewport(scrollLeft);
       }
     },
-    [columns, onHorizontalScroll, viewportWidth],
+    [onHorizontalScroll, refreshColumnsWithinViewport],
   );
   const handleVerticalScroll = useCallback(
     (scrollTop: number, pctScrollTop: number) => {
@@ -619,6 +639,38 @@ export const useTableScroll = ({
               }
             }
             break;
+          case "scroll-cell":
+            {
+              const row = contentContainer.querySelector<HTMLElement>(
+                rowQuery(scrollRequest.rowIndex),
+              );
+              const position = row
+                ? getCellClientPosition(row, scrollRequest.colIndex, columns)
+                : undefined;
+              if (row && position) {
+                const distance = howFarIsCellOutsideViewport(
+                  row,
+                  position,
+                  contentContainer,
+                );
+                if (distance !== 0) {
+                  const left = Math.min(
+                    Math.max(0, scrollLeft + distance),
+                    maxScrollLeft,
+                  );
+                  contentContainer.scrollTo({
+                    top: contentContainer.scrollTop,
+                    left,
+                    behavior: "instant",
+                  });
+                  if (!position.rendered) {
+                    // render the target column now, so it can take focus
+                    refreshColumnsWithinViewport(left);
+                  }
+                }
+              }
+            }
+            break;
           case "scroll-page":
             {
               const { direction } = scrollRequest;
@@ -660,9 +712,11 @@ export const useTableScroll = ({
     },
     [
       appliedPageSize,
+      columns,
       handleVerticalScroll,
       isVirtualScroll,
       onVerticalScrollInSitu,
+      refreshColumnsWithinViewport,
       rowCount,
       rowHeight,
       scrollPinnedRowIntoView,

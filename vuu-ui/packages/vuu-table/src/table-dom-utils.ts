@@ -6,12 +6,18 @@ import {
   type ArrowKey,
   type PageKey,
 } from "@vuu-ui/vuu-utils";
-import type { CellPos } from "@vuu-ui/vuu-table-types";
+import type {
+  CellPos,
+  RuntimeColumnDescriptor,
+} from "@vuu-ui/vuu-table-types";
 
 export type NavigationKey = PageKey | ArrowKey;
 
 export const headerCellQuery = (colIdx: number) =>
   `.vuuTable-col-headers .vuuTableHeaderCell[aria-colindex='${colIdx}']`;
+
+export const rowQuery = (ariaRowIdx: number) =>
+  `.vuuTable-table [aria-rowindex='${ariaRowIdx}']`;
 
 export const dataCellQuery = (ariaRowIdx: number, ariaColIdx: number) =>
   `.vuuTable-table [aria-rowindex='${ariaRowIdx}'] > [aria-colindex='${ariaColIdx}']`;
@@ -274,6 +280,120 @@ export const getTreeNodeOperation = (
 };
 
 const NO_SCROLL_NECESSARY = [undefined, undefined] as const;
+
+const isPinned = (el: Element) =>
+  el.classList.contains("vuuPinLeft") || el.classList.contains("vuuPinRight");
+
+/** Total width of the visible columns that precede column in columns. */
+const columnOffset = (
+  columns: RuntimeColumnDescriptor[],
+  column: RuntimeColumnDescriptor,
+) => {
+  let offset = 0;
+  for (const col of columns) {
+    if (col === column) {
+      break;
+    } else if (!col.hidden) {
+      offset += col.width;
+    }
+  }
+  return offset;
+};
+
+export type CellClientPosition = {
+  left: number;
+  right: number;
+  /** false when the cell's column is outside the rendered columns */
+  rendered: boolean;
+};
+
+/**
+ * Client x position of the cell at ariaColIndex within row. A cell whose
+ * column is not rendered (columns are virtualized) is positioned from the
+ * column widths, relative to a rendered cell of the same row. Returns
+ * undefined for a pinned cell, which never needs a horizontal scroll.
+ */
+export const getCellClientPosition = (
+  rowEl: HTMLElement,
+  ariaColIndex: number,
+  columns: RuntimeColumnDescriptor[],
+): CellClientPosition | undefined => {
+  const cell = rowEl.querySelector<HTMLElement>(
+    `:scope > [aria-colindex='${ariaColIndex}']`,
+  );
+  if (cell) {
+    if (isPinned(cell)) {
+      return undefined;
+    }
+    const { left, right } = cell.getBoundingClientRect();
+    return { left, right, rendered: true };
+  }
+
+  const column = columns.find((col) => col.ariaColIndex === ariaColIndex);
+  if (column === undefined || column.hidden || column.pin) {
+    return undefined;
+  }
+  const anchor = Array.from(
+    rowEl.querySelectorAll<HTMLElement>(":scope > [aria-colindex]"),
+  ).find((el) => !isPinned(el));
+  const anchorColumn = anchor
+    ? columns.find((col) => col.ariaColIndex === getAriaColIndex(anchor))
+    : undefined;
+  if (anchor === undefined || anchorColumn === undefined) {
+    return undefined;
+  }
+  const left =
+    anchor.getBoundingClientRect().left +
+    columnOffset(columns, column) -
+    columnOffset(columns, anchorColumn);
+  return { left, right: left + column.width, rendered: false };
+};
+
+/**
+ * The client x range in which the unpinned cells of row are visible: the
+ * content container, less the pinned cells and sticky row decorations (the
+ * selection decorators) that cover either edge.
+ */
+const getHorizontalViewport = (
+  rowEl: HTMLElement,
+  contentContainer: HTMLElement,
+) => {
+  let left =
+    contentContainer.getBoundingClientRect().left + contentContainer.clientLeft;
+  let right = left + contentContainer.clientWidth;
+  for (const el of rowEl.querySelectorAll(
+    ":scope > .vuuPinLeft, :scope > .vuuStickyLeft",
+  )) {
+    left = Math.max(left, el.getBoundingClientRect().right);
+  }
+  for (const el of rowEl.querySelectorAll(
+    ":scope > .vuuPinRight, :scope > .vuuStickyRight",
+  )) {
+    right = Math.min(right, el.getBoundingClientRect().left);
+  }
+  return { left, right };
+};
+
+/**
+ * The horizontal distance to scroll the content container to bring the cell
+ * at position fully into view: negative to scroll left, positive to scroll
+ * right, 0 if it is already in view. A cell wider than the visible area is
+ * aligned with its left edge.
+ */
+export const howFarIsCellOutsideViewport = (
+  rowEl: HTMLElement,
+  { left, right }: CellClientPosition,
+  contentContainer: HTMLElement,
+) => {
+  const viewport = getHorizontalViewport(rowEl, contentContainer);
+  if (left < viewport.left) {
+    return left - viewport.left;
+  } else if (right > viewport.right) {
+    return Math.min(right - viewport.right, left - viewport.left);
+  } else {
+    return 0;
+  }
+};
 
 export const howFarIsRowOutsideViewport = (
   rowEl: HTMLElement,

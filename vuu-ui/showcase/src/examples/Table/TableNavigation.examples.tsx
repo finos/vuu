@@ -4,6 +4,7 @@ import { useData } from "@vuu-ui/core";
 import { useCallback, useMemo } from "react";
 import { useAutoLoginToVuuServer } from "../utils";
 import {
+  ColumnDescriptor,
   SelectionChangeHandler,
   TableConfig,
   TableRowSelectHandler,
@@ -11,9 +12,12 @@ import {
 import { LocalDataSourceProvider, getSchema } from "@vuu-ui/vuu-data-test";
 
 const TableTemplate = ({
+  columns,
   navigationStyle,
   schema = getSchema("instruments"),
 }: Partial<TableProps> & {
+  /** Overrides the schema columns in the table config */
+  columns?: ColumnDescriptor[];
   schema?: TableSchema;
 }) => {
   useAutoLoginToVuuServer();
@@ -29,9 +33,9 @@ const TableTemplate = ({
 
   const config = useMemo<TableConfig>(
     () => ({
-      columns: schema.columns,
+      columns: columns ?? schema.columns,
     }),
-    [schema.columns],
+    [columns, schema.columns],
   );
 
   console.log({ columns: schema.columns });
@@ -72,6 +76,27 @@ export const CellNavigation = () => {
   return (
     <LocalDataSourceProvider>
       <TableTemplate navigationStyle="cell" />
+    </LocalDataSourceProvider>
+  );
+};
+
+const pinnedColumns: ColumnDescriptor[] = getSchema("instruments").columns.map(
+  (column) =>
+    column.name === "bbg"
+      ? { ...column, pin: "left" }
+      : column.name === "ric"
+        ? { ...column, pin: "right" }
+        : column,
+);
+
+/**
+ * bbg is pinned left and ric pinned right. Arrow keys scroll the columns
+ * between them so the focused cell is never hidden by a pinned column.
+ */
+export const CellNavigationPinnedColumns = () => {
+  return (
+    <LocalDataSourceProvider>
+      <TableTemplate columns={pinnedColumns} navigationStyle="cell" />
     </LocalDataSourceProvider>
   );
 };
