@@ -40,6 +40,25 @@ const forwardKeyDown = (
   );
 };
 
+/**
+ * Set the value of an input as typing would, so React's onChange handles it.
+ */
+const setInputValue = (input: HTMLInputElement, value: string) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
+    input,
+    value,
+  );
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+};
+
+const isDeleteKey = ({
+  altKey,
+  ctrlKey,
+  key,
+  metaKey,
+}: ReactKeyboardEvent<HTMLElement>) =>
+  (key === "Backspace" || key === "Delete") && !altKey && !ctrlKey && !metaKey;
+
 export interface CellEditingHookProps
   extends Pick<TableEditOptions, "clickAction"> {
   navigate: () => void;
@@ -78,6 +97,16 @@ export const useCellEditing = ({
     [],
   );
 
+  // Backspace or Delete on a focused cell clears the value and starts editing
+  const clearInput = useCallback((e: ReactKeyboardEvent<HTMLElement>) => {
+    const input = (e.target as HTMLElement).querySelector("input");
+    if (input && !input.readOnly) {
+      e.preventDefault();
+      input.focus();
+      setInputValue(input, "");
+    }
+  }, []);
+
   const handleKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLElement>) => {
       const el = e.target as HTMLElement;
@@ -86,6 +115,8 @@ export const useCellEditing = ({
           editInput(e);
         } else if (e.key === "Enter") {
           focusInput(e);
+        } else if (isDeleteKey(e)) {
+          clearInput(e);
         }
       } else if (el.role === "cell") {
         const dropdown = getCellDropdown(el);
@@ -108,7 +139,7 @@ export const useCellEditing = ({
         }
       }
     },
-    [editInput, focusInput],
+    [clearInput, editInput, focusInput],
   );
 
   /**

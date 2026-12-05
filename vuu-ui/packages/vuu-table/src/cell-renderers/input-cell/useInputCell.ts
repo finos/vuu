@@ -257,15 +257,13 @@ export const useInputCell = <T extends string | number | boolean = string>({
         key === "ArrowRight" ||
         key === "ArrowLeft" ||
         key === "ArrowUp" ||
-        key === "ArrowDown"
+        key === "ArrowDown" ||
+        key === "Home" ||
+        key === "End"
       ) {
+        // While editing, these move the caret, not the table focus
         if (editState.editing) {
           evt.stopPropagation();
-        } else {
-          // console.log(
-          //   `[useEditableText] handleKeydown, arrowkey, not editing so let it bubble`,
-          // );
-          // evt.preventDefault();
         }
       } else if (evt.key === "Escape") {
         toggleActivation(input, true);

@@ -1856,6 +1856,89 @@ test.describe("editOptions clickAction", () => {
   });
 });
 
+test.describe("Backspace and Delete on a focused cell", () => {
+  for (const key of ["Backspace", "Delete"]) {
+    test(`${key} clears the value and starts editing, Escape restores it`, async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/Editing/EditableInstruments");
+      await page.getByRole("radio", { name: "Edit" }).click();
+      const table = new PwTable(page);
+      // description
+      const cell = table.locateCell(3, 3);
+      const originalValue = await cell.getByRole("textbox").inputValue();
+      await cell.click();
+      await table.assertCellIsFocused(cell);
+
+      await page.keyboard.press(key);
+      await table.assertCellIsFocused(cell, "textbox");
+      await table.assertCellIsEditing(cell);
+      await table.assertCellValue(cell, "", "textbox");
+
+      await page.keyboard.press("Escape");
+      await table.assertCellIsFocused(cell);
+      await table.assertCellIsEditing(cell, NOT_EDITING);
+      await table.assertCellValue(cell, originalValue, "textbox");
+    });
+  }
+
+  test("Delete then typing replaces the value, Enter commits", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/Editing/EditableInstruments");
+    await page.getByRole("radio", { name: "Edit" }).click();
+    const table = new PwTable(page);
+    // lotSize
+    const cell = table.locateCell(3, 6);
+    const nextCell = table.locateCell(4, 6);
+    await cell.click();
+    await page.keyboard.press("Delete");
+    await page.keyboard.type("123");
+    await page.keyboard.press("Enter");
+    await table.assertCellValue(cell, "123", "textbox");
+    await table.assertCellIsFocused(nextCell);
+  });
+
+  test("Backspace while editing deletes a single character", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/Editing/EditableInstruments");
+    await page.getByRole("radio", { name: "Edit" }).click();
+    const table = new PwTable(page);
+    // description
+    const cell = table.locateCell(3, 3);
+    const originalValue = await cell.getByRole("textbox").inputValue();
+    await cell.click();
+    await page.keyboard.press("Enter");
+    // Enter selects the value, ArrowRight puts the caret at the end
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Backspace");
+    await table.assertCellIsEditing(cell);
+    await table.assertCellValue(cell, originalValue.slice(0, -1), "textbox");
+  });
+});
+
+test("Home and End while editing stay in the textbox", async ({
+  mount,
+  page,
+}) => {
+  await mount("Table/Editing/EditableInstruments");
+  await page.getByRole("radio", { name: "Edit" }).click();
+  const table = new PwTable(page);
+  // description
+  const cell = table.locateCell(3, 3);
+  await cell.click();
+  await page.keyboard.press("Enter");
+  for (const key of ["End", "Home"]) {
+    await page.keyboard.press(key);
+    await table.assertCellIsFocused(cell, "textbox");
+    await table.assertCellIsEditing(cell);
+  }
+});
+
 test.describe("Cell editing", () => {
   test("cancelling an edit restores the original value when locating by column name", async ({
     mount,
