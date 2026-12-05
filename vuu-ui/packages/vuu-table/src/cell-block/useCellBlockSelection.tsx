@@ -7,6 +7,7 @@ import {
   RefCallback,
   RefObject,
   useCallback,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -173,6 +174,12 @@ export const useCellBlockSelection = ({
     initializeStateRef();
     setCellBlock(null);
   }, [initializeStateRef]);
+
+  useEffect(() => {
+    if (!allowCellBlockSelection) {
+      clearCellBlock();
+    }
+  }, [allowCellBlockSelection, clearCellBlock]);
 
   const createCellBlock = useCallback(
     (method: "mouse" | "keyboard" = "mouse") => {

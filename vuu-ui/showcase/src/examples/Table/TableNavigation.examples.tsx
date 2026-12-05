@@ -1,7 +1,8 @@
+import { Switch } from "@salt-ds/core";
 import { TableSchema } from "@vuu-ui/vuu-data-types";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { useData } from "@vuu-ui/core";
-import { useCallback, useMemo } from "react";
+import { type ChangeEvent, useCallback, useMemo, useState } from "react";
 import { useAutoLoginToVuuServer } from "../utils";
 import {
   ColumnDescriptor,
@@ -12,6 +13,7 @@ import {
 import { LocalDataSourceProvider, getSchema } from "@vuu-ui/vuu-data-test";
 
 const TableTemplate = ({
+  allowCellBlockSelection,
   columns,
   navigationStyle,
   schema = getSchema("instruments"),
@@ -52,6 +54,7 @@ const TableTemplate = ({
 
   return (
     <Table
+      allowCellBlockSelection={allowCellBlockSelection}
       config={config}
       dataSource={dataSource}
       height={625}
@@ -72,10 +75,27 @@ export const RowNavigation = () => {
   );
 };
 
+/**
+ * With cell block selection on, drag across cells, or use Shift and the
+ * arrow keys, to select a block of cells.
+ */
 export const CellNavigation = () => {
+  const [allowCellBlockSelection, setAllowCellBlockSelection] = useState(false);
   return (
     <LocalDataSourceProvider>
-      <TableTemplate navigationStyle="cell" />
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <Switch
+          checked={allowCellBlockSelection}
+          label="Cell block selection"
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            setAllowCellBlockSelection(e.target.checked)
+          }
+        />
+        <TableTemplate
+          allowCellBlockSelection={allowCellBlockSelection}
+          navigationStyle="cell"
+        />
+      </div>
     </LocalDataSourceProvider>
   );
 };
