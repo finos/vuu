@@ -147,17 +147,21 @@ export const useVuuTypeaheadInput = ({
                 values === NO_FREE_TEXT ? NO_FREE_TEXT : NO_DATA_MATCH,
               );
             } else {
+              if (!highlightFirstSuggestion && inputRef.current) {
+                // ComboBox highlights the first option when options arrive
+                // after typing. Any keydown cancels that, so Enter commits
+                // the typed text instead of the first suggestion.
+                dispatchKeyboardEvent(inputRef.current, "keydown", "Shift");
+              }
               setTypeaheadValues(suggestions);
               if (pendingListFocusRef.current && inputRef.current) {
                 setTimeout(() => {
                   if (inputRef.current) {
-                      dispatchKeyboardEvent(
-                        inputRef.current,
-                        "keydown",
-                        "ArrowDown",
-                      );
-                    }
-                },60);
+                    // Home highlights the first option and shows the focus
+                    // ring, whether or not ComboBox has highlighted it already.
+                    dispatchKeyboardEvent(inputRef.current, "keydown", "Home");
+                  }
+                }, 60);
               }
             }
             pendingListFocusRef.current = false;
@@ -173,6 +177,7 @@ export const useVuuTypeaheadInput = ({
     NO_FREE_TEXT,
     column,
     getSuggestions,
+    highlightFirstSuggestion,
     minCharacterCountToTriggerSuggestions,
     table,
     value,

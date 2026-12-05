@@ -21,8 +21,8 @@
   },
   "dependencies": {
     "@fontsource/open-sans": "^5.0.0",
-    "@salt-ds/core": "1.74.0",
-    "@salt-ds/theme": "1.48.0",
+    "@salt-ds/core": "1.77.0",
+    "@salt-ds/theme": "1.50.0",
     "@vuu-ui/vuu-datatable": "5.0.0",
     "@vuu-ui/vuu-icons": "5.0.0",
     "@vuu-ui/vuu-layout": "5.0.0",
