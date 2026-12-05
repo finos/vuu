@@ -16,14 +16,17 @@ trait LoginTokenService {
 
 }
 
-object LoginTokenService {
+object LoginTokenService extends StrictLogging {
 
   /**
    * Builds a service that accepts any token and authenticates as the given user.
    * For tests only!
    * @param vuuUser the user to always be returned.
    */
-  def apply(vuuUser: VuuUser): LoginTokenService = AlwaysHappyLoginTokenService(vuuUser)
+  def apply(vuuUser: VuuUser): LoginTokenService = {
+    require(vuuUser != null, "VuuUser must not be null or empty")
+    AlwaysHappyLoginTokenService(vuuUser)
+  }
 
   /**
    * Builds a service that issues and validates tokens using a randomly generated key.
@@ -40,23 +43,31 @@ object LoginTokenService {
    * This shared key should be used by all Vuu instances that the UI can connect to.
    */
   def apply(sharedSecret: Array[Byte]): LoginTokenService = {
-    LoginTokenServiceImpl(sharedSecret, JsonSerializer[VuuUser])
+    require(sharedSecret != null && sharedSecret.nonEmpty, "Shared secret must not be null or empty")
+    if (sharedSecret.length < 64) {
+      logger.warn(
+        s"Shared secret is ${sharedSecret.length} bytes. At least 64 bytes is recommended"
+      )
+    }
+    LoginTokenServiceImpl(sharedSecret)
   }
 
 }
 
-case class AlwaysHappyLoginTokenService(vuuUser: VuuUser) extends LoginTokenService {
+private case class AlwaysHappyLoginTokenService(vuuUser: VuuUser) extends LoginTokenService with StrictLogging {
 
   override def getToken(user: VuuUser): String = "AlwaysHappy"
 
   override def login(msg: LoginRequest): Either[String, VuuUser] = {
+    logger.info(s"[LOGIN] Successful login for ${vuuUser.name}")
     Right(vuuUser)
   }
 
 }
 
-case class LoginTokenServiceImpl(secret: Array[Byte], 
-                                 jsonSerializer: JsonSerializer[VuuUser]) extends LoginTokenService with StrictLogging {
+private case class LoginTokenServiceImpl(secret: Array[Byte]) extends LoginTokenService with StrictLogging {
+
+  private val jsonSerializer = JsonSerializer[VuuUser]
 
   override def getToken(user: VuuUser): String = {
     logger.info(s"[TOKEN] Obtaining token for ${user.name}")
