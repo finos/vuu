@@ -19,8 +19,8 @@
     "@vuu-ui/portal-build": "0.4.0"
   },
   "dependencies": {
-    "@salt-ds/core": "1.72.0",
-    "@salt-ds/icons": "1.18.3",
+    "@salt-ds/core": "1.77.0",
+    "@salt-ds/icons": "1.20.0",
     "@vuu-ui/core": "5.0.0-alpha.5",
     "@vuu-ui/vuu-notifications": "5.0.0-alpha.5",
     "react-router-dom": "7.18.3"
