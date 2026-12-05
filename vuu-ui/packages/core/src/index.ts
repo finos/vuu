@@ -1,5 +1,10 @@
 export * from "./auth";
 export * from "./connection-management";
+export {
+  type SessionStateHookProps,
+  useSessionDataSource,
+} from "./hooks/useSessionDataSource";
+export { useVuuTables } from "./hooks/useVuuTables";
 export * from "./context-panel";
 export { ModalProvider, useModal } from "./modal-provider/ModalProvider";
 export {
@@ -25,15 +30,9 @@ export {
   remoteModuleConfigUrl,
   type RemoteModuleConfig,
 } from "./remote-module/remote-module-config";
-export { DataContext } from "./context-definitions/DataContext";
-export { DataProvider, useData } from "./context-definitions/DataProvider";
-export {
-  type SessionStateHookProps,
-  useSessionDataSource,
-} from "./hooks/useSessionDataSource";
-export { useVuuTables } from "./hooks/useVuuTables";
-export * from "./context-panel";
+export * from "./data-context";
 export * from "./persistence";
+export * from "./saved-state";
 export {
   type SelectedSourceTable,
   TableRegistrationContext,
@@ -41,4 +40,3 @@ export {
   type TableSourceStatus,
   useTableRegistration,
 } from "./context-definitions/TableRegistrationContext";
-export * from "./workspace";
