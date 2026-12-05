@@ -5,6 +5,7 @@
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./data-context": "./src/data-context.ts",
     "./portal": "./src/portal.ts"
   },
   "author": "heswell",
