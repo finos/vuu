@@ -59,6 +59,10 @@ export interface ItemPickerProps
    */
   SelectedListItem?: ComponentType<SelectedListItemProps>;
   /**
+   * Heading of the available items list, in place of the item count.
+   */
+  availableItemsHeading?: ReactNode;
+  /**
    * Content shown above the search input.
    */
   header?: ReactNode;
@@ -76,6 +80,10 @@ export interface ItemPickerProps
    * ItemPicker is inside another form, forms cannot be nested. Default true.
    */
   searchForm?: boolean;
+  /**
+   * Heading of the selected items list, in place of the item count.
+   */
+  selectedItemsHeading?: ReactNode;
 }
 
 const searchIcon = <Icon name="search" />;
@@ -211,6 +219,7 @@ const getOptionName = (option?: HTMLElement) => {
 export const ItemPicker = forwardRef(function ItemPicker(
   {
     AvailableListItem = DefaultAvailableListItem,
+    availableItemsHeading: availableItemsHeadingProp,
     SelectedListItem = DefaultSelectedListItem,
     className,
     header,
@@ -223,6 +232,7 @@ export const ItemPicker = forwardRef(function ItemPicker(
     onSelectedItemsChange,
     onSelectionChange,
     selected = NO_SELECTION,
+    selectedItemsHeading: selectedItemsHeadingProp,
     ...htmlAttributes
   }: ItemPickerProps,
   forwardedRef: ForwardedRef<HTMLDivElement>,
@@ -273,8 +283,8 @@ export const ItemPicker = forwardRef(function ItemPicker(
   const SearchContainer = searchForm ? "form" : "div";
   const searchPlaceholderText = `Find ${singularForm(itemTypeName)}`;
   const maxSelectionsSubHeading = maxSelections ? `(${maxSelections} max)` : "";
-  const selectedItemsHeading = `${selectedItemsCount} ${selectedItemsCount === 1 ? singularForm(itemTypeName) : pluralForm(itemTypeName)} in view ${maxSelectionsSubHeading}`;
-  const availableItemsHeading = `${availableItemsCount} available ${availableItemsCount === 1 ? singularForm(itemTypeName) : pluralForm(itemTypeName)}`;
+  const selectedItemsHeading = selectedItemsHeadingProp ?? `${selectedItemsCount} ${selectedItemsCount === 1 ? singularForm(itemTypeName) : pluralForm(itemTypeName)} in view ${maxSelectionsSubHeading}`;
+  const availableItemsHeading = availableItemsHeadingProp ?? `${availableItemsCount} available ${availableItemsCount === 1 ? singularForm(itemTypeName) : pluralForm(itemTypeName)}`;
 
   const selectedList = (
     <>
