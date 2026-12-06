@@ -36,7 +36,7 @@ import type {
   TableContextMenuOptions,
   TableMenuLocation,
 } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/core";
+import { useData, useModal } from "@vuu-ui/core";
 import {
   getLayoutComponent,
   getServerNotificationStatus,
@@ -50,8 +50,6 @@ import {
   type FormFieldDescriptor,
   SessionEditingForm,
 } from "../session-editing-form";
-import { useModal } from "@vuu-ui/vuu-ui-controls";
-
 export interface MenuActionConfig {
   vuuMenu?: VuuMenu;
   visualLink?: DataSourceVisualLinkCreatedMessage;

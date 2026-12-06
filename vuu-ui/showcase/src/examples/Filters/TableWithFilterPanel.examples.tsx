@@ -1,3 +1,4 @@
+import { useData } from "@vuu-ui/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 import {
@@ -9,7 +10,6 @@ import {
 import { Table } from "@vuu-ui/vuu-table";
 import { DataSourceStats } from "@vuu-ui/vuu-table-extras";
 import type { ColumnDescriptor, RoundingRule } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/core";
 import {
   filterAsQuery,
   getColumnsByName,
