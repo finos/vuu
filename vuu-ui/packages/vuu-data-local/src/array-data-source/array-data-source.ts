@@ -853,6 +853,23 @@ export class ArrayDataSource
     }
   };
 
+  /**
+   * The keys of the rows in this viewport, as a Vuu server viewport has
+   * them: rows that pass the filter, in sort order. Grouping doesn't
+   * change them.
+   */
+  getViewportKeys(): string[] {
+    const config = this._config;
+    let rows = this.#data;
+    if (hasFilter(config) || hasBaseFilter(config)) {
+      rows = rows.filter(this.getFilterPredicate());
+    }
+    if (hasSort(config)) {
+      rows = sortRows(rows, config.sort, this.#columnMap);
+    }
+    return rows.map((row) => row[KEY]);
+  }
+
   getRowByKey(key: string) {
     const data = this.processedData ?? this.#data;
     return data.find((row) => row[KEY] === key);
