@@ -1,14 +1,31 @@
-import { FormEventHandler, useCallback, useMemo, useState } from "react";
-import { TableSearchProps } from "./TableSearch";
-import { DataSource } from "@vuu-ui/vuu-data-types";
+import type { DataSource } from "@vuu-ui/vuu-data-types";
+import {
+  type FormEventHandler,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import type { TableSearchProps } from "./TableSearch";
 
 export interface TableSearchHookProps
-  extends Pick<TableSearchProps, "searchColumns"> {
+  extends Pick<TableSearchProps, "searchColumns" | "baseFilter"> {
   dataSource: DataSource;
   label?: string;
 }
 
+/**
+ * The filter applied by a TableSearch: the base filter, which is always
+ * applied, and the filter from the search text. Either may be empty.
+ */
+export const getTableSearchFilter = (baseFilter = "", searchFilter = "") =>
+  [baseFilter, searchFilter]
+    .filter((filter) => filter !== "")
+    .map((filter) => `(${filter})`)
+    .join(" and ");
+
 export const useTableSearch = ({
+  baseFilter = "",
   dataSource,
   searchColumns,
 }: TableSearchHookProps) => {
@@ -17,8 +34,7 @@ export const useTableSearch = ({
     filter: string;
   }>({ searchText: "", filter: "" });
 
-  const baseFilterPattern = useMemo(
-    // TODO make this contains once server supports it
+  const searchFilterPattern = useMemo(
     () =>
       searchColumns.map((col) => `${col} contains "__VALUE__"`).join(" or "),
     [searchColumns],
@@ -27,19 +43,22 @@ export const useTableSearch = ({
   const handleChange = useCallback<FormEventHandler>(
     (evt) => {
       const { value } = evt.target as HTMLInputElement;
-      const filter = baseFilterPattern.replaceAll("__VALUE__", value);
+      const filter =
+        value === "" ? "" : searchFilterPattern.replaceAll("__VALUE__", value);
       setSearchState({
         searchText: value,
         filter,
       });
-      if (dataSource) {
-        dataSource.filter = {
-          filter,
-        };
-      }
     },
-    [baseFilterPattern, dataSource],
+    [searchFilterPattern],
   );
+
+  useEffect(() => {
+    const filter = getTableSearchFilter(baseFilter, searchState.filter);
+    if ((dataSource.filter?.filter ?? "") !== filter) {
+      dataSource.filter = { filter };
+    }
+  }, [baseFilter, dataSource, searchState.filter]);
 
   return {
     dataSource,

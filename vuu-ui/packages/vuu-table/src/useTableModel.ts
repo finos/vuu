@@ -38,6 +38,7 @@ import {
   isNumericType,
   isPinned,
   logger,
+  NO_HEADINGS,
   removeSort,
   replaceColumn,
   sortPinnedColumns,
@@ -330,7 +331,7 @@ function init(
   let state: InternalTableModel = {
     availableWidth,
     columns: columnsInRenderOrder,
-    headings: getTableHeadings(columnsInRenderOrder),
+    headings: getTableHeadings(columnsInRenderOrder, selectionBookendWidth),
     tableConfig,
     ...tableAttributes,
   };
@@ -461,6 +462,21 @@ function showColumns(state: InternalTableModel, { columns }: ColumnActionShow) {
   }
 }
 
+/**
+ * Column group headings take their widths from the columns, so are rebuilt
+ * when a column width changes.
+ */
+const withUpdatedHeadings = (state: InternalTableModel) =>
+  state.headings === NO_HEADINGS
+    ? state
+    : {
+        ...state,
+        headings: getTableHeadings(
+          state.columns,
+          state.tableConfig.selectionBookendWidth ?? 4,
+        ),
+      };
+
 function resizeColumn(
   state: InternalTableModel,
   { column, phase, width }: ColumnActionResize,
@@ -488,10 +504,14 @@ function resizeColumn(
         // All left pinned columns following this one must have pinOffset adjusted
         newState = adjustPinOffsets(newState, column, width);
       }
-      return updateColumnProp(newState, { type, column, resizing, width });
+      return withUpdatedHeadings(
+        updateColumnProp(newState, { type, column, resizing, width }),
+      );
     }
     case "resize":
-      return updateColumnProp(state, { type, column, width });
+      return withUpdatedHeadings(
+        updateColumnProp(state, { type, column, width }),
+      );
     default:
       throw Error(`useTableModel.resizeColumn, invalid resizePhase ${phase}`);
   }

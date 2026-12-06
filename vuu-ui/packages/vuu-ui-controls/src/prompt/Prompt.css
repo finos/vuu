@@ -1,4 +1,5 @@
 .vuuPrompt {
+  max-width: var(--vuuPrompt-maxWidth);
     min-height: var(--vuuPrompt-minHeight, 257px);
     min-width: var(--vuuPrompt-minWidth,380px);
 

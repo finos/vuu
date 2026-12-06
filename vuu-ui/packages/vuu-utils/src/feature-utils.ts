@@ -151,9 +151,8 @@ export const hasFilterTableFeatureProps = (
   props.ComponentProps !== null &&
   "tableSchema" in props.ComponentProps;
 
-export const isSameTable = (t1: VuuTable, t2: VuuTable) => {
-  t1.module === t2.module && t1.table == t2.table;
-};
+export const isSameTable = (t1: VuuTable, t2: VuuTable) =>
+  t1.module === t2.module && t1.table === t2.table;
 
 // Sort TableScheas by module
 export const byModule = (schema1: TableSchema, schema2: TableSchema) => {
@@ -287,7 +286,7 @@ export const getCustomAndTableFeatures = (
             },
             {},
           ),
-          ViewProps: viewProps,
+          ...(viewProps === undefined ? {} : { ViewProps: viewProps }),
         });
       }
     } else {

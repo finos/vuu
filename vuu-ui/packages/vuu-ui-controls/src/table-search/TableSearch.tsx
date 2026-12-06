@@ -23,6 +23,11 @@ const defaultConfig = {
 export interface TableSearchProps extends HTMLAttributes<HTMLDivElement> {
   TableProps: TableProps;
   autoFocus?: boolean;
+  /**
+   * A filter that is always applied, combined with the filter from the
+   * search text, e.g. to exclude rows that have already been picked.
+   */
+  baseFilter?: string;
   placeHolder?: string;
   searchColumns: string[];
 }
@@ -32,6 +37,7 @@ const searchIcon = <span data-icon="search" />;
 export const TableSearch = ({
   TableProps: { dataSource: dataSourceProp, ...TableProps },
   autoFocus = false,
+  baseFilter,
   className,
   placeHolder,
   searchColumns,
@@ -54,6 +60,7 @@ export const TableSearch = ({
   );
 
   const { dataSource, onChange, searchState } = useTableSearch({
+    baseFilter,
     dataSource: dataSourceProp,
     searchColumns,
   });
@@ -71,6 +78,7 @@ export const TableSearch = ({
     <div {...htmlAttributes} className={cx(classBase, className)}>
       <div className={`${classBase}-inputField`}>
         <Input
+          bordered
           inputProps={{ onKeyDown }}
           endAdornment={searchIcon}
           placeholder={placeHolder}
