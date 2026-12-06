@@ -297,6 +297,56 @@ describe("VuuModule session table blueprints", () => {
     expect(module.items.findByKey("A")?.[1]).toBe("Alpha");
   });
 
+  describe("All copies the rows of the viewport, as in Scala Vuu", () => {
+    const viewport = (module: VuuModule<"items">, config: object) =>
+      module.createDataSource("items", "source-vp", {
+        columns: ["id", "name"],
+        ...config,
+      } as DataSourceConfig) as TickingArrayDataSource;
+
+    const filtered = { filterSpec: { filter: 'name = "Beta"' } };
+    const sorted = {
+      sort: { sortDefs: [{ column: "name", sortType: "D" }] },
+    };
+
+    it("with createSessionTable, only the rows that pass the filter", async () => {
+      const module = new BlueprintModule();
+      const name = sessionTableName(
+        await createSessionTable(viewport(module, filtered), {
+          copyOption: "All",
+          sessionType: "edit",
+        }),
+      );
+      expect(module.session(name).data.map((row) => row[0])).toEqual(["B"]);
+    });
+
+    it("with createSessionTable, in sort order", async () => {
+      const module = new BlueprintModule();
+      const name = sessionTableName(
+        await createSessionTable(viewport(module, sorted), {
+          copyOption: "All",
+          sessionType: "edit",
+        }),
+      );
+      expect(module.session(name).data.map((row) => row[0])).toEqual([
+        "B",
+        "A",
+      ]);
+    });
+
+    it("with beginEditSession, only the rows that pass the filter", async () => {
+      const module = new BlueprintModule();
+      const name = sessionTableName(
+        (await viewport(module, filtered).rpcRequest({
+          type: "RPC_REQUEST",
+          rpcName: "beginEditSession",
+          params: { editSessionMode: "all-rows" },
+        } as never)) as RpcResult,
+      );
+      expect(module.session(name).data.map((row) => row[0])).toEqual(["B"]);
+    });
+  });
+
   it("beginEditSession works without a blueprint or editableTables", async () => {
     const module = new BlueprintModule({
       editable: false,
