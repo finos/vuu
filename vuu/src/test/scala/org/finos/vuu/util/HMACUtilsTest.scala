@@ -5,6 +5,7 @@ import org.scalatest.featurespec.AnyFeatureSpec
 import org.scalatest.matchers.should.Matchers
 
 import java.security.SecureRandom
+import java.util.Base64
 
 class HMACUtilsTest extends AnyFeatureSpec with Matchers {
 
@@ -87,9 +88,13 @@ class HMACUtilsTest extends AnyFeatureSpec with Matchers {
 
     Scenario("Reject tampered valid-length signature") {
       val signed = sign("payload", secret)
-      val Array(dataPart, sigPart) = signed.split("\\.", 2)
-      val modifiedChar = if (sigPart.last == 'A') 'B' else 'A'
-      val badSig = sigPart.dropRight(1) + modifiedChar
+      val dotIndex = signed.lastIndexOf('.')
+      val dataPart = signed.substring(0, dotIndex)
+      val sigPart = signed.substring(dotIndex + 1)
+
+      val decoded = Base64.getUrlDecoder.decode(sigPart)
+      decoded(0) = (decoded(0) ^ 0x01).toByte
+      val badSig = Base64.getUrlEncoder.withoutPadding().encodeToString(decoded)
 
       verifyAndRemoveSignature(s"$dataPart.$badSig", secret) shouldBe Left("Invalid signature")
     }
