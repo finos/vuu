@@ -170,8 +170,7 @@ export const DropdownCell = memo(
         className={cx(classBase, {
           [`${classBase}-edited`]: editedDuringCurrentSession === true,
         })}
-        OverlayProps={{ className: `${classBase}-options` }}
-        title={selectedOption?.label}
+        data-icon="triangle-down"
         onClick={handleClick}
         onFocus={handleFocus}
         onKeyDownCapture={handleKeyDown}
