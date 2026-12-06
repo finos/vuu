@@ -1,5 +1,5 @@
 import { TableSchema } from "@vuu-ui/vuu-data-types";
-import { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
+import { VuuEditValue, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { ColumnMap, EventEmitter } from "@vuu-ui/vuu-utils";
 import { UpdateGenerator } from "./rowUpdates";
 
@@ -38,7 +38,7 @@ export class Table extends EventEmitter<TableEvents> {
 
   private buildIndex() {
     for (let i = 0; i < this.#data.length; i++) {
-      const key = this.#data[i][this.#indexOfKey] as string;
+      const key = String(this.#data[i][this.#indexOfKey]);
       this.#index.set(key, i);
     }
   }
@@ -66,7 +66,7 @@ export class Table extends EventEmitter<TableEvents> {
       this.#data.splice(index, 1);
 
       for (let i = index; i < this.#data.length; i++) {
-        this.#index.set(this.#data[i][this.#indexOfKey] as string, i);
+        this.#index.set(String(this.#data[i][this.#indexOfKey]), i);
       }
 
       if (emitEvent) {
@@ -79,8 +79,11 @@ export class Table extends EventEmitter<TableEvents> {
 
   insert(row: Array<bigint | VuuRowDataItemType>, emitEvent = true) {
     const index = this.#data.length;
+    const createdTime = Date.now();
+    row[this.#dataMap.vuuUpdatedTimestamp] = createdTime;
+    row[this.#dataMap.vuuCreatedTimestamp] = createdTime;
     this.#data.push(row);
-    const key = row[this.#indexOfKey] as string;
+    const key = String(row[this.#indexOfKey]);
     this.#index.set(key, index);
     if (emitEvent) {
       this.emit("insert", row);
@@ -92,15 +95,16 @@ export class Table extends EventEmitter<TableEvents> {
     return this.#data[index];
   }
 
-  update(key: string, columnName: string, value: bigint | VuuRowDataItemType) {
+  update(key: string, columnName: string, value: bigint | VuuEditValue) {
     const rowIndex = this.#data.findIndex(
-      (row) => row[this.#indexOfKey] === key,
+      (row) => String(row[this.#indexOfKey]) === key,
     );
     const colIndex = this.#dataMap[columnName];
     if (rowIndex !== -1) {
       const row = this.#data[rowIndex];
       const newRow = row.slice();
-      newRow[colIndex] = value;
+      // a cleared cell holds null, which the row type does not include
+      newRow[colIndex] = value as VuuRowDataItemType;
 
       const tsIndex = this.#dataMap.vuuUpdatedTimestamp;
       if (typeof tsIndex === "number") {
@@ -115,7 +119,7 @@ export class Table extends EventEmitter<TableEvents> {
   updateRow(row: Array<bigint | VuuRowDataItemType>) {
     const key = row[this.#indexOfKey];
     const rowIndex = this.#data.findIndex(
-      (row) => row[this.#indexOfKey] === key,
+      (row) => String(row[this.#indexOfKey]) === String(key),
     );
     if (rowIndex !== -1) {
       const tsIndex = this.#dataMap.vuuUpdatedTimestamp;

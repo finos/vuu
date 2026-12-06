@@ -1,7 +1,4 @@
-import type {
-  ColumnDescriptorsByName,
-  Filter,
-} from "@vuu-ui/vuu-filter-types";
+import type { ColumnDescriptorsByName, Filter } from "@vuu-ui/vuu-filter-types";
 
 export interface SetFilterOptions {
   columnsByName?: ColumnDescriptorsByName;
@@ -21,9 +18,11 @@ import type {
   VuuLinkDescriptor,
   VuuMenu,
   VuuRange,
+  VuuEditValue,
   VuuRowDataItemType,
   VuuRpcViewportResponse,
   VuuSort,
+  VuuTree,
   VuuTable,
   VuuRpcServiceRequest,
   VuuRpcMenuRequest,
@@ -508,6 +507,8 @@ export interface WithFullConfig {
   readonly filterSpec: DataSourceFilter;
   readonly groupBy: VuuGroupBy;
   readonly sort: VuuSort;
+  /** Shows rows as a parent-key tree. Exclusive with groupBy. */
+  readonly tree?: VuuTree;
 }
 
 export interface DataSourceConfig extends Partial<WithFullConfig> {
@@ -534,6 +535,7 @@ export interface DataSourceConstructorProps
    */
   autosubscribeColumns?: string[];
   bufferSize?: number;
+  connectionId?: string;
   /**
    * For datasources that support edit sessions, some services support an additional
    * column on session tables that will be used to return status information for a row
@@ -553,7 +555,22 @@ export interface DataSourceConstructorProps
   viewport?: string;
 }
 
+/**
+ * The Vuu server a remote module connects to. Published by the remote in its
+ * `config.json`, not by the module registry.
+ */
+/**
+ * How the portal gets a Vuu token for a server:
+ * - `token-exchange`: exchanges the portal's identity token (e.g. Keycloak)
+ *   at `restUrl`.
+ * - `vuu-login`: posts a username and password to `restUrl`, the Vuu
+ *   server's own login endpoint (e.g. `/api/authn` of the Scala server).
+ */
+export type VuuServerAuthMode = "token-exchange" | "vuu-login";
+
 export interface RemoteModuleConnection {
+  /** Default `token-exchange`. */
+  auth?: VuuServerAuthMode;
   connectionId: string;
   restUrl?: string;
   websocketUrl?: string;
@@ -728,7 +745,7 @@ export interface DataSourceBase<
   editCell?: (
     rowKey: string,
     column: string,
-    value: VuuRowDataItemType,
+    value: VuuEditValue,
   ) => Promise<RpcResult> | undefined;
   undoRowChange?: (key: string) => Promise<RpcResult> | undefined;
   /**
@@ -941,7 +958,7 @@ export interface ServerProxySubscribeMessage extends WithFullConfig {
 // };
 
 export declare type VuuUIMessageInConnected = {
-  sessionId: string;
+  loginResponse: VuuLoginSuccessResponse & { sessionId: string };
   type: "connected";
 };
 

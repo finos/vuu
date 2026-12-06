@@ -1,13 +1,3 @@
-/**
- * VuuUser is not used in any websocket messages. It represents the user structure returned
- * encoded within the auth token used to LOGIN. The auti token is returned by the authn REST
- * service call.
- */
-export interface VuuUser {
-  authorizations: string[];
-  name: string;
-}
-
 export type InvalidSessionReason =
   | "Invalid session"
   | "User session limit exceeded";
@@ -52,8 +42,80 @@ export interface VuuLoginRequest {
   type: "LOGIN";
 }
 
+/**
+ * How a module can be added to a workspace. A module is listed in the
+ * workspace palette only if its descriptor includes this.
+ */
+export interface VuuModuleWorkspaceDescriptor {
+  /** Heading of the palette group the module is listed under. */
+  paletteGroup: string;
+  /** Palette icon as a data URL. Defaults to `navIconUrl`. */
+  iconUrl?: string;
+  /** Initial size, in grid tracks, of an item added to a workspace. */
+  defaultSize?: { cols?: number; rows?: number };
+}
+
+export interface VuuModuleDescriptor {
+  clientIdentifier: string;
+  description: string;
+  enabled?: boolean;
+  id: number | string;
+  /**
+   * Identifier for an icon that must be provided through CSS.
+   */
+  navIconName?: string;
+  /**
+   * Full icon encapsulated in a data URL, represented as SVG or base64-encoded SVG.
+   */
+  navIconUrl?: string;
+  /**
+   * Key of a live badge source, e.g. `"workingOrders"`. The application maps
+   * it to a value; the portal does not interpret it.
+   */
+  navBadge?: string;
+  /**
+   * Where the module appears in the navigation. Optional for a palette-only
+   * module, i.e. one with `workspace` metadata that is only added to
+   * workspaces from the Panels palette.
+   */
+  navLocation?: string;
+  /**
+   * Order within the module's navigation section, lowest first. Modules
+   * without a value follow those with one, in registration order.
+   */
+  navOrder?: number;
+  /**
+   * Notification topics the module claims, e.g. `["orders"]`.
+   */
+  notificationTopics?: string[];
+  accessRole: string;
+  mfComponent: string;
+  mfScope: string;
+  mfUrl: string;
+  name: string;
+  /**
+   * The module's route. Optional for a palette-only module, which has no
+   * route and no navigation entry.
+   */
+  path?: string;
+  title: string;
+  version: number;
+  /** Set to make the module available in the workspace palette. */
+  workspace?: VuuModuleWorkspaceDescriptor;
+}
+
+export interface VuuModuleRecord extends VuuModuleDescriptor {
+  enabled: boolean;
+  id: number;
+}
+
+export interface VuuModuleRegistry {
+  modules: VuuModuleRecord[];
+}
+
 // There is no LOGIN_FAIL
 export interface VuuLoginSuccessResponse {
+  moduleRegistry?: VuuModuleRegistry;
   type: "LOGIN_SUCCESS";
   vuuServerId: string;
 }
@@ -149,11 +211,27 @@ export interface VuuRemoveVisualLinkResponse {
  *
  */
 
+/**
+ * Shows a viewport's rows as a tree, built from a column that holds the key
+ * of each row's parent. Every node is a real data row, addressed by its
+ * table key. Exclusive with groupBy and aggregations.
+ */
+export interface VuuTree {
+  /** The column that holds the key of the row's parent. */
+  parentColumn: string;
+  /**
+   * Rows at this depth and above start expanded. Roots are depth 1, so 1
+   * expands the roots. Default 0: everything collapsed.
+   */
+  openDepth?: number;
+}
+
 export interface VuuViewportCreateRequest {
   aggregations: VuuAggregation[];
   columns: VuuColumns;
   filterSpec: VuuFilter;
   groupBy: string[];
+  tree?: VuuTree;
   type: "CREATE_VP";
   range: VuuRange;
   sort: VuuSort;
@@ -170,6 +248,7 @@ export interface VuuViewportCreateSuccessResponse {
   groupBy: VuuGroupBy;
   range: VuuRange;
   sort: VuuSort;
+  tree?: VuuTree;
   type: "CREATE_VP_SUCCESS";
   table: string;
   viewPortId: string;
@@ -185,6 +264,7 @@ export interface VuuViewportChangeRequest {
   filterSpec: VuuFilter;
   groupBy: string[];
   sort: VuuSort;
+  tree?: VuuTree;
   type: "CHANGE_VP";
   viewPortId: string;
 }
@@ -195,6 +275,7 @@ export interface VuuViewportChangeResponse {
   filterSpec: VuuFilter;
   groupBy: VuuGroupBy;
   sort: VuuSort;
+  tree?: VuuTree;
   type: "CHANGE_VP_SUCCESS";
   viewPortId: string;
 }
@@ -218,7 +299,9 @@ export interface VuuViewportRangeReject {
   viewPortId: string;
 }
 
-export type VuuViewportRangeResponse = VuuViewportRangeSuccess | VuuViewportRangeReject
+export type VuuViewportRangeResponse =
+  | VuuViewportRangeSuccess
+  | VuuViewportRangeReject;
 
 export interface VuuViewportDisableRequest {
   type: "DISABLE_VP";
@@ -315,11 +398,11 @@ export declare type SelectRowResponse = SelectRowSuccess | SelectRowReject;
 export declare interface SelectSuccessWithRowCount {
   selectedRowCount: number;
   type:
-  | "SELECT_ROW_SUCCESS"
-  | "DESELECT_ROW_SUCCESS"
-  | "SELECT_ROW_RANGE_SUCCESS"
-  | "SELECT_ALL_SUCCESS"
-  | "DESELECT_ALL_SUCCESS";
+    | "SELECT_ROW_SUCCESS"
+    | "DESELECT_ROW_SUCCESS"
+    | "SELECT_ROW_RANGE_SUCCESS"
+    | "SELECT_ALL_SUCCESS"
+    | "DESELECT_ALL_SUCCESS";
 }
 
 export interface SelectRowSuccess extends SelectSuccessWithRowCount {
@@ -556,7 +639,7 @@ export declare type VuuRpcResponse = VuuRpcServiceResponse | VuuRpcMenuResponse;
 export declare type VuuRpcServiceRequest<T extends RpcContext = RpcContext> = {
   context: T;
   type: "RPC_REQUEST";
-  params: Record<string, VuuRowDataItemType> | AddRowParams;
+  params: Record<string, VuuEditValue> | AddRowParams;
   rpcName: TypeAheadMethod | string;
 };
 
@@ -574,7 +657,7 @@ export declare type AddRowRpcServiceRequest = {
 
 export declare type EditCellParams = {
   column: string;
-  data: VuuRowDataItemType;
+  data: VuuEditValue;
   key: string;
 };
 export declare type EditCellRpcServiceRequest = {
@@ -585,7 +668,11 @@ export declare type EditCellRpcServiceRequest = {
 };
 
 export declare type BeginEditSessionParams = {
-  editSessionMode?: "inline-all-rows" | "all-rows" | "selected-rows" | "empty-session-table";
+  editSessionMode?:
+    | "inline-all-rows"
+    | "all-rows"
+    | "selected-rows"
+    | "empty-session-table";
 };
 export declare type BeginEditSessionRpcServiceRequest = {
   context: ViewportRpcContext;
@@ -653,7 +740,7 @@ export declare type CreateSessionTableRpcServiceRequest = {
 export declare type AddRowRpcRequest = {
   context: ViewportRpcContext;
   type: "RPC_REQUEST";
-  params: Record<string, VuuRowDataItemType> | AddRowParams;
+  params: Record<string, VuuEditValue> | AddRowParams;
   rpcName: TypeAheadMethod | string;
 };
 
@@ -807,6 +894,12 @@ export interface VuuMenu {
 }
 
 export declare type VuuRowDataItemType = string | number | boolean;
+
+/**
+ * A value set by an edit. null clears the cell, which is allowed only in a
+ * column that is not required.
+ */
+export declare type VuuEditValue = VuuRowDataItemType | null;
 
 export declare type VuuGroupDepth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export declare type VuuGroupExpanded = true | false;

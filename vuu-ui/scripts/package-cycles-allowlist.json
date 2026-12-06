@@ -1,12 +1,19 @@
 {
   "runtimeEdges": [
     "vuu-utils -> vuu-filter-parser",
-    "vuu-ui-controls -> vuu-layout",
     "vuu-ui-controls -> vuu-table",
     "vuu-table -> vuu-data-react",
     "vuu-table -> vuu-table-extras",
     "vuu-layout -> vuu-data-react",
-    "vuu-layout -> vuu-datatable"
+    "vuu-layout -> vuu-datatable",
+    "core -> grid-layout",
+    "core -> vuu-data-react",
+    "core -> vuu-datatable",
+    "core -> vuu-notifications",
+    "core -> vuu-table",
+    "core -> vuu-table-extras",
+    "core -> vuu-ui-controls",
+    "vuu-utils -> core"
   ],
   "deepImports": [
     "vuu-utils -> @vuu-ui/vuu-filters/src/filter-container/ExtendedSingleValueFilterClause",

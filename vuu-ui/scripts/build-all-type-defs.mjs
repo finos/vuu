@@ -11,11 +11,11 @@ function buildPackage(packageName) {
 }
 
 const packages = [
-  "core",
   "grid-layout",
   "vuu-context-menu",
   "vuu-codemirror",
   "vuu-chart",
+  "core",
   "vuu-data-editing",
   "vuu-data-local",
   "vuu-data-react",

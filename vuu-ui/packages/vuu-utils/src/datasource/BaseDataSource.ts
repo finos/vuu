@@ -70,6 +70,7 @@ export abstract class BaseDataSource
     sort,
     suspenseProps = defaultSuspenseProps,
     title,
+    tree,
     viewport,
   }: Omit<DataSourceConstructorProps, "table">) {
     super();
@@ -82,6 +83,7 @@ export abstract class BaseDataSource
       filterSpec: filterSpec || this._configWithVisualLink.filterSpec,
       groupBy: groupBy || this._configWithVisualLink.groupBy,
       sort: sort || this._configWithVisualLink.sort,
+      ...(tree ? { tree } : {}),
     };
     this._defaultSuspenseProps = suspenseProps;
     this._title = title;

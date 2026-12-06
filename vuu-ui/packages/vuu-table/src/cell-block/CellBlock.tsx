@@ -26,8 +26,11 @@ export interface CellBlockProps
   onCopy?: () => void;
   /** Called when an arrow key moves away from the block. */
   onDismiss?: () => void;
-  /** Sets every editable cell of the block to value. */
-  onEdit?: (value: string) => Promise<RpcResult>;
+  /**
+   * Sets every editable cell of the block to value, or clears them, when
+   * value is null.
+   */
+  onEdit?: (value: string | null) => Promise<RpcResult>;
 }
 
 type EditorState = { error?: string; value: string };
@@ -35,7 +38,8 @@ type EditorState = { error?: string; value: string };
 /**
  * The selected block of cells. Copy copies its cells as tab separated text.
  * When its cells can be edited, typing opens an editor in the block, and
- * Enter sets every editable cell to the value typed, as one change.
+ * Enter sets every editable cell to the value typed, as one change; Delete
+ * or Backspace clears them.
  */
 export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
   function CellBlock(
@@ -52,10 +56,10 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
 
     /** Resolves to true when every cell was edited. */
     const edit = useCallback(
-      async (value: string) => {
+      async (value: string | null) => {
         const response = await onEdit?.(value);
         if (response && isRpcError(response)) {
-          setEditor({ error: response.errorMessage, value });
+          setEditor({ error: response.errorMessage, value: value ?? "" });
           return false;
         }
         setEditor(undefined);
@@ -72,8 +76,12 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
           // the table moves the focused cell; the block goes
           if (!evt.shiftKey) onDismiss?.();
         } else if (editor === undefined && canEdit?.()) {
-          // a key that opens the editor is not for the table's focused cell
-          if (
+          // keys that edit the block are not for the table's focused cell
+          if (evt.key === "Delete" || evt.key === "Backspace") {
+            evt.preventDefault();
+            evt.stopPropagation();
+            edit(null);
+          } else if (
             isCharacterKey(evt.key) &&
             !evt.ctrlKey &&
             !evt.metaKey &&
@@ -85,7 +93,7 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
           }
         }
       },
-      [canEdit, editor, onCopy, onDismiss],
+      [canEdit, edit, editor, onCopy, onDismiss],
     );
 
     const handleEditorKeyDown = useCallback(

@@ -103,7 +103,7 @@ export const useEditField = <T extends string | number | boolean = string>({
         //save initial value,it could be reset by time async operation completes
         try {
           const typedValue = isEmptyOptional
-            ? ""
+            ? null
             : getTypedValue(value, type, true);
           const response = await onEdit?.(
             {

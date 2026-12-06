@@ -10,6 +10,7 @@ import type {
   RpcResult,
   SelectRequest,
   VuuAggType,
+  VuuEditValue,
   VuuRowDataItemType,
   VuuSortType,
   VuuTable,
@@ -81,8 +82,8 @@ export interface EditEventState {
   dataRow?: DataRow;
   editType?: EditType;
   isValid?: boolean;
-  previousValue?: VuuRowDataItemType;
-  value: VuuRowDataItemType;
+  previousValue?: VuuEditValue;
+  value: VuuEditValue;
 }
 
 export interface TableCellProps {
@@ -611,6 +612,11 @@ export interface RowProps extends BaseRowProps {
   onToggleGroup?: (row: DataSourceRow, column: RuntimeColumnDescriptor) => void;
   searchPattern: Lowercase<string>;
   showBookends?: boolean;
+  /**
+   * When the data source shows its rows as a parent-key tree, the column
+   * rendered as the tree, with indent and toggle.
+   */
+  treeColumnName?: string;
   zebraStripes?: boolean;
 }
 
