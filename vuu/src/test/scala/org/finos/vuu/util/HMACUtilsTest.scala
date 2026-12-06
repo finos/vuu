@@ -69,6 +69,43 @@ class HMACUtilsTest extends AnyFeatureSpec with Matchers {
       }
     }
 
+    Scenario("Reject signature generated with a different secret") {
+      val otherSecret = Array.ofDim[Byte](128)
+      SecureRandom().nextBytes(otherSecret)
+
+      val signed = sign("payload", otherSecret)
+      verifyAndRemoveSignature(signed, secret) shouldBe Left("Invalid signature")
+    }
+
+    Scenario("Reject tampered payload") {
+      val signed = sign("original", secret)
+      val Array(_, sig) = signed.split("\\.", 2)
+      val tamperedData = java.util.Base64.getUrlEncoder.withoutPadding.encodeToString("tampered".getBytes("UTF-8"))
+
+      verifyAndRemoveSignature(s"$tamperedData.$sig", secret) shouldBe Left("Invalid signature")
+    }
+
+    Scenario("Reject tampered valid-length signature") {
+      val signed = sign("payload", secret)
+      val Array(dataPart, sigPart) = signed.split("\\.", 2)
+      val modifiedChar = if (sigPart.last == 'A') 'B' else 'A'
+      val badSig = sigPart.dropRight(1) + modifiedChar
+
+      verifyAndRemoveSignature(s"$dataPart.$badSig", secret) shouldBe Left("Invalid signature")
+    }
+
+    Scenario("Reject multiple dots or trailing dot") {
+      verifyAndRemoveSignature("a.b.c", secret) shouldBe Left("Invalid number of parts")
+      verifyAndRemoveSignature("abc.", secret) shouldBe Left("Invalid signature")
+    }
+
+    Scenario("Round-trip empty string and UTF-8 text") {
+      for (text <- Seq("", "café ☕ 日本語")) {
+        val signed = sign(text, secret)
+        verifyAndRemoveSignature(signed, secret) shouldBe Right(text)
+      }
+    }
+
   }
 
 
