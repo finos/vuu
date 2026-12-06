@@ -104,14 +104,16 @@ tabs, Users first because it is used most:
 - **Users**: everyone with access, with their groups and the roles those
   grant. Users can be selected in batches to add to, move to or remove from a
   group, or to have access revoked (confirmed first), using
-  `assignUserToGroup`/`removeUserFromGroup`. **Manage users** opens a dialog to
-  add users or change the groups of existing ones. A toggle filters the
-  user list to All, With access or Without access; each row shows the user's current groups. A click selects one user,
-  Shift extends the selection and Ctrl/Cmd toggles a user. The group
-  checkboxes show the selected users' groups; a group only some of them are in
-  shows a dash, and clicking it puts them all in it, leaving their other
-  groups alone. Changes are kept per user until saved, and each changed user
-  is marked Granted, Updated or Revoked. Saving runs the joins and leaves with
+  `assignUserToGroup`/`removeUserFromGroup`. **Manage users** opens a dialog
+  laid out like the column picker. Enabled users, those with access, are
+  listed first in name order. Below them, **Add users** lists everyone else.
+  One search box filters both lists by name, username or email. Add moves a user
+  up and puts them in the application's least-privileged group. × moves them
+  down. Each enabled user has a multiselect combo box of the application's
+  groups, with the roles those groups grant shown below it. Changes are kept
+  per user until saved, and each changed user is marked Granted, Updated or
+  Revoked. A user who is added or changed must end up in a group that grants
+  access before the dialog saves. Saving runs the joins and leaves with
   `assignUserToGroup`/`removeUserFromGroup`.
 - **Groups & roles**: a card per group, showing its name, description, member
   count and its roles as chips. The access role chip is locked once the group
