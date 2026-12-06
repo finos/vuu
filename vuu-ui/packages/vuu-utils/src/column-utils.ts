@@ -16,7 +16,6 @@ import type {
   VuuGroupBy,
   VuuSort,
 } from "@vuu-ui/vuu-protocol-types";
-import { TableModel } from "@vuu-ui/vuu-table";
 import type {
   ColumnAlignment,
   ColumnDescriptor,
@@ -38,6 +37,7 @@ import type {
   TableHeadings,
   ValueListRenderer,
 } from "@vuu-ui/vuu-table-types";
+import type { TableModel } from "@vuu-ui/vuu-table";
 import type { CSSProperties, ReactNode } from "react";
 import { moveItem } from "./array-utils";
 import { getTemporalInfo } from "./date/temporal";
@@ -55,8 +55,9 @@ export interface ReverseColumnMap {
   [columnIndex: number]: string;
 }
 
+export const NO_HEADINGS: TableHeadings = [];
+
 const SORT_ASC = "asc";
-const NO_HEADINGS: TableHeadings = [];
 const DEFAULT_COL_WIDTH = 100;
 const DEFAULT_MAX_WIDTH = 250;
 const DEFAULT_MIN_WIDTH = 50;
@@ -669,8 +670,14 @@ export const measurePinnedColumns = (
   };
 };
 
+/**
+ * Column group headings, one row per heading level. Hidden columns are
+ * skipped. selectionBookendWidth is added to the first and last heading of
+ * each row, to span the selection bookends either side of the columns.
+ */
 export const getTableHeadings = (
   columns: RuntimeColumnDescriptor[],
+  selectionBookendWidth = 0,
 ): TableHeadings => {
   if (columns.some(hasHeadings)) {
     const maxHeadingDepth = columns.reduce<number>(
@@ -678,12 +685,18 @@ export const getTableHeadings = (
       0,
     );
 
-    let heading: TableHeading | undefined = undefined;
     const tableHeadings: TableHeadings = [];
-    let tableHeadingsRow: TableHeading[];
     for (let level = 0; level < maxHeadingDepth; level++) {
-      tableHeadingsRow = [];
-      columns.forEach(({ heading: columnHeading = NO_HEADINGS, width }) => {
+      const tableHeadingsRow: TableHeading[] = [];
+      let heading: TableHeading | undefined;
+      for (const {
+        heading: columnHeading = NO_HEADINGS,
+        hidden,
+        width,
+      } of columns) {
+        if (hidden) {
+          continue;
+        }
         const label = columnHeading[level] ?? "";
         if (heading && heading.label === label) {
           heading.width += width;
@@ -691,7 +704,12 @@ export const getTableHeadings = (
           heading = { label, width } as TableHeading;
           tableHeadingsRow.push(heading);
         }
-      });
+      }
+      if (selectionBookendWidth > 0 && tableHeadingsRow.length > 0) {
+        tableHeadingsRow[0].width += selectionBookendWidth;
+        tableHeadingsRow[tableHeadingsRow.length - 1].width +=
+          selectionBookendWidth;
+      }
       tableHeadings.push(tableHeadingsRow);
     }
 
@@ -1310,7 +1328,7 @@ export const getCalculatedColumnDetails = (
         : undefined,
     };
   } else {
-    throw Error(`column.name is nor a calculated column`);
+    throw Error(`column.name is not a calculated column`);
   }
 };
 
@@ -1642,6 +1660,7 @@ export const dataColumnAndKeyUnchanged = (
 ) =>
   p.column === p1.column &&
   p.dataRow.key === p1.dataRow.key &&
+  p.dataRow.vuu_action === p1.dataRow.vuu_action &&
   p.column.valueFormatter(p.dataRow[p.column.name]) ===
     p1.column.valueFormatter(p1.dataRow[p1.column.name]);
 

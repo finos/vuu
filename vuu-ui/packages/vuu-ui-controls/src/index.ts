@@ -18,8 +18,17 @@ export {
 } from "./hover-overlay/HoverOverlay";
 export * from "./icon-button";
 export * from "./instrument-picker";
-export { ItemPicker, type ItemPickerProps } from "./item-picker/ItemPicker";
-export { type ItemDescriptor } from "./item-picker/useItemPicker";
+export {
+  type AvailableListItemProps,
+  ItemPicker,
+  type ItemPickerLayout,
+  type ItemPickerProps,
+  type SelectedListItemProps,
+} from "./item-picker/ItemPicker";
+export type {
+  ItemDescriptor,
+  SelectedItemsChangeHandler,
+} from "./item-picker/useItemPicker";
 export * from "./measured-container";
 export { ModalProvider, useModal } from "./modal-provider/ModalProvider";
 export * from "./overflow-container";

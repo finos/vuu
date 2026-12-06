@@ -7,8 +7,111 @@ import {
   applyRuntimeColumnWidthsToConfig,
   applyWidthToColumns,
   getColumnsInViewport,
+  getTableHeadings,
+  isDataValueEditable,
   isTextColumnInSchema,
+  NO_HEADINGS,
 } from "../src/column-utils";
+
+describe("isDataValueEditable", () => {
+  it("uses the boolean value for inserts and updates", () => {
+    expect(isDataValueEditable({ editable: true }, "insert")).toBe(true);
+    expect(isDataValueEditable({ editable: true }, "update")).toBe(true);
+    expect(isDataValueEditable({ editable: false }, "insert")).toBe(false);
+    expect(isDataValueEditable({}, "insert")).toBe(false);
+    expect(isDataValueEditable({}, "update")).toBe(false);
+  });
+
+  it("uses the default when editable is undefined", () => {
+    expect(isDataValueEditable({}, "insert", true)).toBe(true);
+    expect(isDataValueEditable({ editable: undefined }, "update", true)).toBe(
+      true,
+    );
+  });
+
+  it("uses operation-specific permissions", () => {
+    const dataDescriptor = { editable: { insert: true, update: false } };
+    expect(isDataValueEditable(dataDescriptor, "insert")).toBe(true);
+    expect(isDataValueEditable(dataDescriptor, "update")).toBe(false);
+  });
+});
+
+describe("getTableHeadings", () => {
+  const column = (
+    name: string,
+    heading?: string[],
+    hidden = false,
+  ): RuntimeColumnDescriptor =>
+    ({ heading, hidden, name, width: 100 }) as RuntimeColumnDescriptor;
+
+  it("returns NO_HEADINGS when no column has a heading", () => {
+    expect(getTableHeadings([column("a"), column("b")])).toBe(NO_HEADINGS);
+  });
+
+  it("merges adjacent columns with the same heading", () => {
+    expect(
+      getTableHeadings([
+        column("a", ["Group 1"]),
+        column("b", ["Group 1"]),
+        column("c", ["Group 2"]),
+      ]),
+    ).toEqual([
+      [
+        { label: "Group 1", width: 200 },
+        { label: "Group 2", width: 100 },
+      ],
+    ]);
+  });
+
+  it("skips hidden columns", () => {
+    expect(
+      getTableHeadings([
+        column("a", ["Group 1"]),
+        column("b", ["Group 1"], true),
+        column("c", ["Group 2"]),
+      ]),
+    ).toEqual([
+      [
+        { label: "Group 1", width: 100 },
+        { label: "Group 2", width: 100 },
+      ],
+    ]);
+  });
+
+  it("starts each heading row with a new heading", () => {
+    expect(
+      getTableHeadings([
+        column("a", ["Top", "Left"]),
+        column("b", ["Top", "Top"]),
+      ]),
+    ).toEqual([
+      [{ label: "Top", width: 200 }],
+      [
+        { label: "Left", width: 100 },
+        { label: "Top", width: 100 },
+      ],
+    ]);
+  });
+
+  it("adds the selection bookend width to the first and last heading", () => {
+    expect(
+      getTableHeadings(
+        [
+          column("a", ["Group 1"]),
+          column("b", ["Group 2"]),
+          column("c", ["Group 3"]),
+        ],
+        4,
+      ),
+    ).toEqual([
+      [
+        { label: "Group 1", width: 104 },
+        { label: "Group 2", width: 100 },
+        { label: "Group 3", width: 104 },
+      ],
+    ]);
+  });
+});
 
 describe("applyWidthToColumns", () => {
   describe("static layouts", () => {

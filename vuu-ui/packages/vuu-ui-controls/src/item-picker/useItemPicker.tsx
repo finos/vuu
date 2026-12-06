@@ -1,11 +1,15 @@
 import { queryClosest, reorderItems } from "@vuu-ui/vuu-utils";
 import {
-  FormEventHandler,
-  MouseEventHandler,
+  type FormEventHandler,
+  type MouseEventHandler,
   useCallback,
   useMemo,
   useState,
 } from "react";
+
+export type SelectedItemsChangeHandler = (
+  newSelectedItems: readonly ItemDescriptor[],
+) => void;
 
 /** This is a public description of an Item that can be displayed in the ItemPicker component, defining all the
  * mandatory and option attributes that can be defined by the client. */
@@ -24,7 +28,7 @@ export interface ItemPickerHookProps {
   allItems: ItemDescriptor[];
   selectedItems: ItemDescriptor[];
   maxSelections?: number;
-  onSelectedItemsChange: (newSelectedItems: readonly ItemDescriptor[]) => void;
+  onSelectedItemsChange: SelectedItemsChangeHandler;
 }
 
 const filterItems = (
@@ -59,14 +63,11 @@ const itemName = (target: EventTarget): string => {
   }
 };
 
-const byItemName = (
-  item1: ItemDescriptor,
-  item2: ItemDescriptor,
-) => {
+const byItemName = (item1: ItemDescriptor, item2: ItemDescriptor) => {
   const n1 = item1.label ? item1.label : item1.name;
   const n2 = item2.label ? item2.label : item2.name;
-  return (n1 > n2 ? 1 : n2 > n1 ? -1 : 0);
-}
+  return n1 > n2 ? 1 : n2 > n1 ? -1 : 0;
+};
 
 export const useItemPicker = ({
   allItems,

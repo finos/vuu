@@ -192,6 +192,30 @@ test.describe("ItemPicker", () => {
       });
     });
 
+    test.describe("WHEN layout is v-available-selected", () => {
+      test("THEN the available list is rendered above the selected list", async ({
+        mount,
+      }) => {
+        const component = await mount(
+          "UiControls/ItemPicker/AvailableFirstItemPicker",
+        );
+
+        const headings = component.locator(".vuuItemPicker-sectionHeader");
+        await expect(headings.nth(0)).toHaveText("8 available columns");
+        await expect(headings.nth(1)).toHaveText("10 columns in view");
+        await expectSelectedItems(component, 10, []);
+        await expectAvailableItems(component, 8, []);
+
+        const availableTop = await component
+          .locator(".vuuItemPicker-availableList")
+          .evaluate((el) => el.getBoundingClientRect().top);
+        const selectedTop = await component
+          .locator(".vuuItemPicker-selectedList")
+          .evaluate((el) => el.getBoundingClientRect().top);
+        expect(availableTop).toBeLessThan(selectedTop);
+      });
+    });
+
     test.describe("WHEN supplied with no maxSelections prop", () => {
       test("THEN the component displays correctly on initial render", async ({
         browserName,
