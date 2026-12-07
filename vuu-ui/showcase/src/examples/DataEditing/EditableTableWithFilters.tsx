@@ -1,7 +1,8 @@
-import { FormField, FormFieldLabel } from "@salt-ds/core";
+import { FormField, FormFieldLabel, Switch, Text } from "@salt-ds/core";
 import {
   type ColumnFilterProps,
   FilterContainerColumnFilter,
+  FilterToggleButton,
   TabbedFilterContainer,
   type TabbedFilterContainerProps,
   useSavedFilters,
@@ -18,11 +19,13 @@ import {
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
 import {
   ContextPanelProvider,
-  IconButton,
   type ShowContextPanel,
-  useContextPanel,
 } from "@vuu-ui/vuu-ui-controls";
-import { DataSourceProvider, useData, VuuShellLocation } from "@vuu-ui/vuu-utils";
+import {
+  DataSourceProvider,
+  useData,
+  VuuShellLocation,
+} from "@vuu-ui/vuu-utils";
 import {
   isValidElement,
   useCallback,
@@ -30,30 +33,52 @@ import {
   useMemo,
   useState,
 } from "react";
-import { INSTRUMENTS, instrumentColumnNames, instrumentColumns } from "./instruments";
+import {
+  INSTRUMENTS,
+  instrumentColumnNames,
+  instrumentColumns,
+} from "./instruments";
 
 import "./EditableTableWithFilters.css";
+
+const FILTERS_TITLE = "Filters";
 
 const typeaheadProps: ColumnFilterProps["TypeaheadProps"] = {
   minCharacterCountToTriggerSuggestions: 0,
   selectOnTab: false,
 };
 
+// There are many rics: suggest them once a character has been typed.
+const typeaheadPropsRic: ColumnFilterProps["TypeaheadProps"] = {
+  minCharacterCountToTriggerSuggestions: 1,
+  selectOnTab: false,
+};
+
 const columnByName = (name: string) =>
   instrumentColumns.find((column) => column.name === name) as ColumnDescriptor;
 
+const ric = columnByName("ric");
 const currency = columnByName("currency");
 const exchange = columnByName("exchange");
 const lotSize = columnByName("lotSize");
+const filterColumns = [ric, currency, exchange, lotSize];
 
 const SavedFilterPanelProps: TabbedFilterContainerProps["SavedFilterPanelProps"] =
-  { availableColumns: [currency, exchange, lotSize] };
+  { availableColumns: filterColumns };
 
 export interface EditableTableWithFiltersProps {
   config: TableConfig;
 }
 
-const EditableTableWithFiltersMain = ({
+/**
+ * An EditableTableContainer on a page with a context panel. A switch at the
+ * top of the page turns cell block editing on and off. The
+ * FilterToggleButton in the table's toolbar shows the current filter, and
+ * opens or closes a TabbedFilterContainer in the context panel. The
+ * FilterProvider, around the page, holds the saved filters; the current
+ * filter is applied to the table's DataSource.
+ */
+export const EditableTableWithFilters = ({
   config,
 }: EditableTableWithFiltersProps) => {
   const { VuuDataSource } = useData();
@@ -66,7 +91,7 @@ const EditableTableWithFiltersMain = ({
     [VuuDataSource],
   );
   const [mode, setMode] = useState<EditableTableMode>("view");
-  const showContextPanel = useContextPanel();
+  const [allowCellBlockEditing, setAllowCellBlockEditing] = useState(false);
 
   const { currentFilter } = useSavedFilters();
   useEffect(() => {
@@ -77,70 +102,6 @@ const EditableTableWithFiltersMain = ({
     }
   }, [currentFilter, dataSource]);
 
-  const showFilters = useCallback(() => {
-    showContextPanel(
-      <DataSourceProvider dataSource={dataSource}>
-        <TabbedFilterContainer SavedFilterPanelProps={SavedFilterPanelProps}>
-          <FormField>
-            <FormFieldLabel>Currency</FormFieldLabel>
-            <FilterContainerColumnFilter
-              TypeaheadProps={typeaheadProps}
-              column={currency}
-              table={INSTRUMENTS}
-            />
-          </FormField>
-          <FormField>
-            <FormFieldLabel>Exchange</FormFieldLabel>
-            <FilterContainerColumnFilter
-              TypeaheadProps={typeaheadProps}
-              column={exchange}
-              table={INSTRUMENTS}
-            />
-          </FormField>
-          <FormField>
-            <FormFieldLabel>Lot Size</FormFieldLabel>
-            <FilterContainerColumnFilter column={lotSize} operator="between" />
-          </FormField>
-        </TabbedFilterContainer>
-      </DataSourceProvider>,
-      "Filters",
-    );
-  }, [dataSource, showContextPanel]);
-
-  return (
-    <EditableTableContainer
-      allowDelete
-      dataSource={dataSource}
-      mode={mode}
-      onModeChange={setMode}
-    >
-      <EditableTableToolbar>
-        <TableEditorModeToggle />
-        <div className="EditableTableWithFilters-spacer" />
-        <IconButton
-          appearance="transparent"
-          aria-label="Show filters"
-          data-embedded
-          icon="filter"
-          onClick={showFilters}
-          sentiment="neutral"
-        />
-      </EditableTableToolbar>
-      <EditableTable config={config} showInlineAddRow undoColumn />
-      <EditableTableFooter />
-    </EditableTableContainer>
-  );
-};
-
-/**
- * An EditableTableContainer on a page with a context panel. The filter button
- * in the table's toolbar opens a TabbedFilterContainer in the context panel.
- * The FilterProvider, around the page, holds the saved filters; the current
- * filter is applied to the table's DataSource.
- */
-export const EditableTableWithFilters = ({
-  config,
-}: EditableTableWithFiltersProps) => {
   const [contextPanelProps, setContextPanelProps] = useState<
     ContextPanelProps | undefined
   >(undefined);
@@ -153,6 +114,52 @@ export const EditableTableWithFilters = ({
     setContextPanelProps(undefined);
   }, []);
 
+  const filtersOpen = contextPanelProps?.title === FILTERS_TITLE;
+  const toggleFilters = useCallback(() => {
+    if (filtersOpen) {
+      hideContextPanel();
+    } else {
+      showContextPanel(
+        <DataSourceProvider dataSource={dataSource}>
+          <TabbedFilterContainer SavedFilterPanelProps={SavedFilterPanelProps}>
+            <FormField>
+              <FormFieldLabel>RIC</FormFieldLabel>
+              <FilterContainerColumnFilter
+                TypeaheadProps={typeaheadPropsRic}
+                column={ric}
+                table={INSTRUMENTS}
+              />
+            </FormField>
+            <FormField>
+              <FormFieldLabel>Currency</FormFieldLabel>
+              <FilterContainerColumnFilter
+                TypeaheadProps={typeaheadProps}
+                column={currency}
+                table={INSTRUMENTS}
+              />
+            </FormField>
+            <FormField>
+              <FormFieldLabel>Exchange</FormFieldLabel>
+              <FilterContainerColumnFilter
+                TypeaheadProps={typeaheadProps}
+                column={exchange}
+                table={INSTRUMENTS}
+              />
+            </FormField>
+            <FormField>
+              <FormFieldLabel>Lot Size</FormFieldLabel>
+              <FilterContainerColumnFilter
+                column={lotSize}
+                operator="between"
+              />
+            </FormField>
+          </TabbedFilterContainer>
+        </DataSourceProvider>,
+        FILTERS_TITLE,
+      );
+    }
+  }, [dataSource, filtersOpen, hideContextPanel, showContextPanel]);
+
   return (
     <ContextPanelProvider
       hideContextPanel={hideContextPanel}
@@ -160,7 +167,36 @@ export const EditableTableWithFilters = ({
     >
       <div className="EditableTableWithFilters">
         <div className="EditableTableWithFilters-main">
-          <EditableTableWithFiltersMain config={config} />
+          <div className="EditableTableWithFilters-header">
+            <Text styleAs="h2">Instruments</Text>
+            <Switch
+              checked={allowCellBlockEditing}
+              label="Cell block editing"
+              onChange={(e) => setAllowCellBlockEditing(e.target.checked)}
+            />
+          </div>
+          <EditableTableContainer
+            allowDelete
+            dataSource={dataSource}
+            mode={mode}
+            onModeChange={setMode}
+          >
+            <EditableTableToolbar>
+              <TableEditorModeToggle />
+              <div className="EditableTableWithFilters-spacer" />
+              <FilterToggleButton
+                columns={filterColumns}
+                onToggle={toggleFilters}
+              />
+            </EditableTableToolbar>
+            <EditableTable
+              allowCellBlockEditing={allowCellBlockEditing}
+              config={config}
+              showInlineAddRow
+              undoColumn
+            />
+            <EditableTableFooter />
+          </EditableTableContainer>
         </div>
         <ContextPanel
           {...contextPanelProps}
