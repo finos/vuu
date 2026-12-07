@@ -31,7 +31,7 @@
     "@vuu-ui/vuu-ui-controls": "5.0.0",
     "@vuu-ui/vuu-utils": "5.0.0",
     "mermaid": "^12.2.0",
-    "symlink-dir": "^6.0.5",
+    "symlink-dir": "^10.0.0",
     "watcher": "2.3.1"
   },
   "peerDependencies": {
