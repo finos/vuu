@@ -185,6 +185,61 @@ particular: `editCell` sends a column name to the session table, so it must be
 in the edit schema. `rowDefaults` naming
 view-only columns are dropped by `reconcileWithSessionSchema` rather than sent.
 
+## Filtering while editing
+
+A session table copied with `All` holds the rows of the viewport that asks for
+it, after that viewport's filter and sort. So a session begun on a filtered
+table can only narrow its filter. Inside a `FilterProvider` the session copies
+every row instead, and its filter follows the table's.
+
+### Copy source
+
+`createSessionDataSource` and `beginEditSession` take an optional `copyFrom`
+data source: a viewport on the same table whose rows are copied. The RPC goes
+through `copyFrom`, but the session still takes its config and its
+`#sourceTableDataSource` from the data source the method is called on. That
+data source is the one `Table` and `useChartOptions` suspend and resume, and
+`isSessionDataSourceOf` must still match it, so the visible source keeps
+ownership of the session.
+
+`EditSession` takes a `createCopySource` factory. In `begin`, for `All` only, it
+builds the copy source and subscribes it with `NULL_RANGE`, so it holds an
+unfiltered viewport but sends no rows. The copy source is passed to the
+session APIs with no overrides, so the source's own session config applies. It
+is exposed as `copySource` and released when `begin` fails or the session ends.
+`Selected` and `Empty` sessions never build one.
+
+### Opt-in
+
+`EditFilteringProvider` sets a boolean context read by `useEditFiltering`.
+`FilterProvider` renders it. The flag lives here rather than in
+`@vuu-ui/vuu-filters` because `vuu-filters` already depends on this package.
+`useEditableTable` supplies `createCopySource` only when the flag is set and
+the source has a `table`: a data source from `useData().VuuDataSource`, with
+the source's config minus filter, aggregations and grouping, on the same
+`session`.
+
+### Mirroring the filter
+
+`useEditableTable` applies the source's filter to the session data source when
+the session starts and on each of the source's `config` events, when there is
+a copy source and the source has no `session.columns`. A divergent session
+table may lack the filtered columns, so it keeps no filter. The suspended
+source still emits `config`: `ArrayDataSource` emits it whatever its status.
+
+The session filter is `(<filter>) or vuuAction in ["addRow","editCell","deleteRow"]`,
+so changed rows stay visible until save or cancel. That depends on the server
+setting `vuuAction` on each change; a server that sets it only on delete hides
+edited and added rows that don't match.
+
+### Suggestions
+
+`getDataItemEditControl` wraps a typeahead built for `edit` in
+`EditSuggestionsProvider`. While the session has a copy source, it provides that
+source through `DataSourceProvider`, so `useTypeaheadSuggestions` queries the
+unfiltered viewport. Otherwise it renders its children unchanged. Filter
+controls aren't wrapped: their suggestions stay those of the filtered table.
+
 ## Row operations lifecycle (add, delete, undo)
 
 ### Added row tracking
@@ -219,6 +274,7 @@ This decouples the client from requiring the remote server to return an extra re
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `src/EditSession.tsx`         | Implements the edit-session lifecycle, change tracking, row operations, validation state, save, cancel, and stale-update handling. |
 | `src/useEditableTable.ts`     | Connects an `EditSession` to React and a VUU data source, exposing handlers and state for editable tables.                         |
+| `src/EditFilteringProvider.tsx` | Opt-in flag for filtering across View and Edit modes; rendered by `FilterProvider`.                                                |
 | `src/TableEditSession.ts`     | Defines the `TableEditSession` interface implemented by both edit session types.                                                   |
 | `src/DirectEditSession.ts`    | Implements direct editing against the source table, with no session table or edit tracking.                                       |
 | `src/DataEditingProvider.tsx` | Provides the active `TableEditSession` through React context (`useTableEditSession`, `useEditSession`).                             |
@@ -232,7 +288,7 @@ This decouples the client from requiring the remote server to return an extra re
 | `src/useEditForm.ts`          | Form state for editing or creating one row in its own edit session.                                                                |
 | `src/edit-form/`              | `EditForm`, `CreateRowForm` and `EditFormContext` (`useEditFormContext`).                                                          |
 | `src/edit-field/`             | `EditField`: a form field bound to the form's edit session; given a `column`, its control comes from `getDataItemEditControl`.     |
-| `src/edit-control/`           | `getDataItemEditControl`, the single place that picks an edit control for a `DataValueDescriptor` (forms, filters, bulk edit).     |
+| `src/edit-control/`           | `getDataItemEditControl`, the single place that picks an edit control for a `DataValueDescriptor` (forms, filters, bulk edit), and `EditSuggestionsProvider`. |
 | `src/form-fields.ts`          | `getFormFields`: generates form field descriptors from the schema and table columns, for edit or create.                           |
 | `src/useCustomEditField.ts`   | Connects a custom field control to the enclosing edit form.                                                                        |
 | `src/lookup-values/`          | `useLookupValues` and `useLookupOptions`, which load options from lookup tables.                                                   |
