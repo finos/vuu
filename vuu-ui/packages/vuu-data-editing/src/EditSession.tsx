@@ -11,7 +11,12 @@ import type {
   RpcResult,
   VuuRowDataItemType,
 } from "@vuu-ui/vuu-protocol-types";
-import { EventEmitter, isRpcError, StaleUpdateError } from "@vuu-ui/vuu-utils";
+import {
+  EventEmitter,
+  isRpcError,
+  NULL_RANGE,
+  StaleUpdateError,
+} from "@vuu-ui/vuu-utils";
 import type {
   CellChange,
   CommitChangeOptions,
@@ -37,6 +42,12 @@ export type RowDefaultDataItemValues = Record<string, VuuRowDataItemType>;
 export type EditSessionApi = "createSessionDataSource" | "beginEditSession";
 
 export type EditSessionConstructorProps = {
+  /**
+   * Creates a viewport on the source table without its filter. When given,
+   * an "All" session copies every row, not just those that pass the filter.
+   * The viewport is subscribed while the session is active.
+   */
+  createCopySource?: () => DataSource;
   dataSource: DataSource;
   /** @default "soft" */
   deleteMode?: DeleteRowMode;
@@ -145,6 +156,8 @@ export class EditSession
   #rowDefaults: RowDefaultDataItemValues;
   #sourceTableDataSource?: DataSource;
   #sessionDataSource?: DataSource;
+  #createCopySource?: () => DataSource;
+  #copySource?: DataSource;
   #newRowState: NewRowState = {
     columns: [],
     requiredColumns: [],
@@ -158,6 +171,7 @@ export class EditSession
   #transitionQueue: Promise<void> = Promise.resolve();
 
   constructor({
+    createCopySource,
     dataSource,
     deleteMode = "soft",
     editSessionApi = "createSessionDataSource",
@@ -165,6 +179,7 @@ export class EditSession
   }: EditSessionConstructorProps) {
     super();
     this.#sourceTableDataSource = dataSource;
+    this.#createCopySource = createCopySource;
     this.#deleteMode = deleteMode;
     this.#editSessionApi = editSessionApi;
     this.#rowDefaults = { ...rowDefaults };
@@ -802,14 +817,20 @@ export class EditSession
 
       try {
         const sourceDataSource = this.#sourceTableDataSource;
+        const copyFrom =
+          copyOption === "All" ? this.#subscribeCopySource() : undefined;
+        // no overrides, so the source's own session config applies
+        const copyFromArgs = copyFrom ? ([undefined, copyFrom] as const) : [];
         const sessionDataSource =
           this.#editSessionApi === "beginEditSession"
             ? await sourceDataSource?.beginEditSession?.(
                 toEditSessionMode(copyOption),
+                ...copyFromArgs,
               )
             : await sourceDataSource?.createSessionDataSource?.(
                 copyOption,
                 sessionType,
+                ...copyFromArgs,
               );
         if (!sessionDataSource) {
           throw new Error(
@@ -827,6 +848,7 @@ export class EditSession
         return sessionDataSource;
       } catch (cause) {
         const error = cause instanceof Error ? cause : new Error(String(cause));
+        this.#releaseCopySource();
         this.#setLifecycle({ status: "error", operation: "begin", error });
         throw error;
       }
@@ -883,6 +905,26 @@ export class EditSession
     return this.#sessionDataSource;
   }
 
+  /** The unfiltered viewport an "All" session was copied from, while the session is active. */
+  get copySource() {
+    return this.#copySource;
+  }
+
+  #subscribeCopySource() {
+    const copySource = this.#createCopySource?.();
+    if (copySource) {
+      // no rows are rendered from it, only its keys are used
+      void copySource.subscribe({ range: NULL_RANGE }, () => undefined);
+      this.#copySource = copySource;
+    }
+    return copySource;
+  }
+
+  #releaseCopySource() {
+    this.#copySource?.unsubscribe();
+    this.#copySource = undefined;
+  }
+
   end(saveChanges = false, force = false): Promise<void> {
     return this.#enqueue(async () => {
       if (
@@ -918,6 +960,7 @@ export class EditSession
         );
         this.#clearEdits();
         this.#sessionDataSource = undefined;
+        this.#releaseCopySource();
         this.#setLifecycle({ status: "idle" });
       } catch (cause) {
         const error = cause instanceof Error ? cause : new Error(String(cause));

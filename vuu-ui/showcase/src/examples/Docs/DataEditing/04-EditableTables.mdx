@@ -424,7 +424,8 @@ validated, saved and cancelled exactly like an `EditField`.
 #### Typeahead
 
 A typeahead suggests values already in the table. That suits codes, not free
-text, so it is used only when a descriptor asks for it:
+text, so it is used only when a descriptor asks for it. Forms use it; table
+cells edit the column as plain text:
 
 ```ts
 // Few distinct values: suggestions show on focus, like a dropdown
@@ -433,6 +434,11 @@ text, so it is used only when a descriptor asks for it:
 // Many distinct values: the user types the first characters
 { name: "orderId", editor: { name: "typeahead", minCharacterCountToTriggerSuggestions: 2 } }
 ```
+
+Suggestions come from the data source of the enclosing `DataSourceProvider`,
+so they respect its filter. Inside a `FilterProvider` they come from the
+whole table during an edit session, so the user can choose
+a value the filter hides. See [Filtering while editing](./11-FilteringWhileEditing.mdx).
 
 #### Choosing the fields
 

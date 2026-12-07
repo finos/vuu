@@ -18,6 +18,7 @@ import {
   insertOrReplaceFilter,
   renameFilter,
 } from "./filter-descriptor-utils";
+import { EditFilteringProvider } from "@vuu-ui/vuu-data-editing";
 import { uuid, type DateTimePattern } from "@vuu-ui/vuu-utils";
 import {
   EMPTY_FILTER,
@@ -80,6 +81,14 @@ export interface FilterProviderProps {
   filterNameMaxLength?: number;
 }
 
+/**
+ * Holds the saved filters, and the current filter, of the filter components
+ * inside it.
+ *
+ * An edit session started inside, by an `EditableTable`, copies every row of
+ * the source table rather than only those that pass the table's filter, so
+ * the filter can be widened or cleared while editing.
+ */
 export const FilterProvider = ({
   children,
   columnFilterPatterns,
@@ -357,7 +366,7 @@ export const FilterProvider = ({
         filterNameMaxLength,
       }}
     >
-      {children}
+      <EditFilteringProvider>{children}</EditFilteringProvider>
       {dialog}
     </FilterContext.Provider>
   );

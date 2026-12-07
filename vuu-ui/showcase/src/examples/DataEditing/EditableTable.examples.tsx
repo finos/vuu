@@ -5,6 +5,8 @@ import {
   Input,
   StackLayout,
   Text,
+  ToggleButton,
+  ToggleButtonGroup,
 } from "@salt-ds/core";
 import {
   type ConfirmSubmitContext,
@@ -14,6 +16,7 @@ import {
   useConfirmDiscard,
 } from "@vuu-ui/vuu-data-editing";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
+import { FilterProvider } from "@vuu-ui/vuu-filters";
 import {
   ConfirmSubmitPrompt,
   EditableTableContainer,
@@ -30,7 +33,14 @@ import {
 import { ModalProvider } from "@vuu-ui/vuu-ui-controls";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
-import { type ChangeEvent, useMemo, useRef, useState } from "react";
+import { DataSourceProvider } from "@vuu-ui/vuu-utils";
+import {
+  type ChangeEvent,
+  type SyntheticEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   CURRENCIES,
   INSTRUMENTS,
@@ -723,5 +733,74 @@ const ConfirmSubmitFunctionTemplate = () => {
 export const ConfirmSubmitFunction = () => (
   <LocalDataSourceProvider>
     <ConfirmSubmitFunctionTemplate />
+  </LocalDataSourceProvider>
+);
+
+const ALL_CURRENCIES = "All";
+
+// currency suggests the values in the table, in the form for new rows
+const filterInEditModeConfig = withColumnEditOptions({
+  ric: { editable: { insert: true, update: false } },
+  currency: { editor: { name: "typeahead" } },
+});
+
+const FilterInEditModeTemplate = () => {
+  const dataSource = useInstrumentsDataSource();
+  const [currency, setCurrency] = useState(ALL_CURRENCIES);
+  const handleCurrencyChange = (event: SyntheticEvent<HTMLButtonElement>) => {
+    const { value } = event.currentTarget;
+    setCurrency(value);
+    dataSource.filter = {
+      filter: value === ALL_CURRENCIES ? "" : `currency = "${value}"`,
+    };
+  };
+  return (
+    <StackLayout gap={1} style={{ height: 440, width: 900 }}>
+      <ToggleButtonGroup
+        aria-label="Currency"
+        onChange={handleCurrencyChange}
+        value={currency}
+      >
+        {[ALL_CURRENCIES, ...CURRENCIES].map((value) => (
+          <ToggleButton key={value} value={value}>
+            {value}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+      <DataSourceProvider dataSource={dataSource}>
+        <div style={{ flex: 1 }}>
+          <EditableTableContainer
+            config={filterInEditModeConfig}
+            createStrategy="form"
+            createTitle="New instrument"
+            dataSource={dataSource}
+          />
+        </div>
+      </DataSourceProvider>
+    </StackLayout>
+  );
+};
+
+/**
+ * Pattern 15. The filter can be changed in Edit mode too. Inside a
+ * `FilterProvider`, the edit session holds every row, not just those that
+ * pass the filter, and its filter follows the table's. Rows changed in the
+ * session stay visible until Save or Cancel, and currency, in the form for
+ * new rows, suggests values outside the filter. Without a `FilterProvider`,
+ * Edit mode keeps the rows, and the filter, it started with.
+ */
+export const FilterInEditMode = ({
+  filterProvider = true,
+}: {
+  filterProvider?: boolean;
+}) => (
+  <LocalDataSourceProvider>
+    {filterProvider ? (
+      <FilterProvider>
+        <FilterInEditModeTemplate />
+      </FilterProvider>
+    ) : (
+      <FilterInEditModeTemplate />
+    )}
   </LocalDataSourceProvider>
 );

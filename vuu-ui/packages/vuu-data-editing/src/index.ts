@@ -14,6 +14,10 @@ export {
   type DataEditingProviderProps,
   type DataEditingState,
 } from "./DataEditingProvider";
+export {
+  EditFilteringProvider,
+  useEditFiltering,
+} from "./EditFilteringProvider";
 export { EditModeToggle, type EditModeToggleProps } from "./EditModeToggle";
 export {
   DirectEditSession,

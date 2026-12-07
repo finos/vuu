@@ -345,6 +345,40 @@ describe("VuuModule session table blueprints", () => {
       );
       expect(module.session(name).data.map((row) => row[0])).toEqual(["B"]);
     });
+
+    it("with copyFrom, the rows of that viewport, the config of this one", async () => {
+      const module = new BlueprintModule();
+      const unfiltered = module.createDataSource("items", "unfiltered-vp", {
+        columns: ["id", "name"],
+      } as DataSourceConfig) as TickingArrayDataSource;
+      const session = (await viewport(
+        module,
+        filtered,
+      ).createSessionDataSource(
+        "All",
+        "edit",
+        undefined,
+        unfiltered,
+      )) as TickingArrayDataSource;
+      const sessionTable = module.session(session.table?.table as string);
+      expect(sessionTable.data.map((row) => row[0])).toEqual(["A", "B"]);
+      expect(session.filter).toMatchObject(filtered.filterSpec);
+    });
+
+    it("with beginEditSession and copyFrom, the rows of that viewport", async () => {
+      const module = new BlueprintModule();
+      const unfiltered = module.createDataSource("items", "unfiltered-vp", {
+        columns: ["id", "name"],
+      } as DataSourceConfig) as TickingArrayDataSource;
+      const session = (await viewport(module, filtered).beginEditSession(
+        "all-rows",
+        undefined,
+        unfiltered,
+      )) as TickingArrayDataSource;
+      const sessionTable = module.session(session.viewport as string);
+      expect(sessionTable.data.map((row) => row[0])).toEqual(["A", "B"]);
+      expect(session.filter).toMatchObject(filtered.filterSpec);
+    });
   });
 
   it("beginEditSession works without a blueprint or editableTables", async () => {

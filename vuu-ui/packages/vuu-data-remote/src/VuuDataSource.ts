@@ -11,6 +11,7 @@ import type {
   DataSourceVisualLinkCreatedMessage,
   DataSourceFilter,
   DeleteRowMode,
+  EditSessionMode,
   OptimizeStrategy,
   ServerAPI,
   SessionDataSourceOverrides,
@@ -740,11 +741,12 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
     copyOption: CopyOption,
     sessionType: SessionType = "edit",
     overrides?: SessionDataSourceOverrides,
+    copyFrom: DataSource = this,
   ): Promise<VuuDataSource | undefined> {
     // A call-time override always wins; otherwise fall back to the session
     // config this datasource was constructed with.
     const effectiveOverrides = overrides ?? this.#session;
-    const rpcResponse = await this?.rpcRequest?.({
+    const rpcResponse = await copyFrom.rpcRequest?.({
       type: "RPC_REQUEST",
       rpcName: "createSessionTable",
       params: createSessionTableParams(
@@ -770,8 +772,12 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
     }
   }
 
-  async beginEditSession() {
-    const rpcResponse = await this?.rpcRequest?.({
+  async beginEditSession(
+    _editSessionMode?: EditSessionMode,
+    _overrides?: SessionDataSourceOverrides,
+    copyFrom: DataSource = this,
+  ) {
+    const rpcResponse = await copyFrom.rpcRequest?.({
       type: "RPC_REQUEST",
       rpcName: "beginEditSession",
       params: {
@@ -800,7 +806,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
       // we are currently subscribed.
     } else {
       throw Error(
-        `[VuuDataSource] beginEditSession ${rpcResponse.errorMessage}`,
+        `[VuuDataSource] beginEditSession ${rpcResponse?.errorMessage}`,
       );
       ///
     }

@@ -22,6 +22,10 @@ export {
 export { FilterDisplay } from "./filter-display/FilterDisplay";
 export * from "./filter-bar/filter-editor";
 export { FilterPanel } from "./filter-panel/FilterPanel";
+export {
+  FilterToggleButton,
+  type FilterToggleButtonProps,
+} from "./filter-toggle-button/FilterToggleButton";
 export * from "./filter-bar/filter-pill";
 export { type FilterPermissions } from "./filter-pill/FilterMenu";
 export {
