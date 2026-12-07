@@ -505,6 +505,74 @@ describe("EditSession lifecycle", () => {
     });
   });
 
+  describe("with createCopySource", () => {
+    const copySource = () => {
+      const source = {
+        subscribe: vi.fn(),
+        unsubscribe: vi.fn(),
+      };
+      return source as typeof source & DataSource;
+    };
+
+    it("an All session is copied from a copy source, subscribed while the session is active", async () => {
+      const source = copySource();
+      editSession = new EditSession({
+        createCopySource: () => source,
+        dataSource: new MockDataSource(
+          endEdit,
+          createSession,
+        ) as unknown as DataSource,
+      });
+
+      await editSession.begin();
+      expect(createSession).toHaveBeenCalledWith(
+        "All",
+        "edit",
+        undefined,
+        source,
+      );
+      expect(source.subscribe).toHaveBeenCalledTimes(1);
+      expect(editSession.copySource).toBe(source);
+      expect(source.unsubscribe).not.toHaveBeenCalled();
+
+      await editSession.end();
+      expect(source.unsubscribe).toHaveBeenCalledTimes(1);
+      expect(editSession.copySource).toBeUndefined();
+    });
+
+    it("Selected and Empty sessions are copied from the source itself", async () => {
+      const createCopySource = vi.fn(copySource);
+      for (const copyOption of ["Selected", "Empty"] as const) {
+        editSession = new EditSession({
+          createCopySource,
+          dataSource: new MockDataSource(
+            endEdit,
+            createSession,
+          ) as unknown as DataSource,
+        });
+        await editSession.begin(copyOption);
+        expect(createSession).toHaveBeenLastCalledWith(copyOption, "edit");
+        await editSession.end();
+      }
+      expect(createCopySource).not.toHaveBeenCalled();
+    });
+
+    it("the copy source is released when begin fails", async () => {
+      const source = copySource();
+      editSession = new EditSession({
+        createCopySource: () => source,
+        dataSource: new MockDataSource(
+          endEdit,
+          vi.fn().mockRejectedValueOnce(new Error("begin failed")),
+        ) as unknown as DataSource,
+      });
+
+      await expect(editSession.begin()).rejects.toThrow("begin failed");
+      expect(source.unsubscribe).toHaveBeenCalledTimes(1);
+      expect(editSession.copySource).toBeUndefined();
+    });
+  });
+
   it("reports begin failures without entering edit mode", async () => {
     const beginError = new Error("begin failed");
     createSession = vi.fn().mockRejectedValueOnce(beginError);

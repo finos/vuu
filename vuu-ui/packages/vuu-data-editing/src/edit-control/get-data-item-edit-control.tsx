@@ -32,6 +32,7 @@ import type { InputProps } from "@salt-ds/core";
 import { EditControlCheckbox } from "./EditControlCheckbox";
 import { EditControlDropdown } from "./EditControlDropdown";
 import { EditControlLookupDropdown } from "./EditControlLookupDropdown";
+import { EditSuggestionsProvider } from "./EditSuggestionsProvider";
 
 /**
  * A rendering hint for the typeahead used in filters, shorthand for
@@ -304,7 +305,7 @@ export const getDataItemEditControl = ({
         ? editor.minCharacterCountToTriggerSuggestions
         : undefined) ??
       VARIANT_MIN_CHARACTER_COUNT[variant ?? "default"];
-    return (
+    const typeahead = (
       <VuuTypeaheadInput
         {...InputProps}
         {...TypeaheadProps}
@@ -318,6 +319,12 @@ export const getDataItemEditControl = ({
         onCommit={onCommit}
         table={table}
       />
+    );
+    // a filter's suggestions stay those of the filtered table
+    return purpose === "edit" ? (
+      <EditSuggestionsProvider>{typeahead}</EditSuggestionsProvider>
+    ) : (
+      typeahead
     );
   }
 

@@ -1,12 +1,13 @@
 import type {
   CopyOption,
   DataSource,
+  DataSourceFilter,
   DeleteRowMode,
 } from "@vuu-ui/vuu-data-types";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import type { DataRow } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
-import { useLayoutEffectSkipFirst } from "@vuu-ui/vuu-utils";
+import { NoFilter, useLayoutEffectSkipFirst } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   EditSession,
@@ -19,6 +20,7 @@ import {
 import { EDIT_ACTION_ROW_CLASS_NAME_GENERATOR } from "./editActionRowClassNameGenerator";
 import { isEditRowReadOnly, withColumns } from "./edit-utils";
 import { useEditMode } from "./EditModeProvider";
+import { useEditFiltering } from "./EditFilteringProvider";
 import { type EditErrorHandler, reportEditError } from "./edit-errors";
 
 const EDIT_ACTION_ROW_CLASS_NAME_GENERATORS = [
@@ -26,6 +28,16 @@ const EDIT_ACTION_ROW_CLASS_NAME_GENERATORS = [
 ];
 
 export type EditMode = "edit" | "view";
+
+/**
+ * Rows added, edited or deleted in the session. The server sets vuuAction
+ * on each, until the session is saved or cancelled.
+ */
+const CHANGED_ROWS = 'vuuAction in ["addRow","editCell","deleteRow"]';
+
+/** The source's filter, also passing the session's changed rows. */
+const sessionFilter = (filter: DataSourceFilter): DataSourceFilter =>
+  filter.filter ? { filter: `(${filter.filter}) or ${CHANGED_ROWS}` } : filter;
 
 export interface EditableTableHookProps {
   /**
@@ -78,6 +90,7 @@ export const useEditableTable = ({
   const { VuuDataSource } = useData();
   const { isEditMode: isEditModeContext } = useEditMode();
   const isEditMode = isEditModeProp ?? isEditModeContext;
+  const editFiltering = useEditFiltering();
   const [selectionCount, setSelectionCount] = useState(0);
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
@@ -101,17 +114,35 @@ export const useEditableTable = ({
     }
   }, [VuuDataSource, columns, dataSourceProp, table]);
 
+  // Inside a FilterProvider, the session copies every row of the source
+  // table, from a viewport without the source's filter.
+  const createCopySource = useMemo(() => {
+    const { table } = sourceDataSource;
+    if (editFiltering && table) {
+      return () =>
+        new VuuDataSource({
+          ...sourceDataSource.config,
+          aggregations: [],
+          filterSpec: NoFilter,
+          groupBy: [],
+          session: sourceDataSource.session,
+          table,
+        });
+    }
+  }, [VuuDataSource, editFiltering, sourceDataSource]);
+
   // The editSession will be made available to all the edit controls in scope
   // by wrapping the edit component with a DataEditingProvider.
   const editSession = useMemo(
     () =>
       new EditSession({
+        createCopySource,
         dataSource: sourceDataSource,
         deleteMode,
         editSessionApi,
         rowDefaults,
       }),
-    [deleteMode, editSessionApi, rowDefaults, sourceDataSource],
+    [createCopySource, deleteMode, editSessionApi, rowDefaults, sourceDataSource],
   );
   const [lifecycle, setLifecycle] = useState<EditLifecycle>(
     editSession.lifecycle,
@@ -211,6 +242,32 @@ export const useEditableTable = ({
       sessionDataSource.removeListener("unsubscribed", handleUnsubscribed);
     };
   }, [editSession, sessionDataSource]);
+
+  // When the session holds every row (inside a FilterProvider, copied from
+  // an unfiltered viewport), its filter follows the source's, and also
+  // passes the rows changed in the session, so they stay visible until Save
+  // or Cancel. A session table with its own columns has no filter, as the
+  // source's may name columns it doesn't have.
+  useEffect(() => {
+    if (
+      !sessionDataSource ||
+      !editSession.copySource ||
+      sourceDataSource.session?.columns
+    ) {
+      return;
+    }
+    const applySourceFilter = () => {
+      const filter = sessionFilter(sourceDataSource.filter);
+      if (filter.filter !== sessionDataSource.filter.filter) {
+        sessionDataSource.filter = filter;
+      }
+    };
+    applySourceFilter();
+    sourceDataSource.on("config", applySourceFilter);
+    return () => {
+      sourceDataSource.removeListener("config", applySourceFilter);
+    };
+  }, [editSession, sessionDataSource, sourceDataSource]);
 
   useEffect(() => {
     const handleEditState = (nextEditState: EditState) => {

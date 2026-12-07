@@ -180,11 +180,12 @@ export class TickingArrayDataSource extends ArrayDataSource {
     copyOption: CopyOption,
     sessionType: SessionType = "edit",
     overrides?: SessionDataSourceOverrides,
+    copyFrom: DataSource = this,
   ): Promise<DataSourceBase<DataSourceRowWithBigint> | undefined> {
     // A call-time override always wins; otherwise fall back to the session
     // config this datasource was constructed with.
     const effectiveOverrides = overrides ?? this.#session;
-    const rpcResponse = await this?.rpcRequest?.({
+    const rpcResponse = await copyFrom.rpcRequest?.({
       type: "RPC_REQUEST",
       rpcName: "createSessionTable",
       params: createSessionTableParams(
@@ -226,8 +227,9 @@ export class TickingArrayDataSource extends ArrayDataSource {
   async beginEditSession(
     editSessionMode: EditSessionMode = "all-rows",
     overrides?: SessionDataSourceOverrides,
+    copyFrom: DataSource = this,
   ): Promise<DataSourceBase<DataSourceRowWithBigint> | undefined> {
-    const rpcResponse = await this?.rpcRequest?.({
+    const rpcResponse = await copyFrom.rpcRequest?.({
       type: "RPC_REQUEST",
       rpcName: "beginEditSession",
       params: { editSessionMode },

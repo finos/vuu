@@ -739,18 +739,25 @@ export interface DataSourceBase<
    * name the server-side session table blueprint (`sessionTableName`) and the
    * source columns to copy (`columnsToCopy`); each is sent to the server only
    * when present.
+   *
+   * `copyFrom` is a viewport on the same table whose rows are copied in
+   * place of this one's, e.g. one without this viewport's filter. The
+   * session datasource still takes its config from this datasource.
    */
   createSessionDataSource?: (
     copyOption: CopyOption,
     sessionType?: SessionType,
     overrides?: SessionDataSourceOverrides,
+    copyFrom?: DataSource,
   ) => Promise<DataSource<T> | undefined>;
   /**
    * Legacy session creation API. Prefer createSessionDataSource for new servers.
+   * `copyFrom` is as for createSessionDataSource.
    */
   beginEditSession?: (
     editSessionMode?: EditSessionMode,
     overrides?: SessionDataSourceOverrides,
+    copyFrom?: DataSource,
   ) => Promise<DataSource<T> | undefined>;
   endEditSession?: (
     saveChanges?: boolean,

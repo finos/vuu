@@ -589,23 +589,25 @@ export class ArrayDataSource
         });
       }
 
-      if (this.#status === "subscribed") {
-        requestAnimationFrame(() => {
+      const isSubscribed = this.#status === "subscribed";
+      requestAnimationFrame(() => {
+        if (isSubscribed) {
           this.sendSizeUpdateToClient();
           if (this.preserveScrollPositionAcrossConfigChange) {
             this.preserveScrollPositionAcrossConfigChange = false;
           } else {
             this.setRange(this.#range.reset, true);
           }
-          this.emit(
-            "config",
-            this._config,
-            this.range,
-            undefined,
-            configChanges,
-          );
-        });
-      }
+        }
+        // emitted whatever the status, e.g. while suspended during an edit session
+        this.emit(
+          "config",
+          this._config,
+          this.range,
+          undefined,
+          configChanges,
+        );
+      });
     }
   }
 
