@@ -154,18 +154,6 @@ describe("LimitsModule", () => {
     expect(row("LIM-0001")).toMatchObject({ change: "", active: true });
   });
 
-  it("the activatePendingLimits RPC applies pending changes", async () => {
-    const { addLimits, dataSource, row } = setup();
-    await addLimits(vega);
-    const result = await dataSource.rpcRequest?.({
-      params: {},
-      rpcName: "activatePendingLimits",
-      type: "RPC_REQUEST",
-    });
-    expect(result).toMatchObject({ type: "SUCCESS_RESULT" });
-    expect(row("LIM-0001")).toMatchObject({ active: true });
-  });
-
   it("a change to an Active limit is held until the next business day", async () => {
     const { addLimits, editSession, module, row } = setup();
     await addLimits(vega);

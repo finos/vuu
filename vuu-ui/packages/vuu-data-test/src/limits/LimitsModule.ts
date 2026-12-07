@@ -552,7 +552,8 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
   /**
    * Simulates the start of the next business day: limits with a change take
    * effect. New limits become active, held changes are applied and pending
-   * deletes remove their limit.
+   * deletes remove their limit. Not a Vuu service: the showcase pages reach it
+   * through `window.activatePendingLimits`.
    */
   activatePendingLimits() {
     this.#limits.activatePending();
@@ -564,8 +565,6 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
   /**
    * getOwnValuesBelow, on an entityLimits viewport, lists the rows below a
    * row that set their own value in a column.
-   * activatePendingLimits, on a limitDefinitions viewport, activates
-   * Pending limits at once, as at the start of the next business day.
    */
   get services(): Record<LimitsTableName, RpcService[]> {
     return {
@@ -576,15 +575,7 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
           service: this.#getOwnValuesBelow(() => this.#tables.entityLimits),
         },
       ],
-      limitDefinitions: [
-        {
-          rpcName: "activatePendingLimits",
-          service: async () => {
-            this.activatePendingLimits();
-            return { type: "SUCCESS_RESULT", data: undefined };
-          },
-        },
-      ],
+      limitDefinitions: [],
     };
   }
   get menuServices():

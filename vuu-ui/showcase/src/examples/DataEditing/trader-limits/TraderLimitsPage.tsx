@@ -29,6 +29,10 @@ import {
 } from "./trader-limits-config";
 import { useLimitsColumns } from "./useLimitsColumns";
 import { useLimitsImport } from "./useLimitsImport";
+import {
+  activatePendingLimits,
+  useNextBusinessDay,
+} from "./useNextBusinessDay";
 import { useSaveError } from "./useSaveError";
 
 import "./TraderLimits.css";
@@ -85,13 +89,7 @@ export const TraderLimitsPage = ({
       }),
     [VuuDataSource],
   );
-  const activatePendingLimits = useCallback(() => {
-    dataSource.rpcRequest?.({
-      params: {},
-      rpcName: "activatePendingLimits",
-      type: "RPC_REQUEST",
-    });
-  }, [dataSource]);
+  const canActivatePending = useNextBusinessDay();
   const [mode, setMode] = useState<EditableTableMode>("view");
   const { chooseFile, importElements } = useLimitsImport(dataSource);
   const saveError = useSaveError();
@@ -160,7 +158,7 @@ export const TraderLimitsPage = ({
             <EditableTableToolbar>
               <TableEditorModeToggle />
               <div className="TraderLimits-toolbarSpacer" />
-              {showNextBusinessDay ? (
+              {showNextBusinessDay && canActivatePending ? (
                 <Button
                   data-testid="next-business-day"
                   disabled={!isViewMode}

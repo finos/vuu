@@ -6,10 +6,11 @@ import { TraderLimitsPage } from "./trader-limits/TraderLimitsPage";
  * Full page EditableTableContainer for defining limits. Limits are entered in
  * Edit mode with the inline add row, or imported from a CSV file built from the
  * downloadable template. New and amended limits are Pending until the next
- * business day; the Next business day button simulates it. Edit, import and
- * export each use their own session table blueprint, defined by the LIMITS
- * module. Runs on local or remote data, as chosen in the showcase; remote data
- * needs a Vuu server with the LIMITS module. @tags data-consumer @title Trader
+ * business day; on local data the Next business day button simulates it,
+ * through `window.activatePendingLimits`. Edit, import and export each use
+ * their own session table blueprint, defined by the LIMITS module. Runs on
+ * local or remote data, as chosen in the showcase; remote data needs a Vuu
+ * server with the LIMITS module, whose admin api activates Pending limits. @tags data-consumer @title Trader
  * limits
  */
 export const TraderLimits = () => (
