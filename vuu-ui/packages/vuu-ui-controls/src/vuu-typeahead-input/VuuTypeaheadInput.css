@@ -3,14 +3,18 @@
     display: none;
   }
 
+  /* the button is centred in the end of the input */
   .saltPillInput-endAdornmentContainer {
+    align-items: center;
+    align-self: stretch;
     padding: 0;
   }
 
-  .saltButton {
+  /* square, at the height Salt gives an adornment button */
+  .saltPillInput-endAdornmentContainer > .saltButton {
     --vuuButton-borderColor: transparent;
-    height: 24px;
-    width: 24px;
+    margin: 0;
+    width: var(--saltButton-height);
   }
 
   /* the vuu triangle (:after) replaces the Salt chevron */
@@ -30,16 +34,15 @@
   .saltButton:after {
     --vuu-icon-color: var(--salt-content-primary-foreground);
     --vuu-icon-size: 10px;
-    --vuu-icon-transform: rotate(45deg);
 
     content: "";
     background-color: var(--vuu-icon-color);
     height: var(--vuu-icon-size);
-    mask: var(--vuu-svg-triangle-right) center center / var(--vuu-icon-size) var(--vuu-icon-size);
+    mask: var(--vuu-svg-triangle-down) center center / var(--vuu-icon-size) var(--vuu-icon-size);
     mask-repeat: no-repeat;
+    inset: 0;
+    margin: auto;
     position: absolute;
-    top: 3px;
-    transform: var(--vuu-icon-transform, none);
     width: var(--vuu-icon-size);
   }
 }
