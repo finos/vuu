@@ -1016,19 +1016,57 @@ export class ArrayDataSource
 
   /**
    * The keys of the rows in this viewport, as a Vuu server viewport has
-   * them: rows that pass the filter, in sort order. Grouping doesn't
-   * change them.
+   * them: rows that pass the filter, in sort order. Grouping and tree
+   * expansion don't change them. A tree keeps the ancestors of the rows
+   * that match, as it shows them.
    */
   getViewportKeys(): string[] {
     const config = this._config;
     let rows = this.#data;
-    if (hasFilter(config) || hasBaseFilter(config)) {
+    if (config.tree) {
+      if (hasBaseFilter(config)) {
+        rows = rows.filter(
+          this.getFilterPredicate({
+            ...config,
+            baseFilterSpec: undefined,
+            filterSpec: config.baseFilterSpec as DataSourceFilter,
+          }),
+        );
+      }
+      if (hasFilter(config)) {
+        rows = this.withAncestors(
+          rows,
+          this.getFilterPredicate({ ...config, baseFilterSpec: undefined }),
+          this.dataIndexOf(config.tree.parentColumn),
+        );
+      }
+    } else if (hasFilter(config) || hasBaseFilter(config)) {
       rows = rows.filter(this.getFilterPredicate());
     }
     if (hasSort(config)) {
       rows = sortRows(rows, config.sort, this.#columnMap);
     }
     return rows.map((row) => row[KEY]);
+  }
+
+  /** The rows that match, and the ancestors of each, in their own order. */
+  private withAncestors(
+    rows: DataSourceRowWithBigint[],
+    matches: (row: DataSourceRowWithBigint) => boolean,
+    parentIndex: number,
+  ) {
+    const rowsByKey = new Map(rows.map((row) => [row[KEY], row]));
+    const keep = new Set<string>();
+    for (const row of rows) {
+      let current: DataSourceRowWithBigint | undefined = matches(row)
+        ? row
+        : undefined;
+      while (current && !keep.has(current[KEY])) {
+        keep.add(current[KEY]);
+        current = rowsByKey.get(String(current[parentIndex]));
+      }
+    }
+    return rows.filter((row) => keep.has(row[KEY]));
   }
 
   getRowByKey(key: string) {
