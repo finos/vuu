@@ -6,3 +6,13 @@
     height: var(--vuuFilterContainer-height);
     overflow: auto;
 }
+/* A focused input shows its focus ring on the column filter's box, in
+   place of its border, rather than on the input inside it. The inputs of
+   a range have their own borders, so show their own focus rings. */
+.vuuFilterContainer .vuuColumnFilter:not(.vuuColumnFilter-range):has(input:focus) {
+    --saltInput-outline: none;
+    --saltPillInput-outline: none;
+    border-color: transparent;
+    outline: var(--salt-focused-outline);
+    outline-offset: -2px;
+}
