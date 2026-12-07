@@ -11,7 +11,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "chrome-launcher": "^0.15.2",
+    "chrome-launcher": "^1.0.0",
     "chrome-remote-interface": "^0.34.0",
     "devtools-protocol": "^0.0.1763548"
   }
