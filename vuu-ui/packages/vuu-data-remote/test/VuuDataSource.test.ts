@@ -1214,3 +1214,61 @@ describe("VuuDataSource createSessionDataSource session config", () => {
     expect(onSourceUnsubscribed).not.toHaveBeenCalled();
   });
 });
+
+describe("VuuDataSource editCell", () => {
+  const table = { module: "SIMUL", table: "instruments" };
+
+  const subscribedDataSource = async () => {
+    const dataSource = new VuuDataSource({ table });
+    await dataSource.subscribe({}, () => undefined);
+    dataSource.handleMessageFromServer({
+      type: "subscribed",
+      tableSchema: { columns: [], key: "id", table },
+    } as unknown as Parameters<VuuDataSource["handleMessageFromServer"]>[0]);
+    return dataSource;
+  };
+
+  const lastRpcParams = async () => {
+    const { rpcCall } = await ConnectionManager.serverAPI;
+    return (vi.mocked(rpcCall).mock.lastCall?.[0] as any)?.params;
+  };
+
+  it("sends a null edit, which clears a cell, as an empty string", async () => {
+    const { rpcCall } = await ConnectionManager.serverAPI;
+    vi.mocked(rpcCall).mockResolvedValueOnce({
+      type: "SUCCESS_RESULT",
+      data: undefined,
+    } as any);
+    const dataSource = await subscribedDataSource();
+
+    await dataSource.editCell("key-1", "description", null);
+
+    expect(await lastRpcParams()).toEqual({
+      column: "description",
+      data: "",
+      key: "key-1",
+    });
+  });
+
+  it.each([
+    ["a string", "EDITED"],
+    ["an empty string", ""],
+    ["a number", 0],
+    ["a boolean", false],
+  ])("sends %s unchanged", async (_, value) => {
+    const { rpcCall } = await ConnectionManager.serverAPI;
+    vi.mocked(rpcCall).mockResolvedValueOnce({
+      type: "SUCCESS_RESULT",
+      data: undefined,
+    } as any);
+    const dataSource = await subscribedDataSource();
+
+    await dataSource.editCell("key-1", "price", value);
+
+    expect(await lastRpcParams()).toEqual({
+      column: "price",
+      data: value,
+      key: "key-1",
+    });
+  });
+});

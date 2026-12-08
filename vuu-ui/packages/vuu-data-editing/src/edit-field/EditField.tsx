@@ -191,7 +191,9 @@ const TypedEditField = ({
             editSession.clearNewRowError(name);
             return { data: undefined, type: "SUCCESS_RESULT" };
           }
-          const isEmptyValue = typeof value === "string" && value.trim() === "";
+          const isEmptyValue =
+            value === null ||
+            (typeof value === "string" && value.trim() === "");
           if (!isValid && !isEmptyValue) {
             editSession.setNewRowError(name);
             return { errorMessage: "Invalid value", type: "ERROR_RESULT" };
@@ -220,7 +222,7 @@ const TypedEditField = ({
         deferNewRow &&
         editSession?.isNewRow(dataRow.key)
       ) {
-        setNewRowValue(name, value);
+        setNewRowValue(name, value ?? undefined);
         return { data: undefined, type: "SUCCESS_RESULT" };
       }
     },

@@ -67,6 +67,7 @@ import type { TableProps } from "./Table";
 import { updateTableConfig } from "./table-config";
 import { useDataSource } from "./table-data-source/useDataSource";
 import {
+  getAriaCellPos,
   getCellText,
   getHeaderCell,
   isClosedCellDropdown,
@@ -293,6 +294,30 @@ export const useTable = ({
 
   const columnsRef = useStableReference(columns);
 
+  // The tree config confirmed by the data source's latest config event
+  const [treeState, setTreeState] = useState({
+    dataSource,
+    tree: dataSource.config?.tree,
+  });
+  const tree =
+    treeState.dataSource === dataSource
+      ? treeState.tree
+      : dataSource.config?.tree;
+  // In a parent-key tree, the first visible data column is the tree column.
+  // Experimental, local only: the Vuu server does not support tree yet.
+  const treeColumnName = useMemo(
+    () =>
+      tree
+        ? columns.find(
+          (column) =>
+            !column.hidden &&
+            !column.isSystemColumn &&
+            !isGroupColumn(column),
+        )?.name
+        : undefined,
+    [columns, tree],
+  );
+
   // this is really here to capture changes to available Width - typically when we get
   // rowcount so add allowance for vertical scrollbar, reducing available width
   // including dataSource is causing us to do unnecessary work in useTableModel
@@ -447,13 +472,14 @@ export const useTable = ({
           instant: true,
         });
       }
+      setTreeState({ dataSource, tree: config.tree });
       dispatchTableModelAction({
         type: "tableConfig",
         ...config,
         confirmed,
       });
     },
-    [dispatchTableModelAction, range, setRange],
+    [dataSource, dispatchTableModelAction, range, setRange],
   );
 
   useEffect(() => {
@@ -870,12 +896,14 @@ export const useTable = ({
     [showCopied],
   );
 
-  const { editRange, isBlockCell, isRangeEditable } = useRangeEditing({
-    columns,
-    dataRowsRef,
-    headerCount: headerState.count,
-    keyColumn: tableSchemaForPinnedRows?.key,
-  });
+  const { editRange, isBlockCell, isRangeClearable, isRangeEditable } =
+    useRangeEditing({
+      columns,
+      dataRowsRef,
+      headerCount: headerState.count,
+      keyColumn: tableSchemaForPinnedRows?.key,
+      treeColumnName,
+    });
 
   const {
     onMouseDown: cellBlockHookMouseDown,
@@ -907,8 +935,10 @@ export const useTable = ({
   const tableEditSession = useTableEditSession();
 
   /**
-   * Ctrl+Z (Cmd+Z on a Mac) undoes the latest change, unless an input has
-   * focus that is being edited, or isn't a table cell's.
+   * Ctrl+Z (Cmd+Z on a Mac) undoes the latest change. Delete or Backspace on
+   * a focused cell clears it, where its column allows an empty value. In an
+   * input cell that isn't being edited, Delete clears it; Backspace edits
+   * the text.
    */
   const editingShortcutKeyDown = useCallback(
     (e: KeyboardEvent<HTMLElement>) => {
@@ -923,14 +953,30 @@ export const useTable = ({
         e.key.toLowerCase() === "z" &&
         (e.ctrlKey || e.metaKey) &&
         !e.shiftKey &&
-        (!isInput || isIdleInputCell) &&
-        tableEditSession?.undoLastChange
+        (!isInput || isIdleInputCell)
       ) {
-        e.preventDefault();
-        tableEditSession.undoLastChange();
+        if (tableEditSession?.undoLastChange) {
+          e.preventDefault();
+          tableEditSession.undoLastChange();
+        }
+      } else if (
+        (e.key === "Delete" && (target.role === "cell" || isIdleInputCell)) ||
+        (e.key === "Backspace" && target.role === "cell")
+      ) {
+        const cell = target.closest<HTMLDivElement>("[role='cell']");
+        if (cell === null || cell.closest(".vuuInlineAddRow")) return;
+        const [rowIndex, colIndex] = getAriaCellPos(cell);
+        const cellBlock = {
+          columnRange: { from: colIndex, to: colIndex },
+          rowRange: { from: rowIndex, to: rowIndex },
+        };
+        if (isRangeClearable(cellBlock)) {
+          e.preventDefault();
+          editRange(cellBlock, null);
+        }
       }
     },
-    [tableEditSession],
+    [editRange, isRangeClearable, tableEditSession],
   );
 
   /**
@@ -1154,6 +1200,7 @@ export const useTable = ({
     tableAttributes,
     tableBodyRef,
     tableConfig,
+    treeColumnName,
     viewportMeasurements,
   };
 };

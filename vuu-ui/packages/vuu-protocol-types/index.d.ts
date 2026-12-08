@@ -149,11 +149,31 @@ export interface VuuRemoveVisualLinkResponse {
  *
  */
 
+/**
+ * Shows a viewport's rows as a tree, built from a column that holds the key
+ * of each row's parent. Every node is a real data row, addressed by its
+ * table key. Exclusive with groupBy and aggregations.
+ *
+ * Experimental, local only: only local data sources (ArrayDataSource) build
+ * a tree. The Vuu server does not support tree yet.
+ */
+export interface VuuTree {
+  /** The column that holds the key of the row's parent. */
+  parentColumn: string;
+  /**
+   * Rows at this depth and above start expanded. Roots are depth 1, so 1
+   * expands the roots. Default 0: everything collapsed.
+   */
+  openDepth?: number;
+}
+
 export interface VuuViewportCreateRequest {
   aggregations: VuuAggregation[];
   columns: VuuColumns;
   filterSpec: VuuFilter;
   groupBy: string[];
+  /** Experimental, local only: the Vuu server does not support tree yet. */
+  tree?: VuuTree;
   type: "CREATE_VP";
   range: VuuRange;
   sort: VuuSort;
@@ -170,6 +190,8 @@ export interface VuuViewportCreateSuccessResponse {
   groupBy: VuuGroupBy;
   range: VuuRange;
   sort: VuuSort;
+  /** Experimental, local only: the Vuu server does not support tree yet. */
+  tree?: VuuTree;
   type: "CREATE_VP_SUCCESS";
   table: string;
   viewPortId: string;
@@ -185,6 +207,8 @@ export interface VuuViewportChangeRequest {
   filterSpec: VuuFilter;
   groupBy: string[];
   sort: VuuSort;
+  /** Experimental, local only: the Vuu server does not support tree yet. */
+  tree?: VuuTree;
   type: "CHANGE_VP";
   viewPortId: string;
 }
@@ -195,6 +219,8 @@ export interface VuuViewportChangeResponse {
   filterSpec: VuuFilter;
   groupBy: VuuGroupBy;
   sort: VuuSort;
+  /** Experimental, local only: the Vuu server does not support tree yet. */
+  tree?: VuuTree;
   type: "CHANGE_VP_SUCCESS";
   viewPortId: string;
 }
@@ -556,7 +582,7 @@ export declare type VuuRpcResponse = VuuRpcServiceResponse | VuuRpcMenuResponse;
 export declare type VuuRpcServiceRequest<T extends RpcContext = RpcContext> = {
   context: T;
   type: "RPC_REQUEST";
-  params: Record<string, VuuRowDataItemType> | AddRowParams;
+  params: Record<string, VuuEditValue> | AddRowParams;
   rpcName: TypeAheadMethod | string;
 };
 
@@ -574,7 +600,7 @@ export declare type AddRowRpcServiceRequest = {
 
 export declare type EditCellParams = {
   column: string;
-  data: VuuRowDataItemType;
+  data: VuuEditValue;
   key: string;
 };
 export declare type EditCellRpcServiceRequest = {
@@ -653,7 +679,7 @@ export declare type CreateSessionTableRpcServiceRequest = {
 export declare type AddRowRpcRequest = {
   context: ViewportRpcContext;
   type: "RPC_REQUEST";
-  params: Record<string, VuuRowDataItemType> | AddRowParams;
+  params: Record<string, VuuEditValue> | AddRowParams;
   rpcName: TypeAheadMethod | string;
 };
 
@@ -807,6 +833,12 @@ export interface VuuMenu {
 }
 
 export declare type VuuRowDataItemType = string | number | boolean;
+
+/**
+ * A value set by an edit. null clears the cell, which is allowed only in a
+ * column that is not required.
+ */
+export declare type VuuEditValue = VuuRowDataItemType | null;
 
 export declare type VuuGroupDepth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export declare type VuuGroupExpanded = true | false;

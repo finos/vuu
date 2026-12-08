@@ -93,7 +93,9 @@ export const TableCell = memo(function TableCell({
         }
 
         if (stagedEditSession && isNewRow) {
-          const isEmptyValue = typeof value === "string" && value.trim() === "";
+          const isEmptyValue =
+            value === null ||
+            (typeof value === "string" && value.trim() === "");
           if (!isValid && !isEmptyValue) {
             stagedEditSession.setNewRowError(name);
             return { errorMessage: "Invalid value", type: "ERROR_RESULT" };

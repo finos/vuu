@@ -86,3 +86,7 @@
     border-right: none;
   } 
 }
+/* a leaf root of a parent-key tree lines up with the roots that have a toggle */
+[aria-level="1"]:not([aria-expanded]) > .vuuTableTreeCell {
+  --indent: 1;
+}

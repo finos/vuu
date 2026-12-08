@@ -1,12 +1,13 @@
-import type { RpcResult, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
+import type { DataSource } from "@vuu-ui/vuu-data-types";
+import type { RpcResult, VuuEditValue } from "@vuu-ui/vuu-protocol-types";
 
 /** The edit of one cell, as part of a change. */
 export type CellChange = {
   key: string;
   column: string;
   /** The value of the cell before the edit. */
-  previous: VuuRowDataItemType;
-  value: VuuRowDataItemType;
+  previous: VuuEditValue;
+  value: VuuEditValue;
 };
 export type CommitChangeOptions = {
   /** Add the edits to the latest change, so they are undone with it. */
@@ -29,11 +30,13 @@ export interface TableEditSession {
    * DirectEditSession.
    */
   readonly inEditMode: boolean;
+  /** The dataSource edits are sent to: a session's, while one is open. */
+  readonly dataSource?: DataSource;
   commit(
     key: string,
     columnName: string,
-    originalValue: VuuRowDataItemType,
-    typedValue: string | number | boolean,
+    originalValue: VuuEditValue,
+    typedValue: VuuEditValue,
     isValid: boolean,
   ): Promise<RpcResult>;
   /**
@@ -45,7 +48,7 @@ export interface TableEditSession {
   cancel(
     key: string,
     columnName: string,
-    restoredValue: VuuRowDataItemType,
+    restoredValue: VuuEditValue,
   ): Promise<RpcResult>;
   /**
    * Commits the edits of several cells as one change. Resolves to the first

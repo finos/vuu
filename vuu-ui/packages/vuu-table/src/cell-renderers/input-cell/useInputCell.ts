@@ -135,7 +135,11 @@ export const useInputCell = <T extends string | number | boolean = string>({
   const commit = useCallback(async () => {
     const { value } = editState;
     const { current: initialValue } = initialValueRef;
-    const previousValue = parseValue(initialValue, false);
+    // an optional cell that was empty had no value: null
+    const previousValue =
+      column?.required === false && initialValue.trim() === ""
+        ? null
+        : parseValue(initialValue, false);
     const isEmptyOptional = column?.required === false && value.trim() === "";
     const result = isEmptyOptional
       ? undefined
@@ -160,7 +164,7 @@ export const useInputCell = <T extends string | number | boolean = string>({
       //save initial value,it could be reset by time async operation completes
       try {
         const typedValue = isEmptyOptional
-          ? ""
+          ? null
           : (parseValue(value, true) as VuuRowDataItemType);
         const response = await onEdit?.(
           {

@@ -225,7 +225,7 @@ function groupLeafRows(
     let key;
     for (let level = 0; level < levels; level++) {
       const colIdx = groupby[level];
-      key = leafRow[colIdx].toString();
+      key = String(leafRow[colIdx]);
       targetNode = (target as GroupMap)[key];
       if (targetNode && level === lastLevel) {
         // we're at leaf level, targetNode can only be a KeyList
