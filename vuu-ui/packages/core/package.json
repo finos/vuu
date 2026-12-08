@@ -1,7 +1,7 @@
 {
   "name": "@vuu-ui/core",
   "version": "5.0.0",
-  "description": "Core Vuu APIs: the data context that provides data sources and the server API",
+  "description": "Core Vuu APIs: the data context that provides data sources and the server API, and saved state",
   "author": "heswell",
   "main": "src/index.ts",
   "license": "Apache-2.0",
