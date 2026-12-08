@@ -283,6 +283,7 @@ export const FilterProvider = ({
             return list;
           }, []);
           savedFilters.set(key, newFilterDescriptors);
+          onFiltersSaved?.(mapToRecord(savedFilters));
         } else {
           const newFilterDescriptors = filterDescriptors.map(
             (filterDescriptor) =>

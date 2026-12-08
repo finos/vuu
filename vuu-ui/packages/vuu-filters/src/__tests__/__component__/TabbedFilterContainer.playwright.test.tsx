@@ -292,3 +292,37 @@ test.describe("Given two TabbedFilterContainers with different values for filter
     });
   });
 });
+
+test.describe("Given a FilterProvider with a saved filter named 'Sterling'", () => {
+  test(`When a new filter is saved with the name 'Sterling'
+      Then it replaces the saved filter
+      And onFiltersSaved reports the change`, async ({ mount, page }) => {
+    await mount("Filters/TabbedFilterContainer/WithReportedSavedFilters");
+
+    await page.getByTestId("ccy-1").getByRole("combobox").click();
+    await page.getByRole("option").first().click();
+
+    await page
+      .getByTestId("tc-1")
+      .getByRole("button", { name: "save" })
+      .click();
+
+    const dialog = page.getByRole("dialog");
+    await dialog.getByPlaceholder("Please enter").fill("Sterling");
+    await dialog.getByRole("button", { name: "save" }).click();
+    await expect(dialog).not.toBeVisible();
+
+    const reportedFilters = page.getByTestId("reported-filters");
+    await expect(reportedFilters).not.toBeEmpty();
+    const filterDescriptors = JSON.parse(
+      (await reportedFilters.textContent()) ?? "",
+    );
+    const namedFilters = filterDescriptors.filter(
+      ({ filter }: { filter: { name?: string } | null }) =>
+        filter?.name === "Sterling",
+    );
+    expect(namedFilters).toHaveLength(1);
+    expect(namedFilters[0].id).not.toBe("filter-1");
+    expect(namedFilters[0].active).toBe(true);
+  });
+});

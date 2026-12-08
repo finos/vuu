@@ -106,4 +106,53 @@ describe("datasource-filter-utils", () => {
       },
     });
   });
+
+  it("parenthesizes a filterSpec with a top-level 'or', so the baseFilter applies to every row", () => {
+    const fullConfig = combineFilters({
+      ...constantProperties,
+      baseFilterSpec: { filter: 'exchange="XLON"' },
+      filterSpec: { filter: 'currency="GBP" or currency="EUR"' },
+    });
+    expect(fullConfig.filterSpec).toEqual({
+      filter: '(currency="GBP" or currency="EUR") and exchange="XLON"',
+      filterStruct: {
+        op: "and",
+        filters: [
+          {
+            op: "or",
+            filters: [
+              { column: "currency", op: "=", value: "GBP" },
+              { column: "currency", op: "=", value: "EUR" },
+            ],
+          },
+          { column: "exchange", op: "=", value: "XLON" },
+        ],
+      },
+    });
+  });
+
+  it("parenthesizes a baseFilter with a top-level 'or'", () => {
+    const fullConfig = combineFilters({
+      ...constantProperties,
+      baseFilterSpec: { filter: 'exchange="XLON" or exchange="XNYS"' },
+      filterSpec: { filter: 'currency="GBP"' },
+    });
+    expect(fullConfig.filterSpec.filter).toEqual(
+      'currency="GBP" and (exchange="XLON" or exchange="XNYS")',
+    );
+  });
+
+  it("does not parenthesize an 'and' of 'or' clauses, which is already a single operand", () => {
+    const fullConfig = combineFilters({
+      ...constantProperties,
+      baseFilterSpec: { filter: 'exchange="XLON"' },
+      filterSpec: {
+        filter:
+          '(currency="GBP" or currency="EUR") and (price > 1 or price < 0)',
+      },
+    });
+    expect(fullConfig.filterSpec.filter).toEqual(
+      '(currency="GBP" or currency="EUR") and (price > 1 or price < 0) and exchange="XLON"',
+    );
+  });
 });
