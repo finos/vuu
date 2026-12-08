@@ -1,0 +1,37 @@
+{
+  "licenses": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC-BY-4.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "OFL-1.1",
+    "Unlicense"
+  ],
+  "packages": {
+    "elkjs": {
+      "license": "EPL-2.0",
+      "reason": "Graph layout used by mermaid in the showcase"
+    },
+    "jsonify": {
+      "license": "Public Domain",
+      "reason": "Used by patch-package at install time"
+    },
+    "khroma": {
+      "license": "UNKNOWN",
+      "reason": "MIT, stated in its license file but not in package.json"
+    },
+    "stubborn-fs": {
+      "license": "UNKNOWN",
+      "reason": "MIT, stated in its license file but not in package.json"
+    },
+    "watcher": {
+      "license": "UNKNOWN",
+      "reason": "MIT, stated in its license file but not in package.json"
+    }
+  }
+}
