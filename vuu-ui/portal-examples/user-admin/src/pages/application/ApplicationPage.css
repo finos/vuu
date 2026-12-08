@@ -327,24 +327,13 @@
 }
 
 .vuuAdminApplication-grant {
-  display: grid;
-  gap: var(--salt-spacing-300);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  min-height: 420px;
-}
-
-.vuuAdminApplication-grantColumn {
   display: flex;
   flex-direction: column;
   gap: var(--salt-spacing-100);
-  min-height: 0;
-  min-width: 0;
+  height: min(640px, 70vh);
 }
 
 @container identity-admin (max-width: 760px) {
-  .vuuAdminApplication-grant {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .vuuAdminApplication-filter {
     width: 100%;
   }
@@ -357,25 +346,6 @@
 }
 
 .vuuAdminApplication-manageUsers {
-  margin-left: auto;
-}
-
-.vuuAdminApplication-grantHeading {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  min-height: var(--salt-size-base);
-}
-
-.vuuAdminApplication-pickerGroups {
-  display: flex;
-  flex: 1;
-  flex-wrap: wrap;
-  gap: var(--salt-spacing-50);
-}
-
-.vuuAdminApplication-pickerStatus {
-  flex: none;
   margin-left: auto;
 }
 
