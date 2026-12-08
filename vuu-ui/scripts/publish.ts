@@ -3,59 +3,22 @@
  *   npm run pub -- --tag alpha
  *   npm run pub -- --tag beta
  *
- * Check the package versions currently published on npm without publishing:
- *   npm run pub -- --version-check
+ * Check versions separately:
+ *   npm run version-check
  *
  * Add --verbose to print complete command output when a command fails.
  */
 import { execWait } from "./utils.ts";
 import { readJson } from "./package-json.ts";
 import fs from "node:fs";
+import { packages, type PackageName } from "./publishable-packages.ts";
 
 const registry = "https://registry.npmjs.org";
-const packages = [
-  "core",
-  "vuu-chart",
-  "vuu-codemirror",
-  "vuu-context-menu",
-  "vuu-data-editing",
-  "vuu-data-local",
-  "vuu-data-remote",
-  "vuu-data-react",
-  "vuu-data-test",
-  "vuu-data-types",
-  "vuu-datatable",
-  "vuu-filter-parser",
-  "vuu-filter-types",
-  "vuu-filters",
-  "vuu-icons",
-  "vuu-layout",
-  "vuu-playwright-helpers",
-  "vuu-protocol-types",
-  "vuu-notifications",
-  "vuu-shell",
-  "vuu-table",
-  "vuu-table-extras",
-  "vuu-table-types",
-  "vuu-theme",
-  "vuu-ui-controls",
-  "vuu-utils",
-] as const;
 
-type PackageName = (typeof packages)[number];
 type PackageManifest = {
   name: string;
   version: string;
 };
-type NpmMetadata = {
-  versions?: Record<string, unknown>;
-  "dist-tags"?: {
-    beta?: string;
-    latest?: string;
-  };
-};
-
-const PUBLISH_VERIFICATION_DELAY_MS = 10_000;
 
 const getArgument = (name: string, expectsValue = false) => {
   const args = process.argv.slice(2);
@@ -71,7 +34,6 @@ const getArgument = (name: string, expectsValue = false) => {
 
 const verbose = getArgument("--verbose") !== undefined;
 const publishTag = getArgument("--tag", true);
-const versionCheck = getArgument("--version-check") !== undefined;
 
 if (publishTag && !["alpha", "beta"].includes(publishTag)) {
   throw Error(`Unsupported publish tag "${publishTag}". Use alpha or beta.`);
@@ -118,69 +80,10 @@ const publishPackage = async (packageName: PackageName) => {
   );
 };
 
-const checkPackageVersion = async (packageName: PackageName) => {
-  const { name, version } = readManifest(
-    `packages/${packageName}/package.json`,
-  );
-  const distVersion = readDistVersion(packageName);
-  const response = await fetch(`${registry}/${encodeURIComponent(name)}`);
-
-  if (response.status === 404) {
-    return {
-      latestVersion: undefined,
-      betaVersion: undefined,
-      distVersion,
-      name,
-      published: false,
-      version,
-    };
-  }
-  if (!response.ok) {
-    throw Error(`npm registry returned ${response.status} for ${name}`);
-  }
-
-  const metadata = (await response.json()) as NpmMetadata;
-  return {
-    betaVersion: metadata["dist-tags"]?.beta,
-    distVersion,
-    latestVersion: metadata["dist-tags"]?.latest,
-    name,
-    published: Object.hasOwn(metadata.versions ?? {}, version),
-    version,
-  };
-};
-
 const conciseReason = (reason: unknown) =>
   reason instanceof Error
     ? reason.message.replace(/\s*\r?\n\s*/g, " | ")
     : String(reason);
-
-const runVersionCheck = async () => {
-  const results = await Promise.allSettled(
-    packages.map((packageName) => checkPackageVersion(packageName)),
-  );
-  const rows = results.map((result, index) => {
-    const packageName = packages[index];
-    if (result.status === "fulfilled") {
-      return {
-        package: result.value.name,
-        "npm beta": result.value.betaVersion ?? "unavailable",
-        "npm latest": result.value.latestVersion ?? "unavailable",
-        "package.json": result.value.version,
-        "dist/package.json": result.value.distVersion,
-      };
-    }
-    return {
-      package: packageName,
-      "npm beta": "unavailable",
-      "npm latest": "unavailable",
-      "package.json": `failed: ${conciseReason(result.reason)}`,
-      "dist/package.json": "unavailable",
-    };
-  });
-  console.table(rows);
-  return results;
-};
 
 const reportResults = (
   operation: "publish",
@@ -198,33 +101,13 @@ const reportResults = (
   console.table(rows);
 };
 
-if (versionCheck) {
-  const results = await runVersionCheck();
-  const failures = results.filter(({ status }) => status === "rejected");
-  if (failures.length > 0) {
-    throw Error(`${failures.length} version check(s) failed`);
-  }
-} else {
-  assertDistMatchesSource();
-  const publishResults = await Promise.allSettled(
-    packages.map((packageName) => publishPackage(packageName)),
-  );
-  reportResults("publish", publishResults);
+assertDistMatchesSource();
+const publishResults = await Promise.allSettled(
+  packages.map((packageName) => publishPackage(packageName)),
+);
+reportResults("publish", publishResults);
 
-  const publishedPackages = packages.filter(
-    (_, index) => publishResults[index].status === "fulfilled",
-  );
-  if (publishedPackages.length > 0) {
-    await new Promise((resolve) =>
-      setTimeout(resolve, PUBLISH_VERIFICATION_DELAY_MS),
-    );
-  }
-  const versionCheckResults = await runVersionCheck();
-
-  const failures = [...publishResults, ...versionCheckResults].filter(
-    ({ status }) => status === "rejected",
-  );
-  if (failures.length > 0) {
-    throw Error(`${failures.length} package operation(s) failed`);
-  }
+const failures = publishResults.filter(({ status }) => status === "rejected");
+if (failures.length > 0) {
+  throw Error(`${failures.length} publish(es) failed`);
 }
