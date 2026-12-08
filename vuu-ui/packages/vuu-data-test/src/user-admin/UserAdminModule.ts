@@ -685,12 +685,16 @@ export class UserAdminModule extends VuuModule<UserAdminTableName> {
   );
 
   private addGroup = this.mutation("addGroup", (params) =>
-    this.store.addGroup({ name: requiredString(params, "name") }),
+    this.store.addGroup({
+      name: requiredString(params, "name"),
+      description: optionalString(params, "description"),
+    }),
   );
 
   private updateGroup = this.mutation("updateGroup", (params) =>
     this.store.updateGroup(requiredString(params, "groupId"), {
       name: requiredString(params, "name"),
+      description: optionalString(params, "description"),
     }),
   );
 

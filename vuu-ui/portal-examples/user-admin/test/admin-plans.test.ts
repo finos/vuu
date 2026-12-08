@@ -6,7 +6,7 @@ import {
   createRoleOperation,
   createUserOperations,
   groupDisplayName,
-  groupSelection,
+  grantsAccess,
   pendingGroupOperations,
   userChange,
   groupRoleOperations,
@@ -18,9 +18,10 @@ import {
   revokeAccessOperations,
   rolesGrantedBy,
   setAccessGroups,
-  toggleGroupFor,
+  setGroupsFor,
   toggleAccessGroup,
   toggleGroupRole,
+  undoGroupsFor,
   type UserAccess,
   updateUserOperation,
   userAccessOperation,
@@ -246,7 +247,7 @@ describe("batch membership changes", () => {
   });
 });
 
-describe("access dialog pending groups", () => {
+describe("manage users pending groups", () => {
   const memberships = membershipsFrom(
     [
       { group_id: "g-read", user_id: "u-ann" },
@@ -256,66 +257,50 @@ describe("access dialog pending groups", () => {
     new Set(["g-read", "g-trade"]),
   );
   const cat = { userId: "u-cat", username: "cat" };
-  const dan = { userId: "u-dan", username: "dan" };
-  const toggle = (
-    userIds: string[],
-    groupId: string,
-    pending: ReturnType<typeof toggleGroupFor> = new Map(),
-  ) => toggleGroupFor(basket, userIds, groupId, pending, memberships);
-  const change = (userId: string, pending: ReturnType<typeof toggle>) =>
+  const set = (
+    userId: string,
+    groupIds: string[],
+    pending: ReturnType<typeof setGroupsFor> = new Map(),
+  ) => setGroupsFor(userId, groupIds, pending, memberships);
+  const change = (userId: string, pending: ReturnType<typeof set>) =>
     userChange(basket, userId, pending, memberships);
 
-  it("shows a user without access in no group", () => {
-    expect(
-      groupSelection(basket, ["u-cat"], new Map(), memberships).get("g-read"),
-    ).toEqual({ count: 0, state: "unchecked" });
-  });
-
-  it("marks users given an access group as new", () => {
-    let pending = toggle(["u-cat"], "g-read");
-    pending = toggle(["u-dan"], "g-read", pending);
+  it("marks a user given an access group as new", () => {
+    const pending = set("u-cat", ["g-read"]);
     expect(change("u-cat", pending)).toBe("new");
-    expect(change("u-dan", pending)).toBe("new");
     expect(
-      rpcs(pendingGroupOperations(basket, [cat, dan], pending, memberships)),
+      rpcs(pendingGroupOperations(basket, [cat], pending, memberships)),
     ).toEqual([
       {
         params: { groupId: "g-read", userId: "u-cat" },
-        rpcName: "assignUserToGroup",
-      },
-      {
-        params: { groupId: "g-read", userId: "u-dan" },
         rpcName: "assignUserToGroup",
       },
     ]);
   });
 
   it("marks existing users as updated or revoked", () => {
-    let pending = toggle(["u-bob"], "g-trade");
-    pending = toggle(["u-ann"], "g-read", pending);
+    let pending = set("u-bob", ["g-read", "g-trade"]);
+    pending = set("u-ann", [], pending);
     expect(change("u-bob", pending)).toBe("updated");
     expect(change("u-ann", pending)).toBe("revoked");
   });
 
-  it("forgets a change that is undone", () => {
-    const pending = toggle(["u-bob"], "g-trade", toggle(["u-bob"], "g-trade"));
+  it("forgets a change that gives a user back their groups", () => {
+    const pending = set("u-bob", ["g-read"], set("u-bob", ["g-trade"]));
     expect(pending.size).toBe(0);
     expect(change("u-bob", pending)).toBe("unchanged");
   });
 
-  it("shows mixed groups and fills them for every selected user", () => {
-    const selected = ["u-ann", "u-bob", "u-cat"];
-    const before = groupSelection(basket, selected, new Map(), memberships);
-    expect(before.get("g-read")).toEqual({ count: 2, state: "mixed" });
-    expect(before.get("g-trade")).toEqual({ count: 1, state: "mixed" });
-    const pending = toggle(selected, "g-read");
-    expect(
-      groupSelection(basket, selected, pending, memberships).get("g-read"),
-    ).toEqual({ count: 3, state: "checked" });
-    // Each user keeps their other groups.
-    expect(pending.get("u-cat")).toEqual(new Set(["g-read"]));
-    expect(pending.has("u-ann")).toBe(false);
-    expect(change("u-cat", pending)).toBe("new");
+  it("undoes one user's change", () => {
+    const pending = set("u-ann", [], set("u-cat", ["g-read"]));
+    const undone = undoGroupsFor("u-ann", pending);
+    expect([...undone.keys()]).toEqual(["u-cat"]);
+    expect(undoGroupsFor("u-bob", undone)).toBe(undone);
+  });
+
+  it("grants access only through a group with the access role", () => {
+    expect(grantsAccess(basket, new Set(["g-read"]))).toBe(true);
+    expect(grantsAccess(basket, new Set())).toBe(false);
   });
 });
 
