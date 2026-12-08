@@ -17,5 +17,8 @@
   },
   "dependencies": {
     "is-promise": "2.1.0"
+  },
+  "overrides": {
+    "webpack": "5.95.0"
   }
 }
