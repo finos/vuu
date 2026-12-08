@@ -4,6 +4,7 @@ import {
   EditFormButtons,
   EditModeToggle,
   type EditModeToggleProps,
+  useCanUndo,
   useEditFormContext,
 } from "@vuu-ui/vuu-data-editing";
 import { forwardRef } from "react";
@@ -150,4 +151,32 @@ export const TableEditorPanelCloseButton = forwardRef<
     "TableEditorPanelCloseButton",
   );
   return canClosePanel ? <SidePanelCloseButton {...props} ref={ref} /> : null;
+});
+
+export type TableEditorUndoButtonProps = Omit<ButtonProps, "onClick">;
+
+/**
+ * Inline session editing: undoes the latest change, whether one cell or
+ * several edited together. Ctrl+Z (Cmd+Z on a Mac) in the table does the
+ * same. Disabled when there is nothing to undo.
+ */
+export const TableEditorUndoButton = forwardRef<
+  HTMLButtonElement,
+  TableEditorUndoButtonProps
+>(function TableEditorUndoButton(
+  { children = "Undo", disabled, ...props },
+  ref,
+) {
+  const { editSession } = useTableEditorContext("TableEditorUndoButton");
+  const canUndo = useCanUndo(editSession);
+  return (
+    <Button
+      {...props}
+      disabled={disabled || !canUndo}
+      onClick={() => editSession?.undoLastChange()}
+      ref={ref}
+    >
+      {children}
+    </Button>
+  );
 });

@@ -39,9 +39,12 @@ export class RowBuilder {
   };
 
   private sortRowsDescending(rows: Array<VuuRow<VuuDataRow>>, i: number) {
-    return rows.sort(({ data: r1 }, { data: r2 }) =>
-      r1[i] > r2[i] ? -1 : r2[i] > r1[i] ? 1 : 0,
-    );
+    // the rows made here have no null values
+    return rows.sort(({ data: r1 }, { data: r2 }) => {
+      const v1 = r1[i] as string | number | boolean;
+      const v2 = r2[i] as string | number | boolean;
+      return v1 > v2 ? -1 : v2 > v1 ? 1 : 0;
+    });
   }
 }
 

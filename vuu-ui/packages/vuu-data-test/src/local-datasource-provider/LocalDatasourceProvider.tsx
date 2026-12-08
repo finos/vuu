@@ -73,6 +73,7 @@ const createLocalDataSourceProvider = (modules?: VuuModule<any>[]) => {
       session,
       sort,
       table,
+      tree,
       viewport,
       visualLink,
     }: DataSourceConstructorProps) {
@@ -86,6 +87,7 @@ const createLocalDataSourceProvider = (modules?: VuuModule<any>[]) => {
         groupBy,
         session,
         sort,
+        tree,
         visualLink,
       };
 

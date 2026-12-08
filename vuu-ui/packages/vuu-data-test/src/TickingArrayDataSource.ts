@@ -23,6 +23,7 @@ import type {
   VuuCreateVisualLink,
   VuuMenu,
   VuuRemoveVisualLink,
+  VuuEditValue,
   VuuRowDataItemType,
   VuuRpcMenuRequest,
   VuuRpcMenuResponse,
@@ -254,7 +255,7 @@ export class TickingArrayDataSource extends ArrayDataSource {
     }
   }
 
-  async editCell(key: string, column: string, data: VuuRowDataItemType) {
+  async editCell(key: string, column: string, data: VuuEditValue) {
     return this.rpcRequest({
       type: "RPC_REQUEST",
       rpcName: "editCell",

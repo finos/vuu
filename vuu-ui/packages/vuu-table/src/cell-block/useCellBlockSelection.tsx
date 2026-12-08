@@ -76,10 +76,10 @@ export interface CellblockSelectionHookProps {
    * number of cells copied.
    */
   onCopyCellBlock?: (cellBlock: HTMLElement, cellCount: number) => void;
-  /** Sets every editable cell of the block to value. */
+  /** Sets every editable cell of the block to value, or clears them. */
   onEditCellBlock?: (
     cellBlock: TableCellBlock,
-    value: string,
+    value: string | null,
   ) => Promise<RpcResult>;
   onSelectCellBlock?: (cellBlock: TableCellBlock) => void;
   rowCount?: number;
@@ -129,7 +129,7 @@ export const useCellBlockSelection = ({
   }, [selectedCellBlock]);
 
   const handleEdit = useCallback(
-    async (value: string): Promise<RpcResult> => {
+    async (value: string | null): Promise<RpcResult> => {
       const cellBlock = selectedCellBlock();
       const { onEditCellBlock } = editingRef.current;
       return cellBlock && onEditCellBlock

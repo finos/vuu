@@ -29,7 +29,8 @@ export type TestTableName =
   | "MaxScrollEndTable"
   | "TestEditEmpty"
   | "TestEdit"
-  | "TestEditValidation";
+  | "TestEditValidation"
+  | "TestTree";
 
 const { RowGenerator } = defaultGenerators;
 
@@ -82,6 +83,15 @@ const testEditColumns: TableSchema["columns"] = [
   { name: "enabled", serverDataType: "boolean" },
   // { name: "tradeDate", serverDataType: "epochtimestamp" },
   { name: "externalId", serverDataType: "long" },
+];
+
+/** Rows form a tree through parentId; name is first, to be the tree column. */
+const testTreeColumns: TableSchema["columns"] = [
+  { name: "name", serverDataType: "string" },
+  { name: "id", serverDataType: "string" },
+  { name: "parentId", serverDataType: "string" },
+  { name: "maxQuantity", serverDataType: "int" },
+  { name: "maxNotional", serverDataType: "double" },
 ];
 
 export const TEST_EDIT_VALIDATION_QUANTITY_MESSAGE =
@@ -214,6 +224,12 @@ class TestModule extends VuuModule<TestTableName> {
       rangeLimits: DEFAULT_RANGE_LIMITS,
       table: { module: "TEST", table: "TestEditValidation" },
     },
+    TestTree: {
+      columns: testTreeColumns,
+      key: "id",
+      rangeLimits: DEFAULT_RANGE_LIMITS,
+      table: { module: "TEST", table: "TestTree" },
+    },
   };
 
   #tables: Record<TestTableName, Table> = {
@@ -334,6 +350,21 @@ class TestModule extends VuuModule<TestTableName> {
       ],
       buildDataColumnMap(this.#schemas, "TestEditValidation"),
     ),
+    TestTree: tableContainer.createTable(
+      this.#schemas.TestTree,
+      // prettier-ignore
+      [
+        ["Firm", "FIRM", "", 10000, 50000000],
+        ["Legal entity A", "LE-A", "FIRM", 8000, 30000000],
+        ["Equities desk", "DESK-EQ", "LE-A", 5000, 20000000],
+        ["Book EQ-1", "BOOK-EQ-1", "DESK-EQ", 2000, 5000000],
+        ["Book EQ-2", "BOOK-EQ-2", "DESK-EQ", 3000, 8000000],
+        ["Rates desk", "DESK-RT", "LE-A", 4000, 10000000],
+        ["Legal entity B", "LE-B", "FIRM", 6000, 20000000],
+        ["Book B-1", "BOOK-B-1", "LE-B", 1000, 2000000],
+      ],
+      buildDataColumnMap(this.#schemas, "TestTree"),
+    ),
   };
   constructor() {
     super("TEST");
@@ -347,6 +378,7 @@ class TestModule extends VuuModule<TestTableName> {
     "TestEdit",
     "TestEditEmpty",
     "TestEditValidation",
+    "TestTree",
   ];
   protected sessionTableDefs = {
     ...sessionTableDefsFor(this.#schemas.ChartTable, ["edit"]),

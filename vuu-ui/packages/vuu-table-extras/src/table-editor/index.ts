@@ -18,6 +18,8 @@ export {
   TableEditorNewButton,
   type TableEditorNewButtonProps,
   TableEditorPanelCloseButton,
+  TableEditorUndoButton,
+  type TableEditorUndoButtonProps,
 } from "./TableEditorControls";
 export {
   type TableEditorCreateFormProps,

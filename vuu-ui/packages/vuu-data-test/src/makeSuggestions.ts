@@ -18,7 +18,7 @@ const getUniqueValues = (
   const set = new Set();
   for (const row of data) {
     const value = row[columnIndex];
-    if (value !== undefined && !set.has(value)) {
+    if (value !== undefined && value !== null && !set.has(value)) {
       set.add(value);
       uniqueValues.push(value);
     }
@@ -27,7 +27,7 @@ const getUniqueValues = (
 
   return pattern
     ? uniqueValues
-        .filter((value) => checkPattern(value.toString(), pattern))
+        .filter((value) => checkPattern(String(value), pattern))
         .slice(0, 10)
     : uniqueValues.slice(0, 10);
 };
@@ -41,7 +41,7 @@ export const makeSuggestions = (
     const uniqueValues = getUniqueValues(data, columnIndex, pattern);
     const result =
       uniqueValues.length > 20
-        ? uniqueValues?.slice(0, 20).map((v) => v.toString())
-        : uniqueValues.map((v) => v.toString());
+        ? uniqueValues?.slice(0, 20).map((v) => String(v))
+        : uniqueValues.map((v) => String(v));
     setTimeout(() => resolve(result), 100);
   });
