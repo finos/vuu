@@ -555,6 +555,7 @@ export class ArrayDataSource
         }
 
         const { aggregations, groupBy, tree } = this._config;
+        // Experimental, local only: the Vuu server does not support tree yet
         if (tree) {
           if (groupBy.length > 0) {
             throw Error("[ArrayDataSource] tree cannot be used with groupBy");

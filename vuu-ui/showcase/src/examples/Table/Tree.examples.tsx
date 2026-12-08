@@ -63,6 +63,9 @@ const EditableTreeTemplate = ({ openDepth = 2 }: { openDepth?: number }) => {
  * tree; every row, parent or leaf, is a real data row whose limits can be
  * edited. Shift+ArrowRight and Shift+ArrowLeft on the name cell expand and
  * collapse a row.
+ *
+ * The tree option is experimental, local only: the Vuu server does not
+ * support it yet.
  * @title Editable tree
  */
 export const EditableTree = ({ openDepth }: { openDepth?: number }) => (

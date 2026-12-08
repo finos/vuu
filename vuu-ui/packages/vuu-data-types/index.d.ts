@@ -510,7 +510,10 @@ export interface WithFullConfig {
   readonly filterSpec: DataSourceFilter;
   readonly groupBy: VuuGroupBy;
   readonly sort: VuuSort;
-  /** Shows rows as a parent-key tree. Exclusive with groupBy. */
+  /**
+   * Shows rows as a parent-key tree. Exclusive with groupBy.
+   * Experimental, local only: the Vuu server does not support tree yet.
+   */
   readonly tree?: VuuTree;
 }
 

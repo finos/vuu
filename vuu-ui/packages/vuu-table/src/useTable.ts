@@ -303,7 +303,8 @@ export const useTable = ({
     treeState.dataSource === dataSource
       ? treeState.tree
       : dataSource.config?.tree;
-  // In a parent-key tree, the first visible data column is the tree column
+  // In a parent-key tree, the first visible data column is the tree column.
+  // Experimental, local only: the Vuu server does not support tree yet.
   const treeColumnName = useMemo(
     () =>
       tree

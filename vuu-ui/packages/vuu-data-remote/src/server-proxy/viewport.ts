@@ -158,6 +158,7 @@ export class Viewport {
   private dataWindow: ArrayBackedMovingWindow;
   private filter: DataSourceFilter;
   private groupBy: string[];
+  /** Experimental, local only: the Vuu server does not support tree yet. */
   private tree: VuuTree | undefined;
   private sort: VuuSort;
   private hasUpdates = false;
@@ -302,6 +303,7 @@ export class Viewport {
       sort: this.sort,
       groupBy: this.groupBy,
       filterSpec: { filter },
+      // Experimental, local only: the Vuu server does not support tree yet
       ...(this.tree ? { tree: this.tree } : undefined),
     } as VuuViewportCreateRequest;
   }
@@ -990,6 +992,7 @@ export class Viewport {
         filterSpec: {
           filter: this.filter.filter,
         },
+        // Experimental, local only: the Vuu server does not support tree yet
         ...(this.tree ? { tree: this.tree } : undefined),
         ...params,
       } as VuuViewportChangeRequest;

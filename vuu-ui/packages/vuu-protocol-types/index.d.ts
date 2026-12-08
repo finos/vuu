@@ -153,6 +153,9 @@ export interface VuuRemoveVisualLinkResponse {
  * Shows a viewport's rows as a tree, built from a column that holds the key
  * of each row's parent. Every node is a real data row, addressed by its
  * table key. Exclusive with groupBy and aggregations.
+ *
+ * Experimental, local only: only local data sources (ArrayDataSource) build
+ * a tree. The Vuu server does not support tree yet.
  */
 export interface VuuTree {
   /** The column that holds the key of the row's parent. */
@@ -169,6 +172,7 @@ export interface VuuViewportCreateRequest {
   columns: VuuColumns;
   filterSpec: VuuFilter;
   groupBy: string[];
+  /** Experimental, local only: the Vuu server does not support tree yet. */
   tree?: VuuTree;
   type: "CREATE_VP";
   range: VuuRange;
@@ -186,6 +190,7 @@ export interface VuuViewportCreateSuccessResponse {
   groupBy: VuuGroupBy;
   range: VuuRange;
   sort: VuuSort;
+  /** Experimental, local only: the Vuu server does not support tree yet. */
   tree?: VuuTree;
   type: "CREATE_VP_SUCCESS";
   table: string;
@@ -202,6 +207,7 @@ export interface VuuViewportChangeRequest {
   filterSpec: VuuFilter;
   groupBy: string[];
   sort: VuuSort;
+  /** Experimental, local only: the Vuu server does not support tree yet. */
   tree?: VuuTree;
   type: "CHANGE_VP";
   viewPortId: string;
@@ -213,6 +219,7 @@ export interface VuuViewportChangeResponse {
   filterSpec: VuuFilter;
   groupBy: VuuGroupBy;
   sort: VuuSort;
+  /** Experimental, local only: the Vuu server does not support tree yet. */
   tree?: VuuTree;
   type: "CHANGE_VP_SUCCESS";
   viewPortId: string;

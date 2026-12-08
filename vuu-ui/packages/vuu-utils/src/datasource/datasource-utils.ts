@@ -49,6 +49,7 @@ export const vanillaConfig: WithFullConfig = {
  * When the edit table declares its own columns, the view config's filter, groupBy, sort and
  * aggregations are discarded rather than inherited - they may reference view-only columns.
  * A tree is kept when the edit table's columns include its parent column.
+ * Tree is experimental, local only: the Vuu server does not support it yet.
  */
 export const sessionDataSourceConfig = (
   sourceConfig: WithFullConfig,

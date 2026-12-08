@@ -615,6 +615,7 @@ export interface RowProps extends BaseRowProps {
   /**
    * When the data source shows its rows as a parent-key tree, the column
    * rendered as the tree, with indent and toggle.
+   * Experimental, local only: the Vuu server does not support tree yet.
    */
   treeColumnName?: string;
   zebraStripes?: boolean;

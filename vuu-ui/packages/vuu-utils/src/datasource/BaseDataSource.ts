@@ -83,6 +83,7 @@ export abstract class BaseDataSource
       filterSpec: filterSpec || this._configWithVisualLink.filterSpec,
       groupBy: groupBy || this._configWithVisualLink.groupBy,
       sort: sort || this._configWithVisualLink.sort,
+      // Experimental, local only: the Vuu server does not support tree yet
       ...(tree ? { tree } : {}),
     };
     this._defaultSuspenseProps = suspenseProps;
