@@ -310,63 +310,42 @@ export const pendingGroupsFor = (
 ): ReadonlySet<string> =>
   pending.get(userId) ?? memberships.get(userId) ?? NO_GROUPS;
 
-export interface GroupSelection {
-  /** Selected users who will be in the group. */
-  count: number;
-  state: "checked" | "mixed" | "unchecked";
-}
-
-/** How each group looks for the selected users. */
-export const groupSelection = (
-  entry: ApplicationDetails,
-  userIds: readonly string[],
-  pending: PendingGroups,
-  memberships: Memberships,
-): ReadonlyMap<string, GroupSelection> => {
-  const groups = userIds.map((userId) =>
-    pendingGroupsFor(userId, pending, memberships),
-  );
-  return new Map(
-    entry.groups.map(({ groupId }) => {
-      const count = groups.filter((g) => g.has(groupId)).length;
-      const state =
-        count === 0
-          ? "unchecked"
-          : count === groups.length
-            ? "checked"
-            : "mixed";
-      return [groupId, { count, state }];
-    }),
-  );
-};
-
 /**
- * Puts every selected user in the group, or, when they are all in it already,
- * takes them all out. Their other groups are left as they are.
+ * Gives a user `groupIds` once saved. A user given back the groups they are
+ * in has no pending change.
  */
-export const toggleGroupFor = (
-  entry: ApplicationDetails,
-  userIds: readonly string[],
-  groupId: string,
+export const setGroupsFor = (
+  userId: string,
+  groupIds: Iterable<string>,
   pending: PendingGroups,
   memberships: Memberships,
 ): PendingGroups => {
-  const join =
-    groupSelection(entry, userIds, pending, memberships).get(groupId)?.state !==
-    "checked";
+  const groups = new Set(groupIds);
   const next = new Map(pending);
-  for (const userId of userIds) {
-    const groups = new Set(pendingGroupsFor(userId, pending, memberships));
-    if (join) groups.add(groupId);
-    else groups.delete(groupId);
-    if (sameGroups(groups, memberships.get(userId) ?? NO_GROUPS)) {
-      next.delete(userId);
-    } else {
-      next.set(userId, groups);
-    }
+  if (sameGroups(groups, memberships.get(userId) ?? NO_GROUPS)) {
+    next.delete(userId);
+  } else {
+    next.set(userId, groups);
   }
   return next;
 };
+
+/** Drops a user's pending change, so they keep the groups they are in. */
+export const undoGroupsFor = (
+  userId: string,
+  pending: PendingGroups,
+): PendingGroups => {
+  if (!pending.has(userId)) return pending;
+  const next = new Map(pending);
+  next.delete(userId);
+  return next;
+};
+
+/** Whether membership of `groupIds` lets a user open the application. */
+export const grantsAccess = (
+  entry: ApplicationDetails,
+  groupIds: ReadonlySet<string>,
+) => accessGroups(entry).some(({ groupId }) => groupIds.has(groupId));
 
 export type UserChange = "new" | "updated" | "revoked" | "unchanged";
 
@@ -380,9 +359,8 @@ export const userChange = (
   const target = pending.get(userId);
   if (!target) return "unchanged";
   const current = memberships.get(userId) ?? NO_GROUPS;
-  const access = accessGroups(entry);
-  const hadAccess = access.some(({ groupId }) => current.has(groupId));
-  const willHaveAccess = access.some(({ groupId }) => target.has(groupId));
+  const hadAccess = grantsAccess(entry, current);
+  const willHaveAccess = grantsAccess(entry, target);
   if (!hadAccess) return willHaveAccess ? "new" : "unchanged";
   if (!willHaveAccess) return "revoked";
   return sameGroups(current, target) ? "unchanged" : "updated";
