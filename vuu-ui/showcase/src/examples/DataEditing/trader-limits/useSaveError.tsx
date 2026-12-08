@@ -14,7 +14,7 @@ export const useSaveError = () => {
     if (operation === "save") {
       setMessage(error.message);
     } else {
-      console.error(`[TraderLimits] ${operation} failed`, error);
+      console.error("[TraderLimits] %s failed", operation, error);
     }
   }, []);
   const clear = useCallback(() => setMessage(undefined), []);
