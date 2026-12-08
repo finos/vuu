@@ -14,6 +14,7 @@ new cycles.
 | B1 `popups → ui-controls` | **Done.** `vuu-popups` removed (#2777, #2781). `PopupMenu` lives in `vuu-ui-controls`, built on Salt `Menu` and `vuu-context-menu`. |
 | B4 `table → table-extras` | **Done.** `TableProvider`, `ColumnMenu`, `useColumnActions` and `ColumnModel` moved into `vuu-table`; `vuu-table-extras` re-exports them. |
 | B2, B3, B5–B7, `utils → filter-parser` | Open. 6 runtime edges in the allow-list. |
+| Saved state on `main` | **Done.** `usePersistedState` and the persistence service are in `@vuu-ui/core`. They replace `View`'s `ViewContext` `load`/`save`, a prerequisite for removing `vuu-layout`. |
 | T1–T7 type-only edges | Open. 2 deep imports in the allow-list. |
 | `package.json` hygiene | Open |
 
@@ -113,7 +114,8 @@ is chosen so that it can't create a new cycle.
 | | `shell` | `useVuuTables`, `useLostConnection` | `vuu-shell`, or anything below it |
 | | apps | `VuuDataSourceProvider`, `useAutoLoginToVuuServer`, `useVisualLinks`, `useVuuMenuActions`, `EditForm`, … | Decide per item. Anything that imports `table` must sit above it. |
 | `vuu-layout` | `shell` | most of the API | The replacement must not import `table`, `table-extras`, `datatable` or `shell` |
-| | `datatable` | `useViewContext`, `Flexbox`, `Stack`, `View` | Same rule |
+| | `datatable` | `useViewContext`, `Flexbox`, `Stack`, `View` | `load`/`save` move to `usePersistedState` (`@vuu-ui/core`); the layout components follow the rule above |
+| | sample apps, showcase | `useViewContext` `load`/`save`, `id`, `title` | `usePersistedState`; `id`/`title` become props or constants. No `ViewContext` replacement. |
 | | `ui-controls` | `ContextPanelProvider` needs `layoutFromJson`, `useLayoutOperation` | If `ContextPanelProvider` survives, it moves to the layout replacement, not `ui-controls` |
 
 `grid-layout` imports only from `vuu-utils` and `vuu-ui-controls` and is not on any cycle,
@@ -167,7 +169,7 @@ deep imports T2 and T3.
 
 Still to do: report imports that don't match `package.json` declared deps (see Phase 5).
 
-### Phase 1: remove `vuu-data-react` and `vuu-layout`
+### Phase 1: remove `vuu-layout` and `vuu-data-react`
 
 `vuu-popups` is done. For the other two, use the destinations in the table above. Separately
 from the removal itself, this step:
@@ -175,6 +177,8 @@ from the removal itself, this step:
 - does B5 (validation code into `vuu-data-editing`)
 - makes B6 and B7 disappear
 - makes B2 disappear, or moves `ContextPanelProvider` to the layout replacement
+- moves every `useViewContext` `load`/`save` caller to `usePersistedState`, so `View` and
+  `ViewContext` go with `vuu-layout`
 
 ### Phase 2: break the remaining UI cycle (B3, B4)
 
@@ -224,8 +228,11 @@ Extend the Phase 0 script so declared deps must match imports. Then
 1. ~~Phase 0 checker + allow-list~~ (done)
 2. ~~Remove `vuu-popups`~~ (done)
 3. ~~B4 (column menu/provider into `vuu-table`)~~ (done)
-4. Remove `vuu-data-react`, including B5
-5. Remove `vuu-layout`, including B2/B6/B7
-6. B3 (`applyHighlighting`, table-based pickers). Ship with a breaking release.
-7. Phase 3 (filter-parser)
-8. Phase 4 + Phase 5, and switch the checker from allow-list to "no cycles"
+4. ~~Saved state (`usePersistedState`) in `@vuu-ui/core`~~ (done)
+5. Move `useViewContext` `load`/`save` callers to `usePersistedState`; delete
+   `LinkedTableView`
+6. Remove `vuu-layout`, including B2/B6/B7
+7. Remove `vuu-data-react`, including B5
+8. B3 (`applyHighlighting`, table-based pickers). Ship with a breaking release.
+9. Phase 3 (filter-parser)
+10. Phase 4 + Phase 5, and switch the checker from allow-list to "no cycles"
