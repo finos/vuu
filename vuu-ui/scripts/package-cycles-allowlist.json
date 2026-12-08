@@ -4,7 +4,6 @@
     "vuu-ui-controls -> vuu-layout",
     "vuu-ui-controls -> vuu-table",
     "vuu-table -> vuu-data-react",
-    "vuu-table -> vuu-table-extras",
     "vuu-layout -> vuu-data-react",
     "vuu-layout -> vuu-datatable"
   ],

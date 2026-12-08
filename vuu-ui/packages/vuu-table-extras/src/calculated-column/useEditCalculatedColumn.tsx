@@ -2,7 +2,7 @@ import { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { useModal } from "@vuu-ui/vuu-ui-controls";
 import { useCallback, useRef } from "react";
-import { ColumnModel } from "../column-picker/ColumnModel";
+import { ColumnModel } from "@vuu-ui/vuu-table";
 import { CalculatedColumnPanel } from "./CalculatedColumnPanel";
 
 type CalculatedColumnState = {

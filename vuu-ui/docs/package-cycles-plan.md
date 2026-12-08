@@ -1,25 +1,34 @@
-# vuu-ui package dependency cycles — inventory and elimination plan
+# vuu-ui package dependency cycles — status and elimination plan
 
-Snapshot: branch `feat/data-editing` @ `74489a8a5`.
+Status as of `main` @ `7920f9179` plus B4 (December 2026).
 
-`vuu-popups`, `vuu-data-react` and `vuu-layout` are due to be removed. The inventory below
-records today's graph. The plan assumes those three packages are gone, and lists where the
-code that survives them can go without creating new cycles.
+`vuu-popups` has been removed. `vuu-data-react` and `vuu-layout` are due to be removed. The
+plan assumes they go, and lists where the code that survives them can go without creating
+new cycles.
 
-## How this was measured
+## Progress
 
-Every `.ts/.tsx/.js/.jsx` file under `vuu-ui/packages/*` was scanned for imports of `@vuu-ui/*`
-(static, dynamic, re-exports, and deep `@vuu-ui/x/src/...` paths). Each file was also run
-through Babel's TypeScript transform, which drops imports that are only used as types (the
-repo has no `verbatimModuleSyntax`, so the real build drops them too). That separates
-**runtime** edges (code that loads at run time) from **type-only** edges.
-Strongly connected components (Tarjan) were computed on four views of the graph:
-
-| View | Cycles found |
+| Step | Status |
 |---|---|
-| All imports, including tests | 1 SCC containing 21 of 28 packages |
-| All imports, source only | 1 SCC, 20 packages |
-| Runtime only, including tests | 1 SCC, 17 packages |
+| Phase 0: cycle checker in CI | **Done.** `npm run check:cycles` |
+| B1 `popups → ui-controls` | **Done.** `vuu-popups` removed (#2777, #2781). `PopupMenu` lives in `vuu-ui-controls`, built on Salt `Menu` and `vuu-context-menu`. |
+| B4 `table → table-extras` | **Done.** `TableProvider`, `ColumnMenu`, `useColumnActions` and `ColumnModel` moved into `vuu-table`; `vuu-table-extras` re-exports them. |
+| B2, B3, B5–B7, `utils → filter-parser` | Open. 6 runtime edges in the allow-list. |
+| T1–T7 type-only edges | Open. 2 deep imports in the allow-list. |
+| `package.json` hygiene | Open |
+
+## How this is measured
+
+`scripts/check-package-cycles.ts` scans every `.ts/.tsx/.js/.jsx` file under
+`vuu-ui/packages/*` for imports of `@vuu-ui/*` (static, dynamic, re-exports, and deep
+`@vuu-ui/x/src/...` paths). Each file also goes through Babel's TypeScript transform, which
+drops imports that are only used as types (the repo has no `verbatimModuleSyntax`, so the
+real build drops them too). That separates **runtime** edges (code that loads at run time)
+from **type-only** edges. Strongly connected components (Tarjan) are computed on the graph.
+
+| View | Cycles today |
+|---|---|
+| All imports, source only | 1 SCC, 18 packages |
 | **Runtime only, source only** | **2 SCCs** (below) |
 
 The runtime/source view is what matters most: these cycles affect bundling, module
@@ -32,98 +41,105 @@ big component, so they need fixing too, but they're cheaper to fix.
 
 | Edge | Where | What |
 |---|---|---|
-| utils → filter-parser | `vuu-utils/src/datasource/BaseDataSource.ts:15`, `datasource-filter-utils.ts:6` | `parseFilter` |
-| filter-parser → utils | `vuu-filter-parser/src/FilterTreeWalker.ts`, `filter-evaluation-utils.ts` | filter type guards, scaled-decimal helpers, `ColumnMap` |
+| utils → filter-parser | `vuu-utils/src/datasource/BaseDataSource.ts`, `datasource-filter-utils.ts` | `parseFilter` |
+| filter-parser → utils | `vuu-filter-parser/src/filter-evaluation-utils.ts` | filter type guards, scaled-decimal helpers, `ColumnMap` |
 
-`datasource-filter-utils.ts` already has a TODO to remove `parseFilter` as part of the move
-to a Filter-only API. The only consumers of `BaseDataSource` / `combineFilters` /
+`datasource-filter-utils.ts` has a TODO to remove `parseFilter` as part of the move to a
+Filter-only API. The only consumers of `BaseDataSource` / `combineFilters` /
 `getDataSourceFilterColumnNames` are `vuu-data-local` and `vuu-data-remote`.
 
-Removing the three packages does not affect this cycle.
+Removing `vuu-data-react` and `vuu-layout` does not affect this cycle.
 
-### SCC B: 11 UI packages
+### SCC B: 9 UI packages
 
-`data-editing, data-react, datatable, filters, layout, notifications, popups, shell, table,
-table-extras, ui-controls`
+`data-editing, data-react, datatable, filters, layout, notifications, shell, table,
+ui-controls`
 
-Most edges in this component point "downward" and are fine. The cycle comes from seven
-upward edges:
+Most edges in this component point "downward" and are fine. The cycle comes from five
+upward edges (B4 is done and kept in the table for reference):
 
 | # | Upward edge | What is imported | After the removals |
 |---|---|---|---|
-| B1 | popups → ui-controls | `Icon`, `IconButton` in `PopupMenu.tsx` | **Gone** |
 | B2 | ui-controls → layout | `layoutFromJson`, `useLayoutOperation`, `isUnconfiguredProperty` in `ContextPanelProvider.tsx` | **Gone**, unless `ContextPanelProvider` survives (see below) |
 | B3 | ui-controls → table | `Table`, `useControlledTableNavigation`, `isNavigationKey`, `isRowSelectionKey`, `applyHighlighting` in `TablePicker`, `useTablePicker`, `TableSearch`, `SearchCell`, `ItemPicker` | **Still needed** |
-| B4 | table → table-extras | `TableProvider`, `ColumnMenu`, `ColumnModel` (+ change-handler types), `useColumnActions` in `Table.tsx`, `HeaderCell.tsx`, `useTableConfig.ts`, `useTable.ts` | **Still needed** |
+| B4 | table → table-extras | `TableProvider`, `ColumnMenu`, `ColumnModel` (+ change-handler types), `useColumnActions` in `Table.tsx`, `HeaderCell.tsx`, `PinnedRows.tsx`, `useTableConfig.ts`, `useTable.ts` | **Done** |
 | B5 | table → data-react | `buildValidationChecker`, `getEditValidationRules` in `bulk-edit/*`, `useTableModel.ts` | Done as part of removing `vuu-data-react` |
 | B6 | layout → data-react | `useSessionDataSource` in `useViewActionDispatcher.ts` | **Gone** |
 | B7 | layout → datatable | `TreeTable` in the devtools `layout-tree-viewer.jsx` | **Gone** |
 
-### SCC B after the removals
+B3 alone doesn't break SCC B while `vuu-layout` and `vuu-data-react` exist: those two
+packages close it on their own. Fixing B3 early still shrinks the allow-list.
 
-With `vuu-popups`, `vuu-data-react` and `vuu-layout` removed from the graph, one smaller
-runtime cycle remains:
+### What each step leaves
 
-`ui-controls → table → table-extras`, with `data-editing` inside it:
+Simulated on today's runtime graph, with B4 done:
 
-```
-data-editing → ui-controls
-table        → ui-controls, data-editing, table-extras   (B4)
-table-extras → ui-controls, data-editing, table
-ui-controls  → table                                     (B3)
-```
+| Change | Runtime cycles left |
+|---|---|
+| Remove `vuu-data-react` and `vuu-layout` | A, plus `ui-controls`, `data-editing`, `table` |
+| … plus B3 | A only |
+| … plus the SCC A fix | none |
 
-Fixing B3 and B4 removes it. What's left is one-way: `ui-controls → data-editing → table →
-table-extras`.
+After the removals and B3 the UI packages point one way: `ui-controls → data-editing →
+table → table-extras`.
 
 ## Type-only cycles
 
-These don't affect runtime but they do tie the type-def build and editor tooling into one
-knot, and deep `src/` imports bypass package entry points. None of them involve the three
-packages being removed.
+These don't affect runtime but they tie the type-def build and editor tooling into one
+knot, and deep `src/` imports bypass package entry points.
 
 | # | Edge | Where | What |
 |---|---|---|---|
-| T1 | utils → table | `vuu-utils/src/column-utils.ts:19` | `TableModel` (used only as a type) |
-| T2 | utils → filters (deep import) | `vuu-utils/src/filters/filter-utils.ts:16` | `SerializableFilter` from `vuu-filters/src/filter-container/...` |
-| T3 | utils → data-local (deep import) | `vuu-utils/src/tree-utils.ts:5` | `IconProvider` from `vuu-data-local/src/tree-data-source/...` |
-| T4 | data-types → utils | `vuu-data-types/index.d.ts:45` | `DataSourceConfigChanges`, `IEventEmitter`, `Range` |
-| T5 | data-types → data-remote | `vuu-data-types/index.d.ts:53` | `PostMessageToClientCallback` |
-| T6 | table-types → utils | `vuu-table-types/index.d.ts:17` | `DateTimePattern` |
+| T1 | utils → table | `vuu-utils/src/column-utils.ts` | `TableModel` (used only as a type) |
+| T2 | utils → filters (deep import) | `vuu-utils/src/filters/filter-utils.ts` | `SerializableFilter` from `vuu-filters/src/filter-container/...` |
+| T3 | utils → data-local (deep import) | `vuu-utils/src/tree-utils.ts` | `IconProvider` from `vuu-data-local/src/tree-data-source/...` |
+| T4 | data-types → utils | `vuu-data-types/index.d.ts` | `DataSourceConfigChanges`, `IEventEmitter`, `Range` |
+| T5 | data-types → data-remote | `vuu-data-types/index.d.ts` | `PostMessageToClientCallback` |
+| T6 | table-types → utils | `vuu-table-types/index.d.ts` | `DateTimePattern` |
 | T7 | data-types ⇄ table-types ⇄ filter-types | the three `index.d.ts` files | mutual type references |
+
+`@vuu-ui/core` sits inside the type-only knot only because `core → data-types` is followed by
+T4. It has no runtime imports from other `@vuu-ui` packages.
 
 ## Where the code that survives the removals should go
 
-These are the runtime uses of the three packages by other packages. Each destination is
-chosen so that it can't create a new cycle.
+These are the runtime uses of the two remaining packages by other packages. Each destination
+is chosen so that it can't create a new cycle.
 
 | From | Used by | What | Destination |
 |---|---|---|---|
-| `vuu-popups` | `ui-controls`, `filters` | `Portal`, `Popup`, `PopupMenu`, `Tooltip`/`useTooltip` | Fold into `vuu-ui-controls`. Popups' only upward import was `Icon`, so this can't create a cycle. |
 | `vuu-data-react` | `table` | `buildValidationChecker`, `getEditValidationRules` and the edit-rule modules | `vuu-data-editing` (B5) |
 | | `table-extras` | `OK`, `useLookupValues`, `useTypeaheadSuggestions`, `getTypeaheadParams` | `vuu-data-editing` or `vuu-utils`. Anything at or below `table-extras` is fine. |
 | | `shell` | `useVuuTables`, `useLostConnection` | `vuu-shell`, or anything below it |
 | | apps | `VuuDataSourceProvider`, `useAutoLoginToVuuServer`, `useVisualLinks`, `useVuuMenuActions`, `EditForm`, … | Decide per item. Anything that imports `table` must sit above it. |
-| `vuu-layout` | `shell` | most of the API | The replacement (`grid-layout`?) must not import `table`, `table-extras`, `datatable` or `shell` |
+| `vuu-layout` | `shell` | most of the API | The replacement must not import `table`, `table-extras`, `datatable` or `shell` |
 | | `datatable` | `useViewContext`, `Flexbox`, `Stack`, `View` | Same rule |
 | | `ui-controls` | `ContextPanelProvider` needs `layoutFromJson`, `useLayoutOperation` | If `ContextPanelProvider` survives, it moves to the layout replacement, not `ui-controls` |
 
-`grid-layout` currently imports only from `vuu-ui-controls` (that dependency isn't declared
-in its `package.json`) and is not on any cycle, so it fits as the layout replacement.
+`grid-layout` imports only from `vuu-utils` and `vuu-ui-controls` and is not on any cycle,
+so it fits as the layout replacement.
+
+Size of the remaining removals, by files importing the package outside itself:
+
+| Package | Own source files | Packages | Showcase | Sample apps |
+|---|---|---|---|---|
+| `vuu-data-react` | 20 | `table` 3, `table-extras` 5, `shell` 2, `layout` 1 | 13 | 8 |
+| `vuu-layout` | 74 | `shell` 14, `datatable` 3, `ui-controls` 1, `data-react` 1 | 43 | 10 |
 
 ## Target layering (bottom → top)
 
 ```
 0  protocol-types · data-types · table-types · filter-types · data-schema-types
-1  vuu-utils
-2  vuu-filter-parser · vuu-icons · vuu-codemirror · vuu-context-menu
-3  vuu-data-local · vuu-data-remote
-4  vuu-ui-controls        (absorbs vuu-popups)
-5  vuu-data-editing · vuu-notifications · grid-layout
-6  vuu-table
-7  vuu-table-extras · vuu-filters
-8  vuu-shell
-9  vuu-datatable
+1  core
+2  vuu-utils
+3  vuu-filter-parser · vuu-icons · vuu-codemirror · vuu-context-menu
+4  vuu-data-local · vuu-data-remote
+5  vuu-ui-controls
+6  vuu-data-editing · vuu-notifications · grid-layout
+7  vuu-table
+8  vuu-table-extras · vuu-filters
+9  vuu-shell
+10 vuu-datatable
 ```
 
 A package may import only from lower layers (or the same layer, as long as it doesn't
@@ -131,45 +147,45 @@ create a cycle).
 
 ## Plan
 
-### Phase 0: guardrail (do first)
+### Phase 0: guardrail — done
 
-`npm run check:cycles` runs `scripts/check-package-cycles.ts`. It runs in the
-`lint-and-typecheck` job of `.github/workflows/test-ui.yml`.
+`npm run check:cycles` runs `scripts/check-package-cycles.ts` in the `lint-and-typecheck`
+job of `.github/workflows/test-ui.yml`.
 
-- It builds the graph as described above, using Babel's TypeScript transform to drop
-  type-only imports, since TS 7 has no JS API.
+- It builds the graph as described above.
 - It fails on any runtime cycle in package source that the allow-list in
   `scripts/package-cycles-allowlist.json` doesn't cover, and on any deep `@vuu-ui/*/src/`
-  import that isn't allow-listed.
+  import that isn't allow-listed. A subpath the target declares in its `exports` map is
+  public API, not a deep import.
 - It also fails on stale allow-list entries: an edge the graph no longer needs to break a
   cycle, or a deep import that no longer exists. So each later step must delete its entries,
   and the list only shrinks.
 - `--report` additionally prints the cycles counting type-only and test imports.
 
-The allow-list starts with the 8 runtime edges B1–B7 plus `vuu-utils → vuu-filter-parser`,
-and the deep imports T2 and T3. While packages are being removed, the checker catches any
-surviving code that lands in the wrong layer.
+The allow-list holds 6 runtime edges (B2, B3, B5–B7 and `vuu-utils → vuu-filter-parser`) and the
+deep imports T2 and T3.
 
 Still to do: report imports that don't match `package.json` declared deps (see Phase 5).
 
-### Phase 1: remove `vuu-popups`, `vuu-data-react`, `vuu-layout`
+### Phase 1: remove `vuu-data-react` and `vuu-layout`
 
-Do this using the destinations in the table above. Separately from the removal itself, this
-step:
+`vuu-popups` is done. For the other two, use the destinations in the table above. Separately
+from the removal itself, this step:
 
 - does B5 (validation code into `vuu-data-editing`)
-- makes B1, B6 and B7 disappear
+- makes B6 and B7 disappear
 - makes B2 disappear, or moves `ContextPanelProvider` to the layout replacement
 
 ### Phase 2: break the remaining UI cycle (B3, B4)
 
 | Fix | Change | Compatibility |
 |---|---|---|
-| B4 | Move `TableProvider`, `ColumnMenu` + `column-menu-utils`, `useColumnActions`, `ColumnModel` and the column change-handler types into `vuu-table`. Their deps (`context-menu`, `ui-controls`, `utils`) are already below `table`. | `vuu-table-extras` re-exports them |
+| B4 (done) | Moved `TableProvider`, `ColumnMenu` + `column-menu-utils`, `useColumnActions` and `ColumnModel` into `vuu-table`. `TableDisplayAttributeChangeHandler` moved to `vuu-table-types`. | `vuu-table-extras` re-exports them |
 | B3 (part) | Move `applyHighlighting` from `vuu-table` into `vuu-utils`. `ItemPicker` and `SearchCell` no longer need `vuu-table`. | `vuu-table` re-exports it |
 | B3 (rest) | Move `TablePicker`/`useTablePicker` (instrument-picker) and `TableSearch`/`SearchCell` out of `vuu-ui-controls` into `vuu-table-extras`. Move `isNavigationKey`, `isRowSelectionKey` to `vuu-utils` if anything below table needs them. | Breaking: `ui-controls` can't re-export them. Update showcase and sample-apps, and add a CHANGELOG note. |
 
-If Phase 1 is already a breaking release, ship B3 in the same release.
+If Phase 1 is a breaking release,
+ship B3 in the same release.
 
 ### Phase 3: `vuu-utils` ⇄ `vuu-filter-parser`
 
@@ -185,8 +201,7 @@ type guards under the parser: they're used throughout `vuu-utils`.
 
 ### Phase 4: type-only edges
 
-- **T1:** `import type { TableModel }`, and better, move the `TableModel` interface into
-  `vuu-table-types`.
+- **T1:** move the `TableModel` interface into `vuu-table-types`.
 - **T2, T3:** move `SerializableFilter` to `vuu-filter-types` and `IconProvider`'s interface
   to `vuu-data-types`. Remove the deep `src/` imports.
 - **T4–T6:** move `DataSourceConfigChanges`, `IEventEmitter`, `Range` (the interface, not the
@@ -199,22 +214,16 @@ type guards under the parser: they're used throughout `vuu-utils`.
 ### Phase 5: `package.json` hygiene
 
 After the code moves, regenerate each package's `@vuu-ui/*` dependencies from its actual
-imports. Removing the three packages takes most of the stale declarations with it. These
-remain, not counting declarations of the three removed packages, which go with them:
-
-- Declared but unused: `vuu-datatable → vuu-table-extras`, `vuu-shell → vuu-table`,
-  `vuu-data-remote → vuu-filter-parser`, `vuu-context-menu → vuu-utils`
-- Imported but undeclared: `grid-layout → vuu-ui-controls`,
-  `vuu-table-extras → vuu-context-menu`, and the types packages used across the board
+imports. Removing the two packages takes most of the stale declarations with it.
 
 Extend the Phase 0 script so declared deps must match imports. Then
 `build-all-rslib`/`type-defs` can rely on a topological order.
 
 ## Suggested PR sequence
 
-1. Phase 0 checker + allow-list
-2. B4 (column menu/provider into `vuu-table`). Independent of the removals and can go any time.
-3. Remove `vuu-popups` (fold into `vuu-ui-controls`). The smallest of the three removals.
+1. ~~Phase 0 checker + allow-list~~ (done)
+2. ~~Remove `vuu-popups`~~ (done)
+3. ~~B4 (column menu/provider into `vuu-table`)~~ (done)
 4. Remove `vuu-data-react`, including B5
 5. Remove `vuu-layout`, including B2/B6/B7
 6. B3 (`applyHighlighting`, table-based pickers). Ship with a breaking release.

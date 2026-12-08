@@ -4,7 +4,7 @@ import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 
 import iconButtonCellCss from "./IconButtonCell.css";
-import { useRowAction } from "../../table-provider/TableProvider";
+import { useRowAction } from "@vuu-ui/vuu-table";
 import { Button } from "@salt-ds/core";
 
 const classBase = "vuuIconButtonCell";

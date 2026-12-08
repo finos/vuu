@@ -5,7 +5,7 @@ import {
   ColumnChangeSource,
   ColumnModel,
   SelectedColumnChangeType,
-} from "../../src/column-picker/ColumnModel";
+} from "../../src/column-model/ColumnModel";
 
 const { columns: parentOrderColumns } = getSchema("parentOrders");
 const columns = parentOrderColumns.filter((col) => col.name !== "vuuMsg");

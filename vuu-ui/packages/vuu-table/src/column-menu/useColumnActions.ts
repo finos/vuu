@@ -172,7 +172,7 @@ export const useColumnActions = ({
         default:
           logUnhandledMessage(
             columnMenuActionType,
-            `[vuu-table-extras] useColumnActions handleContextMenuAction, unhandled columnMenuActionType`,
+            `[vuu-table] useColumnActions handleContextMenuAction, unhandled columnMenuActionType`,
           );
       }
     }

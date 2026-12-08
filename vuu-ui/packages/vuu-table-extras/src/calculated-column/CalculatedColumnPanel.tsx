@@ -14,7 +14,7 @@ import {
   ColumnExpressionSubmitHandler,
   useColumnExpressionSuggestionProvider,
 } from "../column-expression-input";
-import { ColumnModel } from "../column-picker/ColumnModel";
+import { ColumnModel } from "@vuu-ui/vuu-table";
 import { useCalculatedColumnPanel } from "./useCalculatedColumnPanel";
 
 const classBase = "vuuCalculatedColumnPanel";

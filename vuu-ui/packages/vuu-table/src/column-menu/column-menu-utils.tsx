@@ -83,7 +83,7 @@ export const getColumnMenuActionType = (target: EventTarget | HTMLElement) => {
     return menuActionId;
   } else {
     throw Error(
-      "[vuu-table-extras] column-menu-utils target element is not a valid Column MenuItem",
+      "[vuu-table] column-menu-utils target element is not a valid Column MenuItem",
     );
   }
 };
@@ -204,7 +204,7 @@ export function buildSortMenu(
       default:
         logUnhandledMessage(
           columnSortStatus,
-          "[vuu-table-extras] column-menu-utils buildSortMenu",
+          "[vuu-table] column-menu-utils buildSortMenu",
         );
     }
 
@@ -297,7 +297,7 @@ export function buildGroupMenu(
       default:
         logUnhandledMessage(
           columnGroupStatus,
-          "[vuu-table-extras] column-menu-utils buildGroupMenu",
+          "[vuu-table] column-menu-utils buildGroupMenu",
         );
     }
 

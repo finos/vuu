@@ -2,7 +2,7 @@ import { ColumnDescriptor, TableSelectionModel } from "@vuu-ui/vuu-table-types";
 import { ItemDescriptor } from "@vuu-ui/vuu-ui-controls";
 import { isCalculatedColumn } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ColumnChangeSource, ColumnModel } from "./ColumnModel";
+import { ColumnChangeSource, ColumnModel } from "@vuu-ui/vuu-table";
 import type { ColumnSetModel } from "../column-sets/ColumnSetModel";
 
 export type ColumnSelectionModel = Extract<

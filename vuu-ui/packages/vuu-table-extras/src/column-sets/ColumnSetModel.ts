@@ -4,7 +4,7 @@ import {
   ColumnChangeSource,
   type ColumnModel,
   type ColumnsChangeHandler,
-} from "../column-picker/ColumnModel";
+} from "@vuu-ui/vuu-table";
 
 /**
  * A named list of columns, in display order.
