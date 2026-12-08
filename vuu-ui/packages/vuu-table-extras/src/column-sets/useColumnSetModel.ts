@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
-import type { ColumnModel } from "../column-picker/ColumnModel";
+import type { ColumnModel } from "@vuu-ui/vuu-table";
 import {
   ColumnSetModel,
   type ColumnSetsChangeHandler,

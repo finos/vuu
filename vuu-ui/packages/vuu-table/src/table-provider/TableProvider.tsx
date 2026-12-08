@@ -1,6 +1,6 @@
 import type { MenuActionHandler } from "@vuu-ui/vuu-context-menu";
 import type { DataSource } from "@vuu-ui/vuu-data-types";
-import type { TableProps } from "@vuu-ui/vuu-table";
+import type { TableProps } from "../Table";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { createContext, ReactNode, useContext } from "react";
 import type { ColumnMenuActionType } from "../column-menu/column-menu-utils";

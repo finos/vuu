@@ -27,7 +27,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { ColumnModel } from "../column-picker/ColumnModel";
+import { ColumnModel } from "@vuu-ui/vuu-table";
 
 /**
  * Describes the props for a Column Configuration Editor, for which

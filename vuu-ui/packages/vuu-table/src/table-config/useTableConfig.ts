@@ -2,12 +2,12 @@ import { DataSource } from "@vuu-ui/vuu-data-types";
 import {
   ColumnChangeSource,
   ColumnModel,
-  ColumnsChangeHandler,
-  TableDisplayAttributeChangeHandler,
-} from "@vuu-ui/vuu-table-extras";
+  type ColumnsChangeHandler,
+} from "../column-model/ColumnModel";
 import type {
   ColumnDescriptor,
   TableConfigChangeHandler,
+  TableDisplayAttributeChangeHandler,
 } from "@vuu-ui/vuu-table-types";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
 import { useCallback, useMemo, useState } from "react";

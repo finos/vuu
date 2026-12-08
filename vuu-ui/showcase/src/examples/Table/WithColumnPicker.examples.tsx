@@ -4,16 +4,14 @@ import { FlexboxLayout } from "@vuu-ui/vuu-layout";
 import { ContextPanel, ContextPanelProps } from "@vuu-ui/vuu-shell";
 import { Table } from "@vuu-ui/vuu-table";
 import {
+  ColumnChangeSource,
   ColumnModel,
   ColumnPicker,
   ColumnsChangeHandler,
   DataSourceStats,
-} from "@vuu-ui/vuu-table-extras";
-import {
-  ColumnChangeSource,
   isColumnAdded,
   isColumnRemoved,
-} from "@vuu-ui/vuu-table-extras/src/column-picker/ColumnModel";
+} from "@vuu-ui/vuu-table-extras";
 import {
   ColumnDescriptor,
   TableConfig,

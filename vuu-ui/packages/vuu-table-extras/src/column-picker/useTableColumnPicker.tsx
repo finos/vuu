@@ -1,7 +1,7 @@
 import { useContextPanel, useHideContextPanel } from "@vuu-ui/vuu-ui-controls";
 import { useCallback, useEffect, useRef } from "react";
 import { ColumnPicker } from "./ColumnPicker";
-import { ColumnModel } from "./ColumnModel";
+import { ColumnModel } from "@vuu-ui/vuu-table";
 import type { ColumnSetModel } from "../column-sets/ColumnSetModel";
 
 export interface TableColumnPickerHookProps {

@@ -5,10 +5,8 @@ import type {
   TableSchema,
 } from "@vuu-ui/vuu-data-types";
 import type { VuuSortType } from "@vuu-ui/vuu-protocol-types";
-import {
-  type ColumnDisplayActionHandler,
-  useColumnActions,
-} from "@vuu-ui/vuu-table-extras";
+import type { ColumnDisplayActionHandler } from "./column-menu/column-action-types";
+import { useColumnActions } from "./column-menu/useColumnActions";
 import type {
   ColumnDescriptor,
   ColumnMoveHandler,

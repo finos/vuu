@@ -196,6 +196,10 @@ export interface TableDisplayAttributes {
   zebraStripes?: boolean;
 }
 
+export type TableDisplayAttributeChangeHandler = (
+  displayAttributes: TableDisplayAttributes,
+) => void;
+
 /**
  * TableConfig describes the configuration used to render a Table. It is
  * a required prop for Table and provided initially by user. It can be

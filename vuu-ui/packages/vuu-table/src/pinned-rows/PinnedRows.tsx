@@ -1,4 +1,4 @@
-import { TableProvider } from "@vuu-ui/vuu-table-extras";
+import { TableProvider } from "../table-provider/TableProvider";
 import type {
   DataRow,
   GroupToggleTarget,

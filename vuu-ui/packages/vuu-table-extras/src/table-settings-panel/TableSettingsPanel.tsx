@@ -6,7 +6,8 @@ import {
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import {
+import type {
+  TableDisplayAttributeChangeHandler,
   TableDisplayAttributes,
   TableSettingsPermissions,
 } from "@vuu-ui/vuu-table-types";
@@ -30,9 +31,7 @@ export const noTableSettingsPermissions: Readonly<TableSettingsPermissions> = {
   allowGridSeparators: false,
 };
 
-export type TableDisplayAttributeChangeHandler = (
-  displayAttributes: TableDisplayAttributes,
-) => void;
+export type { TableDisplayAttributeChangeHandler };
 
 /**
  * Describes the props for a Table Configuration Editor, for which

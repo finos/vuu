@@ -4,7 +4,7 @@ import {
   ColumnChangeSource,
   ColumnModel,
   SelectedColumnChangeType,
-} from "../../src/column-picker/ColumnModel";
+} from "@vuu-ui/vuu-table";
 import {
   ColumnSetModel,
   type ColumnSetsState,

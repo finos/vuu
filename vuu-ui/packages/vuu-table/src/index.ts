@@ -3,6 +3,23 @@ export {
   type BulkEditPanelProps,
 } from "./bulk-edit/BulkEditPanel";
 export * from "./cell-renderers";
+export type {
+  ColumnDisplayActionHandler,
+  TableSettingsActionHandler,
+} from "./column-menu/column-action-types";
+export { ColumnMenu, type ColumnMenuProps } from "./column-menu/ColumnMenu";
+export { useColumnActions } from "./column-menu/useColumnActions";
+export {
+  ColumnChangeSource,
+  type ColumnEvents,
+  ColumnModel,
+  type ColumnsChangeHandler,
+  isColumnAdded,
+  isColumnRemoved,
+  isColumnsReordered,
+  isColumnsReplaced,
+  SelectedColumnChangeType,
+} from "./column-model/ColumnModel";
 export * from "./header-cell";
 // TODO move to table extras ?
 export { dataRowFactory, type DataRowFunc } from "./data-row/DataRow";
@@ -13,6 +30,11 @@ export * from "./table-cell";
 export * from "./table-config";
 export { useTableConfig } from "./table-config/useTableConfig";
 export * from "./table-header";
+export {
+  TableProvider,
+  useRowAction,
+  useTableContext,
+} from "./table-provider/TableProvider";
 export * from "./useControlledTableNavigation";
 export * from "./useEditableCell";
 export * from "./applyHighlighting";

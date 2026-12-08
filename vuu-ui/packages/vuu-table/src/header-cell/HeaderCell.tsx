@@ -1,5 +1,5 @@
 import { Checkbox, useForkRef } from "@salt-ds/core";
-import { ColumnMenu } from "@vuu-ui/vuu-table-extras";
+import { ColumnMenu } from "../column-menu/ColumnMenu";
 import { HeaderCellProps } from "@vuu-ui/vuu-table-types";
 import { isTypeDescriptor, useSortable } from "@vuu-ui/vuu-utils";
 import cx from "clsx";

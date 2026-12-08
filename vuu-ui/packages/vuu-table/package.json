@@ -22,7 +22,6 @@
     "@vuu-ui/vuu-context-menu": "5.0.0",
     "@vuu-ui/vuu-data-editing": "5.0.0",
     "@vuu-ui/vuu-data-react": "5.0.0",
-    "@vuu-ui/vuu-table-extras": "5.0.0",
     "@vuu-ui/vuu-ui-controls": "5.0.0",
     "@vuu-ui/vuu-utils": "5.0.0"
   },
