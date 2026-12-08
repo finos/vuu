@@ -4,7 +4,7 @@ import {
   getAriaColIndex,
   getAriaRowIndex,
 } from "@vuu-ui/vuu-utils";
-import { getAriaCellPos } from "../table-dom-utils";
+import { getAriaCellPos, getCellText } from "../table-dom-utils";
 
 export type TableCellBlock = {
   columnRange: VuuRange;
@@ -179,7 +179,7 @@ export const getTextFromCells = (
         `.vuuTableCell[aria-colindex='${colIdx}']`,
       );
       if (cell) {
-        rowData.push(cell.textContent ?? "");
+        rowData.push(getCellText(cell));
       }
     }
     results.push(rowData);

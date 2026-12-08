@@ -13,6 +13,7 @@ import {
   getTypedValue,
   isRpcError,
   isRpcSuccess,
+  queryClosest,
 } from "@vuu-ui/vuu-utils";
 import {
   type FocusEventHandler,
@@ -58,6 +59,39 @@ type EditState = {
 };
 
 const stringValueOf = (value?: VuuRowDataItemType) => value?.toString() ?? "";
+
+/**
+ * The input has focus only while editing. Leaving edit state without
+ * moving to another cell returns focus to the enclosing cell.
+ */
+const focusCell = (input: HTMLInputElement) =>
+  queryClosest<HTMLElement>(input, ".vuuTableCell")?.focus();
+
+/**
+ * Move the caret to the start (Home) or end (End) of the input, Shift
+ * extending the selection. On macOS the browser would otherwise scroll the
+ * table, not move the caret.
+ */
+const moveCaret = (
+  input: HTMLInputElement,
+  key: "Home" | "End",
+  extendSelection: boolean,
+) => {
+  const position = key === "Home" ? 0 : input.value.length;
+  if (extendSelection) {
+    const { selectionDirection, selectionEnd, selectionStart } = input;
+    const anchor =
+      (selectionDirection === "backward" ? selectionEnd : selectionStart) ??
+      position;
+    input.setSelectionRange(
+      Math.min(anchor, position),
+      Math.max(anchor, position),
+      position < anchor ? "backward" : "forward",
+    );
+  } else {
+    input.setSelectionRange(position, position);
+  }
+};
 
 export const useInputCell = <T extends string | number | boolean = string>({
   column,
@@ -209,6 +243,7 @@ export const useInputCell = <T extends string | number | boolean = string>({
               value: initialValueRef.current,
               message: undefined,
             });
+            focusCell(input);
             onEdit?.(
               {
                 editType: "cancel",
@@ -228,6 +263,7 @@ export const useInputCell = <T extends string | number | boolean = string>({
           }
         } else {
           setEditState((editState) => ({ ...editState, editing: false }));
+          focusCell(input);
         }
       } else if (!cancel) {
         setEditState((editState) => ({ ...editState, editing: true }));
@@ -249,13 +285,15 @@ export const useInputCell = <T extends string | number | boolean = string>({
         key === "ArrowUp" ||
         key === "ArrowDown"
       ) {
+        // While editing, these move the caret, not the table focus
         if (editState.editing) {
           evt.stopPropagation();
-        } else {
-          // console.log(
-          //   `[useEditableText] handleKeydown, arrowkey, not editing so let it bubble`,
-          // );
-          // evt.preventDefault();
+        }
+      } else if (key === "Home" || key === "End") {
+        if (editState.editing) {
+          evt.preventDefault();
+          evt.stopPropagation();
+          moveCaret(input, key, evt.shiftKey);
         }
       } else if (evt.key === "Escape") {
         toggleActivation(input, true);
@@ -264,19 +302,28 @@ export const useInputCell = <T extends string | number | boolean = string>({
     [editState, toggleActivation],
   );
 
+  /**
+   * The input has focus only while editing. Focus from the enclosing cell
+   * (Enter or typing) selects the value. Focus from a click leaves the caret
+   * where the click put it.
+   */
   const handleFocus = useCallback<FocusEventHandler<HTMLElement>>(
     (e) => {
-      // If focus is transferred from enclosing cell element, we are explicitl entering edit mode
       const input = e.target as HTMLInputElement;
       const source = e.relatedTarget as HTMLElement;
+      if (input.readOnly || editState.editing) {
+        return;
+      }
       if (
         source?.classList.contains("vuuTableCell") &&
         source.contains(input)
       ) {
         toggleActivation(input);
+      } else {
+        setEditState((editState) => ({ ...editState, editing: true }));
       }
     },
-    [toggleActivation],
+    [editState.editing, toggleActivation],
   );
 
   const handleBlur = useCallback<FocusEventHandler<HTMLElement>>(async () => {

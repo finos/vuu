@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "../../../../../playwright/fixtures";
 import { PwTable } from "@vuu-ui/vuu-playwright-helpers";
 
@@ -120,6 +121,123 @@ test.describe("Cell navigation with keyboard", () => {
         /vuuTableRow-selected/,
       );
       await expect(cell).toHaveCSS("outline-style", "solid");
+    });
+  });
+
+  test.describe("when columns overflow the viewport horizontally", () => {
+    /**
+     * The focused cell, the table's horizontal scroll position, and whether
+     * the cell is fully visible: inside the content container and clear of
+     * the pinned columns and selection decorators covering either edge.
+     */
+    const getFocusedCell = (page: Page) =>
+      page.evaluate(() => {
+        const cell = document.activeElement as HTMLElement;
+        const row = cell.parentElement as HTMLElement;
+        const container = document.querySelector(
+          ".vuuTable-contentContainer",
+        ) as HTMLElement;
+        const pinned =
+          cell.classList.contains("vuuPinLeft") ||
+          cell.classList.contains("vuuPinRight");
+        let left = container.getBoundingClientRect().left;
+        let right = left + container.clientWidth;
+        if (!pinned) {
+          for (const el of row.querySelectorAll(
+            ":scope > .vuuPinLeft, :scope > .vuuStickyLeft",
+          )) {
+            left = Math.max(left, el.getBoundingClientRect().right);
+          }
+          for (const el of row.querySelectorAll(
+            ":scope > .vuuPinRight, :scope > .vuuStickyRight",
+          )) {
+            right = Math.min(right, el.getBoundingClientRect().left);
+          }
+        }
+        const rect = cell.getBoundingClientRect();
+        return {
+          colIndex: Number(cell.getAttribute("aria-colindex")),
+          fullyVisible: rect.left >= left - 0.5 && rect.right <= right + 0.5,
+          pinned,
+          scrollLeft: container.scrollLeft,
+        };
+      });
+
+    const COLUMN_COUNT = 10;
+
+    test("ArrowRight scrolls each focused cell fully into view", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/TableNavigation/CellNavigation");
+      const table = new PwTable(page);
+      await table.assertVisible();
+
+      await table.locateCell(2, 1).click();
+      for (let colIndex = 2; colIndex <= COLUMN_COUNT; colIndex++) {
+        await page.keyboard.press("ArrowRight");
+        await expect
+          .poll(() => getFocusedCell(page))
+          .toMatchObject({ colIndex, fullyVisible: true });
+      }
+      const { scrollLeft } = await getFocusedCell(page);
+      expect(scrollLeft).toBeGreaterThan(0);
+    });
+
+    test("ArrowLeft focuses columns that are no longer rendered", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/TableNavigation/CellNavigation");
+      const table = new PwTable(page);
+      await table.assertVisible();
+
+      await table.locateCell(2, 1).click();
+      for (let i = 1; i < COLUMN_COUNT; i++) {
+        await page.keyboard.press("ArrowRight");
+      }
+      await expect
+        .poll(() => getFocusedCell(page))
+        .toMatchObject({ colIndex: COLUMN_COUNT, fullyVisible: true });
+      // scrolled to the end, the first column is virtualized out of the DOM
+      await expect(table.locateCell(2, 1)).toHaveCount(0);
+
+      for (let colIndex = COLUMN_COUNT - 1; colIndex >= 1; colIndex--) {
+        await page.keyboard.press("ArrowLeft");
+        await expect
+          .poll(() => getFocusedCell(page))
+          .toMatchObject({ colIndex, fullyVisible: true });
+      }
+      const { scrollLeft } = await getFocusedCell(page);
+      expect(scrollLeft).toBe(0);
+    });
+
+    test("focused cells are never hidden by pinned columns", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/TableNavigation/CellNavigationPinnedColumns");
+      const table = new PwTable(page);
+      await table.assertVisible();
+
+      // bbg, pinned left, is the first column
+      await table.locateCell(2, 1).click();
+      for (let colIndex = 2; colIndex <= COLUMN_COUNT; colIndex++) {
+        await page.keyboard.press("ArrowRight");
+        await expect
+          .poll(() => getFocusedCell(page))
+          .toMatchObject({ colIndex, fullyVisible: true });
+      }
+      // ric, pinned right, is the last column: focusing it does not scroll
+      const last = await getFocusedCell(page);
+      expect(last.pinned).toBe(true);
+
+      for (let colIndex = COLUMN_COUNT - 1; colIndex >= 1; colIndex--) {
+        await page.keyboard.press("ArrowLeft");
+        await expect
+          .poll(() => getFocusedCell(page))
+          .toMatchObject({ colIndex, fullyVisible: true });
+      }
     });
   });
 });

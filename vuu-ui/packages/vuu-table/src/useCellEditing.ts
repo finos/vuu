@@ -1,4 +1,4 @@
-import { isCharacterKey } from "@vuu-ui/vuu-utils";
+import { isCharacterKey, queryClosest } from "@vuu-ui/vuu-utils";
 import {
   FocusEventHandler,
   KeyboardEvent as ReactKeyboardEvent,
@@ -6,6 +6,20 @@ import {
   useCallback,
 } from "react";
 import { cellIsTextInput, getCellDropdown } from "./table-dom-utils";
+import type { TableEditOptions } from "./Table";
+
+/**
+ * The edit control, a text field or dropdown, the event target is in, and
+ * the table cell it is in.
+ */
+const getCellEditControl = (target: EventTarget | null) => {
+  const control = queryClosest(
+    target,
+    ".vuuTableInputCell,.vuuTableDropdownCell",
+  );
+  const cell = queryClosest<HTMLElement>(control, ".vuuTableCell");
+  return control && cell ? { cell, control } : undefined;
+};
 
 /**
  * Re-dispatch a keydown on a control that has just received focus, so the
@@ -26,11 +40,43 @@ const forwardKeyDown = (
   );
 };
 
-export interface CellEditingHookProps {
+/**
+ * Set the value of an input as typing would, so React's onChange handles it.
+ */
+const setInputValue = (input: HTMLInputElement, value: string) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
+    input,
+    value,
+  );
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+};
+
+const isPasteKey = ({
+  altKey,
+  ctrlKey,
+  key,
+  metaKey,
+  shiftKey,
+}: ReactKeyboardEvent<HTMLElement>) =>
+  key.toLowerCase() === "v" && (ctrlKey || metaKey) && !altKey && !shiftKey;
+
+const isDeleteKey = ({
+  altKey,
+  ctrlKey,
+  key,
+  metaKey,
+}: ReactKeyboardEvent<HTMLElement>) =>
+  (key === "Backspace" || key === "Delete") && !altKey && !ctrlKey && !metaKey;
+
+export interface CellEditingHookProps
+  extends Pick<TableEditOptions, "clickAction"> {
   navigate: () => void;
 }
 
-export const useCellEditing = ({ navigate }: CellEditingHookProps) => {
+export const useCellEditing = ({
+  clickAction = "focus",
+  navigate,
+}: CellEditingHookProps) => {
   const commitHandler = useCallback(() => {
     navigate();
   }, [navigate]);
@@ -60,14 +106,42 @@ export const useCellEditing = ({ navigate }: CellEditingHookProps) => {
     [],
   );
 
+  // Backspace or Delete on a focused cell clears the value and starts editing
+  const clearInput = useCallback((e: ReactKeyboardEvent<HTMLElement>) => {
+    const input = (e.target as HTMLElement).querySelector("input");
+    if (input && !input.readOnly) {
+      e.preventDefault();
+      input.focus();
+      setInputValue(input, "");
+    }
+  }, []);
+
+  /**
+   * Paste on a focused cell starts editing. Focus moves to the input, with
+   * its value selected, before the browser pastes, so the pasted text
+   * replaces the value. It is committed, as typed text is, by Enter, Tab or
+   * moving focus away.
+   */
+  const pasteIntoInput = useCallback((e: ReactKeyboardEvent<HTMLElement>) => {
+    const input = (e.target as HTMLElement).querySelector("input");
+    if (input && !input.readOnly) {
+      input.focus();
+    }
+  }, []);
+
   const handleKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLElement>) => {
       const el = e.target as HTMLElement;
       if (cellIsTextInput(el)) {
-        if (isCharacterKey(e.key)) {
+        // Shortcuts, e.g. Cmd+C, are not typing
+        if (isCharacterKey(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
           editInput(e);
         } else if (e.key === "Enter") {
           focusInput(e);
+        } else if (isDeleteKey(e)) {
+          clearInput(e);
+        } else if (isPasteKey(e)) {
+          pasteIntoInput(e);
         }
       } else if (el.role === "cell") {
         const dropdown = getCellDropdown(el);
@@ -90,7 +164,28 @@ export const useCellEditing = ({ navigate }: CellEditingHookProps) => {
         }
       }
     },
-    [editInput, focusInput],
+    [clearInput, editInput, focusInput, pasteIntoInput],
+  );
+
+  /**
+   * With clickAction `focus`, a press on a text field or dropdown that does
+   * not have focus gives focus to its cell instead.
+   */
+  const handleMouseDown = useCallback(
+    (e: MouseEvent) => {
+      if (clickAction === "focus" && e.button === 0) {
+        const editControl = getCellEditControl(e.target);
+        if (
+          editControl &&
+          !editControl.control.contains(document.activeElement)
+        ) {
+          e.preventDefault();
+          editControl.cell.tabIndex = 0;
+          editControl.cell.focus();
+        }
+      }
+    },
+    [clickAction],
   );
 
   const handleDoubleClick = useCallback(
@@ -99,6 +194,14 @@ export const useCellEditing = ({ navigate }: CellEditingHookProps) => {
       if (el.matches("input") || el.querySelector("input")) {
         editInput(e);
         e.stopPropagation();
+      } else {
+        const cell = queryClosest(el, ".vuuTableCell");
+        const dropdown = cell ? getCellDropdown(cell) : null;
+        if (dropdown && dropdown !== document.activeElement) {
+          // The Dropdown opens when it receives focus from its cell
+          dropdown.focus();
+          e.stopPropagation();
+        }
       }
     },
     [editInput],
@@ -125,5 +228,6 @@ export const useCellEditing = ({ navigate }: CellEditingHookProps) => {
     onDoubleClick: handleDoubleClick,
     onFocus: handleFocus,
     onKeyDown: handleKeyDown,
+    onMouseDown: handleMouseDown,
   };
 };

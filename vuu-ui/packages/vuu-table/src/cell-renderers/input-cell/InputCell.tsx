@@ -13,6 +13,7 @@ import {
 } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 
+import { usePendingCellValue } from "../../cell-block/PendingCellValueContext";
 import inputCellCss from "./InputCell.css";
 import { type InputCellHookProps, useInputCell } from "./useInputCell";
 
@@ -69,6 +70,8 @@ export const InputCell = ({
     previousValue,
   );
   const errorMessage = warningMessage ?? editRejectedMessage;
+  // A value pasted into a cell block, not yet committed
+  const pendingValue = usePendingCellValue(dataRow, column);
 
   const endAdornment =
     errorMessage && align === "left" ? (
@@ -94,6 +97,7 @@ export const InputCell = ({
         [`${classBase}-warning`]:
           warningMessage === undefined && editRejectedMessage !== undefined,
         vuuEditing: editing,
+        [`${classBase}-pending`]: pendingValue !== undefined,
       })}
       endAdornment={endAdornment}
       inputProps={{
@@ -104,6 +108,7 @@ export const InputCell = ({
       }}
       readOnly={readOnly}
       startAdornment={startAdornment}
+      {...(pendingValue !== undefined ? { value: pendingValue } : undefined)}
     />
   );
 };

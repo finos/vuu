@@ -67,3 +67,11 @@
   outline: var(--vuuTableCell-outline, solid var(--salt-status-warning-foreground-informative) 2px);
   outline-offset: -2px;
 }
+
+/* A value pasted into a cell block, not yet committed, is shown in edit
+   state. */
+.vuuTableInputCell-pending.saltInput-bordered {
+  border-color: transparent;
+  outline: dashed var(--salt-editable-borderColor-active) 2px;
+  outline-offset: -1px;
+}
