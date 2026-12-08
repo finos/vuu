@@ -39,6 +39,7 @@ const TableTemplate = ({
   rowActionHandlers,
   selectionModel = "checkbox",
   tableName = "instrumentsExtended",
+  width = 9200,
 }: Partial<
   Pick<
     TableProps,
@@ -48,6 +49,7 @@ const TableTemplate = ({
     | "navigationStyle"
     | "rowActionHandlers"
     | "selectionModel"
+    | "width"
   >
 > & {
   getDefaultColumnConfig?: DefaultColumnConfiguration;
@@ -93,7 +95,7 @@ const TableTemplate = ({
         renderBufferSize={10}
         rowActionHandlers={rowActionHandlers}
         selectionModel={selectionModel}
-        width={9200}
+        width={width}
       />
       <DataSourceStats dataSource={dataSource} style={{ height: 32 }} />
     </DataEditingProvider>
@@ -116,7 +118,7 @@ const defaultEditableString: DataValueType = {
  * keys, to select a block of cells, then type a value to set it on every
  * editable cell of the block.
  */
-export const EditableTable = () => {
+export const EditableTable = ({ width }: Pick<TableProps, "width">) => {
   const [clickToEdit, setClickToEdit] = useState(false);
   const [cellBlockEditing, setCellBlockEditing] = useState(false);
   const [showCopiedTooltip, setShowCopiedTooltip] = useState(true);
@@ -210,6 +212,7 @@ export const EditableTable = () => {
           }}
           getDefaultColumnConfig={getDefaultColumnConfig}
           navigationStyle="editable-cell"
+          width={width}
         />
       </div>
     </LocalDataSourceProvider>
