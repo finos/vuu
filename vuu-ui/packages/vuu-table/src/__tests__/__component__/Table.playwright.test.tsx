@@ -134,3 +134,75 @@ test.describe("WHEN its datasource changes", () => {
     await expect(table).not.toContainText("session-value");
   });
 });
+
+test.describe("WHEN loading is controlled by consumer", () => {
+  test("THEN it shows a Spinner below column headers and hides it when loading stops", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/DataLoading/LoadingTable", {
+      SpinnerProps: { "aria-label": "Loading instruments", size: "large" },
+    });
+
+    const table = page.getByRole("table");
+    const spinner = page.getByRole("img", { name: "Loading instruments" });
+    const loadingDisplay = page.locator(".vuuTable-loadingDisplay");
+    const header = page.locator(".vuuTableHeader");
+
+    await expect(table).toHaveAttribute("aria-busy", "true");
+    await expect(spinner).toBeVisible();
+    await expect(spinner).toContainClass("saltSpinner-large");
+
+    const headerBox = await header.boundingBox();
+    const loadingBox = await loadingDisplay.boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(loadingBox).not.toBeNull();
+    expect(Math.round(loadingBox!.y)).toBe(
+      Math.round(headerBox!.y + headerBox!.height),
+    );
+
+    await page.getByTestId("toggle-loading").click();
+    await expect(spinner).toHaveCount(0);
+    await expect(table).not.toHaveAttribute("aria-busy");
+  });
+
+  test("THEN loading takes precedence over EmptyDisplay until loading stops", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/DataLoading/LoadingTable", {
+      empty: true,
+    });
+
+    const spinner = page.getByRole("img", { name: "loading" });
+    await expect(spinner).toBeVisible();
+    await expect(page.getByText("Nothing to see here")).toHaveCount(0);
+
+    await page.getByTestId("toggle-loading").click();
+    await expect(spinner).toHaveCount(0);
+    await expect(page.getByText("Nothing to see here")).toBeVisible();
+  });
+
+  test("THEN LoadingDisplay replaces the default Spinner and covers the full table when showColumnHeaders is false", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/DataLoading/LoadingTable", {
+      showColumnHeaders: false,
+      useCustomLoadingDisplay: true,
+    });
+
+    const customDisplay = page.getByTestId("custom-loading-display");
+    const loadingDisplay = page.locator(".vuuTable-loadingDisplay");
+    const vuuTable = page.getByTestId("loading-table");
+
+    await expect(customDisplay).toBeVisible();
+    await expect(page.getByRole("img", { name: "loading" })).toHaveCount(0);
+
+    const tableBox = await vuuTable.boundingBox();
+    const loadingBox = await loadingDisplay.boundingBox();
+    expect(Math.round(loadingBox!.y)).toBe(Math.round(tableBox!.y));
+    expect(Math.round(loadingBox!.height)).toBe(Math.round(tableBox!.height));
+  });
+});
+
