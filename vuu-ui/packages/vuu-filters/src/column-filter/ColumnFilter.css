@@ -75,3 +75,29 @@
         }
     }
 }
+/* A range is two separate inputs, each with its own border. With an
+   operator picker, the operator and both inputs share the filter's box. */
+.vuuColumnFilter.vuuColumnFilter-range:not(.vuuColumnFilter-withOperator) {
+    border: none;
+    gap: var(--salt-spacing-100);
+    padding: 0;
+
+    > .saltInput {
+        --saltInput-background: var(--salt-editable-primary-background);
+        border: solid 1px var(--salt-editable-borderColor);
+        border-radius: 0;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    /* each input shows its own focus ring, in place of its border */
+    > .saltInput-focused {
+        border-color: transparent;
+        outline: var(--salt-focused-outline);
+        outline-offset: -2px;
+    }
+
+    .vuuColumnFilter-rangeHigh::before {
+        content: none;
+    }
+}

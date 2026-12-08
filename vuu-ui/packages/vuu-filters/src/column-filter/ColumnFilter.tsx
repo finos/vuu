@@ -127,6 +127,7 @@ export const ColumnFilter = forwardRef(function ColumnFilter(
       {...buttonGroupProps}
       className={cx(classBase, className, {
         [`${classBase}-invalid`]: isInvalid,
+        [`${classBase}-range`]: isBetweenOperator(operator),
         [`${classBase}-toggle`]: variant === "toggle",
         [`${classBase}-withOperator`]: showOperatorPicker,
       })}

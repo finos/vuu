@@ -1,0 +1,33 @@
+.EditableTableWithFilters {
+  display: flex;
+  height: 100%;
+}
+
+.EditableTableWithFilters-main {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  min-width: 0;
+  padding: var(--salt-spacing-300);
+}
+
+.EditableTableWithFilters-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.EditableTableWithFilters-spacer {
+  flex: 1;
+}
+
+.EditableTableWithFilters .vuuFilterContainer {
+  height: 100%;
+}
+
+/* every filter in the panel is the same width */
+.EditableTableWithFilters .vuuColumnFilter {
+  --vuuColumnFilter-width: 100%;
+}

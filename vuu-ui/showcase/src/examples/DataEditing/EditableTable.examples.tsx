@@ -49,6 +49,7 @@ import {
   instrumentsTableConfig,
 } from "./instruments";
 import "./AssociatedLabelCell";
+import { EditableTableWithFilters } from "./EditableTableWithFilters";
 
 /**
  * Edit options live on the column descriptors: `editable` narrows what the
@@ -802,5 +803,21 @@ export const FilterInEditMode = ({
     ) : (
       <FilterInEditModeTemplate />
     )}
+  </LocalDataSourceProvider>
+);
+
+/**
+ * Pattern 16. An editable table with filters. The page has a context panel;
+ * the FilterToggleButton in the table's toolbar shows the current filter and
+ * opens or closes a TabbedFilterContainer there. A switch at the top of the
+ * page turns cell block editing on and off. A FilterProvider around the page
+ * holds the saved filters, and the current filter is applied to the table's
+ * DataSource.
+ */
+export const WithFilters = () => (
+  <LocalDataSourceProvider>
+    <FilterProvider>
+      <EditableTableWithFilters config={keyColumnConfig} />
+    </FilterProvider>
   </LocalDataSourceProvider>
 );

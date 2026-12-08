@@ -1,0 +1,79 @@
+.TraderLimits {
+  display: flex;
+  height: 100%;
+}
+
+.TraderLimits-main {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  min-width: 0;
+  padding: var(--salt-spacing-300);
+}
+
+.TraderLimits-table {
+  border: 1px solid var(--salt-separable-tertiary-borderColor);
+}
+
+.TraderLimits-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.TraderLimits-toolbarSpacer {
+  flex: 1;
+}
+
+.TraderLimits-emptyStatus {
+  padding: var(--salt-spacing-400) var(--salt-spacing-200);
+  text-align: center;
+}
+
+.TraderLimits-importErrors {
+  max-height: 240px;
+  overflow: auto;
+}
+
+.LimitStatusCell {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-100);
+}
+
+.LimitStatusCell-active {
+  --vuu-icon-color: var(--salt-status-success-foreground-decorative);
+}
+
+.LimitStatusCell-pending {
+  border: 1.5px dashed var(--salt-status-warning-foreground-decorative);
+  border-radius: 50%;
+  box-sizing: border-box;
+  flex: none;
+  height: 12px;
+  width: 12px;
+}
+
+.ChangeCell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ChangeCell-value {
+  color: var(--salt-content-primary-foreground);
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+.ChangeCell-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-50);
+}
+
+/* The Submit changes Prompt is wide enough for the edited columns. */
+.vuuConfirmSubmit {
+  --vuuConfirmSubmit-minWidth: min(1100px, 90vw);
+}

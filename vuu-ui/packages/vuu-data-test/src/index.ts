@@ -1,4 +1,5 @@
 export * from "./ArrayProxy";
+export * from "./core/module/EditHandler";
 export * from "./core/module/VuuModule";
 export { default as tableContainer } from "./core/table/TableContainer";
 export * from "./local-datasource-provider/LocalDatasourceProvider";
@@ -6,6 +7,7 @@ export * from "./makeSuggestions";
 export * from "./schemas";
 export * from "./simul";
 export * from "./basket";
+export * from "./limits";
 export {
   buildDataColumnMap,
   buildDataColumnMapFromSchema,

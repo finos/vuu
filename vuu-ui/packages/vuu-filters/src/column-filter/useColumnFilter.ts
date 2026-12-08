@@ -367,10 +367,18 @@ export const useColumnFilter = ({
     ? getNumericValueError(highText, integerOnly)
     : undefined;
 
+  // The two inputs of a range are labelled From and To, unless the caller
+  // gives a placeholder.
+  const isRange = isBetweenOperator(operator);
+  const placeholder = InputPropsProp?.inputProps?.placeholder;
+  const lowPlaceholder = placeholder ?? (isRange ? "From" : undefined);
+  const highPlaceholder = placeholder ?? "To";
+
   const InputProps = useMemo(
     () =>
       injectInputProps(InputPropsProp, {
         onChange,
+        placeholder: lowPlaceholder,
         ...(isNumeric
           ? {
               title: getNumericValueHint(lowText, integerOnly),
@@ -383,6 +391,7 @@ export const useColumnFilter = ({
       editing,
       integerOnly,
       isNumeric,
+      lowPlaceholder,
       lowText,
       lowValue,
       onChange,
@@ -391,9 +400,9 @@ export const useColumnFilter = ({
 
   const InputPropsRange = useMemo(
     () =>
-      injectInputProps(
-        InputPropsProp,
-        highValue !== undefined
+      injectInputProps(InputPropsProp, {
+        placeholder: highPlaceholder,
+        ...(highValue !== undefined
           ? {
               onChange: onRangeInputChange,
               ...(isNumeric
@@ -406,11 +415,12 @@ export const useColumnFilter = ({
                   }
                 : { value: highValue }),
             }
-          : undefined,
-      ),
+          : undefined),
+      }),
     [
       InputPropsProp,
       editing,
+      highPlaceholder,
       highValue,
       integerOnly,
       isNumeric,

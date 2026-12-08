@@ -1,0 +1,302 @@
+import type {
+  SchemaColumn,
+  SessionDataSourceOverrides,
+  TableSchema,
+} from "@vuu-ui/vuu-data-types";
+import {
+  LIMIT_CURRENCIES,
+  LIMIT_DEFINITION_COLUMNS,
+  LIMIT_DEFINITIONS_TABLE,
+  LIMIT_ENTITIES,
+  LIMIT_METRICS,
+  LIMIT_METRIC_NAMES,
+  LIMIT_REQUIRED_COLUMNS,
+  limitsSchemas,
+  validateLimitValue,
+} from "@vuu-ui/vuu-data-test";
+import type {
+  CsvColumnValidator,
+  EditableTableMode,
+} from "@vuu-ui/vuu-table-extras";
+import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
+import "./ChangeCell";
+import "./LimitStatusCell";
+import "./PeriodCell";
+
+export { LIMIT_DEFINITIONS_TABLE };
+
+const dropdown = (values: readonly string[]) => ({
+  editor: { name: "dropdown-cell", values: values.slice() },
+});
+
+const date = {
+  type: { name: "date/time", formatting: { pattern: { date: "dd.mm.yyyy" } } },
+} as const;
+
+const timestamp = { type: { name: "date/time" } } as const;
+
+const insertOnly = { editable: { insert: true, update: false } } as const;
+const readOnly = { editable: false } as const;
+
+/**
+ * change and editChange list column changes separated by commas, so a
+ * free text value can't contain one.
+ */
+const noCommas = (label: string) => ({
+  type: {
+    name: "string",
+    rules: [
+      {
+        name: "vuu-pattern",
+        value: "^[^,]*$",
+        message: `${label} must not contain a comma`,
+      },
+    ],
+  },
+});
+
+/** change and editChange name columns, the ChangeCell shows their labels. */
+const changeCell = {
+  type: { name: "string", renderer: { name: "limit-change-cell" } },
+} as const;
+
+/**
+ * Which columns can be edited comes from the session table blueprint the
+ * edit session is created from. A Vuu server reports a column as editable
+ * or not, so the columns that can only be set when a limit is added, and
+ * editChange, which the server maintains, say so here.
+ */
+export const limitColumns: ColumnDescriptor[] = [
+  {
+    name: "active",
+    label: "Status",
+    width: 100,
+    type: { name: "boolean", renderer: { name: "limit-status-cell" } },
+  },
+  { name: "change", label: "Change", width: 240, ...changeCell },
+  { name: "limit_key", label: "Limit key", width: 100 },
+  {
+    name: "entity_id",
+    label: "Entity",
+    width: 130,
+    ...insertOnly,
+    ...dropdown(LIMIT_ENTITIES.map(({ entity_id }) => entity_id)),
+  },
+  { name: "entity_type", label: "Entity type", width: 110 },
+  {
+    name: "metric",
+    label: "Metric",
+    width: 170,
+    ...insertOnly,
+    ...dropdown(LIMIT_METRIC_NAMES),
+  },
+  { name: "metric_family", label: "Family", width: 120 },
+  {
+    name: "scope",
+    label: "Scope",
+    width: 160,
+    ...insertOnly,
+    ...noCommas("Scope"),
+  },
+  // the periods offered depend on the metric
+  {
+    name: "period",
+    label: "Period",
+    width: 100,
+    ...insertOnly,
+    editor: { name: "period-cell" },
+  },
+  { name: "warning", label: "Warning", width: 110 },
+  { name: "soft", label: "Soft", width: 110 },
+  { name: "hard", label: "Hard", width: 110 },
+  {
+    name: "currency",
+    label: "Ccy",
+    width: 70,
+    ...dropdown(LIMIT_CURRENCIES),
+  },
+  { name: "effective_from", label: "From", width: 110, ...date },
+  { name: "effective_to", label: "To", width: 110, ...date },
+  { name: "owner", label: "Owner", width: 100, ...noCommas("Owner") },
+  { name: "changed_by", label: "Changed by", width: 100 },
+  {
+    name: "vuuCreatedTimestamp",
+    label: "Created",
+    width: 170,
+    ...timestamp,
+  },
+  {
+    name: "vuuUpdatedTimestamp",
+    label: "Updated",
+    width: 170,
+    ...timestamp,
+  },
+  { name: "vuuMsg", label: "Message", width: 200 },
+  // in the edit session only, so shown only in Edit mode, after the other
+  // columns and before the undo column
+  {
+    name: "editChange",
+    label: "Change",
+    serverDataType: "string",
+    width: 240,
+    ...readOnly,
+    ...changeCell,
+  },
+].map((column) => ({
+  ...column,
+  // A blank effective_from is today, a blank effective_to is open ended.
+  required: LIMIT_REQUIRED_COLUMNS.includes(column.name),
+  serverDataType:
+    limitsSchemas.limitDefinitions.columns.find(
+      ({ name }) => name === column.name,
+    )?.serverDataType ?? (column as ColumnDescriptor).serverDataType,
+})) as ColumnDescriptor[];
+
+/** The limitDefinitions columns the page subscribes to. */
+export const limitColumnNames = limitColumns
+  .map(({ name }) => name)
+  .filter((name) =>
+    limitsSchemas.limitDefinitions.columns.some((col) => col.name === name),
+  );
+
+/** Columns of the edit-limitDefinitions blueprint not shown in Edit mode. */
+const NOT_EDITED = new Set(["effective_from", "effective_to", "owner"]);
+
+/**
+ * The edit session shows the columns a user enters, as defined by the
+ * edit-limitDefinitions blueprint, other than the effective dates and owner.
+ * vuuMsg reports a limit that could not be saved, editChange describes the
+ * change saving each limit will make. limit_key, generated by the server, is
+ * the row key, so it is not shown in Edit mode.
+ */
+export const limitsSessionConfig: SessionDataSourceOverrides = {
+  columns: [
+    ...LIMIT_DEFINITION_COLUMNS.filter((name) => !NOT_EDITED.has(name)),
+    "vuuMsg",
+    "editChange",
+  ],
+};
+
+const editLimitColumns = limitColumns.filter(({ name }) =>
+  limitsSessionConfig.columns?.includes(name),
+);
+
+/**
+ * The columns each mode's table has. The column picker offers only these,
+ * so View mode never offers editChange, nor Edit mode a column the edit
+ * session does not have.
+ */
+export const limitColumnsByMode: Record<
+  EditableTableMode,
+  readonly ColumnDescriptor[]
+> = {
+  create: editLimitColumns,
+  edit: editLimitColumns,
+  view: limitColumns.filter(({ name }) => limitColumnNames.includes(name)),
+};
+
+/**
+ * For a release that supports one metric, the values every new limit is
+ * given: the metric, and its period when the metric allows only one.
+ */
+export const getFixedLimitValues = (
+  fixedMetric?: string,
+): Record<string, string> | undefined => {
+  if (fixedMetric === undefined) {
+    return undefined;
+  }
+  const periods = LIMIT_METRICS[fixedMetric]?.periods ?? [];
+  return periods.length === 1
+    ? { metric: fixedMetric, period: periods[0] }
+    : { metric: fixedMetric };
+};
+
+/**
+ * The columns with a fixed value stay, showing the value every new limit is
+ * given, but cannot be entered.
+ */
+export const withFixedValues = (
+  columns: readonly ColumnDescriptor[],
+  fixedValues?: Record<string, string>,
+) =>
+  fixedValues === undefined
+    ? columns
+    : columns.map((column) =>
+        column.name in fixedValues ? { ...column, editable: false } : column,
+      );
+
+/** Available in the column picker, but not shown at first. */
+const INITIALLY_HIDDEN = new Set([
+  "entity_type",
+  "metric_family",
+  "effective_from",
+  "effective_to",
+  "owner",
+  "changed_by",
+  "vuuCreatedTimestamp",
+  "vuuUpdatedTimestamp",
+  "vuuMsg",
+]);
+
+export const initiallySelected = (columns: readonly ColumnDescriptor[]) =>
+  columns.filter(({ name }) => !INITIALLY_HIDDEN.has(name));
+
+/** The columns of a mode's table, those not selected are hidden. */
+export const getLimitsTableConfig = (
+  columns: readonly ColumnDescriptor[],
+  selectedColumns: readonly ColumnDescriptor[],
+): TableConfig => ({
+  columns: columns.map((column) => ({
+    ...column,
+    hidden: !selectedColumns.some(({ name }) => name === column.name),
+  })),
+  rowSeparators: true,
+  zebraStripes: true,
+});
+
+/**
+ * The CSV template has the columns of the import-limitDefinitions
+ * blueprint, other than the server generated limit_key.
+ */
+export const limitsTemplateOverrides: SessionDataSourceOverrides = {
+  columns: LIMIT_DEFINITION_COLUMNS,
+  sessionTableName: "import-limitDefinitions",
+};
+
+/** CsvUpload reports an empty cell in a `required` column. */
+type ImportSchemaColumn = SchemaColumn & { required?: boolean };
+
+const schemaColumn = (name: string): ImportSchemaColumn => {
+  const column = limitsSchemas.limitDefinitions.columns.find(
+    (col) => col.name === name,
+  );
+  if (column === undefined) {
+    throw Error(`limitDefinitions has no column ${name}`);
+  }
+  return { ...column, required: LIMIT_REQUIRED_COLUMNS.includes(name) };
+};
+
+/**
+ * What an imported CSV is validated against. limit_key is generated by the
+ * server, so rows are keyed by their line in the file.
+ */
+export const limitsImportSchema: TableSchema = {
+  ...limitsSchemas.limitDefinitions,
+  columns: [
+    ...LIMIT_DEFINITION_COLUMNS.map(schemaColumn),
+    { name: "vuuRowNum", serverDataType: "int" },
+  ],
+  key: "vuuRowNum",
+};
+
+const validator: CsvColumnValidator = (value, columnName) =>
+  validateLimitValue(
+    columnName,
+    value !== "" && ["warning", "soft", "hard"].includes(columnName)
+      ? Number(value)
+      : value,
+  ) ?? true;
+
+export const limitsCsvValidators = Object.fromEntries(
+  LIMIT_DEFINITION_COLUMNS.map((name) => [name, validator]),
+);

@@ -107,6 +107,19 @@ describe("ArrayDataSource with a tree", () => {
     expect(keys()).toEqual(["firm"]);
   });
 
+  it("viewport keys are filter matches with their ancestors, open or not", async () => {
+    const { dataSource } = await createDataSource();
+    expect(dataSource.getViewportKeys()).toEqual([
+      "firm",
+      "le1",
+      "desk1",
+      "le2",
+    ]);
+    dataSource.filter = { filter: 'id = "desk1"' };
+    await nextFrame();
+    expect(dataSource.getViewportKeys()).toEqual(["firm", "le1", "desk1"]);
+  });
+
   it("sends a changed value without moving the row", async () => {
     const { dataSource, rows } = await createDataSource(9);
     dataSource.testUpdateRow(["Desk 1", "desk1", "le1", 25], "limit");
