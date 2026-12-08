@@ -8,7 +8,7 @@ import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { useData } from "@vuu-ui/core";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useMemo, useState } from "react";
-import { DemoTableContainer } from "../DemoTableContainer";
+import { DemoTableContainer } from "../../DemoTableContainer";
 
 const TestTableTemplate = ({ tableName }: { tableName: TestTableName }) => {
   const schema = getSchema(tableName);

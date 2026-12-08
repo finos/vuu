@@ -1,4 +1,4 @@
-import { TableCellTemplate } from "./TableCellTemplate";
+import { TableCellTemplate } from "../TableCellTemplate";
 
 export const ScaledDecimalTwoDecimals = () => {
   return (

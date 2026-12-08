@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { columnGenerator, rowGenerator } from "./SimpleTableDataGenerator";
+import { columnGenerator, rowGenerator } from "../SimpleTableDataGenerator";
 
 const BigTableTemplate = ({ rowCount }: { rowCount: number }) => {
   const config = useMemo<TableConfig>(

@@ -5,7 +5,7 @@ test.describe("Given a CsvUpload component", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/DefaultCsvUpload");
+    await mount("Table/ImportExport/CsvUpload/DefaultCsvUpload");
 
     await expect(page.locator("[role='dialog']")).toBeVisible();
     await expect(page.locator("[role='dialog']")).toContainText("Import CSV");
@@ -25,7 +25,7 @@ test.describe("Given a CsvUpload component", () => {
     page,
   }) => {
     const component = await mount(
-      "TableExtras/CsvUpload/CsvUploadWithCancelCallback",
+      "Table/ImportExport/CsvUpload/CsvUploadWithCancelCallback",
     );
 
     await page.locator("button", { hasText: "Cancel" }).click();
@@ -39,7 +39,7 @@ test.describe("Given a CsvUpload component", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/ClosedCsvUpload");
+    await mount("Table/ImportExport/CsvUpload/ClosedCsvUpload");
 
     await expect(page.locator("[role='dialog']")).not.toBeVisible();
 
@@ -52,7 +52,7 @@ test.describe("Given a CsvUpload component", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadCustomTitle");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadCustomTitle");
 
     await expect(page.locator("[role='dialog']")).toContainText(
       "Upload Instruments CSV",
@@ -63,7 +63,7 @@ test.describe("Given a CsvUpload component", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/DefaultCsvUpload");
+    await mount("Table/ImportExport/CsvUpload/DefaultCsvUpload");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "empty.csv",
@@ -88,7 +88,7 @@ test.describe("Given a CsvUpload component", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/DefaultCsvUpload");
+    await mount("Table/ImportExport/CsvUpload/DefaultCsvUpload");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "headers-only.csv",
@@ -113,7 +113,7 @@ test.describe("Given a CsvUpload component", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/DefaultCsvUpload");
+    await mount("Table/ImportExport/CsvUpload/DefaultCsvUpload");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "document.docx",
@@ -141,7 +141,7 @@ test.describe("Given a CsvUpload with the instruments schema", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithInstrumentsSchema");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithInstrumentsSchema");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "bad-columns.csv",
@@ -176,7 +176,7 @@ test.describe("Given a CsvUpload with rowDefaults", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithRowDefaults");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithRowDefaults");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "id-only.csv",
@@ -202,7 +202,7 @@ test.describe("Given a CsvUpload with rowDefaults", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithRowDefaults");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithRowDefaults");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "both-cols.csv",
@@ -227,7 +227,7 @@ test.describe("Given a CsvUpload where server reports session errors", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithServerSessionError");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithServerSessionError");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "valid-schema.csv",
@@ -337,7 +337,7 @@ test.describe("Given a DataUploadPreview", () => {
     page,
   }) => {
     await mount(
-      "Apps/CsvUploadRpcExample/CsvUploadUseDataUploadPreviewHookExample",
+      "Table/ImportExport/CsvUploadRpcExample/CsvUploadUseDataUploadPreviewHookExample",
     );
 
     await expect(page.locator("[role='dialog']")).toBeVisible();
@@ -383,7 +383,7 @@ test.describe("Given a CsvUpload with a missing key column", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithInstrumentsSchema");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithInstrumentsSchema");
 
     // omit isin to trigger a MISSING_KEY_COLUMN error
     await page.locator('input[type="file"]').setInputFiles({
@@ -406,7 +406,7 @@ test.describe("Given a CsvUpload with an import table", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithImportSchema");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithImportSchema");
 
     // 'quantity' is absent from the target table schema, present in the import schema
     await page.locator('input[type="file"]').setInputFiles({
@@ -433,7 +433,7 @@ test.describe("Given a CsvUpload with an import table", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithImportSchema");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithImportSchema");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "target-cols.csv",
@@ -454,7 +454,7 @@ test.describe("Given a CsvUpload with an import table", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithImportTableOnly");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithImportTableOnly");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "instruments.csv",
@@ -477,7 +477,7 @@ test.describe("Given a CsvUpload with custom validators", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithValidators");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithValidators");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "custom-validators.csv",
@@ -504,7 +504,7 @@ test.describe("Given a CsvUpload with customHeaders and hasHeaderRow", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithCustomHeaders");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithCustomHeaders");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "headerless.csv",
@@ -538,7 +538,7 @@ test.describe("Given a CsvUpload with headerMapping", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvUpload/CsvUploadWithHeaderMapping");
+    await mount("Table/ImportExport/CsvUpload/CsvUploadWithHeaderMapping");
 
     await page.locator('input[type="file"]').setInputFiles({
       name: "mapped-headers.csv",

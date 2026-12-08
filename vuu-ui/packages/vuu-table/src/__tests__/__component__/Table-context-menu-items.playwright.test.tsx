@@ -1,7 +1,7 @@
 import { expect, test } from "../../../../../playwright/fixtures";
 import { PwTable } from "@vuu-ui/vuu-playwright-helpers";
 
-const STORY = "Table/ContextMenu/NestedContextMenu";
+const STORY = "Table/Tools/ContextMenu/NestedContextMenu";
 
 test.describe("WHEN context menu with nested menus is invoked from table cell", () => {
   test("THEN top level menu items are displayed", async ({ mount, page }) => {

@@ -2,10 +2,10 @@ import type { Locator, Page } from "@playwright/test";
 import { PwTable } from "@vuu-ui/vuu-playwright-helpers";
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const PINNED_ROWS = "Table/PinnedRows/PinnedRows";
-const SCROLLING_PINNED_ROWS = "Table/PinnedRows/ScrollingPinnedRows";
+const PINNED_ROWS = "Table/Rows/PinnedRows/PinnedRows";
+const SCROLLING_PINNED_ROWS = "Table/Rows/PinnedRows/ScrollingPinnedRows";
 const STRICT_MODE_REMOTE_SUBSCRIBE =
-  "Table/PinnedRows/PinnedRowsStrictModeRemoteSubscribe";
+  "Table/Rows/PinnedRows/PinnedRowsStrictModeRemoteSubscribe";
 
 // One column header row, so pinned rows begin at aria-rowindex 2
 const FIRST_PINNED_ROW = 2;

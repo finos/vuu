@@ -10,7 +10,7 @@ const pressEndAndAssertLastRowRendered = async (
   mount: (story: string) => Promise<unknown>,
   page: import("@playwright/test").Page,
 ) => {
-  await mount("Table/BigData/SimpleTableMillionRows");
+  await mount("Table/Data/BigData/SimpleTableMillionRows");
   const table = new PwTable(page);
 
   const cell = table.locateCell(2, 1);
@@ -35,7 +35,7 @@ test.describe("Table with one billion rows", () => {
       mount,
       page,
     }) => {
-      await mount("Table/BigData/SimpleTableBillionRows");
+      await mount("Table/Data/BigData/SimpleTableBillionRows");
       const table = new PwTable(page);
 
       const cell = table.locateCell(2, 1);

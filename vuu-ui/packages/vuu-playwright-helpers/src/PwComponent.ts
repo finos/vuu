@@ -86,7 +86,7 @@ export abstract class PwComponent extends PlaywrightPageObject {
    *
    * @example
    * test("table renders", async ({ mount, page }) => {
-   *   await mount("Table/ContextMenu/LocalContextMenu");
+   *   await mount("Table/Tools/ContextMenu/LocalContextMenu");
    *   await new PwTable(page).assertVisible();
    * });
    */

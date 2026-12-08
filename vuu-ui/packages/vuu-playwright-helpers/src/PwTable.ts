@@ -47,7 +47,7 @@ const xpathStringLiteral = (value: string) => {
  *
  * @example
  * test("table renders instruments", async ({ mount, page }) => {
- *   await mount("Table/ContextMenu/LocalContextMenu");
+ *   await mount("Table/Tools/ContextMenu/LocalContextMenu");
  *   const table = new PwTable(page);
  *   await table.assertVisible();
  *   await expect(await table.cell("ric", 2)).toHaveText("AAOO.L");

@@ -23,7 +23,7 @@ test.describe("Given a FreezeControl", () => {
     mount,
   }) => {
     const component = await mount(
-      "TableExtras/FreezeControl/DefaultFreezeControl",
+      "Table/Columns/FreezeControl/DefaultFreezeControl",
     );
 
     const activeButton = component.locator('button[value="live"]');
@@ -45,7 +45,7 @@ test.describe("Given a FreezeControl", () => {
     mount,
   }) => {
     const component = await mount(
-      "TableExtras/FreezeControl/FrozenFreezeControl",
+      "Table/Columns/FreezeControl/FrozenFreezeControl",
     );
 
     const newItemsSection = component.locator(".vuuFreezeControl-newItems");
@@ -61,7 +61,7 @@ test.describe("Given a FreezeControl", () => {
     mount,
   }) => {
     const component = await mount(
-      "TableExtras/FreezeControl/FrozenFreezeControl",
+      "Table/Columns/FreezeControl/FrozenFreezeControl",
     );
 
     const badge = component.locator(".vuuFreezeControl-customBadge");
@@ -77,7 +77,7 @@ test.describe("Given a FreezeControl", () => {
   }) => {
     const customLabel = "New Trades";
     const component = await mount(
-      "TableExtras/FreezeControl/FrozenFreezeControl",
+      "Table/Columns/FreezeControl/FrozenFreezeControl",
       { newItemsLabel: customLabel },
     );
 

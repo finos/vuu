@@ -21,7 +21,7 @@ test.describe("Table with more rows than browser can scroll through natively", (
     }) => {
       test.skip(browserName !== "chromium", "Chromium launch flag");
 
-      await mount("Table/BigData/SimpleTableMillionRows");
+      await mount("Table/Data/BigData/SimpleTableMillionRows");
       const table = new PwTable(page);
 
       const cell = table.locateCell(2, 1);

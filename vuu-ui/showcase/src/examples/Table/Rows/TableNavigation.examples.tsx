@@ -3,7 +3,7 @@ import { TableSchema } from "@vuu-ui/vuu-data-types";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { useData } from "@vuu-ui/core";
 import { type ChangeEvent, useCallback, useMemo, useState } from "react";
-import { useAutoLoginToVuuServer } from "../utils";
+import { useAutoLoginToVuuServer } from "../../utils";
 import {
   ColumnDescriptor,
   SelectionChangeHandler,

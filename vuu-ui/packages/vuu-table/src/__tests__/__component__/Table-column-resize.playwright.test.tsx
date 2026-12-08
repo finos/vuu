@@ -10,7 +10,7 @@ test.describe("Table column resize", () => {
       //TODO investigate why test fails on Safari
       test.skip(browserName === "webkit");
 
-      await mount("Table/Modules/SIMUL/Instruments");
+      await mount("Table/Data/Modules/SIMUL/Instruments");
 
       const isinColumn = page.getByRole("columnheader", {
         name: "isin column header",

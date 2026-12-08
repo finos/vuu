@@ -2,7 +2,7 @@ import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { useData } from "@vuu-ui/core";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useMemo } from "react";
-import { DemoTableContainer } from "../DemoTableContainer";
+import { DemoTableContainer } from "../../DemoTableContainer";
 import { DataSource, TableSchema } from "@vuu-ui/vuu-data-types";
 import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
 import { DataSourceStats, TableFooter } from "@vuu-ui/vuu-table-extras";

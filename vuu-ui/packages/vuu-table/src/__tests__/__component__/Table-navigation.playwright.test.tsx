@@ -109,7 +109,7 @@ test.describe("Cell navigation with keyboard", () => {
 
   test.describe("when a cell in an unselected row is focused", () => {
     test("the focused cell is outlined", async ({ mount, page }) => {
-      await mount("Table/TableNavigation/CellNavigation");
+      await mount("Table/Rows/TableNavigation/CellNavigation");
       const table = new PwTable(page);
       await table.assertVisible();
 
@@ -169,7 +169,7 @@ test.describe("Cell navigation with keyboard", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableNavigation/CellNavigation");
+      await mount("Table/Rows/TableNavigation/CellNavigation");
       const table = new PwTable(page);
       await table.assertVisible();
 
@@ -188,7 +188,7 @@ test.describe("Cell navigation with keyboard", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableNavigation/CellNavigation");
+      await mount("Table/Rows/TableNavigation/CellNavigation");
       const table = new PwTable(page);
       await table.assertVisible();
 
@@ -216,7 +216,7 @@ test.describe("Cell navigation with keyboard", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableNavigation/CellNavigationPinnedColumns");
+      await mount("Table/Rows/TableNavigation/CellNavigationPinnedColumns");
       const table = new PwTable(page);
       await table.assertVisible();
 

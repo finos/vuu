@@ -1,5 +1,5 @@
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
-import { useAutoLoginToVuuServer } from "../utils";
+import { useAutoLoginToVuuServer } from "../../utils";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { TableSchema } from "@vuu-ui/vuu-data-types";
 import { useData } from "@vuu-ui/core";

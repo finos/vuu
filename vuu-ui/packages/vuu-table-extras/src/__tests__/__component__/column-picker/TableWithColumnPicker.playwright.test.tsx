@@ -6,7 +6,7 @@ import {
 } from "@vuu-ui/vuu-playwright-helpers";
 import { expect, test } from "../../../../../../playwright/fixtures.cjs";
 
-const STORY = "TableExtras/ColumnPicker/TableWithColumnPicker";
+const STORY = "Table/Columns/ColumnPicker/TableWithColumnPicker";
 
 const INITIAL_COLUMNS = ["bbg", "currency", "description", "exchange"];
 

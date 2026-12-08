@@ -115,7 +115,7 @@ test.describe("explicit sizing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/TableSelection/CheckboxSelection", {
+    await mount("Table/Rows/TableSelection/CheckboxSelection", {
       columnLayout: "fit",
       height: 625,
       width: 1000,
@@ -163,7 +163,7 @@ test.describe("viewportRowLimit", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableLayout/ViewportRowLimitDefaultRowHeight");
+      await mount("Table/Layout/TableLayout/ViewportRowLimitDefaultRowHeight");
 
       const scrollbarContainer = page.locator(".vuuTable-scrollbarContainer");
       expect(await getDimensions(scrollbarContainer)).toEqual([600, 210]);
@@ -178,7 +178,7 @@ test.describe("viewportRowLimit", () => {
   });
   test.describe("WHEN rendered with explicit rowHeight", () => {
     test("THEN expected classname is present", async ({ mount, page }) => {
-      await mount("Table/TableLayout/ViewportRowLimitExplicitRowHeight");
+      await mount("Table/Layout/TableLayout/ViewportRowLimitExplicitRowHeight");
 
       const scrollbarContainer = page.locator(".vuuTable-scrollbarContainer");
       expect(await getDimensions(scrollbarContainer)).toEqual([600, 310]);
@@ -199,7 +199,9 @@ test.describe("maxViewportRowLimit", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableLayout/MaxViewportRowLimitRowsExceedLimit");
+      await mount(
+        "Table/Layout/TableLayout/MaxViewportRowLimitRowsExceedLimit",
+      );
 
       const scrollbarContainer = page.locator(".vuuTable-scrollbarContainer");
       expect(await getDimensions(scrollbarContainer)).toEqual([600, 210]);
@@ -220,7 +222,7 @@ test.describe("maxViewportRowLimit", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableLayout/MaxViewportRowLimitFewRows", {
+      await mount("Table/Layout/TableLayout/MaxViewportRowLimitFewRows", {
         width: 600,
       });
 
@@ -243,7 +245,7 @@ test.describe("maxViewportRowLimit", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableLayout/MaxViewportRowLimitFewRows", {
+      await mount("Table/Layout/TableLayout/MaxViewportRowLimitFewRows", {
         width: 300,
       });
       const vuuTable = page.getByTestId("table");

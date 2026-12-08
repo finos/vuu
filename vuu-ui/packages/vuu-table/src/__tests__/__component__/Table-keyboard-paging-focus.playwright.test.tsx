@@ -20,7 +20,7 @@ const mountTable = async (
   mount: (story: string) => Promise<unknown>,
   page: Page,
 ) => {
-  await mount("Table/BigData/SimpleTableMillionRows");
+  await mount("Table/Data/BigData/SimpleTableMillionRows");
   return new PwTable(page);
 };
 

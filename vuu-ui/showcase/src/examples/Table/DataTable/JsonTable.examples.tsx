@@ -1,6 +1,6 @@
 import { JsonTable } from "@vuu-ui/vuu-datatable";
 import { JsonData } from "@vuu-ui/vuu-utils";
-import packageJson from "../../../../package.json";
+import packageJson from "../../../../../package.json";
 
 const json: JsonData = {
   test1: "string 1",

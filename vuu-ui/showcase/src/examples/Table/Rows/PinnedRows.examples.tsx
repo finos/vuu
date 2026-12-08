@@ -19,7 +19,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { withRemoteSubscribe } from "./remoteSubscribeDataSource";
+import { withRemoteSubscribe } from "../remoteSubscribeDataSource";
 
 const schema = getSchema("instrumentPrices");
 

@@ -74,7 +74,7 @@ const mountAndPressEnd = async (
   mount: (story: string) => Promise<unknown>,
   page: Page,
 ) => {
-  await mount("Table/BigData/SimpleTableMillionRows");
+  await mount("Table/Data/BigData/SimpleTableMillionRows");
   const table = new PwTable(page);
   const cell = table.locateCell(2, 1);
   await cell.click();

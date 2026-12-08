@@ -8,7 +8,7 @@ test.describe("default (extended) selection", () => {
   }) => {
     test.skip(browserName === "webkit" || browserName === "firefox");
 
-    const component = await mount("Table/Modules/SIMUL/Instruments");
+    const component = await mount("Table/Data/Modules/SIMUL/Instruments");
     const table = page.getByRole("table");
     await expect(table.locator('[aria-selected="true"]')).toHaveCount(0);
 
@@ -40,7 +40,7 @@ test.describe("default (extended) selection", () => {
   }) => {
     test.skip(browserName === "webkit" || browserName === "firefox");
 
-    await mount("Table/Modules/SIMUL/Instruments");
+    await mount("Table/Data/Modules/SIMUL/Instruments");
     const table = page.getByRole("table");
     const firstRow = table.getByRole("row").nth(1);
     const secondRow = table.getByRole("row").nth(2);
