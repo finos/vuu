@@ -463,11 +463,14 @@ export const useKeyboardNavigation = ({
   );
 
   /**
-   * used when editing cells
+   * Moves the cell focus after an edit is committed, down a row by default
    */
-  const navigateCell = useCallback(() => {
-    navigateChildItems("cell", "ArrowDown");
-  }, [navigateChildItems]);
+  const navigateCell = useCallback(
+    (key: "ArrowDown" | "ArrowUp" = "ArrowDown") => {
+      navigateChildItems("cell", key);
+    },
+    [navigateChildItems],
+  );
 
   return {
     highlightedIndexRef,

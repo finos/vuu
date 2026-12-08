@@ -4,7 +4,7 @@ import { PwTable } from "@vuu-ui/vuu-playwright-helpers";
 /**
  * While a cell is being edited, Tab and Shift+Tab move to the next or
  * previous editable cell, row by row, and start editing it. On a focused
- * cell, Tab follows the browser's tab order into the cell's own control.
+ * cell, not editing, Tab and Shift+Tab leave the table.
  *
  * EditableTable columns, by aria-colindex: 1 row selection checkbox,
  * 2 bbg (text), 3 currency (dropdown), 4 description (read only),
@@ -221,7 +221,7 @@ test.describe("Tab in an editable Table", () => {
   });
 
   test.describe("on a focused cell", () => {
-    test("Tab starts editing the focused cell", async ({ mount, page }) => {
+    test("Tab leaves the table", async ({ mount, page }) => {
       await mount("Table/TableEditing/EditableTable");
       const table = new PwTable(page);
       const cell = table.locateCell(3, 2);
@@ -229,8 +229,45 @@ test.describe("Tab in an editable Table", () => {
       await table.assertCellIsFocused(cell);
 
       await page.keyboard.press("Tab");
-      await table.assertCellIsFocused(cell, "textbox");
-      await table.assertCellIsEditing(cell);
+      await table.assertCellIsEditing(cell, NOT_EDITING);
+      expect(
+        await page.evaluate(
+          () => document.activeElement?.closest(".vuuTable") ?? null,
+        ),
+      ).toBeNull();
+    });
+
+    test("Shift+Tab leaves the table for the control before it", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/TableEditing/EditableTable");
+      const table = new PwTable(page);
+      const cell = table.locateCell(3, 5);
+      await cell.click();
+      await table.assertCellIsFocused(cell);
+
+      await page.keyboard.press("Shift+Tab");
+      await table.assertCellIsEditing(cell, NOT_EDITING);
+      // the last of the example's switches, above the table
+      await expect(page.getByRole("switch").last()).toBeFocused();
+    });
+
+    test("after Tab leaves the table, the cells' controls are tab stops again", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Table/TableEditing/EditableTable");
+      const table = new PwTable(page);
+      const cell = table.locateCell(3, 2);
+      await cell.click();
+      await page.keyboard.press("Tab");
+
+      // editing still moves between cells with Tab
+      await editCell(table, 3, 5);
+      await page.keyboard.press("Tab");
+      await table.assertCellIsFocused(3, 7, "textbox");
+      await table.assertCellIsEditing(3, 7);
     });
   });
 });

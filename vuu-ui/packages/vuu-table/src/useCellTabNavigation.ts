@@ -43,15 +43,52 @@ const getEditedCell = (target: EventTarget | null) => {
   }
 };
 
+/** A focused cell of the table body, not editing */
+const isFocusedBodyCell = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  target.classList.contains("vuuTableCell") &&
+  target.closest(".vuuTable-body") !== null;
+
+const FOCUSABLE =
+  "a[href],button,input,select,textarea,[contenteditable],[tabindex]";
+
 /**
- * While a cell is being edited, Tab and Shift+Tab move to the next or
- * previous editable cell, row by row, and start editing it. Moving focus
- * commits the edited value. The order comes from the columns, not the DOM,
- * as row elements are reused as the table scrolls and columns outside the
- * viewport are not rendered.
+ * Lets the browser's Tab move focus out of the container, by taking every
+ * other focusable element in it out of the tab order until the Tab has
+ * been handled.
+ */
+const tabOutOf = (container: HTMLElement, from: HTMLElement) => {
+  const removed: [HTMLElement, string | null][] = [];
+  container.querySelectorAll<HTMLElement>(FOCUSABLE).forEach((el) => {
+    if (el !== from && el.tabIndex >= 0) {
+      removed.push([el, el.getAttribute("tabindex")]);
+      el.tabIndex = -1;
+    }
+  });
+  // The browser moves focus after keydown, before this runs
+  setTimeout(() => {
+    for (const [el, tabIndex] of removed) {
+      if (tabIndex === null) {
+        el.removeAttribute("tabindex");
+      } else {
+        el.setAttribute("tabindex", tabIndex);
+      }
+    }
+  });
+};
+
+/**
+ * Tab and Shift+Tab in the table body.
  *
- * Tab from the last editable cell of the table, and Shift+Tab from the
- * first, leave the table, as the browser would.
+ * While a cell is being edited, they move to the next or previous editable
+ * cell, row by row, and start editing it. Moving focus commits the edited
+ * value. The order comes from the columns, not the DOM, as row elements are
+ * reused as the table scrolls and columns outside the viewport are not
+ * rendered. Tab from the last editable cell of the table, and Shift+Tab
+ * from the first, leave the table, as the browser would.
+ *
+ * On a focused cell, not editing, they leave the table: the arrow keys move
+ * within it, so the table is a single tab stop.
  */
 export const useCellTabNavigation = ({
   columns,
@@ -119,6 +156,12 @@ export const useCellTabNavigation = ({
       if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) {
         return;
       }
+      if (isFocusedBodyCell(e.target)) {
+        if (containerRef.current) {
+          tabOutOf(containerRef.current, e.target as HTMLElement);
+        }
+        return;
+      }
       const cell = getEditedCell(e.target);
       if (cell) {
         const nextCellPos = getNextCellPos(getAriaCellPos(cell), e.shiftKey);
@@ -131,6 +174,6 @@ export const useCellTabNavigation = ({
         }
       }
     },
-    [focusEditControl, getNextCellPos, requestScroll],
+    [containerRef, focusEditControl, getNextCellPos, requestScroll],
   );
 };
