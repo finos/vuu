@@ -14,12 +14,16 @@ test.use({
     ),
 });
 
+// Above 2^24px Firefox holds scroll positions to 2px precision, so a row
+// scrolled to the top of the container may sit up to 2px above it.
+const SCROLL_PRECISION = 2;
+
 /**
  * Returns the aria-rowindex of each row whose top edge lies within the
- * content container, in ascending order.
+ * content container (allowing for SCROLL_PRECISION), in ascending order.
  */
 const getVisibleRowIndices = (page: Page) =>
-  page.evaluate(() => {
+  page.evaluate((precision) => {
     const container = document.querySelector(
       ".vuuTable-contentContainer",
     ) as HTMLElement;
@@ -27,11 +31,11 @@ const getVisibleRowIndices = (page: Page) =>
     return Array.from(container.querySelectorAll(".vuuTableRow"))
       .filter((row) => {
         const rowTop = row.getBoundingClientRect().top - top;
-        return rowTop >= 0 && rowTop < height;
+        return rowTop >= -precision && rowTop < height;
       })
       .map((row) => Number(row.getAttribute("aria-rowindex")))
       .sort((a, b) => a - b);
-  });
+  }, SCROLL_PRECISION);
 
 const getFocusedRowIndex = (page: Page) =>
   page.evaluate(() =>
