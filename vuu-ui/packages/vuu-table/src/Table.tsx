@@ -3,7 +3,7 @@ import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import type { DataSource, SchemaColumn } from "@vuu-ui/vuu-data-types";
 import { TableProvider } from "@vuu-ui/vuu-table-extras";
-import {
+import type {
   CustomHeader,
   DataRow,
   GroupToggleTarget,
@@ -21,21 +21,21 @@ import {
 } from "@vuu-ui/vuu-table-types";
 import type { DragDropState } from "@vuu-ui/vuu-ui-controls";
 import {
-  DragStartHandler,
+  type DragStartHandler,
   MeasuredContainer,
-  MeasuredContainerProps,
-  MeasuredSize,
-  dragStrategy,
+  type MeasuredContainerProps,
+  type MeasuredSize,
+  type dragStrategy,
   reduceSizeHeight,
 } from "@vuu-ui/vuu-ui-controls";
 import { lowerCase, useId } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import {
-  CSSProperties,
-  ComponentType,
-  FC,
-  ForwardedRef,
-  RefObject,
+  type CSSProperties,
+  type ComponentType,
+  type FC,
+  type ForwardedRef,
+  type RefObject,
   forwardRef,
   useCallback,
   useMemo,
@@ -43,7 +43,7 @@ import {
   useState,
 } from "react";
 import { Row as DefaultRow } from "./Row";
-import { TableCellBlock } from "./cell-block/cellblock-utils";
+import type { TableCellBlock } from "./cell-block/cellblock-utils";
 import { PaginationControl } from "./pagination";
 import { PinnedRows } from "./pinned-rows/PinnedRows";
 import { getRowsInRenderOrder } from "./render-order";
@@ -51,7 +51,7 @@ import { ScrollLimitNotice } from "./scroll-limit-notice";
 import { TableHeader } from "./table-header";
 import { useMeasuredHeight } from "./useMeasuredHeight";
 import { useTable } from "./useTable";
-import { ScrollingAPI } from "./useTableScroll";
+import type { ScrollingAPI } from "./useTableScroll";
 
 import tableCss from "./Table.css";
 import { PendingCellValueProvider } from "./cell-block/PendingCellValueContext";
