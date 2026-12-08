@@ -16,7 +16,7 @@
     "react-dom": "^16.10.2"
   },
   "dependencies": {
-    "is-promise": "2.1.0"
+    "is-promise": "2.2.2"
   },
   "overrides": {
     "webpack": "5.95.0"
