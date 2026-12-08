@@ -1,6 +1,5 @@
 import {
   Button,
-  Checkbox,
   Dialog,
   DialogActions,
   DialogCloseButton,
@@ -8,29 +7,24 @@ import {
   DialogHeader,
   Tag,
   Text,
-  ToggleButton,
-  ToggleButtonGroup,
 } from "@salt-ds/core";
 import { useNotifications } from "@vuu-ui/vuu-notifications";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { AppAvatar } from "../../components/admin-ui/AdminUi";
 import {
-  AccessTag,
-  AppAvatar,
-  GroupName,
-  plural,
-} from "../../components/admin-ui/AdminUi";
-import { type UserAccessFilter, UserPicker } from "../../components/UserPicker";
+  CHANGE_STATUS,
+  UserAccessPicker,
+} from "../../components/user-access-picker/UserAccessPicker";
 import {
   accessGroups,
-  groupDisplayName,
-  groupSelection,
+  grantsAccess,
+  leastPrivilegedGroup,
   type Memberships,
   type PendingGroups,
   pendingGroupOperations,
-  roleLabel,
-  rolesGrantedBy,
-  toggleGroupFor,
-  type UserChange,
+  pendingGroupsFor,
+  setGroupsFor,
+  undoGroupsFor,
   userChange,
 } from "../../data/admin-plans";
 import {
@@ -39,7 +33,12 @@ import {
   useAdminRpc,
 } from "../../data/admin-rpc";
 import type { ApplicationDetails } from "../../data/applications";
-import { type UserSummary, userName } from "../../data/useApplicationUsers";
+import {
+  type UserSummary,
+  useApplicationUserList,
+  useUserSearch,
+  userName,
+} from "../../data/useApplicationUsers";
 
 const classBase = "vuuAdminApplication";
 
@@ -49,15 +48,6 @@ export interface GrantAccessDialogProps {
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }
-
-const STATUS: Record<
-  Exclude<UserChange, "unchanged">,
-  { category: number; label: string }
-> = {
-  new: { category: 1, label: "Granted" },
-  revoked: { category: 7, label: "Revoked" },
-  updated: { category: 3, label: "Updated" },
-};
 
 const GrantAccessContent = ({
   entry,
@@ -70,54 +60,109 @@ const GrantAccessContent = ({
 }) => {
   const rpc = useAdminRpc();
   const { showNotification } = useNotifications();
-  const prefix = entry.application.groupPrefix;
-  const [selected, setSelected] = useState<ReadonlyMap<string, UserSummary>>(
+  const withAccess = useApplicationUserList(entry);
+  const everyone = useUserSearch("");
+  // Users added to, or removed from, those who already have access.
+  const [added, setAdded] = useState<ReadonlyMap<string, UserSummary>>(
     new Map(),
   );
-  // Every user whose groups have been changed, so they can be saved after
-  // they are deselected.
-  const [touched, setTouched] = useState<ReadonlyMap<string, UserSummary>>(
-    new Map(),
-  );
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
   const [pending, setPending] = useState<PendingGroups>(new Map());
-  const [access, setAccess] = useState<UserAccessFilter>("all");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
 
-  const selectedIds = useMemo(() => [...selected.keys()], [selected]);
-  const selection = groupSelection(entry, selectedIds, pending, memberships);
+  const users = useMemo(() => {
+    const byId = new Map<string, UserSummary>();
+    for (const user of [
+      ...everyone.users,
+      ...withAccess.users,
+      ...added.values(),
+    ])
+      byId.set(user.userId, user);
+    return [...byId.values()];
+  }, [added, everyone.users, withAccess.users]);
+  const enabledUsers = useMemo(
+    () => [
+      ...withAccess.users.filter(
+        ({ userId }) => !removed.has(userId) && !added.has(userId),
+      ),
+      ...added.values(),
+    ],
+    [added, removed, withAccess.users],
+  );
+
+  const groupsOf = useCallback(
+    (userId: string) => pendingGroupsFor(userId, pending, memberships),
+    [memberships, pending],
+  );
+  const changeOf = useCallback(
+    (userId: string) => userChange(entry, userId, pending, memberships),
+    [entry, memberships, pending],
+  );
   const operations = useMemo(
     () =>
       pendingGroupOperations(
         entry,
-        [...touched.values()],
+        users.filter(({ userId }) => pending.has(userId)),
         pending,
         memberships,
       ),
-    [entry, memberships, pending, touched],
+    [entry, memberships, pending, users],
   );
-  const changeOf = (userId: string) =>
-    userChange(entry, userId, pending, memberships);
   const counts = (["new", "updated", "revoked"] as const)
     .map((change) => ({
       change,
       count: [...pending.keys()].filter((id) => changeOf(id) === change).length,
     }))
     .filter(({ count }) => count > 0);
-  const selectedHasChanges = selectedIds.some((id) => pending.has(id));
+  // Users this dialog adds or changes must end up with access.
+  const withoutAccess = enabledUsers.filter(
+    ({ userId }) =>
+      (added.has(userId) || pending.has(userId)) &&
+      !grantsAccess(entry, groupsOf(userId)),
+  );
 
-  const toggleGroup = (groupId: string) => {
-    setPending(
-      toggleGroupFor(entry, selectedIds, groupId, pending, memberships),
-    );
-    setTouched(new Map([...touched, ...selected]));
-  };
+  const add = useCallback(
+    (user: UserSummary) => {
+      if (removed.has(user.userId)) {
+        setRemoved(new Set([...removed].filter((id) => id !== user.userId)));
+        setPending(undoGroupsFor(user.userId, pending));
+        return;
+      }
+      setAdded(new Map(added).set(user.userId, user));
+      const group = leastPrivilegedGroup(entry);
+      setPending(
+        setGroupsFor(
+          user.userId,
+          group ? [group.groupId] : [],
+          pending,
+          memberships,
+        ),
+      );
+    },
+    [added, entry, memberships, pending, removed],
+  );
 
-  const undoSelected = () => {
-    const next = new Map(pending);
-    for (const id of selectedIds) next.delete(id);
-    setPending(next);
-  };
+  const remove = useCallback(
+    (user: UserSummary) => {
+      if (added.has(user.userId)) {
+        const next = new Map(added);
+        next.delete(user.userId);
+        setAdded(next);
+        setPending(undoGroupsFor(user.userId, pending));
+        return;
+      }
+      setRemoved(new Set(removed).add(user.userId));
+      setPending(setGroupsFor(user.userId, [], pending, memberships));
+    },
+    [added, memberships, pending, removed],
+  );
+
+  const changeGroups = useCallback(
+    (user: UserSummary, groupIds: string[]) =>
+      setPending(setGroupsFor(user.userId, groupIds, pending, memberships)),
+    [memberships, pending],
+  );
 
   const save = async () => {
     setSaving(true);
@@ -134,46 +179,19 @@ const GrantAccessContent = ({
       content: `${counts
         .map(
           ({ change, count }) =>
-            `${count} ${STATUS[change].label.toLowerCase()}`,
+            `${count} ${CHANGE_STATUS[change].label.toLowerCase()}`,
         )
         .join(", ")} for ${entry.application.title}.`,
     });
     onClose();
   };
 
-  const renderDetail = (user: UserSummary) => {
-    const change = changeOf(user.userId);
-    const groups = entry.groups.filter((group) =>
-      memberships.get(user.userId)?.has(group.groupId),
-    );
-    return (
-      <>
-        <span className={`${classBase}-pickerGroups`}>
-          {groups.map((group) => (
-            <Tag bordered key={group.groupId}>
-              {groupDisplayName(group.groupName, prefix)}
-            </Tag>
-          ))}
-        </span>
-        {change !== "unchanged" ? (
-          <Tag
-            category={STATUS[change].category}
-            className={`${classBase}-pickerStatus`}
-          >
-            {STATUS[change].label}
-          </Tag>
-        ) : null}
-      </>
-    );
-  };
-
-  const single = selected.size === 1 ? [...selected.values()][0] : undefined;
-  const none = selected.size === 0;
+  const loadError = withAccess.error ?? everyone.error;
 
   return (
     <>
       <DialogHeader
-        description="Select a user to see and change their groups. Shift or Ctrl/Cmd-click to change several users at once. Changes are kept until you save."
+        description="Add users from the lower list. Choose each enabled user's groups, which set their roles. Changes are kept until you save."
         header={
           <span className={`${classBase}-dialogTitle`}>
             <AppAvatar application={entry.application} size={1.25} />
@@ -181,115 +199,43 @@ const GrantAccessContent = ({
           </span>
         }
       />
-      <DialogContent>
-        <div className={`${classBase}-grant`}>
-          <section aria-label="Users" className={`${classBase}-grantColumn`}>
-            <Text styleAs="label">
-              <strong>1 · Users</strong>{" "}
-              {selected.size > 1 ? <Tag>{selected.size} selected</Tag> : null}
-            </Text>
-            <ToggleButtonGroup
-              aria-label="Show users"
-              onChange={(event) =>
-                setAccess(event.currentTarget.value as UserAccessFilter)
-              }
-              value={access}
-            >
-              <ToggleButton value="all">All</ToggleButton>
-              <ToggleButton value="with">With access</ToggleButton>
-              <ToggleButton value="without">Without access</ToggleButton>
-            </ToggleButtonGroup>
-            <UserPicker
-              accessRole={entry.application.accessRole}
-              aria-label="Users"
-              access={access}
-              onChange={setSelected}
-              renderDetail={renderDetail}
-              selected={selected}
-              selectionMode="extended"
-            />
-          </section>
-          <section aria-label="Groups" className={`${classBase}-grantColumn`}>
-            <span className={`${classBase}-grantHeading`}>
-              <Text styleAs="label">
-                <strong>2 · Groups</strong>
-              </Text>
-              {selectedHasChanges ? (
-                <Button
-                  appearance="transparent"
-                  disabled={saving}
-                  onClick={undoSelected}
-                >
-                  Undo changes
-                </Button>
-              ) : null}
-            </span>
-            <Text color="secondary" styleAs="label">
-              {none
-                ? "Select a user to see their groups."
-                : single
-                  ? `Groups ${userName(single)} is in.`
-                  : `Groups of ${selected.size} users. A dash means only some are in it. Clicking a group puts them all in it; their other groups are left as they are.`}
-            </Text>
-            {accessGroups(entry).length === 0 ? (
-              <p role="alert">
-                {entry.application.title} has no group that grants access.
-                Create one on the Groups &amp; roles tab first.
-              </p>
-            ) : null}
-            {entry.groups.map((group) => {
-              const { count = 0, state = "unchecked" } =
-                selection.get(group.groupId) ?? {};
-              return (
-                <div
-                  className={`${classBase}-option${state !== "unchecked" ? ` ${classBase}-optionSelected` : ""}`}
-                  key={group.groupId}
-                >
-                  <Checkbox
-                    checked={state === "checked"}
-                    disabled={saving || none}
-                    indeterminate={state === "mixed"}
-                    label={
-                      <span className="vuuAdminUi-stack">
-                        <GroupName name={group.groupName} prefix={prefix} />
-                        <Text color="secondary" styleAs="label">
-                          {[
-                            group.description,
-                            plural(group.userCount, "member"),
-                            state === "mixed"
-                              ? `${count} of ${selected.size} selected`
-                              : undefined,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </Text>
-                      </span>
-                    }
-                    onChange={() => toggleGroup(group.groupId)}
-                  />
-                  <span className="vuuAdminUi-tags">
-                    {group.hasAccessRole ? (
-                      <AccessTag />
-                    ) : (
-                      <Tag category={7}>No access role</Tag>
-                    )}
-                    {rolesGrantedBy(entry, [group.groupId]).map((role) => (
-                      <Tag key={role.roleId}>{roleLabel(entry, role)}</Tag>
-                    ))}
-                  </span>
-                </div>
-              );
-            })}
-          </section>
-        </div>
+      <DialogContent className={`${classBase}-grant`}>
+        {accessGroups(entry).length === 0 ? (
+          <p role="alert">
+            {entry.application.title} has no group that grants access. Create
+            one on the Groups &amp; roles tab first.
+          </p>
+        ) : null}
+        {loadError ? <p role="alert">{loadError}</p> : null}
+        {withAccess.loading || everyone.loading ? (
+          <Text role="status" color="secondary">
+            Loading users...
+          </Text>
+        ) : null}
+        <UserAccessPicker
+          changeOf={changeOf}
+          disabled={saving}
+          enabledUsers={enabledUsers}
+          entry={entry}
+          groupsOf={groupsOf}
+          onAdd={add}
+          onGroupsChange={changeGroups}
+          onRemove={remove}
+          users={users}
+        />
         {error ? <p role="alert">{error}</p> : null}
       </DialogContent>
       <DialogActions>
         <span className={`${classBase}-grantSummary`} aria-live="polite">
-          {counts.length > 0 ? (
+          {withoutAccess.length > 0 ? (
+            <Text color="error">
+              Choose a group that grants access for{" "}
+              {withoutAccess.map(userName).join(", ")}.
+            </Text>
+          ) : counts.length > 0 ? (
             counts.map(({ change, count }) => (
-              <Tag category={STATUS[change].category} key={change}>
-                {count} {STATUS[change].label.toLowerCase()}
+              <Tag category={CHANGE_STATUS[change].category} key={change}>
+                {count} {CHANGE_STATUS[change].label.toLowerCase()}
               </Tag>
             ))
           ) : (
@@ -300,7 +246,9 @@ const GrantAccessContent = ({
           Cancel
         </Button>
         <Button
-          disabled={saving || operations.length === 0}
+          disabled={
+            saving || operations.length === 0 || withoutAccess.length > 0
+          }
           onClick={() => void save()}
           sentiment="accented"
         >
