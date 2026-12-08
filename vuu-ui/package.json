@@ -53,6 +53,7 @@
     "bump": "node ./scripts/version.mjs",
     "pub": "node ./scripts/publish.ts",
     "version-check": "node ./scripts/version-check.ts",
+    "audit:critical-high": "node ./scripts/audit-critical-high.ts",
     "typecheck": "tsc --noEmit --project tsconfig-typecheck.json",
     "patch-package": "patch-package",
     "postinstall": "npm run patch-package",
