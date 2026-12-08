@@ -1,0 +1,8 @@
+/* Inverse colours, so the tooltip stands out over the table's cells */
+.vuuCopiedTooltip {
+  --copiedTooltip-background: var(--vuuCopiedTooltip-background, var(--salt-content-primary-foreground));
+  --saltTooltip-background: var(--copiedTooltip-background);
+  --saltTooltip-borderColor: var(--copiedTooltip-background);
+  --saltTooltip-borderRadius: var(--vuuCopiedTooltip-borderRadius, var(--salt-palette-corner-weaker));
+  --saltTooltip-text-color: var(--vuuCopiedTooltip-color, var(--salt-container-primary-background));
+}

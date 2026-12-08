@@ -60,12 +60,17 @@ import {
 import type { TableCellBlock } from "./cell-block/cellblock-utils";
 import { useCellBlockSelection } from "./cell-block/useCellBlockSelection";
 import { useRangeEditing } from "./cell-block/useRangeEditing";
+import type { PendingCellValue } from "./cell-block/PendingCellValueContext";
 import { isSelectOperation, usePinnedRows } from "./pinned-rows/usePinnedRows";
 import { CellFocusState } from "./CellFocusState";
 import type { TableProps } from "./Table";
 import { updateTableConfig } from "./table-config";
 import { useDataSource } from "./table-data-source/useDataSource";
-import { getHeaderCell, isClosedCellDropdown } from "./table-dom-utils";
+import {
+  getCellText,
+  getHeaderCell,
+  isClosedCellDropdown,
+} from "./table-dom-utils";
 import { useCellEditing } from "./useCellEditing";
 import { type FocusCell, useCellFocus } from "./useCellFocus";
 import {
@@ -82,6 +87,10 @@ import {
 } from "./useTableModel";
 import { type ScrollRequestHandler, useTableScroll } from "./useTableScroll";
 import { useTableViewport } from "./useTableViewport";
+import {
+  copiedTextMessage,
+  useCopiedTooltip,
+} from "./copied-tooltip/CopiedTooltip";
 
 type HeaderState = {
   height: number;
@@ -116,6 +125,7 @@ export interface TableHookProps
     | "config"
     | "dataSource"
     | "disableFocus"
+    | "editOptions"
     | "highlightedIndex"
     | "id"
     | "isRowSelectable"
@@ -165,6 +175,7 @@ export const useTable = ({
   containerRef,
   dataSource,
   disableFocus,
+  editOptions,
   highlightedIndex: highlightedIndexProp,
   id,
   isRowSelectable,
@@ -765,7 +776,9 @@ export const useTable = ({
     onDoubleClick: editingDoubleClick,
     onKeyDown: editingKeyDown,
     onFocus: editingFocus,
+    onMouseDown: editingMouseDown,
   } = useCellEditing({
+    clickAction: editOptions?.clickAction,
     navigate,
   });
 
@@ -848,7 +861,16 @@ export const useTable = ({
     [handleSelectionChange, onSelectCellBlock],
   );
 
-  const { editRange, isRangeEditable } = useRangeEditing({
+  const { copiedTooltip, showCopied } = useCopiedTooltip(
+    editOptions?.showCopiedTooltip,
+  );
+  const showCopiedCellBlock = useCallback(
+    (cellBlock: HTMLElement, cellCount: number) =>
+      showCopied(cellBlock, `Copied ${cellCount} cells`),
+    [showCopied],
+  );
+
+  const { editRange, isBlockCell, isRangeEditable } = useRangeEditing({
     columns,
     dataRowsRef,
     headerCount: headerState.count,
@@ -859,15 +881,28 @@ export const useTable = ({
     onMouseDown: cellBlockHookMouseDown,
     cellBlock,
     onKeyDown: cellBlockSelectionKeyDown,
+    pendingCellBlock,
   } = useCellBlockSelection({
     allowCellBlockSelection,
     canEditCellBlock: allowCellBlockEditing ? isRangeEditable : undefined,
     columnCount,
     containerRef,
+    onCopyCellBlock: showCopiedCellBlock,
     onEditCellBlock: editRange,
     onSelectCellBlock: handleSelectCellBlock,
     rowCount,
   });
+
+  const pendingCellValue = useMemo<PendingCellValue | undefined>(
+    () =>
+      pendingCellBlock
+        ? (dataRow, column) =>
+            isBlockCell(pendingCellBlock.cellBlock, dataRow, column)
+              ? pendingCellBlock.value
+              : undefined
+        : undefined,
+    [isBlockCell, pendingCellBlock],
+  );
 
   const tableEditSession = useTableEditSession();
 
@@ -898,6 +933,31 @@ export const useTable = ({
     [tableEditSession],
   );
 
+  /**
+   * Cmd+C (Ctrl+C) with a cell focused copies the cell's text. The cell
+   * stays focused, it is not edited. (With no selection, the browser's copy
+   * event targets the document body, not the focused cell.)
+   */
+  const copyCellKeyDown = useCallback((e: KeyboardEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement;
+    if (
+      target.role === "cell" &&
+      e.key.toLowerCase() === "c" &&
+      (e.ctrlKey || e.metaKey) &&
+      !e.altKey &&
+      !e.shiftKey
+    ) {
+      e.preventDefault();
+      const text = getCellText(target);
+      navigator.clipboard
+        ?.writeText(text)
+        .then(
+          () => showCopied(target, copiedTextMessage(text)),
+          () => undefined,
+        );
+    }
+  }, [showCopied]);
+
   const handleRowClick = useCallback<TableRowClickHandlerInternal>(
     (evt, dataRow, rangeSelect, keepExistingSelection) => {
       selectionHookOnRowClick?.(
@@ -923,6 +983,9 @@ export const useTable = ({
         editingShortcutKeyDown(e);
       }
       if (!e.defaultPrevented) {
+        copyCellKeyDown(e);
+      }
+      if (!e.defaultPrevented) {
         editingKeyDown(e);
       }
       if (!e.defaultPrevented) {
@@ -931,6 +994,7 @@ export const useTable = ({
     },
     [
       cellBlockSelectionKeyDown,
+      copyCellKeyDown,
       navigationKeyDown,
       editingKeyDown,
       editingShortcutKeyDown,
@@ -1030,6 +1094,7 @@ export const useTable = ({
 
   const handleMouseDown = useCallback<MouseEventHandler>(
     (evt) => {
+      editingMouseDown(evt);
       // Pinned rows do not support row drag drop or cell block selection
       if (isWithinPinnedRows(evt.target)) {
         return;
@@ -1039,7 +1104,7 @@ export const useTable = ({
         cellBlockHookMouseDown?.(evt);
       }
     },
-    [rowDragMouseDown, cellBlockHookMouseDown],
+    [editingMouseDown, rowDragMouseDown, cellBlockHookMouseDown],
   );
 
   const { maxRangeEnd = Number.MAX_SAFE_INTEGER, size: totalRowCount } = dataSource;
@@ -1048,6 +1113,7 @@ export const useTable = ({
   return {
     ...containerProps,
     allRowsSelected,
+    copiedTooltip,
     "aria-rowcount": Math.max(0, headerState.count) + dataSource.size,
     cellBlock,
     columns,
@@ -1072,6 +1138,7 @@ export const useTable = ({
     onMouseDown: handleMouseDown,
     onContextMenu,
     onHeaderHeightMeasured,
+    pendingCellValue,
     onMoveColumn,
     onMoveGroupColumn,
     onRemoveGroupColumn,

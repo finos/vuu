@@ -1,3 +1,4 @@
+import { Switch } from "@salt-ds/core";
 import {
   DataEditingProvider,
   DirectEditSession,
@@ -17,7 +18,7 @@ import {
 } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
 import { applyDefaultColumnConfig, registerComponent } from "@vuu-ui/vuu-utils";
-import { useMemo } from "react";
+import { type ChangeEvent, useMemo, useState } from "react";
 import { DataSourceStats, DropdownCell } from "@vuu-ui/vuu-table-extras";
 import { IconButtonCell } from "@vuu-ui/vuu-table-extras";
 
@@ -29,8 +30,10 @@ registerComponent("icon-button-cell", IconButtonCell, "cell-renderer", {
 });
 
 const TableTemplate = ({
+  allowCellBlockEditing,
   columns: columnProps,
   dataSource: dataSourceProp,
+  editOptions,
   getDefaultColumnConfig,
   navigationStyle,
   rowActionHandlers,
@@ -39,7 +42,12 @@ const TableTemplate = ({
 }: Partial<
   Pick<
     TableProps,
-    "dataSource" | "navigationStyle" | "rowActionHandlers" | "selectionModel"
+    | "allowCellBlockEditing"
+    | "dataSource"
+    | "editOptions"
+    | "navigationStyle"
+    | "rowActionHandlers"
+    | "selectionModel"
   >
 > & {
   getDefaultColumnConfig?: DefaultColumnConfiguration;
@@ -76,8 +84,10 @@ const TableTemplate = ({
   return (
     <DataEditingProvider editSession={editSession}>
       <Table
+        allowCellBlockEditing={allowCellBlockEditing}
         config={config}
         dataSource={dataSource}
+        editOptions={editOptions}
         height={645}
         navigationStyle={navigationStyle}
         renderBufferSize={10}
@@ -97,7 +107,19 @@ const defaultEditableString: DataValueType = {
   },
 };
 
+/**
+ * With click to edit off, a click on a text or dropdown cell focuses the
+ * cell, then Enter, typing or a double click starts editing. With it on, a
+ * click starts editing.
+ *
+ * With cell block editing on, drag across cells, or use Shift and the arrow
+ * keys, to select a block of cells, then type a value to set it on every
+ * editable cell of the block.
+ */
 export const EditableTable = () => {
+  const [clickToEdit, setClickToEdit] = useState(false);
+  const [cellBlockEditing, setCellBlockEditing] = useState(false);
+  const [showCopiedTooltip, setShowCopiedTooltip] = useState(true);
   const getDefaultColumnConfig = useMemo<DefaultColumnConfiguration>(
     () => (_, columnName) => {
       switch (columnName) {
@@ -156,10 +178,40 @@ export const EditableTable = () => {
 
   return (
     <LocalDataSourceProvider>
-      <TableTemplate
-        getDefaultColumnConfig={getDefaultColumnConfig}
-        navigationStyle="editable-cell"
-      />
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ display: "flex", gap: 24 }}>
+          <Switch
+            checked={clickToEdit}
+            label="Click to edit"
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              setClickToEdit(e.target.checked)
+            }
+          />
+          <Switch
+            checked={cellBlockEditing}
+            label="Cell block editing"
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              setCellBlockEditing(e.target.checked)
+            }
+          />
+          <Switch
+            checked={showCopiedTooltip}
+            label="Copied tooltip"
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
+              setShowCopiedTooltip(e.target.checked)
+            }
+          />
+        </div>
+        <TableTemplate
+          allowCellBlockEditing={cellBlockEditing}
+          editOptions={{
+            clickAction: clickToEdit ? "edit" : "focus",
+            showCopiedTooltip,
+          }}
+          getDefaultColumnConfig={getDefaultColumnConfig}
+          navigationStyle="editable-cell"
+        />
+      </div>
     </LocalDataSourceProvider>
   );
 };

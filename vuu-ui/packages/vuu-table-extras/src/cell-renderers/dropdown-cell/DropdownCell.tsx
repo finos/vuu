@@ -7,6 +7,7 @@ import {
   getSelectedOption,
   isCharacterKey,
   isRpcSuccess,
+  queryClosest,
   registerComponent,
 } from "@vuu-ui/vuu-utils";
 import { useEditRowReadOnly } from "@vuu-ui/vuu-data-editing";
@@ -65,10 +66,16 @@ export const DropdownCell = memo(
       valueRef.current = getSelectedOption(values, dataValue);
     }, [dataValue, values]);
 
+    // The Dropdown has focus only while open. Closing it, other than by
+    // moving focus elsewhere, returns focus to the enclosing cell. A commit
+    // then moves focus on from the cell.
     const handleOpenChange = useCallback((isOpen: boolean) => {
-      console.log(`handleOpenChange ${isOpen}`);
       if (isOpen === false) {
         setOpen(false);
+        const { current: button } = buttonRef;
+        if (button && button === document.activeElement) {
+          queryClosest<HTMLElement>(button, ".vuuTableCell")?.focus();
+        }
       }
     }, []);
 
@@ -97,13 +104,16 @@ export const DropdownCell = memo(
       [onEdit],
     );
 
-    const handleClick = useCallback<
-      MouseEventHandler<HTMLButtonElement>
-    >(() => {
-      if (!open) {
-        setOpen(true);
-      }
-    }, [open]);
+    // A click opens the list only if it gave the Dropdown focus. The table
+    // stops a click giving focus when its editOptions clickAction is focus.
+    const handleClick = useCallback<MouseEventHandler<HTMLButtonElement>>(
+      (e) => {
+        if (!open && e.currentTarget === document.activeElement) {
+          setOpen(true);
+        }
+      },
+      [open],
+    );
 
     const handleKeyDown = useCallback<KeyboardEventHandler>(
       (e) => {

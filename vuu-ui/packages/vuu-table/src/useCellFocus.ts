@@ -86,24 +86,6 @@ export const useCellFocus = ({
     [cellFocusStateRef],
   );
 
-  const focusCell = useCallback<FocusCell>(
-    (cellPos) => {
-      if (containerRef.current) {
-        const { current: state } = cellFocusStateRef;
-        state.pendingCellPos = undefined;
-        if (isDifferentCellPosition(state.cellPos, cellPos)) {
-          const activeCell = getTableCell(containerRef, cellPos);
-          if (activeCell) {
-            state.cellPos = cellPos;
-            requestScroll?.({ type: "scroll-row", rowIndex: cellPos[0] });
-            moveFocusToCell(cellPos, activeCell);
-          }
-        }
-      }
-    },
-    [cellFocusStateRef, containerRef, moveFocusToCell, requestScroll],
-  );
-
   /**
    * The operation that requested this focus change is responsible for
    * scrolling the target cell into view, so no scroll is requested here.
@@ -139,6 +121,43 @@ export const useCellFocus = ({
       });
     },
     [applyPendingFocus, cellFocusStateRef],
+  );
+
+  const focusCell = useCallback<FocusCell>(
+    (cellPos) => {
+      if (containerRef.current) {
+        const { current: state } = cellFocusStateRef;
+        state.pendingCellPos = undefined;
+        if (isDifferentCellPosition(state.cellPos, cellPos)) {
+          const activeCell = getTableCell(containerRef, cellPos);
+          const scrollCellIntoView = () => {
+            requestScroll?.({ type: "scroll-row", rowIndex: cellPos[0] });
+            requestScroll?.({
+              type: "scroll-cell",
+              rowIndex: cellPos[0],
+              colIndex: cellPos[1],
+            });
+          };
+          if (activeCell) {
+            state.cellPos = cellPos;
+            scrollCellIntoView();
+            moveFocusToCell(cellPos, activeCell);
+          } else {
+            // The cell's column is not rendered. Scrolling it into view
+            // renders it.
+            focusCellWhenRendered(cellPos);
+            scrollCellIntoView();
+          }
+        }
+      }
+    },
+    [
+      cellFocusStateRef,
+      containerRef,
+      focusCellWhenRendered,
+      moveFocusToCell,
+      requestScroll,
+    ],
   );
 
   /**

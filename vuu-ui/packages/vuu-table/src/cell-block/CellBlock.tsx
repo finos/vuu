@@ -1,4 +1,4 @@
-import { Input } from "@salt-ds/core";
+import { Input, useForkRef } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import type { RpcResult } from "@vuu-ui/vuu-protocol-types";
@@ -11,6 +11,8 @@ import {
   type MouseEventHandler,
   forwardRef,
   useCallback,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 
@@ -28,18 +30,42 @@ export interface CellBlockProps
   onDismiss?: () => void;
   /** Sets every editable cell of the block to value. */
   onEdit?: (value: string) => Promise<RpcResult>;
+  /** Called when a pasted value becomes pending, or stops being pending. */
+  onPendingChange?: (value?: string) => void;
 }
 
 type EditorState = { error?: string; value: string };
 
 /**
+ * Pasted text that is a single value, without the line break a value
+ * copied from a spreadsheet ends with. Text of more than one value, on
+ * more than one line or tab separated, is undefined.
+ */
+const singleValue = (text: string) => {
+  const value = text.replace(/\r?\n$/, "");
+  return /[\t\r\n]/.test(value) ? undefined : value;
+};
+
+/**
  * The selected block of cells. Copy copies its cells as tab separated text.
- * When its cells can be edited, typing opens an editor in the block, and
- * Enter sets every editable cell to the value typed, as one change.
+ * When its cells can be edited, pasting a single value puts every editable
+ * cell in edit state, with that value. Enter or Tab sets them, as one
+ * change; Escape or Cmd+Z (Ctrl+Z) discards the paste. Typing opens an
+ * editor in the block, and Enter sets every editable cell to the value
+ * typed, as one change. If a change is rejected, the editor shows the value
+ * and the error.
  */
 export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
   function CellBlock(
-    { canEdit, className, onCopy, onDismiss, onEdit, ...htmlAttributes },
+    {
+      canEdit,
+      className,
+      onCopy,
+      onDismiss,
+      onEdit,
+      onPendingChange,
+      ...htmlAttributes
+    },
     forwardedRef,
   ) {
     const targetWindow = useWindow();
@@ -49,6 +75,16 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
       window: targetWindow,
     });
     const [editor, setEditor] = useState<EditorState | undefined>();
+    const [pending, setPending] = useState<string | undefined>();
+    const blockRef = useRef<HTMLDivElement>(null);
+
+    const changePending = useCallback(
+      (value?: string) => {
+        setPending(value);
+        onPendingChange?.(value);
+      },
+      [onPendingChange],
+    );
 
     /** Resolves to true when every cell was edited. */
     const edit = useCallback(
@@ -64,10 +100,47 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
       [onEdit],
     );
 
+    // With focus on the block, which is not editable, the browser's paste
+    // event targets the document body.
+    useEffect(() => {
+      const handlePaste = (evt: ClipboardEvent) => {
+        const { current: block } = blockRef;
+        if (
+          block !== null &&
+          block === document.activeElement &&
+          editor === undefined &&
+          canEdit?.()
+        ) {
+          const value = singleValue(evt.clipboardData?.getData("text") ?? "");
+          if (value !== undefined) {
+            evt.preventDefault();
+            changePending(value);
+          }
+        }
+      };
+      document.addEventListener("paste", handlePaste);
+      return () => document.removeEventListener("paste", handlePaste);
+    }, [canEdit, changePending, editor]);
+
     const handleKeyDown = useCallback<KeyboardEventHandler>(
       async (evt) => {
-        if (evt.metaKey && evt.key === "c") {
+        const key = evt.key.toLowerCase();
+        const shortcut = (evt.metaKey || evt.ctrlKey) && !evt.altKey;
+        if (shortcut && key === "c") {
           onCopy?.();
+        } else if (pending !== undefined && (key === "enter" || key === "tab")) {
+          evt.preventDefault();
+          evt.stopPropagation();
+          changePending(undefined);
+          edit(pending);
+        } else if (
+          pending !== undefined &&
+          (key === "escape" || (shortcut && !evt.shiftKey && key === "z"))
+        ) {
+          // Cmd+Z discards the paste, not the table's latest change
+          evt.preventDefault();
+          evt.stopPropagation();
+          changePending(undefined);
         } else if (editor === undefined && isArrowKey(evt.key)) {
           // the table moves the focused cell; the block goes
           if (!evt.shiftKey) onDismiss?.();
@@ -81,11 +154,12 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
           ) {
             evt.preventDefault();
             evt.stopPropagation();
+            changePending(undefined);
             setEditor({ value: evt.key });
           }
         }
       },
-      [canEdit, editor, onCopy, onDismiss],
+      [canEdit, changePending, edit, editor, onCopy, onDismiss, pending],
     );
 
     const handleEditorKeyDown = useCallback(
@@ -115,7 +189,7 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
       <div
         {...htmlAttributes}
         className={cx(classBase, className)}
-        ref={forwardedRef}
+        ref={useForkRef(blockRef, forwardedRef)}
         onContextMenu={onContextMenu}
         onKeyDown={handleKeyDown}
         tabIndex={0}

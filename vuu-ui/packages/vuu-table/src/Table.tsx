@@ -54,6 +54,7 @@ import { useTable } from "./useTable";
 import { ScrollingAPI } from "./useTableScroll";
 
 import tableCss from "./Table.css";
+import { PendingCellValueProvider } from "./cell-block/PendingCellValueContext";
 
 const classBase = "vuuTable";
 
@@ -81,6 +82,25 @@ const RowProxy = forwardRef<
     />
   );
 });
+
+export interface TableEditOptions {
+  /**
+   * What a click on a text or dropdown cell does.
+   * - `focus`: the cell gets focus. Enter, typing or a double click then
+   *   starts editing.
+   * - `edit`: editing starts. A text field gets focus, with the caret where
+   *   the click was, a dropdown opens.
+   *
+   * Checkbox and toggle cells change value on click in either case.
+   * Default is `focus`.
+   */
+  clickAction?: "focus" | "edit";
+  /**
+   * Show a brief "Copied" tooltip on the cell or cell block whose content
+   * has been copied with Ctrl+C (Cmd+C on a Mac). Default is true.
+   */
+  showCopiedTooltip?: boolean;
+}
 
 export interface TableProps extends Omit<
   MeasuredContainerProps,
@@ -167,6 +187,10 @@ export interface TableProps extends Omit<
   dataSource: DataSource;
 
   disableFocus?: boolean;
+  /**
+   * How editable cells respond to user interaction.
+   */
+  editOptions?: TableEditOptions;
   /**
    * Allows additional custom element(s) to be embedded immediately below column headers.
    * Could be used to present inline filters for example.
@@ -363,6 +387,7 @@ const TableCore = ({
   customHeader,
   dataSource,
   disableFocus = false,
+  editOptions,
   groupToggleTarget,
   highlightedIndex: highlightedIndexProp,
   isRowSelectable,
@@ -414,6 +439,7 @@ const TableCore = ({
     allRowsSelected,
     cellBlock,
     columnHeaderState,
+    copiedTooltip,
     columns,
     dataRows,
     draggableRow,
@@ -436,6 +462,7 @@ const TableCore = ({
     onRowClick,
     onSortColumn,
     onToggleGroup,
+    pendingCellValue,
     pinnedRows: pinnedRowsModel,
     rowClassNameGenerator,
     scrollLimitInEffect,
@@ -457,6 +484,7 @@ const TableCore = ({
     containerRef,
     dataSource,
     disableFocus,
+    editOptions,
     highlightedIndex: highlightedIndexProp,
     id,
     navigationStyle,
@@ -515,6 +543,7 @@ const TableCore = ({
       menuActionHandler={handleColumnAction}
       rowActionHandlers={rowActionHandlers}
     >
+      <PendingCellValueProvider value={pendingCellValue}>
       {showPaginationControls !== true ? (
         <div
           className={`${classBase}-scrollbarContainer`}
@@ -712,6 +741,8 @@ const TableCore = ({
         style={cssScrollbarSize}
       />
       {draggableRow}
+      {copiedTooltip}
+      </PendingCellValueProvider>
     </TableProvider>
   );
 };
@@ -734,6 +765,7 @@ export const Table = forwardRef(function Table(
     customHeader,
     dataSource,
     disableFocus,
+    editOptions,
     groupToggleTarget,
     colHeaderRowHeight: colHeaderRowHeightProp,
     height,
@@ -902,6 +934,7 @@ export const Table = forwardRef(function Table(
           customHeader={customHeader}
           dataSource={dataSource}
           disableFocus={disableFocus}
+          editOptions={editOptions}
           groupToggleTarget={groupToggleTarget}
           highlightedIndex={highlightedIndex}
           id={id}

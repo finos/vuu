@@ -7,6 +7,7 @@ import {
   RefCallback,
   RefObject,
   useCallback,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -62,12 +63,19 @@ const DRAG_THRESHOLD = 5;
 const pointerTarget = ({ clientX, clientY }: MouseEvent) =>
   document.elementFromPoint(clientX, clientY);
 
+export type PendingCellBlock = { cellBlock: TableCellBlock; value: string };
+
 export interface CellblockSelectionHookProps {
   allowCellBlockSelection?: boolean;
   /** True when the cell block has a cell that can be edited. */
   canEditCellBlock?: (cellBlock: TableCellBlock) => boolean;
   columnCount?: number;
   containerRef: RefObject<HTMLElement | null>;
+  /**
+   * Invoked once the block has been copied, with the block element and the
+   * number of cells copied.
+   */
+  onCopyCellBlock?: (cellBlock: HTMLElement, cellCount: number) => void;
   /** Sets every editable cell of the block to value. */
   onEditCellBlock?: (
     cellBlock: TableCellBlock,
@@ -82,6 +90,7 @@ export const useCellBlockSelection = ({
   canEditCellBlock,
   columnCount = 0,
   containerRef,
+  onCopyCellBlock,
   onEditCellBlock,
   onSelectCellBlock,
   rowCount = 0,
@@ -93,10 +102,16 @@ export const useCellBlockSelection = ({
   // latest editing callbacks through a ref.
   const editingRef = useRef({
     canEditCellBlock,
+    onCopyCellBlock,
     onEditCellBlock,
     onSelectCellBlock,
   });
-  editingRef.current = { canEditCellBlock, onEditCellBlock, onSelectCellBlock };
+  editingRef.current = {
+    canEditCellBlock,
+    onCopyCellBlock,
+    onEditCellBlock,
+    onSelectCellBlock,
+  };
 
   const selectedCellBlock = useCallback(() => {
     const { endCell, startCell } = stateRef.current;
@@ -132,6 +147,14 @@ export const useCellBlockSelection = ({
       const blob = new Blob([tsvText], { type });
       const data = [new ClipboardItem({ [type]: blob })];
       await navigator.clipboard.write(data);
+      const { cellBlock } = stateRef.current;
+      if (cellBlock) {
+        const [startRow, startCol] = getAriaCellPos(startCell);
+        const [endRow, endCol] = getAriaCellPos(endCell);
+        const cellCount =
+          (Math.abs(endRow - startRow) + 1) * (Math.abs(endCol - startCol) + 1);
+        editingRef.current.onCopyCellBlock?.(cellBlock, cellCount);
+      }
     }
   }, []);
 
@@ -169,10 +192,40 @@ export const useCellBlockSelection = ({
     };
   }, []);
 
+  const [pendingCellBlock, setPendingCellBlock] = useState<
+    PendingCellBlock | undefined
+  >();
+  const pendingCellBlockRef = useRef<PendingCellBlock | undefined>(undefined);
+
+  /** A value pasted into the block, pending until committed or discarded. */
+  const handlePendingChange = useCallback(
+    (value?: string) => {
+      const cellBlock = selectedCellBlock();
+      const pending =
+        value !== undefined && cellBlock ? { cellBlock, value } : undefined;
+      pendingCellBlockRef.current = pending;
+      setPendingCellBlock(pending);
+    },
+    [selectedCellBlock],
+  );
+
+  /** Moving away from the block commits a pending paste, as blur does. */
   const clearCellBlock = useCallback(() => {
+    const { current: pending } = pendingCellBlockRef;
+    if (pending) {
+      pendingCellBlockRef.current = undefined;
+      setPendingCellBlock(undefined);
+      editingRef.current.onEditCellBlock?.(pending.cellBlock, pending.value);
+    }
     initializeStateRef();
     setCellBlock(null);
   }, [initializeStateRef]);
+
+  useEffect(() => {
+    if (!allowCellBlockSelection) {
+      clearCellBlock();
+    }
+  }, [allowCellBlockSelection, clearCellBlock]);
 
   const createCellBlock = useCallback(
     (method: "mouse" | "keyboard" = "mouse") => {
@@ -190,12 +243,20 @@ export const useCellBlockSelection = ({
             onCopy={handleCopy}
             onDismiss={clearCellBlock}
             onEdit={handleEdit}
+            onPendingChange={handlePendingChange}
             ref={cellBlockRef}
           />,
         );
       }
     },
-    [canEdit, cellBlockRef, clearCellBlock, handleCopy, handleEdit],
+    [
+      canEdit,
+      cellBlockRef,
+      clearCellBlock,
+      handleCopy,
+      handleEdit,
+      handlePendingChange,
+    ],
   );
 
   const addMouseListener = useCallback(
@@ -415,6 +476,7 @@ export const useCellBlockSelection = ({
 
   return {
     cellBlock,
+    pendingCellBlock,
     onKeyDown: allowCellBlockSelection ? handleKeyDown : undefined,
     onMouseDown: allowCellBlockSelection ? handleMouseDown : undefined,
   };
