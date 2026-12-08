@@ -181,6 +181,39 @@ export const EmptyState = () => {
   );
 };
 
+export const LoadingState = () => {
+  const [loading, setLoading] = useState(true);
+  const config = useMemo<TableConfig>(
+    () => ({ columns, rowSeparators: true }),
+    [],
+  );
+  const dataSource = useStockDataSource();
+
+  const handleChange: ToggleButtonGroupProps["onChange"] = (e) => {
+    setLoading(e.currentTarget.value === "loading");
+  };
+
+  return (
+    <>
+      <ToggleButtonGroup
+        onChange={handleChange}
+        value={loading ? "loading" : "loaded"}
+      >
+        <ToggleButton value="loading">Loading</ToggleButton>
+        <ToggleButton value="loaded">Loaded</ToggleButton>
+      </ToggleButtonGroup>
+      <Table
+        SpinnerProps={{ "aria-label": "Loading stocks", size: "medium" }}
+        config={config}
+        dataSource={dataSource}
+        height={250}
+        loading={loading}
+        width={800}
+      />
+    </>
+  );
+};
+
 export const NoColumnHeaders = () => {
   const config = useMemo<TableConfig>(
     () => ({ columns: stockColumns.slice(0, 3), columnLayout: "fit" }),

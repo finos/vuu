@@ -1,4 +1,5 @@
 import { Button } from "@salt-ds/core";
+import { ArrayDataSource } from "@vuu-ui/vuu-data-local";
 import {
   buildDataColumnMapFromSchema,
   getSchema,
@@ -6,7 +7,7 @@ import {
   TickingArrayDataSource,
 } from "@vuu-ui/vuu-data-test";
 import { TableSchema } from "@vuu-ui/vuu-data-types";
-import { Table } from "@vuu-ui/vuu-table";
+import { Table, type TableProps } from "@vuu-ui/vuu-table";
 import { DataSourceStats, TableFooter } from "@vuu-ui/vuu-table-extras";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
@@ -145,6 +146,76 @@ export const RemountWhileSubscribing = () => {
           width={800}
         />
       ) : null}
+    </div>
+  );
+};
+
+const CustomLoadingDisplay = () => (
+  <div data-testid="custom-loading-display">Custom loading...</div>
+);
+
+export const LoadingTable = ({
+  empty = false,
+  initialLoading = true,
+  showColumnHeaders = true,
+  useCustomLoadingDisplay = false,
+  SpinnerProps,
+}: {
+  empty?: boolean;
+  initialLoading?: boolean;
+  showColumnHeaders?: boolean;
+  useCustomLoadingDisplay?: boolean;
+  SpinnerProps?: TableProps["SpinnerProps"];
+}) => {
+  const [loading, setLoading] = useState(initialLoading);
+
+  const dataSource = useMemo(
+    () =>
+      new ArrayDataSource({
+        columnDescriptors: schema.columns,
+        data: empty
+          ? []
+          : [
+              ["0000000001", "AAP.L", "100.39", "10000", "USD", 0, 0],
+              ["0000000002", "VOD.L", "82.10", "5000", "GBP", 0, 0],
+            ],
+      }),
+    [empty],
+  );
+
+  const config = useMemo<TableConfig>(
+    () => ({
+      columns: schema.columns,
+      rowSeparators: true,
+      zebraStripes: true,
+    }),
+    [],
+  );
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div>
+        <Button
+          data-testid="toggle-loading"
+          onClick={() => setLoading((prev) => !prev)}
+        >
+          {loading ? "Stop loading" : "Start loading"}
+        </Button>
+      </div>
+      <Table
+        EmptyDisplay={EmptyDisplay}
+        LoadingDisplay={
+          useCustomLoadingDisplay ? CustomLoadingDisplay : undefined
+        }
+        SpinnerProps={SpinnerProps}
+        config={config}
+        data-testid="loading-table"
+        dataSource={dataSource}
+        height={300}
+        loading={loading}
+        showColumnHeaders={showColumnHeaders}
+        width={800}
+      />
     </div>
   );
 };

@@ -296,6 +296,16 @@
   z-index: 1;
 }
 
+.vuuTable-loadingDisplay {
+  align-items: center;
+  background: var(--vuuTable-loadingDisplay-background, var(--table-background));
+  display: flex;
+  inset: var(--pinned-rows-top, 0px) 0 var(--vuu-table-footer-height, 0px) 0;
+  justify-content: center;
+  position: absolute;
+  z-index: 3;
+}
+
 .vuuRowProxy {
   position: absolute !important;
   visibility: hidden;

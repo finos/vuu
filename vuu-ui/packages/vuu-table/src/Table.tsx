@@ -1,4 +1,4 @@
-import { useForkRef } from "@salt-ds/core";
+import { Spinner, type SpinnerProps, useForkRef } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import type { DataSource, SchemaColumn } from "@vuu-ui/vuu-data-types";
@@ -117,10 +117,20 @@ export interface TableProps extends Omit<
    */
   HeaderCell?: FC<HeaderCellProps>;
   /**
+   * A react function component that will be rendered in place of the default
+   * Salt Spinner when `loading` is true.
+   */
+  LoadingDisplay?: ComponentType;
+  /**
    * A custom Row implementation that will be rendered in place of the default
    * Row.
    */
   Row?: FC<RowProps>;
+  /**
+   * Props forwarded to the default Salt Spinner when `loading` is true and
+   * `LoadingDisplay` is not provided.
+   */
+  SpinnerProps?: Partial<SpinnerProps>;
   /**
    * Allow a block of cells to be selected. Typically to be copied.
    */
@@ -220,6 +230,13 @@ export interface TableProps extends Omit<
    * all selection logic (single, extended, checkbox and block selection).
    */
   isRowSelectable?: (dataRow: DataRow) => boolean;
+
+  /**
+   * When true, renders a loading overlay below the column headers (or over
+   * the full table when column headers are hidden). Displays a Salt Spinner
+   * by default, or `LoadingDisplay` when provided.
+   */
+  loading?: boolean;
 
   /**
    * Behaves in most respects like viewportRowLimit except that, when there are fewer
@@ -372,7 +389,9 @@ export interface TableProps extends Omit<
 const TableCore = ({
   EmptyDisplay,
   HeaderCell,
+  LoadingDisplay,
   Row = DefaultRow,
+  SpinnerProps,
   allowCellBlockEditing,
   allowCellBlockSelection,
   allowDragColumnHeader = true,
@@ -392,6 +411,7 @@ const TableCore = ({
   highlightedIndex: highlightedIndexProp,
   isRowSelectable,
   id: idProp,
+  loading,
   lowerCaseSearchPattern,
   navigationStyle = "cell",
   // onAvailableColumnsChange,
@@ -571,7 +591,7 @@ const TableCore = ({
         </div>
       ) : null}
 
-      {dataSource.size === 0 && EmptyDisplay ? (
+      {!loading && dataSource.size === 0 && EmptyDisplay ? (
         <div
           className={cx(`${classBase}-emptyDisplay`, {
             [`${classBase}-emptyDisplay-belowHeaders`]:
@@ -584,6 +604,12 @@ const TableCore = ({
         </div>
       ) : null}
 
+      {loading ? (
+        <div className={`${classBase}-loadingDisplay`} style={cssVariables}>
+          {LoadingDisplay ? <LoadingDisplay /> : <Spinner {...SpinnerProps} />}
+        </div>
+      ) : null}
+
       <div
         className={contentContainerClassName}
         ref={scrollProps.contentContainerRef}
@@ -591,6 +617,7 @@ const TableCore = ({
       >
         <div
           {...tableProps}
+          aria-busy={loading || undefined}
           className={cx(`${classBase}-table`, {
             [`${classBase}-cellNavigation`]:
               navigationStyle === "cell" || navigationStyle === "editable-cell",
@@ -753,7 +780,9 @@ export const Table = forwardRef(function Table(
   {
     EmptyDisplay,
     HeaderCell,
+    LoadingDisplay,
     Row,
+    SpinnerProps,
     allowCellBlockEditing,
     allowCellBlockSelection,
     allowDragColumnHeader,
@@ -774,6 +803,7 @@ export const Table = forwardRef(function Table(
     highlightedIndex,
     isRowSelectable,
     id,
+    loading,
     maxViewportRowLimit,
     navigationStyle,
     onAvailableColumnsChange,
@@ -922,7 +952,9 @@ export const Table = forwardRef(function Table(
         <TableCore
           EmptyDisplay={EmptyDisplay}
           HeaderCell={HeaderCell}
+          LoadingDisplay={LoadingDisplay}
           Row={Row}
+          SpinnerProps={SpinnerProps}
           allowCellBlockEditing={allowCellBlockEditing}
           allowCellBlockSelection={allowCellBlockSelection}
           allowDragColumnHeader={allowDragColumnHeader}
@@ -940,6 +972,7 @@ export const Table = forwardRef(function Table(
           groupToggleTarget={groupToggleTarget}
           highlightedIndex={highlightedIndex}
           id={id}
+          loading={loading}
           navigationStyle={navigationStyle}
           onAvailableColumnsChange={onAvailableColumnsChange}
           onConfigChange={onConfigChange}
