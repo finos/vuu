@@ -1,6 +1,6 @@
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const example = "Shell/Workspace/WorkspaceDragSource";
+const example = "Layout/Workspace/Workspace/WorkspaceDragSource";
 
 test.describe("Workspace drag source", () => {
   test("dragging a palette item into an empty workspace adds it", async ({

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const fixture = "GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
+const fixture = "Layout/GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
 
 /**
  * Names the focused element: a splitter by id, a tab by its label, a

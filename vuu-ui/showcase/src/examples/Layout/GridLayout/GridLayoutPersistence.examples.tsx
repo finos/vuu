@@ -8,8 +8,8 @@ import {
   showcaseDocument,
   showcaseGridComponentRenderers,
   showcaseGridSettingsCodecs,
-} from "../GridLayout/GridLayoutPersistenceFixtures";
-import "./GridLayout.examples.css";
+} from "./GridLayoutPersistenceFixtures";
+import "./GridLayoutBasics.examples.css";
 
 const twoByTwoDocument = showcaseDocument({
   components: [

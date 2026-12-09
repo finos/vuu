@@ -4,8 +4,9 @@ import type { GridLayoutDocument } from "../../GridLayoutDocument";
 import { GridLayoutDriver } from "./GridLayoutDriver";
 
 const documentFixture =
-  "GridLayout/GridLayoutDocumentFixture/GridLayoutDocumentFixture";
-const testFixture = "GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
+  "Layout/GridLayout/GridLayoutDocumentFixture/GridLayoutDocumentFixture";
+const testFixture =
+  "Layout/GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
 
 const lastWrite = (page: Page) =>
   page.evaluate(() => window.gridTest.writes.at(-1));

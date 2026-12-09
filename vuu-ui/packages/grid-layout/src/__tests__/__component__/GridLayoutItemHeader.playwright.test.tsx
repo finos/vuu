@@ -1,6 +1,6 @@
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const stories = "GridLayout/GridLayoutHeaderContributions";
+const stories = "Layout/GridLayout/GridLayoutHeaderContributions";
 
 const header = (page: import("@playwright/test").Page, itemId: string) =>
   page.locator(`[id="${itemId}"] > .vuuGridLayoutItemHeader`);

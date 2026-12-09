@@ -19,7 +19,7 @@ import {
 import { DebugGridItem } from "./components/DebugGridItem";
 import { GridPalette, GridPaletteItem } from "./components/GridPalette";
 
-import "./GridLayout.examples.css";
+import "./GridLayoutBasics.examples.css";
 import { Button } from "@salt-ds/core";
 
 export const SingleItemFillsGrid = () => {

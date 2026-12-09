@@ -1,5 +1,5 @@
 import { HTMLAttributes, useCallback, useMemo } from "react";
-import { GridPalette, GridPaletteItem } from "../html/components/GridPalette";
+import { GridPalette, GridPaletteItem } from "./components/GridPalette";
 import {
   type ComponentTemplateWithoutLabel,
   GridLayout,
@@ -8,7 +8,7 @@ import {
   GridLayoutProvider,
   GridLayoutStackedItem,
 } from "@vuu-ui/grid-layout";
-import { DebugGridItem } from "../html/components/DebugGridItem";
+import { DebugGridItem } from "./components/DebugGridItem";
 
 import "./GridLayout.examples.css";
 import { uuid } from "@vuu-ui/vuu-utils";

@@ -1,6 +1,6 @@
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const story = "GridLayout/StackedLayout/SingleStackedItemCustomTabs";
+const story = "Layout/GridLayout/StackedLayout/SingleStackedItemCustomTabs";
 
 test("Stacked layout tabs can be selected and closed with Salt core", async ({
   mount,

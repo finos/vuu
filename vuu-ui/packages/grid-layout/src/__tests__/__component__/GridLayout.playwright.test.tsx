@@ -2,7 +2,7 @@ import { expect, test } from "../../../../../playwright/fixtures";
 import type { Locator } from "@playwright/test";
 import { GridLayoutDriver } from "./GridLayoutDriver";
 
-const fixture = "GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
+const fixture = "Layout/GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
 /** From a header element, the GridLayoutItem that owns it. */
 const gridLayoutItemAncestor =
   "xpath=ancestor::div[contains(concat(' ', normalize-space(@class), ' '), ' vuuGridLayoutItem ')][1]";
@@ -753,7 +753,7 @@ test.describe("GridLayout browser interactions", () => {
     page,
   }) => {
     const component = await mount(
-      "GridLayout/GridLayoutScenarios/MixedRowAndColumnSpans",
+      "Layout/GridLayout/GridLayoutScenarios/MixedRowAndColumnSpans",
     );
     const grid = new GridLayoutDriver(component, page);
     const horizontal = await grid

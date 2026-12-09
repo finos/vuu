@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from "react";
-import { GridPalette, GridPaletteItem } from "../html/components/GridPalette";
+import { GridPalette, GridPaletteItem } from "./components/GridPalette";
 import {
   GridLayout,
   GridLayoutChangeHandler,
   GridLayoutItem,
   GridLayoutProvider,
 } from "@vuu-ui/grid-layout";
-import { DebugGridItem } from "../html/components/DebugGridItem";
+import { DebugGridItem } from "./components/DebugGridItem";
 
 import "./GridLayout.examples.css";
 
