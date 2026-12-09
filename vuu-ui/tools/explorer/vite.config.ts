@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
-import { configFromEnv, resolveConfig } from "./cli/config.ts";
+import { appAuthConfig, configFromEnv, resolveConfig } from "./cli/config.ts";
 
 /**
  * Where the dev server sends authentication and websocket traffic: the
@@ -29,12 +29,20 @@ const cssInline = (): Plugin => ({
   },
 });
 
-/** config.json names the Vuu websocket the dev server connects to, for the header. */
+/**
+ * config.json says how users sign in, and names the Vuu websocket the dev
+ * server connects to, for the side panel.
+ */
 const configJson = (): Plugin => ({
   configureServer(server) {
     server.middlewares.use("/config.json", (_req, res) => {
       res.setHeader("content-type", "application/json; charset=utf-8");
-      res.end(JSON.stringify({ vuuWebsocketUrl: serverConfig.websocketUrl }));
+      res.end(
+        JSON.stringify({
+          ...appAuthConfig(serverConfig),
+          vuuWebsocketUrl: serverConfig.websocketUrl,
+        }),
+      );
     });
   },
   name: "vuu-explorer-config-json",

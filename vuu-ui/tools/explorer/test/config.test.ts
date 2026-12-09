@@ -2,6 +2,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  appAuthConfig,
   ConfigError,
   DEFAULT_CONFIG,
   configFromEnv,
@@ -43,6 +44,72 @@ describe("resolveConfig", () => {
     expect(() => resolveConfig({ cert: "cert.pem" })).toThrow(
       "cert and key must be given together",
     );
+  });
+});
+
+describe("keycloak auth", () => {
+  it("is vuu-login unless set", () => {
+    expect(resolveConfig().auth).toBe("vuu-login");
+  });
+
+  it("needs a Keycloak url, http or https", () => {
+    expect(() => resolveConfig({ auth: "keycloak" })).toThrow(
+      "keycloak auth needs keycloakUrl",
+    );
+    expect(() =>
+      resolveConfig({ auth: "keycloak", keycloakUrl: "wss://keycloak" }),
+    ).toThrow("keycloakUrl must use the http or https protocol");
+  });
+
+  it("takes each Keycloak setting from flags over environment over file", () => {
+    const flags = { keycloakRealm: "flags-realm" };
+    const env = { keycloakClientId: "env-client", keycloakRealm: "env-realm" };
+    const file = {
+      auth: "keycloak" as const,
+      keycloakClientId: "file-client",
+      keycloakUrl: "https://keycloak:8443",
+    };
+    expect(resolveConfig(flags, env, file)).toEqual({
+      ...DEFAULT_CONFIG,
+      auth: "keycloak",
+      keycloakClientId: "env-client",
+      keycloakRealm: "flags-realm",
+      keycloakUrl: "https://keycloak:8443",
+    });
+  });
+
+  it("reads the Keycloak settings from the environment", () => {
+    expect(
+      configFromEnv({
+        VUU_EXPLORER_AUTH: "keycloak",
+        VUU_KEYCLOAK_CLIENT_ID: "explorer",
+        VUU_KEYCLOAK_REALM: "trading",
+        VUU_KEYCLOAK_URL: "https://keycloak:8443",
+      }),
+    ).toEqual({
+      auth: "keycloak",
+      keycloakClientId: "explorer",
+      keycloakRealm: "trading",
+      keycloakUrl: "https://keycloak:8443",
+    });
+  });
+
+  it("rejects an unknown auth mode", () => {
+    expect(() => configFromEnv({ VUU_EXPLORER_AUTH: "oauth" })).toThrow(
+      'VUU_EXPLORER_AUTH: auth must be vuu-login or keycloak, not "oauth"',
+    );
+    expect(() => configFromFile({ auth: 1 }, "/x/config.json")).toThrow(
+      "/x/config.json: auth must be vuu-login or keycloak, not 1",
+    );
+  });
+
+  it("gives the app Keycloak settings only for keycloak auth", () => {
+    expect(
+      appAuthConfig({ auth: "vuu-login", keycloakUrl: "https://keycloak" }),
+    ).toEqual({ auth: "vuu-login" });
+    expect(
+      appAuthConfig({ auth: "keycloak", keycloakUrl: "https://keycloak" }),
+    ).toEqual({ auth: "keycloak", keycloakUrl: "https://keycloak" });
   });
 });
 

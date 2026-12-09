@@ -2,10 +2,12 @@ import { type Accent, SaltProviderNext } from "@salt-ds/core";
 import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
 import { ConnectionManager, authenticate } from "@vuu-ui/vuu-data-remote";
 import { createRoot } from "react-dom/client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { type ExplorerConfig, loadConfig } from "./config";
 import { ExplorerShell } from "./ExplorerShell";
 import type { ColourMode } from "./ExplorerUserMenu";
+import { KeycloakSignInPanel } from "./KeycloakSignInPanel";
+import { createKeycloakSignIn } from "./keycloakSignIn";
 import { LoginPanel } from "./LoginPanel";
 
 import "@vuu-ui/vuu-icons/index.css";
@@ -41,13 +43,14 @@ const useColourMode = () => {
   return { changeColourMode, colourMode, mode } as const;
 };
 
-const Explorer = ({
-  authUrl,
-  vuuWebsocketUrl,
-  websocketUrl,
-}: ExplorerConfig) => {
+const Explorer = (config: ExplorerConfig) => {
+  const { auth, authUrl, vuuWebsocketUrl, websocketUrl } = config;
   const { changeColourMode, colourMode, mode } = useColourMode();
   const [username, setUsername] = useState<string>();
+  const keycloak = useMemo(
+    () => (auth === "keycloak" ? createKeycloakSignIn(config) : undefined),
+    [auth, config],
+  );
 
   const login = useCallback(
     async (user: string, password: string) => {
@@ -65,10 +68,15 @@ const Explorer = ({
   );
 
   const logout = useCallback(() => {
-    ConnectionManager.disconnect();
-    // A fresh page: the connection's server API can't be reused.
-    location.reload();
-  }, []);
+    if (keycloak) {
+      // Keycloak signs out, then sends the browser back to a fresh page.
+      keycloak.logout();
+    } else {
+      ConnectionManager.disconnect();
+      // A fresh page: the connection's server API can't be reused.
+      location.reload();
+    }
+  }, [keycloak]);
 
   return (
     <SaltProviderNext
@@ -88,6 +96,11 @@ const Explorer = ({
             websocketUrl={vuuWebsocketUrl ?? websocketUrl}
           />
         </VuuDataSourceProvider>
+      ) : keycloak ? (
+        <KeycloakSignInPanel
+          onSignedIn={setUsername}
+          signIn={keycloak.signIn}
+        />
       ) : (
         <LoginPanel onLogin={login} />
       )}

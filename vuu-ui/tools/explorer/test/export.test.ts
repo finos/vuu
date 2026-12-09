@@ -75,4 +75,25 @@ describe("exportApp", () => {
     expect(existsSync(path.join(outDir, "index.html"))).toBe(true);
     expect(readFileSync(path.join(outDir, "keep.txt"), "utf8")).toBe("mine");
   });
+
+  it("writes the Keycloak settings for keycloak auth", () => {
+    const outDir = path.join(tmp, "out");
+    exportApp({
+      appDir,
+      auth: "keycloak",
+      keycloakUrl: "https://keycloak:8443",
+      outDir,
+    });
+    expect(readConfig(outDir)).toEqual({
+      auth: "keycloak",
+      keycloakUrl: "https://keycloak:8443",
+    });
+  });
+
+  it("needs a Keycloak url for keycloak auth", () => {
+    const outDir = path.join(tmp, "out");
+    expect(() => exportApp({ appDir, auth: "keycloak", outDir })).toThrow(
+      "keycloak auth needs keycloakUrl",
+    );
+  });
 });

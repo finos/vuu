@@ -1,7 +1,17 @@
 import path from "node:path";
 
+/**
+ * How users sign in: `vuu-login`, with a username and password the Vuu
+ * server checks; or `keycloak`, through Keycloak, whose token the Vuu server
+ * exchanges for its own.
+ */
+export type ExplorerAuth = "vuu-login" | "keycloak";
+
+export const AUTH_MODES: ExplorerAuth[] = ["vuu-login", "keycloak"];
+
 /** How the Explorer server runs, after flags, environment and file are merged. */
 export interface ExplorerServerConfig {
+  auth: ExplorerAuth;
   /** Where the server sends POST /api/authn. */
   authUrl: string;
   /** Certificate file (PEM). With `key`, the server uses HTTPS. */
@@ -11,6 +21,12 @@ export interface ExplorerServerConfig {
   insecure: boolean;
   /** Private key file (PEM) for `cert`. */
   key?: string;
+  /** The Keycloak client Explorer signs in with. Default vuu-portal. */
+  keycloakClientId?: string;
+  /** The Keycloak realm. Default vuu. */
+  keycloakRealm?: string;
+  /** The Keycloak server, e.g. https://keycloak:8443. Needed for keycloak auth. */
+  keycloakUrl?: string;
   port: number;
   /** Where the server sends the /websocket connection. */
   websocketUrl: string;
@@ -19,6 +35,7 @@ export interface ExplorerServerConfig {
 export type ExplorerConfigSource = Partial<ExplorerServerConfig>;
 
 export const DEFAULT_CONFIG: ExplorerServerConfig = {
+  auth: "vuu-login",
   authUrl: "https://localhost:8443/api/authn",
   host: "localhost",
   insecure: false,
@@ -28,11 +45,15 @@ export const DEFAULT_CONFIG: ExplorerServerConfig = {
 
 /** The environment variable for each setting. */
 export const ENV_VARS: Record<keyof ExplorerServerConfig, string> = {
+  auth: "VUU_EXPLORER_AUTH",
   authUrl: "VUU_AUTH_URL",
   cert: "VUU_EXPLORER_CERT",
   host: "VUU_EXPLORER_HOST",
   insecure: "VUU_EXPLORER_INSECURE",
   key: "VUU_EXPLORER_KEY",
+  keycloakClientId: "VUU_KEYCLOAK_CLIENT_ID",
+  keycloakRealm: "VUU_KEYCLOAK_REALM",
+  keycloakUrl: "VUU_KEYCLOAK_URL",
   port: "VUU_EXPLORER_PORT",
   websocketUrl: "VUU_WEBSOCKET_URL",
 };
@@ -63,6 +84,15 @@ const parsePort = (value: unknown, source: string) => {
   return port;
 };
 
+export const parseAuth = (value: unknown, source: string): ExplorerAuth => {
+  if (!AUTH_MODES.includes(value as ExplorerAuth)) {
+    throw new ConfigError(
+      `${source}: auth must be ${AUTH_MODES.join(" or ")}, not ${JSON.stringify(value)}`,
+    );
+  }
+  return value as ExplorerAuth;
+};
+
 const parseBoolean = (value: string, source: string) => {
   if (/^(1|true|yes)$/i.test(value)) return true;
   if (/^(0|false|no|)$/i.test(value)) return false;
@@ -79,6 +109,7 @@ export const configFromEnv = (
     const value = env[name];
     if (value === undefined || value === "") continue;
     if (setting === "port") config.port = parsePort(value, name);
+    else if (setting === "auth") config.auth = parseAuth(value, name);
     else if (setting === "insecure")
       config.insecure = parseBoolean(value, name);
     else config[setting] = value;
@@ -110,6 +141,8 @@ export const configFromFile = (
     const setting = key as keyof ExplorerServerConfig;
     if (setting === "port") {
       config.port = parsePort(value, filePath);
+    } else if (setting === "auth") {
+      config.auth = parseAuth(value, filePath);
     } else if (setting === "insecure") {
       if (typeof value !== "boolean") {
         throw new ConfigError(`${filePath}: insecure must be true or false`);
@@ -127,7 +160,11 @@ export const configFromFile = (
   return config;
 };
 
-const checkUrl = (value: string, setting: string, protocols: string[]) => {
+export const checkUrl = (
+  value: string,
+  setting: string,
+  protocols: string[],
+) => {
   let url: URL;
   try {
     url = new URL(value);
@@ -140,6 +177,25 @@ const checkUrl = (value: string, setting: string, protocols: string[]) => {
     );
   }
 };
+
+/** The sign-in settings the app reads from config.json. */
+export type AppAuthConfig = Pick<
+  ExplorerServerConfig,
+  "auth" | "keycloakClientId" | "keycloakRealm" | "keycloakUrl"
+>;
+
+/** The sign-in settings for config.json; Keycloak's only for keycloak auth. */
+export const appAuthConfig = ({
+  auth,
+  keycloakClientId,
+  keycloakRealm,
+  keycloakUrl,
+}: AppAuthConfig): AppAuthConfig =>
+  auth === "keycloak"
+    ? JSON.parse(
+        JSON.stringify({ auth, keycloakClientId, keycloakRealm, keycloakUrl }),
+      )
+    : { auth };
 
 /**
  * Merges config sources, the first taking precedence (flags, environment,
@@ -158,6 +214,12 @@ export const resolveConfig = (
   }
   checkUrl(config.authUrl, "authUrl", ["http:", "https:"]);
   checkUrl(config.websocketUrl, "websocketUrl", ["ws:", "wss:"]);
+  if (config.auth === "keycloak") {
+    if (!config.keycloakUrl) {
+      throw new ConfigError("keycloak auth needs keycloakUrl");
+    }
+    checkUrl(config.keycloakUrl, "keycloakUrl", ["http:", "https:"]);
+  }
   if (Boolean(config.cert) !== Boolean(config.key)) {
     throw new ConfigError("cert and key must be given together");
   }
