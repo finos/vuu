@@ -1,21 +1,26 @@
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 import { FilterTable } from "@vuu-ui/vuu-datatable";
-import { FlexboxLayout } from "@vuu-ui/vuu-layout";
 import {
   DataSourceStats,
   TabbedTableSettingsAction,
   TableFooter,
   TableFooterTray,
 } from "@vuu-ui/vuu-table-extras";
-import { FilterTableFeatureProps } from "@vuu-ui/vuu-utils";
-import { useFilterTableFeature } from "./useFilterTableFeature";
+import {
+  useFilterTableFeature,
+  type VuuFilterTableFeatureProps,
+} from "./useFilterTableFeature";
 
 import "./VuuFilterTableFeature.css";
 import { ContextPanelProvider } from "@vuu-ui/vuu-ui-controls";
 
 const classBase = "vuuFilterTableFeature";
 
-const VuuFilterTableFeature = ({ tableSchema }: FilterTableFeatureProps) => {
+const VuuFilterTableFeature = ({
+  componentId,
+  tableSchema,
+  title,
+}: VuuFilterTableFeatureProps) => {
   const {
     columnModel,
     menuBuilder,
@@ -23,16 +28,16 @@ const VuuFilterTableFeature = ({ tableSchema }: FilterTableFeatureProps) => {
     menuActionHandler,
     onTableDisplayAttributeChange,
     tableProps,
-  } = useFilterTableFeature({ tableSchema });
+  } = useFilterTableFeature({ componentId, tableSchema, title });
   return (
     <ContextMenuProvider
       menuActionHandler={menuActionHandler}
       menuBuilder={menuBuilder}
     >
       <ContextPanelProvider>
-        <FlexboxLayout
+        <div
           className={classBase}
-          style={{ flexDirection: "column", height: "100%" }}
+          style={{ display: "flex", flexDirection: "column", height: "100%" }}
         >
           <FilterTable
             FilterBarProps={filterBarProps}
@@ -52,7 +57,7 @@ const VuuFilterTableFeature = ({ tableSchema }: FilterTableFeatureProps) => {
               />
             </TableFooterTray>
           </TableFooter>
-        </FlexboxLayout>
+        </div>
       </ContextPanelProvider>
     </ContextMenuProvider>
   );
