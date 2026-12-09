@@ -31,7 +31,7 @@ export const buildAll = async () => {
     "vuu-notifications",
     "vuu-ui-controls",
   ];
-  const wave3 = ["vuu-data-editing", "vuu-filters"];
+  const wave3 = ["vuu-data-editing", "vuu-filters", "workspace"];
   const wave4 = [
     "vuu-chart",
     "vuu-context-menu",
