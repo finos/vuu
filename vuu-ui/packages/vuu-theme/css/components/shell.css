@@ -10,7 +10,7 @@
   .vuu-workspace-tabs {
     border: none;
     border-radius: 0 0 6px 6px;
-    padding: 31px 0 0 0;
+    padding: 0;
 
     .vuuWorkspaceHost-content {
       border-style: none solid solid solid;
