@@ -560,7 +560,11 @@ export interface DataSourceConstructorProps
   viewport?: string;
 }
 
+export type VuuServerAuthMode = "token-exchange" | "vuu-login";
+
 export interface RemoteModuleConnection {
+  /** Default `token-exchange`. */
+  auth?: VuuServerAuthMode;
   connectionId: string;
   restUrl?: string;
   websocketUrl?: string;

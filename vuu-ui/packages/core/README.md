@@ -77,3 +77,23 @@ const App = () => (
   </ApplicationStateProvider>
 );
 ```
+
+## Authentication
+
+Two ways to get the token a Vuu server's websocket login needs:
+
+- **Username and password.** `authenticateWithUsernamePassword(restUrl, username, password)` posts them to the server's auth endpoint and returns the Vuu token.
+- **Identity provider (Keycloak).** `KeycloakAuthHandler` signs the user in through Keycloak (`authUrl`, `realm`, `clientId`). `exchangeVuuToken(identityToken, target)` then posts the Keycloak token to the Vuu server's auth endpoint as `Authorization: Bearer <token>` and returns a Vuu session. The server must validate that token and issue its own.
+
+```ts
+const authHandler = new KeycloakAuthHandler(authConfig);
+const { user } = await authHandler.authenticate();
+const { token } = await exchangeVuuToken(await authHandler.getIdentityToken(), {
+  connectionId: "vuu",
+  restUrl: authConfig.restUrl,
+  websocketUrl: authConfig.websocketUrl,
+});
+await ConnectionManager.connect({ token, url: authConfig.websocketUrl });
+```
+
+`exchangeVuuToken` reports failures as `VuuTokenExchangeError`, with a `failure` of `authentication-rejected`, `authorization-denied`, `service-unavailable` or `exchange-failed`. `IdentityProviderUnavailableError` means Keycloak could not be reached.
