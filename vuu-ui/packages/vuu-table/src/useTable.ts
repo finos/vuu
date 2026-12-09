@@ -71,6 +71,7 @@ import {
   isClosedCellDropdown,
 } from "./table-dom-utils";
 import { useCellEditing } from "./useCellEditing";
+import { useCellTabNavigation } from "./useCellTabNavigation";
 import { type FocusCell, useCellFocus } from "./useCellFocus";
 import {
   type GroupToggleHandler,
@@ -806,6 +807,14 @@ export const useTable = ({
     navigate,
   });
 
+  const tabKeyDown = useCellTabNavigation({
+    columns,
+    containerRef,
+    headerCount: headerState.count,
+    requestScroll,
+    rowCount,
+  });
+
   const handleFocus = useCallback(
     (e: FocusEvent<HTMLElement>) => {
       // console.log(`[useTable] handleFocus`);
@@ -1020,6 +1029,9 @@ export const useTable = ({
       // console.log(`[useTable] handleKeyDown, delegates to ...`);
 
       cellBlockSelectionKeyDown?.(e);
+      if (!e.defaultPrevented) {
+        tabKeyDown(e);
+      }
       if (!e.defaultPrevented || isClosedCellDropdown(e.target)) {
         navigationKeyDown(e);
       }
@@ -1043,6 +1055,7 @@ export const useTable = ({
       editingKeyDown,
       editingShortcutKeyDown,
       selectionHookKeyDown,
+      tabKeyDown,
     ],
   );
 

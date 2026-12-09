@@ -4,6 +4,7 @@ import {
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent,
   useCallback,
+  useRef,
 } from "react";
 import { cellIsTextInput, getCellDropdown } from "./table-dom-utils";
 import type { TableEditOptions } from "./Table";
@@ -68,17 +69,30 @@ const isDeleteKey = ({
 }: ReactKeyboardEvent<HTMLElement>) =>
   (key === "Backspace" || key === "Delete") && !altKey && !ctrlKey && !metaKey;
 
+/** F2 starts editing, as Enter does, for users who know it from Excel */
+const isEditKey = ({ key }: ReactKeyboardEvent<HTMLElement>) =>
+  key === "Enter" || key === "F2";
+
+type CommitNavigationKey = "ArrowDown" | "ArrowUp";
+
 export interface CellEditingHookProps
   extends Pick<TableEditOptions, "clickAction"> {
-  navigate: () => void;
+  navigate: (key?: CommitNavigationKey) => void;
 }
 
 export const useCellEditing = ({
   clickAction = "focus",
   navigate,
 }: CellEditingHookProps) => {
+  /**
+   * Where focus moves after a commit: up a row when the commit came from
+   * Shift+Enter, otherwise down.
+   */
+  const commitNavigationKeyRef = useRef<CommitNavigationKey>("ArrowDown");
+
   const commitHandler = useCallback(() => {
-    navigate();
+    navigate(commitNavigationKeyRef.current);
+    commitNavigationKeyRef.current = "ArrowDown";
   }, [navigate]);
 
   const editInput = useCallback(
@@ -132,11 +146,13 @@ export const useCellEditing = ({
   const handleKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLElement>) => {
       const el = e.target as HTMLElement;
+      commitNavigationKeyRef.current =
+        e.key === "Enter" && e.shiftKey ? "ArrowUp" : "ArrowDown";
       if (cellIsTextInput(el)) {
         // Shortcuts, e.g. Cmd+C, are not typing
         if (isCharacterKey(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
           editInput(e);
-        } else if (e.key === "Enter") {
+        } else if (isEditKey(e)) {
           focusInput(e);
         } else if (isDeleteKey(e)) {
           clearInput(e);
@@ -146,7 +162,7 @@ export const useCellEditing = ({
       } else if (el.role === "cell") {
         const dropdown = getCellDropdown(el);
         if (dropdown) {
-          if (e.key === "Enter") {
+          if (isEditKey(e)) {
             // The Dropdown opens when it receives focus from its cell
             dropdown.focus();
           } else if (
@@ -173,6 +189,7 @@ export const useCellEditing = ({
    */
   const handleMouseDown = useCallback(
     (e: MouseEvent) => {
+      commitNavigationKeyRef.current = "ArrowDown";
       if (clickAction === "focus" && e.button === 0) {
         const editControl = getCellEditControl(e.target);
         if (

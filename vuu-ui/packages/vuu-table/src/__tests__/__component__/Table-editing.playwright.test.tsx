@@ -1939,6 +1939,67 @@ test.describe("Backspace and Delete on a focused cell", () => {
   });
 });
 
+test.describe("F2 and Shift+Enter", () => {
+  test("F2 on a focused cell starts editing, as Enter does", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/Editing/EditableInstruments");
+    await page.getByRole("radio", { name: "Edit" }).click();
+    const table = new PwTable(page);
+    // description
+    const cell = table.locateCell(3, 3);
+    await expect(cell.getByRole("textbox")).toBeVisible();
+    await cell.click();
+    await table.assertCellIsFocused(cell);
+
+    await page.keyboard.press("F2");
+    await table.assertCellIsFocused(cell, "textbox");
+    await table.assertCellIsEditing(cell);
+  });
+
+  test("F2 while editing is ignored", async ({ mount, page }) => {
+    await mount("Table/Editing/EditableInstruments");
+    await page.getByRole("radio", { name: "Edit" }).click();
+    const table = new PwTable(page);
+    // description
+    const cell = table.locateCell(3, 3);
+    await expect(cell.getByRole("textbox")).toBeVisible();
+    await cell.click();
+    await page.keyboard.press("Enter");
+    await table.assertCellIsEditing(cell);
+
+    await page.keyboard.press("F2");
+    await table.assertCellIsFocused(cell, "textbox");
+    await table.assertCellIsEditing(cell);
+  });
+
+  test("Shift+Enter commits a changed value and moves up a row", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/Editing/EditableInstruments");
+    await page.getByRole("radio", { name: "Edit" }).click();
+    const table = new PwTable(page);
+    // lotSize
+    const cell = table.locateCell(3, 6);
+    await expect(cell.getByRole("textbox")).toBeVisible();
+    await cell.click();
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("123");
+    await page.keyboard.press("Shift+Enter");
+    await table.assertCellValue(cell, "123", "textbox");
+    await table.assertCellIsFocused(table.locateCell(2, 6));
+
+    // and the next commit by Enter moves down again
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("456");
+    await page.keyboard.press("Enter");
+    await table.assertCellValue(table.locateCell(2, 6), "456", "textbox");
+    await table.assertCellIsFocused(cell);
+  });
+});
+
 test("Home and End while editing move the caret, Shift extends the selection", async ({
   mount,
   page,
