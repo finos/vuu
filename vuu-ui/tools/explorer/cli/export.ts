@@ -49,7 +49,7 @@ const checkExportUrls = ({
     }
     if (protocol !== "ws:" && protocol !== "wss:") {
       throw new ConfigError(
-        `websocketUrl must be a ws:// or wss:// url: "${websocketUrl}"`,
+        `websocketUrl must use the ws or wss protocol: "${websocketUrl}"`,
       );
     }
   }

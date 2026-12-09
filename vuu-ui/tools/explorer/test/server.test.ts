@@ -163,6 +163,8 @@ describe("the websocket proxy", () => {
       socket.on("end", () => socket.destroy());
     });
     const vuuHost = await listen(vuu);
+    // The fake Vuu server is plain HTTP, so the proxy's target is plain ws.
+    // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
     const host = await startExplorer(undefined, `ws://${vuuHost}/websocket`);
 
     const { response, socket } = await upgrade(host, "/websocket");

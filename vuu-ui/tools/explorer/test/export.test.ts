@@ -61,7 +61,7 @@ describe("exportApp", () => {
     ).toThrow("authUrl must be an http:// or https:// url, or a path");
     expect(() =>
       exportApp({ appDir, outDir, websocketUrl: "/websocket" }),
-    ).toThrow("websocketUrl must be a ws:// or wss:// url");
+    ).toThrow("websocketUrl must use the ws or wss protocol");
     expect(existsSync(outDir)).toBe(false);
   });
 

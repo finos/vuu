@@ -136,7 +136,7 @@ const checkUrl = (value: string, setting: string, protocols: string[]) => {
   }
   if (!protocols.includes(url.protocol)) {
     throw new ConfigError(
-      `${setting} must start with ${protocols.map((p) => `${p}//`).join(" or ")}: "${value}"`,
+      `${setting} must use the ${protocols.map((p) => p.slice(0, -1)).join(" or ")} protocol: "${value}"`,
     );
   }
 };

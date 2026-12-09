@@ -33,7 +33,7 @@ describe("resolveConfig", () => {
   it("rejects urls with the wrong protocol", () => {
     expect(() =>
       resolveConfig({ websocketUrl: "https://vuu/websocket" }),
-    ).toThrow("websocketUrl must start with ws:// or wss://");
+    ).toThrow("websocketUrl must use the ws or wss protocol");
     expect(() => resolveConfig({ authUrl: "vuu/api/authn" })).toThrow(
       'authUrl is not a url: "vuu/api/authn"',
     );
@@ -54,13 +54,13 @@ describe("configFromEnv", () => {
         VUU_EXPLORER_HOST: "",
         VUU_EXPLORER_INSECURE: "true",
         VUU_EXPLORER_PORT: "9000",
-        VUU_WEBSOCKET_URL: "ws://vuu/websocket",
+        VUU_WEBSOCKET_URL: "wss://vuu/websocket",
       }),
     ).toEqual({
       authUrl: "http://vuu/api/authn",
       insecure: true,
       port: 9000,
-      websocketUrl: "ws://vuu/websocket",
+      websocketUrl: "wss://vuu/websocket",
     });
   });
 
