@@ -4,7 +4,6 @@ import {
   LocalStoragePersistenceBackend,
   createPortalPersistenceService,
 } from "@vuu-ui/core";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
 import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import {
   LocalWorkspacePersistenceService,
@@ -18,6 +17,8 @@ import { ExplorerNav } from "./ExplorerNav";
 import { SaveLayoutDialog } from "./SaveLayoutDialog";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
 
+import "./explorer.css";
+
 const APPLICATION_ID = "vuu-explorer";
 const APPLICATION_VERSION = 1;
 
@@ -26,12 +27,15 @@ const registries = createWorkspaceComponentRegistries([
 ]);
 
 export interface ExplorerShellProps {
-  onLogout: () => void;
+  /** Shows a Log out button in the header. */
+  onLogout?: () => void;
   username: string;
 }
 
 /**
- * Workspaces and saved filters are kept in the browser, per user.
+ * The Explorer application: tables and saved layouts in a side panel,
+ * workspaces of table panels. Tables and data come from the enclosing data
+ * provider. Workspaces and saved filters are kept in the browser, per user.
  */
 export const ExplorerShell = ({ onLogout, username }: ExplorerShellProps) => {
   const [saveLayoutOpen, setSaveLayoutOpen] = useState(false);
@@ -56,50 +60,50 @@ export const ExplorerShell = ({ onLogout, username }: ExplorerShellProps) => {
   );
 
   return (
-    <VuuDataSourceProvider>
-      <ApplicationStateProvider store={applicationState}>
-        <NotificationsProvider>
-          <WorkspaceProvider
-            componentRenderers={registries.renderers}
-            defaultWorkspace={emptyWorkspaceSnapshot}
-            persistenceService={workspacePersistence}
-            settingsCodecs={registries.settingsCodecs}
-            userId={username}
-          >
-            <div className="vuuExplorer">
-              <header className="vuuExplorer-header">
-                <Text styleAs="h3">Vuu Explorer</Text>
-                <span className="vuuExplorer-user">
-                  <Text>{username}</Text>
+    <ApplicationStateProvider store={applicationState}>
+      <NotificationsProvider>
+        <WorkspaceProvider
+          componentRenderers={registries.renderers}
+          defaultWorkspace={emptyWorkspaceSnapshot}
+          persistenceService={workspacePersistence}
+          settingsCodecs={registries.settingsCodecs}
+          userId={username}
+        >
+          <div className="vuuExplorer">
+            <header className="vuuExplorer-header">
+              <Text styleAs="h3">Vuu Explorer</Text>
+              <span className="vuuExplorer-user">
+                <Text>{username}</Text>
+                {onLogout ? (
                   <Button appearance="transparent" onClick={onLogout}>
                     Log out
                   </Button>
-                </span>
-              </header>
-              <ExplorerNav />
-              <main className="vuuExplorer-main">
-                <Suspense fallback={null}>
-                  <WorkspaceHost
-                    tabBarActions={
-                      <Button
-                        appearance="bordered"
-                        onClick={() => setSaveLayoutOpen(true)}
-                        sentiment="neutral"
-                      >
-                        Save layout
-                      </Button>
-                    }
-                  />
-                </Suspense>
-              </main>
-              <SaveLayoutDialog
-                onClose={() => setSaveLayoutOpen(false)}
-                open={saveLayoutOpen}
-              />
-            </div>
-          </WorkspaceProvider>
-        </NotificationsProvider>
-      </ApplicationStateProvider>
-    </VuuDataSourceProvider>
+                ) : null}
+              </span>
+            </header>
+            <ExplorerNav />
+            <main className="vuuExplorer-main">
+              <Suspense fallback={null}>
+                <WorkspaceHost
+                  tabBarActions={
+                    <Button
+                      appearance="bordered"
+                      onClick={() => setSaveLayoutOpen(true)}
+                      sentiment="neutral"
+                    >
+                      Save layout
+                    </Button>
+                  }
+                />
+              </Suspense>
+            </main>
+            <SaveLayoutDialog
+              onClose={() => setSaveLayoutOpen(false)}
+              open={saveLayoutOpen}
+            />
+          </div>
+        </WorkspaceProvider>
+      </NotificationsProvider>
+    </ApplicationStateProvider>
   );
 };

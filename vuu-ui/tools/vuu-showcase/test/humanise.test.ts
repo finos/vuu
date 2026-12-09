@@ -12,6 +12,7 @@ describe("humanise", () => {
   });
   it("keeps proper nouns and acronyms", () => {
     expect(humanise("VuuDataRemote")).toEqual("Vuu data remote");
+    expect(humanise("VuuExplorer")).toEqual("Vuu Explorer");
     expect(humanise("GridLayoutFromJSON")).toEqual("Grid layout from JSON");
     expect(humanise("TableScrollingAPI")).toEqual("Table scrolling API");
     expect(humanise("JsonTable")).toEqual("JSON table");

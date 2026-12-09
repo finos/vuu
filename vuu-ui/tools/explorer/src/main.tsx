@@ -1,4 +1,5 @@
 import { type Accent, SaltProviderNext } from "@salt-ds/core";
+import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
 import { ConnectionManager, authenticate } from "@vuu-ui/vuu-data-remote";
 import { createRoot } from "react-dom/client";
 import { useCallback, useState } from "react";
@@ -8,7 +9,7 @@ import { LoginPanel } from "./LoginPanel";
 
 import "@vuu-ui/vuu-icons/index.css";
 import "@vuu-ui/vuu-theme/index.css";
-import "./explorer.css";
+import "./app.css";
 
 // The vuu-theme defines a purple accent, which Salt's Accent type omits.
 const vuuPurple = "purple" as Accent;
@@ -38,7 +39,9 @@ const Explorer = ({ authUrl, websocketUrl }: ExplorerConfig) => {
   }, []);
 
   return username ? (
-    <ExplorerShell onLogout={logout} username={username} />
+    <VuuDataSourceProvider>
+      <ExplorerShell onLogout={logout} username={username} />
+    </VuuDataSourceProvider>
   ) : (
     <LoginPanel onLogin={login} />
   );

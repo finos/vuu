@@ -1,5 +1,5 @@
 // Words that keep their capitalisation wherever they appear in a label
-const PROPER_NOUNS = new Set(["Vuu", "Salt", "React"]);
+const PROPER_NOUNS = new Set(["Vuu", "Salt", "React", "Explorer"]);
 
 // Lower case words that are displayed as acronyms
 const ACRONYMS = new Set(["api", "css", "html", "json", "mdx", "ui", "url"]);

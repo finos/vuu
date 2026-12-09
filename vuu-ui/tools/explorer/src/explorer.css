@@ -1,15 +1,3 @@
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-}
-
-.vuuExplorerLogin {
-  margin: 15vh auto 0;
-  width: 320px;
-}
-
 .vuuExplorer {
   display: grid;
   grid-template-areas:
