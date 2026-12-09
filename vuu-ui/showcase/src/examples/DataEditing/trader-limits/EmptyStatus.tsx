@@ -1,5 +1,6 @@
 import { Button, StackLayout, Text } from "@salt-ds/core";
 import { Icon } from "@vuu-ui/vuu-ui-controls";
+import { createContext, useContext } from "react";
 
 export interface EmptyStatusProps {
   onDownloadTemplate: () => void;
@@ -33,3 +34,16 @@ export const EmptyStatus = ({
     </StackLayout>
   </StackLayout>
 );
+
+/**
+ * Supplies the EmptyStatus actions to TraderLimitsEmptyStatus, which Table
+ * renders as its EmptyDisplay without props.
+ */
+export const EmptyStatusActions = createContext<EmptyStatusProps | undefined>(
+  undefined,
+);
+
+export const TraderLimitsEmptyStatus = () => {
+  const actions = useContext(EmptyStatusActions);
+  return actions ? <EmptyStatus {...actions} /> : null;
+};
