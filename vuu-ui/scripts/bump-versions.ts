@@ -69,16 +69,27 @@ const incrementVersion = (version: string) => {
   return `${parsed.major}.${parsed.minor}.${parsed.patch + 1}`;
 };
 
-const getRequestedVersion = () => {
-  const versionArgument = process.argv.slice(2).find((argument) => {
-    return argument === "--version" || argument.startsWith("--version=");
-  });
+const USAGE =
+  "Usage: npm run bump:versions [-- --version=<n.n.n | n.n.n-alpha.n | n.n.n-beta.n>]\n" +
+  "Without --version, the prerelease (or patch) number goes up by one.";
 
-  if (versionArgument === undefined) return undefined;
-  if (versionArgument === "--version") {
-    throw new Error("The --version option requires a value.");
+const getRequestedVersion = () => {
+  const args = process.argv.slice(2);
+  if (args.includes("--version")) {
+    throw new Error(`The --version option requires a value.\n${USAGE}`);
   }
-  return versionArgument.slice("--version=".length);
+  const unknownArguments = args.filter(
+    (argument) => !argument.startsWith("--version="),
+  );
+  if (unknownArguments.length > 0) {
+    throw new Error(
+      `Unknown argument ${unknownArguments.map((a) => `"${a}"`).join(", ")}.\n${USAGE}`,
+    );
+  }
+
+  return args
+    .find((argument) => argument.startsWith("--version="))
+    ?.slice("--version=".length);
 };
 
 const reportMismatches = (
@@ -119,6 +130,7 @@ const reportMismatches = (
   }
 };
 
+const requestedVersion = getRequestedVersion();
 const packageFiles = findPackageJsonFiles(PACKAGES_ROOT).sort();
 const packages = packageFiles.map((filePath) => ({
   filePath,
@@ -142,7 +154,6 @@ if (workspaceVersions.size === 0) {
 
 reportMismatches(packages, allPackages, workspaceVersions);
 
-const requestedVersion = getRequestedVersion();
 const currentVersion = packages.find(({ json }) => json.version)?.json.version;
 const version = requestedVersion ?? incrementVersion(currentVersion!);
 parseVersion(version);
