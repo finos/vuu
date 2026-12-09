@@ -5,7 +5,20 @@ import type {
 } from "@vuu-ui/vuu-data-types";
 import { parseFilter } from "@vuu-ui/vuu-filter-parser";
 import type { Filter } from "@vuu-ui/vuu-filter-types";
-import { isMultiClauseFilter } from "../filters/filter-utils";
+import { isMultiClauseFilter, isOrFilter } from "../filters/filter-utils";
+
+/**
+ * A query with a top-level 'or' must be parenthesized to be one operand of
+ * an 'and', as 'and' binds more tightly than 'or'. A query that cannot be
+ * parsed is parenthesized, which is always safe.
+ */
+const asAndOperand = (query: string) => {
+  try {
+    return isOrFilter(parseFilter(query)) ? `(${query})` : query;
+  } catch {
+    return `(${query})`;
+  }
+};
 
 // TODO as we mugrate to a Filter only API, remove parseFilter
 export const combineFilters = ({
@@ -32,7 +45,7 @@ export const combineFilters = ({
     const baseFilterQuery = baseFilterSpec.filter;
     const combinedFilter =
       filterSpec.filter.length > 0 && baseFilterQuery.length > 0
-        ? `${filterSpec.filter} and ${baseFilterQuery}`
+        ? `${asAndOperand(filterSpec.filter)} and ${asAndOperand(baseFilterQuery)}`
         : filterSpec.filter || baseFilterQuery;
 
     const newConfig: WithFullConfig = {

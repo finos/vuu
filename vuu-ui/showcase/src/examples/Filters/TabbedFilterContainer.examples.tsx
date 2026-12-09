@@ -1,5 +1,6 @@
 import { getSchema, VuuTableName } from "@vuu-ui/vuu-data-test";
 import { DataSource, TableSchemaTable } from "@vuu-ui/vuu-data-types";
+import type { FilterContainerFilterDescriptor } from "@vuu-ui/vuu-filter-types";
 import {
   ColumnFilterProps,
   FilterContainerColumnFilter,
@@ -23,7 +24,7 @@ import {
 } from "@vuu-ui/vuu-ui-controls";
 import { useData } from "@vuu-ui/core";
 import { DataSourceProvider, toColumnName } from "@vuu-ui/vuu-utils";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { DemoTableContainer } from "../Table/DemoTableContainer";
 import { FormField, FormFieldLabel } from "@salt-ds/core";
 import {
@@ -780,6 +781,89 @@ export const SingleTabbedFilterContainers = () => {
               />
             </FormField>
           </TabbedFilterContainer>
+        </div>
+      </DataSourceProvider>
+    </FilterProvider>
+  );
+};
+
+type SavedFilters = Record<string, FilterContainerFilterDescriptor[]>;
+
+/**
+ * Starts with one saved filter, named 'Sterling'. The saved filters reported
+ * by FilterProvider onFiltersSaved are shown below the TabbedFilterContainer.
+ */
+export const WithReportedSavedFilters = () => {
+  const { VuuDataSource } = useData();
+
+  const [currency] = useMemo<ColumnDescriptor[]>(
+    () => [{ name: "currency", serverDataType: "string" }],
+    [],
+  );
+
+  const table = useMemo<TableSchemaTable>(
+    () => ({ module: "SIMUL", table: "instrumentsExtended" }),
+    [],
+  );
+
+  const dataSource = useMemo(
+    () =>
+      new VuuDataSource({
+        columns: schema.columns.map(toColumnName),
+        table: schema.table,
+      }),
+    [VuuDataSource],
+  );
+
+  const savedFilters = useMemo<SavedFilters>(
+    () => ({
+      test1: [
+        {
+          active: false,
+          filter: {
+            column: "currency",
+            name: "Sterling",
+            op: "=",
+            value: "GBP",
+          },
+          id: "filter-1",
+        },
+      ],
+    }),
+    [],
+  );
+
+  const [reportedFilters, setReportedFilters] = useState<SavedFilters>();
+
+  return (
+    <FilterProvider
+      savedFilters={savedFilters}
+      onFiltersSaved={setReportedFilters}
+    >
+      <DataSourceProvider dataSource={dataSource}>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+            padding: 20,
+            width: 300,
+          }}
+        >
+          <TabbedFilterContainer data-testid="tc-1" filterProviderKey="test1">
+            <FormField>
+              <FormFieldLabel>Currency</FormFieldLabel>
+              <FilterContainerColumnFilter
+                data-testid="ccy-1"
+                TypeaheadProps={typeaheadPropsZero}
+                column={currency}
+                table={table}
+              />
+            </FormField>
+          </TabbedFilterContainer>
+          <pre data-testid="reported-filters">
+            {reportedFilters ? JSON.stringify(reportedFilters.test1) : ""}
+          </pre>
         </div>
       </DataSourceProvider>
     </FilterProvider>
