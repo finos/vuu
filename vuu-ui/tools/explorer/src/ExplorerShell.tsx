@@ -4,6 +4,9 @@ import { useWindow } from "@salt-ds/window";
 import {
   ApplicationStateProvider,
   LocalStoragePersistenceBackend,
+  PortalPersistenceProvider,
+  type SavedStateApplicationDescriptor,
+  SavedStateProvider,
   createPortalPersistenceService,
 } from "@vuu-ui/core";
 import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
@@ -21,13 +24,24 @@ import { ExplorerNav } from "./ExplorerNav";
 import { ExplorerStart } from "./ExplorerStart";
 import { type ColourMode, ExplorerUserMenu } from "./ExplorerUserMenu";
 import { SaveLayoutDialog } from "./SaveLayoutDialog";
+import { SavedStateWorkspaces } from "./SavedStateWorkspaces";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
 import { useSyncLayoutOutlines } from "./layouts";
 
 import explorerCss from "./explorer.css";
 
 const APPLICATION_ID = "vuu-explorer";
+const APPLICATION_TITLE = "Vuu Explorer";
 const APPLICATION_VERSION = 1;
+
+const savedStateApplications: SavedStateApplicationDescriptor[] = [
+  {
+    clientIdentifier: APPLICATION_ID,
+    id: APPLICATION_ID,
+    title: APPLICATION_TITLE,
+    version: APPLICATION_VERSION,
+  },
+];
 
 const registries = createWorkspaceComponentRegistries([
   vuuTablePanelRegistration,
@@ -83,15 +97,22 @@ export const ExplorerShell = ({
       }),
     [username],
   );
-  const applicationState = useMemo(
+  const persistence = useMemo(
     () =>
       createPortalPersistenceService({
         backend: new LocalStoragePersistenceBackend({
           portalId: APPLICATION_ID,
         }),
         user: username,
-      }).getStore(APPLICATION_ID, APPLICATION_VERSION),
+      }),
     [username],
+  );
+  const applicationState = useMemo(
+    () =>
+      persistence.getStore(APPLICATION_ID, APPLICATION_VERSION, {
+        title: APPLICATION_TITLE,
+      }),
+    [persistence],
   );
 
   const userMenuProps = {
@@ -102,60 +123,65 @@ export const ExplorerShell = ({
   };
 
   return (
-    <ApplicationStateProvider store={applicationState}>
-      <NotificationsProvider>
-        <WorkspaceProvider
-          componentRenderers={registries.renderers}
-          defaultWorkspace={emptyWorkspaceSnapshot}
-          persistenceService={workspacePersistence}
-          settingsCodecs={registries.settingsCodecs}
-          userId={username}
-        >
-          <LayoutOutlineSync />
-          <div className="vuuExplorer">
-            <ExplorerContextPanel>
-              <ExplorerNav
-                footer={
-                  <>
-                    {websocketUrl ? (
-                      <ConnectionStatusPill url={websocketUrl} />
-                    ) : null}
-                    <ExplorerUserMenu {...userMenuProps} />
-                  </>
-                }
-                railFooter={
-                  <>
-                    {websocketUrl ? (
-                      <ConnectionStatusPill compact url={websocketUrl} />
-                    ) : null}
-                    <ExplorerUserMenu {...userMenuProps} compact />
-                  </>
-                }
-              />
-              <main className="vuuExplorer-main">
-                <Suspense fallback={null}>
-                  <WorkspaceHost
-                    startContent={<ExplorerStart />}
-                    tabBarActions={
-                      <Button
-                        appearance="bordered"
-                        onClick={() => setSaveLayoutOpen(true)}
-                        sentiment="neutral"
-                      >
-                        Save layout
-                      </Button>
+    <PortalPersistenceProvider service={persistence}>
+      <ApplicationStateProvider store={applicationState}>
+        <SavedStateProvider applications={savedStateApplications}>
+          <NotificationsProvider>
+            <WorkspaceProvider
+              componentRenderers={registries.renderers}
+              defaultWorkspace={emptyWorkspaceSnapshot}
+              persistenceService={workspacePersistence}
+              settingsCodecs={registries.settingsCodecs}
+              userId={username}
+            >
+              <LayoutOutlineSync />
+              <SavedStateWorkspaces />
+              <div className="vuuExplorer">
+                <ExplorerContextPanel>
+                  <ExplorerNav
+                    footer={
+                      <>
+                        {websocketUrl ? (
+                          <ConnectionStatusPill url={websocketUrl} />
+                        ) : null}
+                        <ExplorerUserMenu {...userMenuProps} />
+                      </>
+                    }
+                    railFooter={
+                      <>
+                        {websocketUrl ? (
+                          <ConnectionStatusPill compact url={websocketUrl} />
+                        ) : null}
+                        <ExplorerUserMenu {...userMenuProps} compact />
+                      </>
                     }
                   />
-                </Suspense>
-              </main>
-              <SaveLayoutDialog
-                onClose={() => setSaveLayoutOpen(false)}
-                open={saveLayoutOpen}
-              />
-            </ExplorerContextPanel>
-          </div>
-        </WorkspaceProvider>
-      </NotificationsProvider>
-    </ApplicationStateProvider>
+                  <main className="vuuExplorer-main">
+                    <Suspense fallback={null}>
+                      <WorkspaceHost
+                        startContent={<ExplorerStart />}
+                        tabBarActions={
+                          <Button
+                            appearance="bordered"
+                            onClick={() => setSaveLayoutOpen(true)}
+                            sentiment="neutral"
+                          >
+                            Save layout
+                          </Button>
+                        }
+                      />
+                    </Suspense>
+                  </main>
+                  <SaveLayoutDialog
+                    onClose={() => setSaveLayoutOpen(false)}
+                    open={saveLayoutOpen}
+                  />
+                </ExplorerContextPanel>
+              </div>
+            </WorkspaceProvider>
+          </NotificationsProvider>
+        </SavedStateProvider>
+      </ApplicationStateProvider>
+    </PortalPersistenceProvider>
   );
 };
