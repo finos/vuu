@@ -5,10 +5,10 @@ import {
 } from "@vuu-ui/vuu-context-menu";
 import { Filter, FilterState, NamedFilter } from "@vuu-ui/vuu-filter-types";
 import { FilterBarProps } from "@vuu-ui/vuu-filters";
-import { useViewContext } from "@vuu-ui/vuu-layout";
-import { useWorkspace } from "@vuu-ui/vuu-shell";
-import { FilterTableFeatureProps } from "@vuu-ui/vuu-utils";
+import { TableSchema } from "@vuu-ui/vuu-data-types";
 import { useCallback, useMemo, useState } from "react";
+import type { PanelState } from "./usePanelState";
+import type { SavedFiltersStore } from "./useSavedFiltersStore";
 
 const NO_CONFIG: FilterBarConfig = {};
 
@@ -23,12 +23,17 @@ type SavedFilterMap = {
 const hasFilterWithName = (filters: NamedFilter[], name: string) =>
   filters.findIndex((f) => f.name === name) !== -1;
 
-export const usePersistFilterState = ({
-  tableSchema,
-}: FilterTableFeatureProps) => {
-  const { load, save } = useViewContext();
-  const { getApplicationSettings, saveApplicationSettings } = useWorkspace();
+export interface PersistFilterStateProps {
+  panelState: PanelState;
+  savedFiltersStore: SavedFiltersStore;
+  tableSchema: TableSchema;
+}
 
+export const usePersistFilterState = ({
+  panelState: { load, save },
+  savedFiltersStore,
+  tableSchema,
+}: PersistFilterStateProps) => {
   const { "filterbar-config": filterbarConfigFromState } =
     useMemo<FilterBarConfig>(() => load?.() ?? NO_CONFIG, [load]);
 
@@ -37,20 +42,20 @@ export const usePersistFilterState = ({
     activeIndices: filterbarConfigFromState?.filterState?.activeIndices ?? [],
   });
 
-  const savedFilters = useMemo(() => {
+  const getSavedFilters = useCallback(() => {
     const {
       table: { module, table },
     } = tableSchema;
-    const savedFilters = getApplicationSettings("filters") as SavedFilterMap;
+    const savedFilters = savedFiltersStore.load() as SavedFilterMap | undefined;
     const key = `${module}:${table}`;
     return savedFilters?.[key] ?? [];
-  }, [getApplicationSettings, tableSchema]);
+  }, [savedFiltersStore, tableSchema]);
 
   const removeFilterFromSettings = useCallback(
     (filter: Filter | NamedFilter) => {
       if (!tableSchema || !filter.name) return;
 
-      const savedFilters = getApplicationSettings("filters") as SavedFilterMap;
+      const savedFilters = savedFiltersStore.load() as SavedFilterMap;
       if (!savedFilters) return;
 
       const { module, table } = tableSchema.table;
@@ -61,18 +66,16 @@ export const usePersistFilterState = ({
           ...savedFilters,
           [key]: savedFilters[key].filter((f) => f.name !== filter.name),
         };
-        saveApplicationSettings(newSavedFilters, "filters");
+        savedFiltersStore.save(newSavedFilters);
       }
     },
-    [getApplicationSettings, saveApplicationSettings, tableSchema],
+    [savedFiltersStore, tableSchema],
   );
 
   const saveFilterToSettings = useCallback(
     (filter: Filter, name?: string) => {
       if (tableSchema && name) {
-        const savedFilters = getApplicationSettings(
-          "filters",
-        ) as SavedFilterMap;
+        const savedFilters = savedFiltersStore.load() as SavedFilterMap;
         let newFilters = savedFilters;
         const { module, table } = tableSchema.table;
         const key = `${module}:${table}`;
@@ -114,11 +117,11 @@ export const usePersistFilterState = ({
           };
         }
         if (newFilters !== savedFilters) {
-          saveApplicationSettings(newFilters, "filters");
+          savedFiltersStore.save(newFilters);
         }
       }
     },
-    [getApplicationSettings, saveApplicationSettings, tableSchema],
+    [savedFiltersStore, tableSchema],
   );
 
   const handleFilterStateChanged = useCallback(
@@ -146,6 +149,7 @@ export const usePersistFilterState = ({
   const buildFilterTableMenuOptions = useCallback<MenuBuilder>(
     (location) => {
       if (location === "filter-bar-menu") {
+        const savedFilters = getSavedFilters();
         if (savedFilters.length > 0) {
           return savedFilters.map((filter) => ({
             id: "add-filter",
@@ -164,7 +168,7 @@ export const usePersistFilterState = ({
         return [];
       }
     },
-    [savedFilters],
+    [getSavedFilters],
   );
 
   const handleFilterTableMenuAction = useCallback<MenuActionHandler>(

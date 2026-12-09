@@ -1,11 +1,17 @@
 import type { DataSource } from "@vuu-ui/vuu-data-types";
-import { useViewContext } from "@vuu-ui/vuu-layout";
+import type { ViewDispatch } from "@vuu-ui/vuu-layout";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import { useCallback, useEffect } from "react";
 
-export const useVisualLinks = (dataSource: DataSource) => {
-  const { dispatch } = useViewContext();
-
+/**
+ * Shows a remove-link button in the View's toolbar while the data source has
+ * a visual link. Hosts without a View dispatcher (e.g. a workspace panel)
+ * show nothing.
+ */
+export const useVisualLinks = (
+  dataSource: DataSource,
+  dispatch?: ViewDispatch | null,
+) => {
   const clearVisualLinkTarget = useCallback(() => {
     if (dataSource.visualLink) {
       dispatch?.({

@@ -16,7 +16,6 @@ import {
   FilterMode,
   QuickFilterProps,
 } from "@vuu-ui/vuu-filters";
-import { useViewContext } from "@vuu-ui/vuu-layout";
 import { VuuRange } from "@vuu-ui/vuu-protocol-types";
 import { useTableConfig } from "@vuu-ui/vuu-table";
 import { TableConfig, TableConfigChangeHandler } from "@vuu-ui/vuu-table-types";
@@ -28,7 +27,9 @@ import {
   useShellContext,
 } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePanelState } from "./usePanelState";
 import { usePersistFilterState } from "./usePersistFilterState";
+import { useSavedFiltersStore } from "./useSavedFiltersStore";
 import { useVisualLinks } from "./useVisualLinks";
 
 const NO_CONFIG: FilterTableConfig = {};
@@ -52,16 +53,33 @@ const DisableOnSuspend: DataSourceSuspenseProps = {
   escalateToDisable: true,
 };
 
+export interface VuuFilterTableFeatureProps extends FilterTableFeatureProps {
+  /**
+   * The id of the @vuu-ui/workspace panel hosting the feature. With it, the
+   * feature's state is saved with the workspace; without it, with the
+   * enclosing vuu-layout View.
+   */
+  componentId?: string;
+  /** The panel title, used as the data source title in a workspace panel. */
+  title?: string;
+}
+
 export const useFilterTableFeature = ({
+  componentId,
   tableSchema,
-}: FilterTableFeatureProps) => {
-  const { id, load, save, title } = useViewContext();
+  title: titleProp,
+}: VuuFilterTableFeatureProps) => {
+  const panelState = usePanelState(componentId, titleProp);
+  const { dispatch, id, load, save, title } = panelState;
+  const savedFiltersStore = useSavedFiltersStore(panelState.inWorkspacePanel);
   const {
     filterState,
     onFilterDeleted,
     onFilterRenamed,
     onFilterStateChanged,
   } = usePersistFilterState({
+    panelState,
+    savedFiltersStore,
     tableSchema,
   });
 
@@ -114,7 +132,7 @@ export const useFilterTableFeature = ({
     table: tableSchema.table,
   });
 
-  useVisualLinks(dataSource);
+  useVisualLinks(dataSource, dispatch);
 
   const handleAvailableColumnsChange = useCallback(
     (columns: SchemaColumn[]) => {
