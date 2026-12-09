@@ -6,3 +6,4 @@ export {
 export { DataProvider, useData } from "./context-definitions/DataProvider";
 export * from "./persistence";
 export * from "./saved-state";
+export * from "./auth";
