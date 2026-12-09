@@ -30,6 +30,8 @@ const cssInline = (): Plugin => ({
 });
 
 export default defineConfig({
+  // Relative asset urls, so an exported app can be hosted under any path.
+  base: "./",
   build: { outDir: "dist/app" },
   plugins: [cssInline()],
   server: {

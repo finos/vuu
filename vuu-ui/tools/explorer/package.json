@@ -7,17 +7,16 @@
   "type": "module",
   "private": true,
   "main": "src/index.ts",
-  "bin": {
-    "vuu-explorer": "dist/vuu-explorer.js"
-  },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vite build --config vite.cli.config.ts",
-    "start": "node dist/vuu-explorer.js",
+    "build": "vite build && vite build --config vite.cli.config.ts && node cli/write-package.ts",
+    "start": "node dist/bin/vuu-explorer.js",
     "test": "vitest run --root ../.. tools/explorer/test",
-    "typecheck:cli": "tsc -p cli/tsconfig.json"
+    "typecheck:cli": "tsc -p cli/tsconfig.json",
+    "publish:dry-run": "npm run build && npm publish ./dist --access public --dry-run",
+    "publish:npm": "npm run build && npm publish ./dist --access public"
   },
-  "dependencies": {
+  "devDependencies": {
     "@salt-ds/core": "1.77.0",
     "@salt-ds/styles": "0.4.3",
     "@salt-ds/window": "0.1.3",

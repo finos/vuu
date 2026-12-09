@@ -13,14 +13,21 @@ import {
   configFromFile,
   resolveConfig,
 } from "./config.ts";
+import { exportApp } from "./export.ts";
 import { createExplorerServer } from "./server.ts";
 
-// Both this file (cli/main.ts) and its build (dist/vuu-explorer.js) sit one
-// level below the package root.
+// This file (cli/main.ts) and its build (bin/vuu-explorer.js in the
+// published package) both sit one level below their package.json. The
+// published package holds the app in app/; in the source tree, the build
+// writes it to dist/app.
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));
-const appDir = path.join(packageRoot, "dist", "app");
+const appDir = path.join(
+  packageRoot,
+  import.meta.url.endsWith(".ts") ? "dist/app" : "app",
+);
 
 const HELP = `Usage: vuu-explorer [options]
+       vuu-explorer export <directory> [export options]
 
 Serves Vuu Explorer, and proxies its sign-in and websocket to a Vuu server.
 
@@ -40,6 +47,15 @@ Each option can also be set in the config file (authUrl, websocketUrl, port,
 host, cert, key, insecure) or the environment (${Object.values(ENV_VARS).join(", ")};
 config file: ${CONFIG_FILE_ENV_VAR}). Options take precedence over the
 environment, and the environment over the config file.
+
+export writes the app to <directory>, for hosting on another web server.
+Without urls, the app signs in at /api/authn and connects to /websocket on
+its own host: the web server must proxy them to Vuu.
+
+Export options:
+  --auth-url <url>       Where the browser signs in (url, or path such as /vuu/api/authn)
+  --websocket-url <url>  Vuu websocket url the browser connects to
+  --force                Write into a directory that isn't empty
 `;
 
 const readConfigFile = (named: string | undefined): ExplorerConfigSource => {
@@ -64,8 +80,50 @@ const readPem = (filePath: string, setting: string) => {
   }
 };
 
+const checkAppBuilt = () => {
+  if (!existsSync(path.join(appDir, "index.html"))) {
+    throw new ConfigError(
+      `the app isn't built: ${appDir} has no index.html (npm run build)`,
+    );
+  }
+};
+
+const runExport = (args: string[]) => {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    args,
+    options: {
+      "auth-url": { type: "string" },
+      force: { type: "boolean" },
+      "websocket-url": { type: "string" },
+    },
+    strict: true,
+  });
+  if (positionals.length !== 1) {
+    throw new ConfigError(
+      "export needs one directory: vuu-explorer export <directory>",
+    );
+  }
+  checkAppBuilt();
+  const outDir = path.resolve(positionals[0]);
+  exportApp({
+    appDir,
+    authUrl: values["auth-url"],
+    force: values.force,
+    outDir,
+    websocketUrl: values["websocket-url"],
+  });
+  console.log(`Vuu Explorer exported to ${outDir}`);
+};
+
 const main = () => {
+  const args = process.argv.slice(2);
+  if (args[0] === "export") {
+    runExport(args.slice(1));
+    return;
+  }
   const { values: flags } = parseArgs({
+    args,
     options: {
       "auth-url": { type: "string" },
       cert: { type: "string" },
@@ -107,11 +165,7 @@ const main = () => {
     readConfigFile(flags.config ?? process.env[CONFIG_FILE_ENV_VAR]),
   );
 
-  if (!existsSync(path.join(appDir, "index.html"))) {
-    throw new ConfigError(
-      `the app isn't built: ${appDir} has no index.html (npm run build)`,
-    );
-  }
+  checkAppBuilt();
   const certificate =
     config.cert && config.key
       ? { cert: readPem(config.cert, "cert"), key: readPem(config.key, "key") }
