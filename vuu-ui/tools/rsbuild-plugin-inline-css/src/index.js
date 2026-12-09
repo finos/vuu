@@ -9,13 +9,12 @@ const DEFAULT_INCLUDE = [
   "/packages/vuu-context-menu/",
   "/packages/vuu-data-react/",
   "/packages/vuu-filters/",
-  "/packages/vuu-layout/",
   "/packages/vuu-notifications/",
-  "/packages/vuu-shell/",
   "/packages/vuu-chart/",
   "/packages/vuu-table/",
   "/packages/vuu-table-extras/",
   "/packages/vuu-ui-controls/",
+  "/packages/workspace/",
 ];
 
 const DEFAULT_EXCLUDE = [".stories.tsx"];

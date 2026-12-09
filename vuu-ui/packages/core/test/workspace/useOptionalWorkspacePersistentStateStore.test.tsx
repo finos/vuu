@@ -16,15 +16,6 @@ const Probe = ({
   return null;
 };
 
-const Probe = ({
-  onResult,
-}: {
-  onResult: (store: WorkspacePersistentStateStore | undefined) => void;
-}) => {
-  onResult(useOptionalWorkspacePersistentStateStore());
-  return null;
-};
-
 describe("useOptionalWorkspacePersistentStateStore", () => {
   let container: HTMLDivElement;
   let root: Root;
