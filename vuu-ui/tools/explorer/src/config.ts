@@ -1,6 +1,20 @@
 export interface ExplorerConfig {
-  /** Where username and password are exchanged for a Vuu auth token. */
+  /**
+   * How users sign in: `vuu-login`, with a username and password; or
+   * `keycloak`, through Keycloak.
+   */
+  auth: "vuu-login" | "keycloak";
+  /**
+   * Where a username and password, or a Keycloak token, are exchanged for a
+   * Vuu auth token.
+   */
   authUrl: string;
+  /** For keycloak auth: the Keycloak client. Default vuu-portal. */
+  keycloakClientId?: string;
+  /** For keycloak auth: the Keycloak realm. Default vuu. */
+  keycloakRealm?: string;
+  /** For keycloak auth: the Keycloak server. */
+  keycloakUrl?: string;
   /** The Vuu server's websocket. */
   websocketUrl: string;
   /**
@@ -15,9 +29,9 @@ const sameOriginWebsocketUrl = () =>
   `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/websocket`;
 
 /**
- * Reads config.json, served alongside the app. Both urls are optional and
- * default to the same-origin paths the Explorer server proxies to the Vuu
- * server.
+ * Reads config.json, served alongside the app. auth defaults to vuu-login.
+ * Both Vuu urls are optional and default to the same-origin paths the
+ * Explorer server proxies to the Vuu server.
  */
 export const loadConfig = async (): Promise<ExplorerConfig> => {
   const response = await fetch("config.json");
@@ -25,7 +39,11 @@ export const loadConfig = async (): Promise<ExplorerConfig> => {
     ? await response.json()
     : {};
   return {
+    auth: config.auth === "keycloak" ? "keycloak" : "vuu-login",
     authUrl: config.authUrl ?? "/api/authn",
+    keycloakClientId: config.keycloakClientId,
+    keycloakRealm: config.keycloakRealm,
+    keycloakUrl: config.keycloakUrl,
     websocketUrl: config.websocketUrl ?? sameOriginWebsocketUrl(),
     vuuWebsocketUrl: config.vuuWebsocketUrl,
   };

@@ -6,9 +6,14 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
-import { ConfigError } from "./config.ts";
+import {
+  type AppAuthConfig,
+  appAuthConfig,
+  checkUrl,
+  ConfigError,
+} from "./config.ts";
 
-export interface ExportOptions {
+export interface ExportOptions extends Partial<AppAuthConfig> {
   /** The built app to copy. */
   appDir: string;
   /**
@@ -62,12 +67,22 @@ const checkExportUrls = ({
  */
 export const exportApp = ({
   appDir,
+  auth,
   authUrl,
   force = false,
+  keycloakClientId,
+  keycloakRealm,
+  keycloakUrl,
   outDir,
   websocketUrl,
 }: ExportOptions) => {
   checkExportUrls({ authUrl, websocketUrl });
+  if (auth === "keycloak") {
+    if (!keycloakUrl) {
+      throw new ConfigError("keycloak auth needs keycloakUrl");
+    }
+    checkUrl(keycloakUrl, "keycloakUrl", ["http:", "https:"]);
+  }
   if (existsSync(outDir) && readdirSync(outDir).length > 0 && !force) {
     throw new ConfigError(
       `${outDir} is not empty; choose another directory, or use --force to write into it`,
@@ -76,6 +91,9 @@ export const exportApp = ({
   mkdirSync(outDir, { recursive: true });
   cpSync(appDir, outDir, { recursive: true });
   const config = {
+    ...(auth === undefined
+      ? {}
+      : appAuthConfig({ auth, keycloakClientId, keycloakRealm, keycloakUrl })),
     ...(authUrl === undefined ? {} : { authUrl }),
     ...(websocketUrl === undefined ? {} : { websocketUrl }),
   };

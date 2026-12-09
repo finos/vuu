@@ -51,7 +51,9 @@ it (`..`) is a `404`.
 
 ### Sign-in: `/api/authn`
 
-The request is sent on to `authUrl` with the same method, headers and body,
+For a username and password, or a Keycloak token to exchange (in the
+`Authorization` header), the request is sent on to `authUrl` with the same
+method, headers and body,
 except that `Host` is set to the auth server's host. The path is replaced by
 `authUrl`'s path. The response comes back unchanged: status, headers
 (including `vuu-auth-token` and any cookies) and body.
@@ -80,17 +82,21 @@ On start the app fetches `config.json` from its own location:
 
 | Field | Used for | When it is missing |
 | --- | --- | --- |
-| `authUrl` | Where the login form posts the username and password | `/api/authn` on the app's host |
+| `auth` | `vuu-login` or `keycloak`: how users sign in | `vuu-login` |
+| `authUrl` | Where the login form posts the username and password, or the Keycloak token is exchanged | `/api/authn` on the app's host |
+| `keycloakUrl`, `keycloakRealm`, `keycloakClientId` | The Keycloak server, realm and client, for `keycloak` | Realm `vuu`, client `vuu-portal`; no url is an error the app shows |
 | `websocketUrl` | The websocket the app connects to | `ws(s)://<app host>/websocket` |
 | `vuuWebsocketUrl` | Shown with the connection state at the foot of the side panel: its host, and the full url in a tooltip | `websocketUrl` is shown |
 
 The `config.json` built into the app is empty, so a served app uses its own
-host for both. `vuu-explorer` adds `vuuWebsocketUrl` (its `websocketUrl`
-setting) when it serves the file, so the side panel names the Vuu server rather
+host for both. `vuu-explorer` adds `auth`, the Keycloak settings for
+`keycloak`, and `vuuWebsocketUrl` (its `websocketUrl` setting) when it
+serves the file, so the side panel names the Vuu server rather
 than `vuu-explorer`'s own `/websocket`.
 
 `vuu-explorer export` copies the app and writes `config.json` with the urls
-given to it, if any. It never writes `vuuWebsocketUrl`. An exported app with
+given to it, and `auth` and the Keycloak settings if given. It never writes
+`vuuWebsocketUrl`. An exported app with
 an empty `config.json` needs a web server that forwards `/api/authn` and
 `/websocket` the way `vuu-explorer` does. If its urls point straight at the
 Vuu server, the browser calls them itself, so the Vuu server must allow the
@@ -98,12 +104,32 @@ app's origin and the browser must trust its certificate.
 
 ## Signing in
 
+With `vuu-login`:
+
 1. The login form posts `{ "username", "password" }` as JSON to `authUrl`.
 2. The Vuu auth endpoint answers with the token in the `vuu-auth-token`
    response header.
 3. The app opens the websocket (from a web worker) and sends a `LOGIN`
    message with the token. Once the server accepts it, the app shows the
    tables.
+
+With `keycloak`, there is no login form:
+
+1. The app sends the browser to Keycloak (authorization code flow with
+   PKCE). Keycloak sends it back to the page's own address, with the result
+   in the url's fragment, which the browser keeps to itself: `vuu-explorer`
+   only serves `index.html` for it. The page must be secure (HTTPS, or
+   `localhost`) for the browser's crypto API that PKCE needs.
+2. The app posts the Keycloak token to `authUrl` as
+   `Authorization: Bearer <token>`. The Vuu server answers with JSON
+   `{ "token": "…" }`.
+3. The app connects with that token, as above.
+
+A failure at any step shows its reason, with a button to try again: Keycloak
+unreachable, the token refused (`401`), the user not allowed (`403`), the
+auth service unavailable (`503`), or the connection refused. Log out
+disconnects and signs out of Keycloak, which sends the browser back to the
+app, and so to Keycloak's sign-in.
 
 The token is kept in memory only. Reloading the page, or Log out, means
 signing in again. `vuu-explorer` neither checks nor stores credentials or

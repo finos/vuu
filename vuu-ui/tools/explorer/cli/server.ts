@@ -3,7 +3,11 @@ import { readFile, stat } from "node:fs/promises";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import https from "node:https";
 import path from "node:path";
-import type { ExplorerServerConfig } from "./config.ts";
+import {
+  type AppAuthConfig,
+  appAuthConfig,
+  type ExplorerServerConfig,
+} from "./config.ts";
 import { type ProxyErrorHandler, proxyRequest, proxyUpgrade } from "./proxy.ts";
 
 const AUTH_PATH = "/api/authn";
@@ -30,7 +34,8 @@ export interface ExplorerServerOptions {
   appDir: string;
   /** Certificate and key contents, for HTTPS. */
   certificate?: { cert: Buffer; key: Buffer };
-  config: Pick<ExplorerServerConfig, "authUrl" | "insecure" | "websocketUrl">;
+  config: AppAuthConfig &
+    Pick<ExplorerServerConfig, "authUrl" | "insecure" | "websocketUrl">;
   onError: ProxyErrorHandler;
 }
 
@@ -84,14 +89,15 @@ const serveApp = async (
 };
 
 /**
- * The app's config.json, with the Vuu websocket the proxy connects to, for
- * the app to show: the app itself connects to this server's /websocket.
+ * The app's config.json, with how users sign in, and the Vuu websocket the
+ * proxy connects to, for the app to show: the app itself connects to this
+ * server's /websocket.
  */
 const serveConfig = async (
   req: IncomingMessage,
   res: ServerResponse,
   appDir: string,
-  vuuWebsocketUrl: string,
+  config: ExplorerServerOptions["config"],
 ) => {
   const appConfig = JSON.parse(
     await readFile(path.join(appDir, "config.json"), "utf8").catch(() => "{}"),
@@ -103,7 +109,11 @@ const serveConfig = async (
   res.end(
     req.method === "HEAD"
       ? undefined
-      : JSON.stringify({ ...appConfig, vuuWebsocketUrl }),
+      : JSON.stringify({
+          ...appConfig,
+          ...appAuthConfig(config),
+          vuuWebsocketUrl: config.websocketUrl,
+        }),
   );
 };
 
@@ -130,7 +140,7 @@ export const createExplorerServer = ({
       const serve =
         pathname === CONFIG_PATH &&
         (req.method === "GET" || req.method === "HEAD")
-          ? serveConfig(req, res, root, config.websocketUrl)
+          ? serveConfig(req, res, root, config)
           : serveApp(req, res, root, pathname);
       serve.catch((error: Error) => {
         onError(error.message);

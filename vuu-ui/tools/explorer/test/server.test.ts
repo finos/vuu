@@ -5,6 +5,7 @@ import net, { type AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, afterAll, describe, expect, it } from "vitest";
+import type { AppAuthConfig } from "../cli/config.ts";
 import { createExplorerServer } from "../cli/server.ts";
 
 let appDir: string;
@@ -20,11 +21,12 @@ const startExplorer = (
   authUrl = "http://127.0.0.1:1/api/authn",
   websocketUrl = "ws://127.0.0.1:1/websocket",
   errors: string[] = [],
+  authConfig: AppAuthConfig = { auth: "vuu-login" },
 ) =>
   listen(
     createExplorerServer({
       appDir,
-      config: { authUrl, insecure: false, websocketUrl },
+      config: { ...authConfig, authUrl, insecure: false, websocketUrl },
       onError: (message) => errors.push(message),
     }),
   );
@@ -69,8 +71,32 @@ describe("serving the app", () => {
     const config = await fetch(`http://${host}/config.json`);
     expect(config.headers.get("cache-control")).toBe("no-cache");
     expect(await config.json()).toEqual({
+      auth: "vuu-login",
       vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
     });
+  });
+
+  it("serves the Keycloak settings in config.json for keycloak auth", async () => {
+    const host = await startExplorer(undefined, undefined, [], {
+      auth: "keycloak",
+      keycloakRealm: "vuu",
+      keycloakUrl: "https://keycloak:8443",
+    });
+    expect(await (await fetch(`http://${host}/config.json`)).json()).toEqual({
+      auth: "keycloak",
+      keycloakRealm: "vuu",
+      keycloakUrl: "https://keycloak:8443",
+      vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
+    });
+  });
+
+  it("serves index.html where Keycloak redirects back to", async () => {
+    const host = await startExplorer();
+    const res = await fetch(
+      `http://${host}/?state=abc&session_state=def&code=ghi`,
+    );
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("<p>app</p>");
   });
 
   it("serves index.html for app routes, and 404 for missing files", async () => {
@@ -91,6 +117,7 @@ describe("serving the app", () => {
 describe("the sign-in proxy", () => {
   it("forwards /api/authn to the auth url and returns its response", async () => {
     let received: {
+      authorization?: string;
       body: string;
       host?: string;
       method?: string;
@@ -101,6 +128,7 @@ describe("the sign-in proxy", () => {
       req.on("data", (chunk) => (body += chunk));
       req.on("end", () => {
         received = {
+          authorization: req.headers.authorization,
           body,
           host: req.headers.host,
           method: req.method,
@@ -120,11 +148,30 @@ describe("the sign-in proxy", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("vuu-auth-token")).toBe("token-1");
     expect(received).toEqual({
+      authorization: undefined,
       body: '{"password":"pw","username":"user"}',
       host: authHost,
       method: "POST",
       url: "/auth/login",
     });
+  });
+
+  it("forwards a Keycloak token for exchange", async () => {
+    let authorization: string | undefined;
+    const auth = http.createServer((req, res) => {
+      authorization = req.headers.authorization;
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end('{"token":"vuu-token"}');
+    });
+    const host = await startExplorer(`http://${await listen(auth)}/api/authn`);
+
+    const res = await fetch(`http://${host}/api/authn`, {
+      headers: { Authorization: "Bearer keycloak-token" },
+      method: "POST",
+    });
+
+    expect(await res.json()).toEqual({ token: "vuu-token" });
+    expect(authorization).toBe("Bearer keycloak-token");
   });
 
   it("answers 502 when the auth server can't be reached", async () => {

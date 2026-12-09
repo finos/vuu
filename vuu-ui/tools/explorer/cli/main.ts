@@ -11,6 +11,7 @@ import {
   type ExplorerConfigSource,
   configFromEnv,
   configFromFile,
+  parseAuth,
   resolveConfig,
 } from "./config.ts";
 import { exportApp } from "./export.ts";
@@ -32,7 +33,12 @@ const HELP = `Usage: vuu-explorer [options]
 Serves Vuu Explorer, and proxies its sign-in and websocket to a Vuu server.
 
 Options:
+  --auth <mode>          How users sign in: vuu-login (username and password)
+                         or keycloak              (default ${DEFAULT_CONFIG.auth})
   --auth-url <url>       Vuu authentication url   (default ${DEFAULT_CONFIG.authUrl})
+  --keycloak-url <url>   Keycloak server, for --auth keycloak
+  --keycloak-realm <name>      Keycloak realm     (default vuu)
+  --keycloak-client-id <id>    Keycloak client    (default vuu-portal)
   --websocket-url <url>  Vuu websocket url        (default ${DEFAULT_CONFIG.websocketUrl})
   --port <number>        Port to listen on        (default ${DEFAULT_CONFIG.port})
   --host <name>          Host to listen on        (default ${DEFAULT_CONFIG.host})
@@ -43,8 +49,9 @@ Options:
   -h, --help             Show this help
   -v, --version          Show the version
 
-Each option can also be set in the config file (authUrl, websocketUrl, port,
-host, cert, key, insecure) or the environment (${Object.values(ENV_VARS).join(", ")};
+Each option can also be set in the config file (auth, authUrl, keycloakUrl,
+keycloakRealm, keycloakClientId, websocketUrl, port, host, cert, key,
+insecure) or the environment (${Object.values(ENV_VARS).join(", ")};
 config file: ${CONFIG_FILE_ENV_VAR}). Options take precedence over the
 environment, and the environment over the config file.
 
@@ -53,7 +60,10 @@ Without urls, the app signs in at /api/authn and connects to /websocket on
 its own host: the web server must proxy them to Vuu.
 
 Export options:
+  --auth <mode>          vuu-login or keycloak
   --auth-url <url>       Where the browser signs in (url, or path such as /vuu/api/authn)
+  --keycloak-url <url>   Keycloak server, for --auth keycloak
+  --keycloak-realm <name>, --keycloak-client-id <id>
   --websocket-url <url>  Vuu websocket url the browser connects to
   --force                Write into a directory that isn't empty
 `;
@@ -93,8 +103,12 @@ const runExport = (args: string[]) => {
     allowPositionals: true,
     args,
     options: {
+      auth: { type: "string" },
       "auth-url": { type: "string" },
       force: { type: "boolean" },
+      "keycloak-client-id": { type: "string" },
+      "keycloak-realm": { type: "string" },
+      "keycloak-url": { type: "string" },
       "websocket-url": { type: "string" },
     },
     strict: true,
@@ -108,8 +122,13 @@ const runExport = (args: string[]) => {
   const outDir = path.resolve(positionals[0]);
   exportApp({
     appDir,
+    auth:
+      values.auth === undefined ? undefined : parseAuth(values.auth, "--auth"),
     authUrl: values["auth-url"],
     force: values.force,
+    keycloakClientId: values["keycloak-client-id"],
+    keycloakRealm: values["keycloak-realm"],
+    keycloakUrl: values["keycloak-url"],
     outDir,
     websocketUrl: values["websocket-url"],
   });
@@ -125,6 +144,7 @@ const main = () => {
   const { values: flags } = parseArgs({
     args,
     options: {
+      auth: { type: "string" },
       "auth-url": { type: "string" },
       cert: { type: "string" },
       config: { type: "string" },
@@ -132,6 +152,9 @@ const main = () => {
       host: { type: "string" },
       insecure: { type: "boolean" },
       key: { type: "string" },
+      "keycloak-client-id": { type: "string" },
+      "keycloak-realm": { type: "string" },
+      "keycloak-url": { type: "string" },
       port: { type: "string" },
       version: { short: "v", type: "boolean" },
       "websocket-url": { type: "string" },
@@ -151,11 +174,15 @@ const main = () => {
   }
 
   const fromFlags = configFromEnv({
+    [ENV_VARS.auth]: flags.auth,
     [ENV_VARS.authUrl]: flags["auth-url"],
     [ENV_VARS.cert]: flags.cert,
     [ENV_VARS.host]: flags.host,
     [ENV_VARS.insecure]: flags.insecure ? "true" : undefined,
     [ENV_VARS.key]: flags.key,
+    [ENV_VARS.keycloakClientId]: flags["keycloak-client-id"],
+    [ENV_VARS.keycloakRealm]: flags["keycloak-realm"],
+    [ENV_VARS.keycloakUrl]: flags["keycloak-url"],
     [ENV_VARS.port]: flags.port,
     [ENV_VARS.websocketUrl]: flags["websocket-url"],
   });
@@ -191,7 +218,12 @@ const main = () => {
       typeof address === "object" && address ? address.port : config.port;
     const protocol = certificate ? "https" : "http";
     console.log(`Vuu Explorer: ${protocol}://${config.host}:${port}/`);
-    console.log(`  sign-in   → ${config.authUrl}`);
+    if (config.auth === "keycloak") {
+      console.log(`  sign-in   → Keycloak at ${config.keycloakUrl}`);
+      console.log(`  token     → ${config.authUrl}`);
+    } else {
+      console.log(`  sign-in   → ${config.authUrl}`);
+    }
     console.log(`  websocket → ${config.websocketUrl}`);
   });
 };
