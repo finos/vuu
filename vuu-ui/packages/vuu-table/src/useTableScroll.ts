@@ -149,6 +149,17 @@ const getPctScroll = (container: HTMLElement) => {
  */
 const SCROLL_SYNC_TOLERANCE = 1;
 
+/**
+ * Firefox holds scroll positions with 24 bits of precision, so above 2^24px a
+ * position can only be set in steps of 2px (4px above 2^25 and so on). Positions
+ * closer than one step are in sync, as neither can be moved closer.
+ */
+const FULL_PRECISION_SCROLL_LIMIT = 2 ** 24;
+const getScrollSyncTolerance = (scrollPos: number) =>
+  Math.abs(scrollPos) < FULL_PRECISION_SCROLL_LIMIT
+    ? SCROLL_SYNC_TOLERANCE
+    : 2 ** (Math.floor(Math.log2(Math.abs(scrollPos))) - 23);
+
 const getProportionalScrollPosition = (
   sourcePos: number,
   sourceMax: number,
@@ -177,14 +188,13 @@ const syncScrollPosition = (
       targetMaxLeft,
     ),
   );
-  const top = getProportionalScrollPosition(
-    source.scrollTop,
-    sourceMaxTop,
-    targetMaxTop,
-  );
+  // At either end, the target goes to the same end, even when the browser
+  // cannot place source exactly at its max scrollTop.
+  const top =
+    getPctScrollTop(source.scrollTop, sourceMaxTop) * Math.max(0, targetMaxTop);
   if (
     Math.abs(target.scrollLeft - left) >= SCROLL_SYNC_TOLERANCE ||
-    Math.abs(target.scrollTop - top) >= SCROLL_SYNC_TOLERANCE
+    Math.abs(target.scrollTop - top) >= getScrollSyncTolerance(top)
   ) {
     target.scrollTo({ left, top, behavior: "auto" });
     return { left, top };
@@ -206,7 +216,8 @@ const isEchoScroll = (
   return (
     expectedPos !== undefined &&
     Math.abs(el.scrollLeft - expectedPos.left) < SCROLL_SYNC_TOLERANCE &&
-    Math.abs(el.scrollTop - expectedPos.top) < SCROLL_SYNC_TOLERANCE
+    Math.abs(el.scrollTop - expectedPos.top) <
+      getScrollSyncTolerance(expectedPos.top)
   );
 };
 
@@ -546,7 +557,7 @@ export const useTableScroll = ({
           const maxFirstRow = Math.max(0, rowCount - viewportRowCount);
           if (firstRow <= 0 || firstRow >= maxFirstRow) {
             const top = firstRow <= 0 ? 0 : maxScrollTop;
-            if (Math.abs(scrollTop - top) < SCROLL_SYNC_TOLERANCE) {
+            if (Math.abs(scrollTop - top) < getScrollSyncTolerance(top)) {
               // no scroll event will fire, reset rows for current position
               handleVerticalScroll(
                 scrollTop,

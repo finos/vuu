@@ -27,6 +27,8 @@ export interface ScrollPosition {
 
 // scroll positions are rounded by the browser
 const SCROLL_TOLERANCE = 1;
+// the table treats scroll positions this close to either end as at that end
+const SCROLL_END_TOLERANCE = 2;
 
 const byAriaRowIndex = (ariaRowIndex: number) =>
   `[aria-rowindex="${ariaRowIndex}"]:scope`;
@@ -209,40 +211,49 @@ export class PwTable extends PwComponent {
 
   /**
    * The table keeps the content container at the same proportional scroll
-   * position as the scrollbar container.
+   * position as the scrollbar container. When the scrollbar container is within
+   * tolerance of either end (browsers cannot always place it exactly at its max,
+   * e.g. Firefox above 2^24px), the content container is at that end.
    */
   private isContentScrollSynced(): Promise<boolean> {
-    return this.locator.evaluate((table, tolerance) => {
-      const scrollbar = table.querySelector(".vuuTable-scrollbarContainer");
-      const content = table.querySelector(".vuuTable-contentContainer");
-      if (!scrollbar || !content) {
-        return false;
-      }
-      const isSynced = (
-        sourcePos: number,
-        sourceMax: number,
-        targetPos: number,
-        targetMax: number,
-      ) => {
-        const expected =
-          sourceMax > 0 ? (sourcePos / sourceMax) * targetMax : 0;
-        return Math.abs(targetPos - expected) <= tolerance;
-      };
-      return (
-        isSynced(
-          scrollbar.scrollTop,
-          scrollbar.scrollHeight - scrollbar.clientHeight,
-          content.scrollTop,
-          content.scrollHeight - content.clientHeight,
-        ) &&
-        isSynced(
-          scrollbar.scrollLeft,
-          scrollbar.scrollWidth - scrollbar.clientWidth,
-          content.scrollLeft,
-          content.scrollWidth - content.clientWidth,
-        )
-      );
-    }, SCROLL_TOLERANCE);
+    return this.locator.evaluate(
+      (table, [tolerance, endTolerance]) => {
+        const scrollbar = table.querySelector(".vuuTable-scrollbarContainer");
+        const content = table.querySelector(".vuuTable-contentContainer");
+        if (!scrollbar || !content) {
+          return false;
+        }
+        const isSynced = (
+          sourcePos: number,
+          sourceMax: number,
+          targetPos: number,
+          targetMax: number,
+        ) => {
+          const expected =
+            sourceMax <= 0 || sourcePos < endTolerance
+              ? 0
+              : sourceMax - sourcePos < endTolerance
+                ? targetMax
+                : (sourcePos / sourceMax) * targetMax;
+          return Math.abs(targetPos - expected) <= tolerance;
+        };
+        return (
+          isSynced(
+            scrollbar.scrollTop,
+            scrollbar.scrollHeight - scrollbar.clientHeight,
+            content.scrollTop,
+            content.scrollHeight - content.clientHeight,
+          ) &&
+          isSynced(
+            scrollbar.scrollLeft,
+            scrollbar.scrollWidth - scrollbar.clientWidth,
+            content.scrollLeft,
+            content.scrollWidth - content.clientWidth,
+          )
+        );
+      },
+      [SCROLL_TOLERANCE, SCROLL_END_TOLERANCE],
+    );
   }
 
   /**
