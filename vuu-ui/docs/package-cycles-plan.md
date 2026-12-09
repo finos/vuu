@@ -1,6 +1,6 @@
 # vuu-ui package dependency cycles — status and elimination plan
 
-Status as of `main` @ `7920f9179` plus B4 (December 2026).
+Status as of `main` @ `386889465` plus B6/B7 (December 2026).
 
 `vuu-popups` has been removed. `vuu-data-react` and `vuu-layout` are due to be removed. The
 plan assumes they go, and lists where the code that survives them can go without creating
@@ -13,7 +13,8 @@ new cycles.
 | Phase 0: cycle checker in CI | **Done.** `npm run check:cycles` |
 | B1 `popups → ui-controls` | **Done.** `vuu-popups` removed (#2777, #2781). `PopupMenu` lives in `vuu-ui-controls`, built on Salt `Menu` and `vuu-context-menu`. |
 | B4 `table → table-extras` | **Done.** `TableProvider`, `ColumnMenu`, `useColumnActions` and `ColumnModel` moved into `vuu-table`; `vuu-table-extras` re-exports them. |
-| B2, B3, B5–B7, `utils → filter-parser` | Open. 6 runtime edges in the allow-list. |
+| B6, B7 `layout → data-react`, `layout → datatable` | **Done.** `vuu-datatable` and `vuu-data-react` no longer import `vuu-layout`, so these edges close no cycle. `LinkedTableView` deleted; `usePersistFilterState` and `useVisualLinks` moved into `feature-filter-table`, their only user. |
+| B2, B3, B5, `utils → filter-parser` | Open. 4 runtime edges in the allow-list. |
 | Saved state on `main` | **Done.** `usePersistedState` and the persistence service are in `@vuu-ui/core`. They replace `View`'s `ViewContext` `load`/`save`, a prerequisite for removing `vuu-layout`. |
 | T1–T7 type-only edges | Open. 2 deep imports in the allow-list. |
 | `package.json` hygiene | Open |
@@ -29,7 +30,7 @@ from **type-only** edges. Strongly connected components (Tarjan) are computed on
 
 | View | Cycles today |
 |---|---|
-| All imports, source only | 1 SCC, 18 packages |
+| All imports, source only | 1 SCC, 17 packages |
 | **Runtime only, source only** | **2 SCCs** (below) |
 
 The runtime/source view is what matters most: these cycles affect bundling, module
@@ -51,13 +52,12 @@ Filter-only API. The only consumers of `BaseDataSource` / `combineFilters` /
 
 Removing `vuu-data-react` and `vuu-layout` does not affect this cycle.
 
-### SCC B: 9 UI packages
+### SCC B: 8 UI packages
 
-`data-editing, data-react, datatable, filters, layout, notifications, shell, table,
-ui-controls`
+`data-editing, data-react, datatable, filters, layout, notifications, table, ui-controls`
 
-Most edges in this component point "downward" and are fine. The cycle comes from five
-upward edges (B4 is done and kept in the table for reference):
+Most edges in this component point "downward" and are fine. The cycle comes from three
+upward edges (B4, B6 and B7 are done and kept in the table for reference):
 
 | # | Upward edge | What is imported | After the removals |
 |---|---|---|---|
@@ -65,19 +65,20 @@ upward edges (B4 is done and kept in the table for reference):
 | B3 | ui-controls → table | `Table`, `useControlledTableNavigation`, `isNavigationKey`, `isRowSelectionKey`, `applyHighlighting` in `TablePicker`, `useTablePicker`, `TableSearch`, `SearchCell`, `ItemPicker` | **Still needed** |
 | B4 | table → table-extras | `TableProvider`, `ColumnMenu`, `ColumnModel` (+ change-handler types), `useColumnActions` in `Table.tsx`, `HeaderCell.tsx`, `PinnedRows.tsx`, `useTableConfig.ts`, `useTable.ts` | **Done** |
 | B5 | table → data-react | `buildValidationChecker`, `getEditValidationRules` in `bulk-edit/*`, `useTableModel.ts` | Done as part of removing `vuu-data-react` |
-| B6 | layout → data-react | `useSessionDataSource` in `useViewActionDispatcher.ts` | **Gone** |
-| B7 | layout → datatable | `TreeTable` in the devtools `layout-tree-viewer.jsx` | **Gone** |
+| B6 | layout → data-react | `useSessionDataSource` in `useViewActionDispatcher.ts` | **Done**: still imported, but no longer closes a cycle |
+| B7 | layout → datatable | `TreeTable` in the devtools `layout-tree-viewer.jsx` | **Done**: still imported, but no longer closes a cycle |
 
 B3 alone doesn't break SCC B while `vuu-layout` and `vuu-data-react` exist: those two
 packages close it on their own. Fixing B3 early still shrinks the allow-list.
 
 ### What each step leaves
 
-Simulated on today's runtime graph, with B4 done:
+Simulated on today's runtime graph:
 
 | Change | Runtime cycles left |
 |---|---|
-| Remove `vuu-data-react` and `vuu-layout` | A, plus `ui-controls`, `data-editing`, `table` |
+| Remove `vuu-layout` | A, plus `ui-controls`, `data-editing`, `data-react`, `notifications`, `table` |
+| Remove `vuu-layout` and `vuu-data-react` | A, plus `ui-controls`, `data-editing`, `table` |
 | … plus B3 | A only |
 | … plus the SCC A fix | none |
 
@@ -114,8 +115,7 @@ is chosen so that it can't create a new cycle.
 | | `shell` | `useVuuTables`, `useLostConnection` | `vuu-shell`, or anything below it |
 | | apps | `VuuDataSourceProvider`, `useAutoLoginToVuuServer`, `useVisualLinks`, `useVuuMenuActions`, `EditForm`, … | Decide per item. Anything that imports `table` must sit above it. |
 | `vuu-layout` | `shell` | most of the API | The replacement must not import `table`, `table-extras`, `datatable` or `shell` |
-| | `datatable` | `useViewContext`, `Flexbox`, `Stack`, `View` | `load`/`save` move to `usePersistedState` (`@vuu-ui/core`); the layout components follow the rule above |
-| | sample apps, showcase | `useViewContext` `load`/`save`, `id`, `title` | `usePersistedState`; `id`/`title` become props or constants. No `ViewContext` replacement. |
+| | sample apps, showcase | `useViewContext` `load`/`save`, `id`, `title`, `dispatch` (`feature-filter-table` keeps `usePersistFilterState` and `useVisualLinks` locally) | Moved when the sample apps are rewritten on `grid-layout` and the layout showcase examples are deleted. Saved state goes to `usePersistedState`; `id`/`title` become props or constants. No `ViewContext` replacement. |
 | | `ui-controls` | `ContextPanelProvider` needs `layoutFromJson`, `useLayoutOperation` | If `ContextPanelProvider` survives, it moves to the layout replacement, not `ui-controls` |
 
 `grid-layout` imports only from `vuu-utils` and `vuu-ui-controls` and is not on any cycle,
@@ -164,7 +164,7 @@ job of `.github/workflows/test-ui.yml`.
   and the list only shrinks.
 - `--report` additionally prints the cycles counting type-only and test imports.
 
-The allow-list holds 6 runtime edges (B2, B3, B5–B7 and `vuu-utils → vuu-filter-parser`) and the
+The allow-list holds 4 runtime edges (B2, B3, B5 and `vuu-utils → vuu-filter-parser`) and the
 deep imports T2 and T3.
 
 Still to do: report imports that don't match `package.json` declared deps (see Phase 5).
@@ -175,10 +175,11 @@ Still to do: report imports that don't match `package.json` declared deps (see P
 from the removal itself, this step:
 
 - does B5 (validation code into `vuu-data-editing`)
-- makes B6 and B7 disappear
 - makes B2 disappear, or moves `ContextPanelProvider` to the layout replacement
-- moves every `useViewContext` `load`/`save` caller to `usePersistedState`, so `View` and
-  `ViewContext` go with `vuu-layout`
+- moves the remaining `useViewContext` callers (sample apps, layout showcase examples) to
+  `usePersistedState` as they are rewritten or deleted, so `View` and `ViewContext` go with
+  `vuu-layout`. No package outside `vuu-layout`, `vuu-shell` and `vuu-ui-controls` (B2)
+  imports `vuu-layout`.
 
 ### Phase 2: break the remaining UI cycle (B3, B4)
 
@@ -229,9 +230,10 @@ Extend the Phase 0 script so declared deps must match imports. Then
 2. ~~Remove `vuu-popups`~~ (done)
 3. ~~B4 (column menu/provider into `vuu-table`)~~ (done)
 4. ~~Saved state (`usePersistedState`) in `@vuu-ui/core`~~ (done)
-5. Move `useViewContext` `load`/`save` callers to `usePersistedState`; delete
-   `LinkedTableView`
-6. Remove `vuu-layout`, including B2/B6/B7
+5. ~~`vuu-datatable` and `vuu-data-react` off `vuu-layout`: delete `LinkedTableView`, move
+   `usePersistFilterState` and `useVisualLinks` into `feature-filter-table` (B6, B7)~~ (done)
+6. Remove `vuu-layout`, including B2; sample apps rewritten on `grid-layout` with
+   `usePersistedState`
 7. Remove `vuu-data-react`, including B5
 8. B3 (`applyHighlighting`, table-based pickers). Ship with a breaking release.
 9. Phase 3 (filter-parser)
