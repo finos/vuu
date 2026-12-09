@@ -49,8 +49,18 @@ const isFocusedBodyCell = (target: EventTarget | null) =>
   target.classList.contains("vuuTableCell") &&
   target.closest(".vuuTable-body") !== null;
 
+/** Milliseconds to wait for a Tab to move focus out of the table */
+const RESTORE_TAB_ORDER_TIMEOUT = 500;
+
 const FOCUSABLE =
   "a[href],button,input,select,textarea,[contenteditable],[tabindex]";
+
+/**
+ * Firefox makes a scroll container a tab stop, whatever its tabIndex
+ * property says, unless it has an explicit negative tabindex.
+ */
+const SCROLL_CONTAINERS =
+  ".vuuTable-contentContainer,.vuuTable-scrollbarContainer,.vuuTable-pinnedRowsScrollbar";
 
 /**
  * Lets the browser's Tab move focus out of the container, by taking every
@@ -65,8 +75,15 @@ const tabOutOf = (container: HTMLElement, from: HTMLElement) => {
       el.tabIndex = -1;
     }
   });
-  // The browser moves focus after keydown, before this runs
-  setTimeout(() => {
+  container.querySelectorAll<HTMLElement>(SCROLL_CONTAINERS).forEach((el) => {
+    if (!el.hasAttribute("tabindex")) {
+      removed.push([el, null]);
+      el.tabIndex = -1;
+    }
+  });
+  const restore = () => {
+    clearTimeout(timer);
+    from.removeEventListener("blur", restore);
     for (const [el, tabIndex] of removed) {
       if (tabIndex === null) {
         el.removeAttribute("tabindex");
@@ -74,7 +91,11 @@ const tabOutOf = (container: HTMLElement, from: HTMLElement) => {
         el.setAttribute("tabindex", tabIndex);
       }
     }
-  });
+  };
+  // Restore once focus has left the cell. The timer restores the tab order
+  // if the Tab does not move focus within the page.
+  from.addEventListener("blur", restore);
+  const timer = setTimeout(restore, RESTORE_TAB_ORDER_TIMEOUT);
 };
 
 /**

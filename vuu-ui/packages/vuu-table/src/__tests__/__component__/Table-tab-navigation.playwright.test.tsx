@@ -221,8 +221,17 @@ test.describe("Tab in an editable Table", () => {
   });
 
   test.describe("on a focused cell", () => {
-    test("Tab leaves the table", async ({ mount, page }) => {
+    test("Tab leaves the table for the control after it", async ({
+      mount,
+      page,
+    }) => {
       await mount("Table/TableEditing/EditableTable");
+      // With nothing after the table, Firefox would Tab to the browser UI
+      await page.evaluate(() => {
+        const input = document.createElement("input");
+        input.setAttribute("aria-label", "After the table");
+        document.body.append(input);
+      });
       const table = new PwTable(page);
       const cell = table.locateCell(3, 2);
       await cell.click();
@@ -230,11 +239,9 @@ test.describe("Tab in an editable Table", () => {
 
       await page.keyboard.press("Tab");
       await table.assertCellIsEditing(cell, NOT_EDITING);
-      expect(
-        await page.evaluate(
-          () => document.activeElement?.closest(".vuuTable") ?? null,
-        ),
-      ).toBeNull();
+      await expect(
+        page.getByRole("textbox", { name: "After the table" }),
+      ).toBeFocused();
     });
 
     test("Shift+Tab leaves the table for the control before it", async ({
