@@ -21,6 +21,7 @@
     "packages/*/src",
     "sample-apps/*/src",
     "showcase/src",
+    "tools/explorer/src",
     "sample-apps/*/index.ts",
     "benchmarks",
     "global.d.ts"

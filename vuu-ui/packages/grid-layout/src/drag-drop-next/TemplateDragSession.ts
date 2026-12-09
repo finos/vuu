@@ -1,7 +1,10 @@
 import {
   createContext,
+  createElement,
+  type ReactNode,
   useCallback,
   useContext,
+  useMemo,
   useSyncExternalStore,
 } from "react";
 import {
@@ -128,6 +131,26 @@ export const TemplateDragSessionContext = createContext<
 
 export const useTemplateDragSession = () =>
   useContext(TemplateDragSessionContext);
+
+/**
+ * Shares one template drag session with every GridLayoutProvider below it,
+ * so that a drag source rendered outside a GridLayout (e.g. a palette) can
+ * drop into any of them. Inside another TemplateDragSessionProvider, the
+ * enclosing session is used.
+ */
+export const TemplateDragSessionProvider = ({
+  children,
+}: {
+  children: ReactNode;
+}) => {
+  const inheritedSession = useTemplateDragSession();
+  const localSession = useMemo(() => new TemplateDragSession(), []);
+  return createElement(
+    TemplateDragSessionContext.Provider,
+    { value: inheritedSession ?? localSession },
+    children,
+  );
+};
 
 const NO_SUBSCRIPTION = () => () => undefined;
 const getIdleState = () => IDLE_TEMPLATE_DRAG_STATE;

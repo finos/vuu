@@ -5,12 +5,16 @@ import {
   StaticPersistenceManager,
   getStackWorkspaceJSON,
 } from "@vuu-ui/vuu-shell";
+import type { TypedComponentTemplate } from "@vuu-ui/grid-layout";
 import {
   MemoryWorkspacePersistenceService,
+  WorkspaceDragSourceScope,
   WorkspaceHost,
   WorkspaceProvider,
   createWorkspaceComponentRegistries,
   emptyWorkspaceSnapshot,
+  jsonValueWorkspaceComponentCodec,
+  useWorkspaceDragSource,
 } from "@vuu-ui/workspace";
 import { useMemo } from "react";
 
@@ -167,6 +171,65 @@ export const WorkspaceTabs = () => {
       >
         <div style={{ height: 400, padding: 8, width: 700 }}>
           <WorkspaceHost />
+        </div>
+      </WorkspaceProvider>
+    </NotificationsProvider>
+  );
+};
+
+const noteRegistries = createWorkspaceComponentRegistries([
+  {
+    codec: jsonValueWorkspaceComponentCodec,
+    render: (settings) => (
+      <div data-testid="note" style={{ padding: 8 }}>
+        {String(settings)}
+      </div>
+    ),
+    type: "note",
+  },
+]);
+
+const noteTemplate: TypedComponentTemplate = {
+  component: { settings: "A note", type: "note", version: 1 },
+  label: "Note",
+};
+
+const NotePaletteItem = () => {
+  const dragSource = useWorkspaceDragSource(noteTemplate);
+  return (
+    <div {...dragSource} data-testid="note-palette-item" style={{ padding: 8 }}>
+      {noteTemplate.label}
+    </div>
+  );
+};
+
+/**
+ * A palette outside the workspace: drag Note into the workspace to add a
+ * note panel.
+ */
+export const WorkspaceDragSource = () => {
+  const persistenceService = useMemo(
+    () => new MemoryWorkspacePersistenceService(),
+    [],
+  );
+  return (
+    <NotificationsProvider>
+      <WorkspaceProvider
+        componentRenderers={noteRegistries.renderers}
+        defaultWorkspace={emptyWorkspaceSnapshot}
+        persistenceService={persistenceService}
+        settingsCodecs={noteRegistries.settingsCodecs}
+        userId={persistenceService.scope.userId}
+      >
+        <div style={{ display: "flex", gap: 8, height: 400, width: 800 }}>
+          <WorkspaceDragSourceScope>
+            <div style={{ width: 120 }}>
+              <NotePaletteItem />
+            </div>
+          </WorkspaceDragSourceScope>
+          <div style={{ flex: 1 }}>
+            <WorkspaceHost />
+          </div>
         </div>
       </WorkspaceProvider>
     </NotificationsProvider>

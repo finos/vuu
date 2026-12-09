@@ -1,0 +1,70 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+.vuuExplorerLogin {
+  margin: 15vh auto 0;
+  width: 320px;
+}
+
+.vuuExplorer {
+  display: grid;
+  grid-template-areas:
+    "header header"
+    "nav main";
+  grid-template-columns: 220px 1fr;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+
+.vuuExplorer-header {
+  align-items: center;
+  border-bottom: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
+  display: flex;
+  grid-area: header;
+  justify-content: space-between;
+  padding: var(--salt-spacing-100) var(--salt-spacing-200);
+}
+
+.vuuExplorer-user {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-100);
+}
+
+.vuuExplorerTableList {
+  border-right: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
+  grid-area: nav;
+  overflow: auto;
+  padding: var(--salt-spacing-100);
+}
+
+.vuuExplorerTableList ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vuuExplorerTableList-item {
+  cursor: grab;
+  display: flex;
+  flex-direction: column;
+  padding: var(--salt-spacing-50) var(--salt-spacing-100);
+}
+
+.vuuExplorerTableList-item:hover {
+  background: var(--salt-actionable-subtle-background-hover);
+}
+
+.vuuExplorer-main {
+  grid-area: main;
+  min-height: 0;
+  padding: var(--salt-spacing-100);
+}
+
+.vuuExplorerPanel-message {
+  padding: var(--salt-spacing-200);
+}

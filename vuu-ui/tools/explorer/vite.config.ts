@@ -1,0 +1,51 @@
+import { defineConfig, type Plugin } from "vite";
+
+/**
+ * Where the dev server sends authentication and websocket traffic. The app
+ * itself uses same-origin /api/authn and /websocket, so the browser never
+ * needs to trust the Vuu server's certificate or allow cross-origin calls.
+ */
+const authUrl = new URL(
+  process.env.VUU_AUTH_URL ?? "https://localhost:8443/api/authn",
+);
+const websocketUrl = new URL(
+  process.env.VUU_WEBSOCKET_URL ?? "wss://localhost:8090/websocket",
+);
+
+/**
+ * Vuu component packages import their CSS as a string and inject it at
+ * runtime; ?inline makes Vite hand them the string.
+ */
+const cssInlinePackages =
+  /[\\/]packages[\\/](grid-layout|vuu-chart|vuu-context-menu|vuu-datatable|vuu-data-react|vuu-filters|vuu-layout|vuu-notifications|vuu-shell|vuu-table|vuu-table-extras|vuu-ui-controls|workspace)[\\/].*\.tsx$/;
+
+const cssInline = (): Plugin => ({
+  enforce: "pre",
+  name: "vuu-css-inline",
+  transform(code, id) {
+    if (cssInlinePackages.test(id)) {
+      return code.replaceAll('.css";', '.css?inline";');
+    }
+  },
+});
+
+export default defineConfig({
+  plugins: [cssInline()],
+  server: {
+    proxy: {
+      "/api/authn": {
+        changeOrigin: true,
+        rewrite: () => authUrl.pathname,
+        secure: false,
+        target: authUrl.origin,
+      },
+      "/websocket": {
+        changeOrigin: true,
+        rewrite: () => websocketUrl.pathname,
+        secure: false,
+        target: websocketUrl.origin.replace(/^ws/, "http"),
+        ws: true,
+      },
+    },
+  },
+});

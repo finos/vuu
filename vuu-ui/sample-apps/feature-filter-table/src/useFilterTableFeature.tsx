@@ -197,12 +197,13 @@ export const useFilterTableFeature = ({
       quickFilterColumns,
     },
     columnDescriptors: tableConfig.columns,
-    defaultFilterMode: filterConfigFromState?.filterMode,
+    defaultFilterMode: filterConfigFromState?.filterMode ?? "quick-filter",
     filterState,
     onChangeFilterMode: handleChangeFilterMode,
     onFilterDeleted,
     onFilterRenamed,
     onFilterStateChanged,
+    variant: "full-filters",
     vuuTable: tableSchema.table,
   };
 

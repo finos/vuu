@@ -7,6 +7,7 @@ import {
   type GridComponentSettingsRegistry,
   type GridLayoutDocument,
   type JsonValue,
+  TemplateDragSessionProvider,
 } from "@vuu-ui/grid-layout";
 import { useNotifications } from "@vuu-ui/vuu-notifications";
 import {
@@ -1560,7 +1561,7 @@ export const WorkspaceProvider = ({
 
   return (
     <WorkspaceContext.Provider value={value}>
-      {children}
+      <TemplateDragSessionProvider>{children}</TemplateDragSessionProvider>
     </WorkspaceContext.Provider>
   );
 };

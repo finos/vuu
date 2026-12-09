@@ -2,6 +2,7 @@ export * from "./LocalWorkspacePersistenceService";
 export * from "./MemoryWorkspacePersistenceService";
 export * from "./RemoteWorkspacePersistenceService";
 export * from "./WorkspaceController";
+export * from "./WorkspaceDragSource";
 export * from "./WorkspaceHost";
 export * from "./WorkspacePersistenceContext";
 export * from "./WorkspacePersistenceService";
