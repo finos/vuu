@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/explorer",
-  "version": "5.0.0",
+  "version": "1.0.0-alpha.1",
   "description": "Vuu Explorer: browse and filter the tables of any Vuu server",
   "author": "heswell",
   "license": "Apache-2.0",
