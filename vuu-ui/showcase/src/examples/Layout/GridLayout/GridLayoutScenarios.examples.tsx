@@ -9,7 +9,7 @@ import {
   useTemplateDragState,
 } from "@vuu-ui/grid-layout";
 import { useCallback, useState } from "react";
-import { GridPalette } from "../html/components/GridPalette";
+import { GridPalette } from "./components/GridPalette";
 import {
   createScenarioItem,
   paletteItems,

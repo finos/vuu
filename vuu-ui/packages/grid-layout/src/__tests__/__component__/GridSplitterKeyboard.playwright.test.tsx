@@ -1,7 +1,7 @@
 import { expect, test } from "../../../../../playwright/fixtures";
 import { GridLayoutDriver } from "./GridLayoutDriver";
 
-const fixture = "GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
+const fixture = "Layout/GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
 
 const width = async (grid: GridLayoutDriver, id: string) =>
   (await grid.item(id).boundingBox())?.width ?? 0;

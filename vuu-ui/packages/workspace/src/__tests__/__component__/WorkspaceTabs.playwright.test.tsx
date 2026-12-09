@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const example = "Shell/Workspace/WorkspaceTabs";
+const example = "Layout/Workspace/Workspace/WorkspaceTabs";
 
 const tabList = (page: Page) =>
   page.getByRole("tablist", { name: "Workspace Tabs" });

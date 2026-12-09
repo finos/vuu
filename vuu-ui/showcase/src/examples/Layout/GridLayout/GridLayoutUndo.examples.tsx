@@ -6,7 +6,7 @@ import {
   GridLayoutStackedItem,
   useGridLayoutHistory,
 } from "@vuu-ui/grid-layout";
-import { GridPalette } from "../html/components/GridPalette";
+import { GridPalette } from "./components/GridPalette";
 import { paletteItems } from "./GridLayoutScenarioFixtures";
 
 const panelStyle = {

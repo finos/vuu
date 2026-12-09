@@ -4,7 +4,7 @@ import type { GridLayoutDocument } from "../../GridLayoutDocument";
 import { GridLayoutDriver } from "./GridLayoutDriver";
 
 const fixture =
-  "GridLayout/GridLayoutDocumentFixture/GridLayoutDocumentFixture";
+  "Layout/GridLayout/GridLayoutDocumentFixture/GridLayoutDocumentFixture";
 
 /* Fixture documents, built here because fixture modules are not loaded in Node */
 

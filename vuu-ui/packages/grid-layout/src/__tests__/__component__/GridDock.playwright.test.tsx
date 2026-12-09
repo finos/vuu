@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../../../../playwright/fixtures";
 import { GridLayoutDriver } from "./GridLayoutDriver";
 
-const fixture = "GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
+const fixture = "Layout/GridLayout/GridLayoutTestFixture/GridLayoutTestFixture";
 
 const box = async (locator: Locator) => {
   const result = await locator.boundingBox();

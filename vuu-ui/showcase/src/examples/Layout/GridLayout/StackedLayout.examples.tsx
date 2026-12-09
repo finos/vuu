@@ -4,7 +4,7 @@ import {
   GridLayoutItem,
   GridLayoutStackedItem,
 } from "@vuu-ui/grid-layout";
-import { DebugGridItem } from "../html/components/DebugGridItem";
+import { DebugGridItem } from "./components/DebugGridItem";
 
 export const SingleStackedItemFillsGrid = () => {
   // prettier-ignore
