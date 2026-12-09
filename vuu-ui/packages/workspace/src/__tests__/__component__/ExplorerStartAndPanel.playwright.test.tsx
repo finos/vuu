@@ -47,7 +47,7 @@ test.describe("Vuu Explorer: context panel", () => {
     await openTable(page, "SIMUL.instruments");
 
     await visibleWorkspace(page)
-      .getByRole("button", { name: "Columns" })
+      .getByRole("button", { exact: true, name: "Columns" })
       .click();
     const panel = page.getByRole("complementary", { name: "Table settings" });
     await expect(panel).toBeVisible();
