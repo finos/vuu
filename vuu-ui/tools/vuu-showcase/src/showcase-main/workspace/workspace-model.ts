@@ -24,7 +24,7 @@ export interface WorkspacePanelLayout {
 
 export interface WorkspacePanel {
   id: string;
-  /** route of the example, e.g /Filters/FilterBar/DefaultFilterBar */
+  /** route of the example, e.g /Filtering/FilterBar/DefaultFilterBar */
   path: string;
   title: string;
 }

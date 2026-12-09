@@ -1,8 +1,4 @@
-import { SvgDottySeparator } from "@site/src/components/SvgDottySeparator";
-
 # The FilterProvider
-
-<SvgDottySeparator style={{marginBottom: 32}}/>
 
 A screen often has several things that change the same filter: a FilterPanel, a list of saved filters, a button
 showing how many clauses are set, and filter actions in the Table context menu. `FilterProvider` is the React
@@ -125,7 +121,7 @@ filter.
 
 | Prop                        | Use                                                                       |
 | --------------------------- | ------------------------------------------------------------------------- |
-| `savedFilters`              | the initial filter sets, as a `SavedFilterRecord` (see [Persisting Filters](filter_persistence.md)) |
+| `savedFilters`              | the initial filter sets, as a `SavedFilterRecord` (see [Persisting Filters](./07-FilterPersistence.mdx)) |
 | `onFiltersSaved`            | called with all filter sets when a filter is saved, renamed or deleted     |
 | `filterNameMaxLength`       | the longest filter name allowed                                            |
 | `columnFilterPatterns`      | date/time patterns for column filters, by column name                     |
@@ -139,7 +135,8 @@ reference, for example from `useMemo`, or every render resets the filters.
 A temporal column can be filtered at a different precision from the one the Table displays. For example, a table
 shows `epochtimestampnano` values to the nanosecond, but users filter by time of day to the millisecond. A
 `FilterContainerColumnFilter` can take a `pattern` prop to set this. Setting it on the provider instead means
-every column filter for that column, or column type, uses it:
+every column filter for that column, or column type, uses it (more in
+[Filtering dates and times](../DateTime/03-Filtering.mdx)):
 
 ```tsx
 <FilterProvider
@@ -156,4 +153,5 @@ the column descriptors used by mounted column filters, which the context menu co
 
 An `EditableTable` inside a `FilterProvider` starts its edit sessions with every row of the source table, not
 just the rows that pass the filter. The user can then widen or clear the filter while editing and still find
-the rows they need.
+the rows they need. [Filtering while editing](../DataEditing/11-FilteringWhileEditing.mdx), in the Data editing
+guide, covers it in full.

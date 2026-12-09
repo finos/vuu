@@ -52,7 +52,7 @@ test.describe("FilterBar", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar");
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
 
     await expect(page.getByTestId("filterbar")).toContainClass("vuuFilterBar");
     await expect(page.locator(`${FILTER_CONTAINER} > *`)).toHaveCount(0);
@@ -61,7 +61,7 @@ test.describe("FilterBar", () => {
   test("initial active filter state is applied", async ({ mount, page }) => {
     const filter = { column: "currency", op: "!=", value: "CAD" } as const;
 
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar", {
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar", {
       filterState: {
         filters: [{ column: "currency", op: "!=", value: "USD" }],
         activeIndices: [0],
@@ -78,7 +78,7 @@ test.describe("FilterBar", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar");
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
 
     await addButton(page).click();
     await expect(
@@ -98,7 +98,7 @@ test.describe("FilterBar", () => {
     page,
   }) => {
     const filter = { column: "currency", op: "=", value: "EUR" };
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar");
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
 
     await saveFilter(page, "currency", "=", "EUR");
 
@@ -118,7 +118,7 @@ test.describe("FilterBar", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar");
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
     await saveFilter(page, "currency", "=", "EUR");
 
     await finishRenaming(page, 0, "test");
@@ -143,7 +143,7 @@ test.describe("FilterBar", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar");
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
     await saveFilter(page, "currency", "=", "EUR");
     await finishRenaming(page, 0, "EditedFilter");
 
@@ -184,7 +184,7 @@ test.describe("FilterBar", () => {
       value: "MIL/EUR_IT",
       name: "exchange",
     };
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar");
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
     await saveFilter(page, "currency", "=", "USD");
     await finishRenaming(page);
     await saveFilter(page, "exchange", "=", "MIL/EUR_IT");
@@ -241,7 +241,7 @@ test.describe("FilterBar", () => {
         value: "MIL/EUR_IT",
         name: "exchange",
       };
-      await mount("Filters/FilterBar/FilterBar/DefaultFilterBar");
+      await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
       await saveFilter(page, "currency", "=", "USD");
       await finishRenaming(page);
       await saveFilter(page, "exchange", "=", "MIL/EUR_IT");
@@ -269,7 +269,7 @@ test.describe("FilterBar", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar");
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
     await page.getByTestId("pre-filterbar").locator("input").focus();
     await page.keyboard.press("Tab");
     await expect(addButton(page)).toBeFocused();
@@ -338,7 +338,7 @@ test.describe("FilterBar", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterBar/DefaultFilterBar");
+      await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
 
       await addButton(page).click();
       await selectOption(page, "lastUpdated");
@@ -379,7 +379,7 @@ test.describe("FilterBar", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FilterBarMultipleFilters");
+    await mount("Filtering/FilterBar/FilterBar/FilterBarMultipleFilters");
 
     await openPillMenu(page);
     await page.getByRole("menuitem", { name: "Delete" }).click();
@@ -401,7 +401,7 @@ test.describe("FilterBar", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FilterBarMultipleFilters");
+    await mount("Filtering/FilterBar/FilterBar/FilterBarMultipleFilters");
 
     await openPillMenu(page);
     await page.getByRole("menuitem", { name: "Rename" }).click();
@@ -424,7 +424,7 @@ test.describe("FilterBar", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FilterBarMixedNestedFilter");
+    await mount("Filtering/FilterBar/FilterBar/FilterBarMixedNestedFilter");
     await openPillMenu(page);
     await expect(page.getByRole("menuitem", { name: "Delete" })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Edit" })).toHaveCount(0);
@@ -451,7 +451,7 @@ test.describe("Compact layout", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar", {
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar", {
       filterState,
     });
     await openPillMenu(page, 0);
@@ -468,7 +468,7 @@ test.describe("Compact layout", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar", {
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar", {
       filterState,
     });
     await expect(page.locator(".saltBadge-badge")).toHaveText("3");
@@ -479,7 +479,7 @@ test.describe("Compact layout", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/DefaultFilterBar", {
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar", {
       filterState,
     });
     await page.getByLabel("3 filter clauses applied").click();

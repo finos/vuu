@@ -393,7 +393,7 @@ export class PwTable extends PwComponent {
    *
    * @example
    * test("table loads", async ({ mount, page }) => {
-   *   await mount("Filters/FilterContainer/FilterContainerWithTable");
+   *   await mount("Filtering/FilterPanels/FilterContainer/FilterContainerWithTable");
    *   const table = new PwTable(page);
    *   await table.dataLoaded;
    * });

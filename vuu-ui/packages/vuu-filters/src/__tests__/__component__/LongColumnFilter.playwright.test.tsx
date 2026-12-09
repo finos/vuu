@@ -32,7 +32,7 @@ const tradeIdCell = (page: Page, ariaRowIndex: number) =>
 
 test.describe("FilterContainer, a filter on a long column", () => {
   test("'=' matches the row with that value", async ({ mount, page }) => {
-    await mount("Filters/FilterContainer/AllColumnTypes");
+    await mount("Filtering/FilterPanels/FilterContainer/AllColumnTypes");
     const tradeId = (await (await tradeIdCell(page, 5)).textContent()) ?? "";
     expect(tradeId).toMatch(/^4\d{12}$/);
 
@@ -45,7 +45,7 @@ test.describe("FilterContainer, a filter on a long column", () => {
   });
 
   test("operators partition the rows", async ({ mount, page }) => {
-    await mount("Filters/FilterContainer/AllColumnTypesWithOperators");
+    await mount("Filtering/FilterPanels/FilterContainer/AllColumnTypesWithOperators");
     await expect.poll(() => rowCount(page)).toBe(10_000);
     // tradeIds ascend, so the value in row n has n - 1 smaller values
     const tradeId = (await (await tradeIdCell(page, 11)).textContent()) ?? "";
@@ -71,7 +71,7 @@ test.describe("FilterContainer, a filter on a long column", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterContainer/AllColumnTypes");
+    await mount("Filtering/FilterPanels/FilterContainer/AllColumnTypes");
     const cell = await tradeIdCell(page, 5);
     const tradeId = (await cell.textContent()) ?? "";
 

@@ -35,7 +35,7 @@ import {
   sideColumn,
   tradeDateColumn,
   weightColumn,
-} from "./instruments-extended-columns";
+} from "../instruments-extended-columns";
 
 const instrumentsExtendedSchema = getSchema("instrumentsExtended");
 const ordersSchema = getSchema("parentOrders");

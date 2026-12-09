@@ -23,7 +23,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/ControlledTextColumnFilter");
+      await mount("Filtering/ColumnFilters/ColumnFilter/ControlledTextColumnFilter");
       const records = page.getByTestId("callback-records");
 
       const columnFilter = page.locator(".vuuColumnFilter");
@@ -54,7 +54,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/UnControlledTextColumnFilter");
+      await mount("Filtering/ColumnFilters/ColumnFilter/UnControlledTextColumnFilter");
       const records = page.getByTestId("callback-records");
 
       const columnFilter = page.locator(".vuuColumnFilter");
@@ -88,7 +88,7 @@ test.describe("ColumnFilter", () => {
       const TypeaheadProps: ColumnFilterProps["TypeaheadProps"] = {
         minCharacterCountToTriggerSuggestions: 0,
       };
-      await mount("Filters/ColumnFilter/ShowSuggestionsWithNoTextInput", {
+      await mount("Filtering/ColumnFilters/ColumnFilter/ShowSuggestionsWithNoTextInput", {
         TypeaheadProps,
       });
 
@@ -112,7 +112,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/ControlledTextColumnFilter");
+      await mount("Filtering/ColumnFilters/ColumnFilter/ControlledTextColumnFilter");
       const records = page.getByTestId("callback-records");
 
       const columnFilter = page.locator(".vuuColumnFilter");
@@ -145,7 +145,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/ControlledTextColumnFilterPopulated");
+      await mount("Filtering/ColumnFilters/ColumnFilter/ControlledTextColumnFilterPopulated");
 
       const columnFilter = page.locator(".vuuColumnFilter");
       await expect(columnFilter.getByRole("combobox")).toHaveValue("AAOP.N");
@@ -155,7 +155,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/ControlledTextColumnFilterPopulated");
+      await mount("Filtering/ColumnFilters/ColumnFilter/ControlledTextColumnFilterPopulated");
 
       const input = await page
         .locator(".vuuColumnFilter")
@@ -171,7 +171,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/ControlledTextColumnFilterPopulated");
+      await mount("Filtering/ColumnFilters/ColumnFilter/ControlledTextColumnFilterPopulated");
 
       const input = await page
         .locator(".vuuColumnFilter")
@@ -189,7 +189,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/UnControlledNumericColumnFilter");
+      await mount("Filtering/ColumnFilters/ColumnFilter/UnControlledNumericColumnFilter");
       const records = page.getByTestId("callback-records");
 
       const input = await page.locator(".vuuColumnFilter").getByRole("textbox");
@@ -228,7 +228,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/UnControlledNumericColumnFilter", {
+      await mount("Filtering/ColumnFilters/ColumnFilter/UnControlledNumericColumnFilter", {
         defaultValue: "999",
       });
       const records = page.getByTestId("callback-records");
@@ -253,7 +253,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/ControlledNumericRangeFilter");
+      await mount("Filtering/ColumnFilters/ColumnFilter/ControlledNumericRangeFilter");
 
       const inputs = await page
         .locator(".vuuColumnFilter")
@@ -267,7 +267,7 @@ test.describe("ColumnFilter", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/ColumnFilter/ControlledNumericRangeFilter");
+      await mount("Filtering/ColumnFilters/ColumnFilter/ControlledNumericRangeFilter");
 
       const inputs = await page
         .locator(".vuuColumnFilter")
@@ -289,7 +289,7 @@ test.describe("ColumnFilter", () => {
       // the TimeInout selection seems flaky in FF and Safari
       //test.skip(browserName === "webkit" || browserName === "firefox");
 
-      await mount("Filters/ColumnFilter/ControlledTimeRangeFilter");
+      await mount("Filtering/ColumnFilters/ColumnFilter/ControlledTimeRangeFilter");
       const records = page.getByTestId("callback-records");
 
       const inputs = await page
@@ -379,7 +379,7 @@ test.describe("Time range filter, with milliseconds", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/ControlledTimeRangeFilterMilliseconds");
+    await mount("Filtering/ColumnFilters/ColumnFilter/ControlledTimeRangeFilterMilliseconds");
     const inputs = page.locator(".vuuColumnFilter").getByRole("textbox");
     await expect(inputs).toHaveCount(2);
     await expect(inputs.nth(0)).toHaveValue("00:00:00.000");
@@ -392,7 +392,7 @@ test.describe("Time range filter, with milliseconds", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/ControlledTimeRangeFilterMilliseconds");
+    await mount("Filtering/ColumnFilters/ColumnFilter/ControlledTimeRangeFilterMilliseconds");
     const records = page.getByTestId("callback-records");
     const inputs = page.locator(".vuuColumnFilter").getByRole("textbox");
     const input1 = inputs.nth(0);
@@ -436,7 +436,7 @@ test.describe("Time range filter with milliseconds, with FilterContainer", () =>
     page,
   }) => {
     await mount(
-      "Filters/ColumnFilter/ContainerManagedTimeRangeFilterMilliseconds",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedTimeRangeFilterMilliseconds",
     );
     const records = page.getByTestId("callback-records");
     const inputs = page.locator(".vuuColumnFilter").getByRole("textbox");
@@ -505,7 +505,7 @@ test.describe("Time range filter with milliseconds, with FilterContainer", () =>
     page,
   }) => {
     await mount(
-      "Filters/ColumnFilter/ContainerManagedTimeRangeFilterMillisecondsWithFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedTimeRangeFilterMillisecondsWithFilter",
     );
     const inputs = page.locator(".vuuColumnFilter").getByRole("textbox");
     await expect(inputs.nth(0)).toHaveValue("12:00:00.250");
@@ -521,7 +521,7 @@ test.describe("ColumnFilter with FilterContainer", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/ContainerManagedTextColumnFilter");
+    await mount("Filtering/ColumnFilters/ColumnFilter/ContainerManagedTextColumnFilter");
     const records = page.getByTestId("callback-records");
 
     const input = await page.locator(".vuuColumnFilter").getByRole("combobox");
@@ -549,7 +549,7 @@ test.describe("ColumnFilter with FilterContainer", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/ContainerManagedTextColumnFilter");
+    await mount("Filtering/ColumnFilters/ColumnFilter/ContainerManagedTextColumnFilter");
     const records = page.getByTestId("callback-records");
 
     const input = await page.locator(".vuuColumnFilter").getByRole("combobox");
@@ -580,7 +580,7 @@ test.describe("ColumnFilter with FilterContainer", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/ContainerManagedNumericColumnFilter");
+    await mount("Filtering/ColumnFilters/ColumnFilter/ContainerManagedNumericColumnFilter");
     const records = page.getByTestId("callback-records");
 
     const input = await page.locator(".vuuColumnFilter").getByRole("textbox");
@@ -625,7 +625,7 @@ test.describe("ColumnFilter with FilterContainer", () => {
       value: 100,
     };
 
-    await mount("Filters/ColumnFilter/ContainerManagedNumericColumnFilter", {
+    await mount("Filtering/ColumnFilters/ColumnFilter/ContainerManagedNumericColumnFilter", {
       filter,
     });
     const records = page.getByTestId("callback-records");
@@ -674,7 +674,7 @@ test.describe("ColumnFilter with FilterContainer", () => {
 test.describe("ColumnFilter toggle variant", () => {
   test("uses labels as button text when provided", async ({ mount }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ControlledToggleFilterWithLabels",
+      "Filtering/ColumnFilters/ColumnFilter/ControlledToggleFilterWithLabels",
     );
     await expect(component.getByRole("radio")).toHaveCount(3);
     const longButton = component.getByRole("radio", {
@@ -696,7 +696,7 @@ test.describe("ColumnFilter toggle variant with FilterContainer", () => {
     page,
   }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ContainerManagedToggleFilterWithLabels",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedToggleFilterWithLabels",
     );
     await expect(component.getByRole("radio")).toHaveCount(3);
     const shortButton = component.getByRole("radio", {
@@ -716,7 +716,7 @@ test.describe("ColumnFilter toggle variant with FilterContainer", () => {
     mount,
   }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ContainerManagedToggleFilterWithFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedToggleFilterWithFilter",
     );
     await expect(
       component.getByRole("radio", { name: "BUY", exact: true }),
@@ -727,7 +727,7 @@ test.describe("ColumnFilter toggle variant with FilterContainer", () => {
     mount,
   }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ContainerManagedToggleFilterWithLabelsAndFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedToggleFilterWithLabelsAndFilter",
     );
     await expect(
       component.getByRole("radio", { name: "Short", exact: true }),
@@ -739,7 +739,7 @@ test.describe("ColumnFilter toggle variant with FilterContainer", () => {
     page,
   }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ContainerManagedToggleFilterWithFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedToggleFilterWithFilter",
     );
     await component.getByRole("radio", { name: "All", exact: true }).click();
     await expect(
@@ -756,7 +756,7 @@ test.describe("ColumnFilter boolean toggle variant with FilterContainer", () => 
     mount,
   }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ContainerManagedBooleanToggleFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedBooleanToggleFilter",
     );
     await expect(component.getByRole("radio")).toHaveCount(3);
     await expect(
@@ -772,7 +772,7 @@ test.describe("ColumnFilter boolean toggle variant with FilterContainer", () => 
     page,
   }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ContainerManagedBooleanToggleFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedBooleanToggleFilter",
     );
     await component.getByRole("radio", { name: "true", exact: true }).click();
     await component.getByRole("radio", { name: "false", exact: true }).click();
@@ -789,7 +789,7 @@ test.describe("ColumnFilter boolean toggle variant with FilterContainer", () => 
     page,
   }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ContainerManagedBooleanToggleFilterWithLabels",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedBooleanToggleFilterWithLabels",
     );
     const yesButton = component.getByRole("radio", {
       name: "Yes",
@@ -807,7 +807,7 @@ test.describe("ColumnFilter boolean toggle variant with FilterContainer", () => 
     mount,
   }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ContainerManagedBooleanToggleFilterWithFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedBooleanToggleFilterWithFilter",
     );
     await expect(
       component.getByRole("radio", { name: "false", exact: true }),
@@ -819,7 +819,7 @@ test.describe("ColumnFilter boolean toggle variant with FilterContainer", () => 
     page,
   }) => {
     const component = await mount(
-      "Filters/ColumnFilter/ContainerManagedBooleanToggleFilterWithFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedBooleanToggleFilterWithFilter",
     );
     await component.getByRole("radio", { name: "All", exact: true }).click();
     await expect(

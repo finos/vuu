@@ -4,7 +4,7 @@ test(`A simple uncontrolled togglefilter with no defaultValue
     shows All by default
     selects correct value when clicked
      `, async ({ mount }) => {
-  const component = await mount("Filters/ToggleFilter/SimpleBuySellFilter");
+  const component = await mount("Filtering/ColumnFilters/ToggleFilter/SimpleBuySellFilter");
 
   await expect(component.getByRole("radio")).toHaveCount(3);
   await expect(component.getByRole("radio", { name: "All" })).toBeChecked();
@@ -16,7 +16,7 @@ test(`A simple uncontrolled togglefilter with a defaultValue
     shows correct value selected
      `, async ({ mount }) => {
   const component = await mount(
-    "Filters/ToggleFilter/SimpleBuySellFilterInitialised",
+    "Filtering/ColumnFilters/ToggleFilter/SimpleBuySellFilterInitialised",
   );
 
   await expect(component.getByRole("radio")).toHaveCount(3);
@@ -28,7 +28,7 @@ test(`A togglefilter with labels
     commits the value, not the label
      `, async ({ mount }) => {
   const component = await mount(
-    "Filters/ToggleFilter/SimpleBuySellFilterWithLabels",
+    "Filtering/ColumnFilters/ToggleFilter/SimpleBuySellFilterWithLabels",
   );
 
   await expect(component.getByRole("radio")).toHaveCount(3);
@@ -49,7 +49,7 @@ test(`A simple controlled togglefilter with no defaultValue
     selects correct value when clicked
      `, async ({ mount }) => {
   const component = await mount(
-    "Filters/ToggleFilter/SimpleControlledBuySellFilter",
+    "Filtering/ColumnFilters/ToggleFilter/SimpleControlledBuySellFilter",
   );
 
   await expect(component.getByRole("radio")).toHaveCount(3);
@@ -62,7 +62,7 @@ test(`A simple controlled togglefilter with an initial value
     shows correct value selected
      `, async ({ mount }) => {
   const component = await mount(
-    "Filters/ToggleFilter/SimpleControlledBuySellFilterInitialised",
+    "Filtering/ColumnFilters/ToggleFilter/SimpleControlledBuySellFilterInitialised",
   );
 
   await expect(component.getByRole("radio")).toHaveCount(3);
@@ -73,7 +73,7 @@ test(`A controlled togglefilter with datasource filtered to eliminate one value
     shows correct value selected
      `, async ({ mount }) => {
   const component = await mount(
-    "Filters/ToggleFilter/ControlledBuySellFilterWithBuyOnlyDataSource",
+    "Filtering/ColumnFilters/ToggleFilter/ControlledBuySellFilterWithBuyOnlyDataSource",
   );
 
   await expect(component.getByRole("radio")).toHaveCount(3);
@@ -89,7 +89,7 @@ test(`A controlled togglefilter with datasource filtered to eliminate one value
     still allows the unavailable value to be selected
      `, async ({ mount, page }) => {
   const component = await mount(
-    "Filters/ToggleFilter/ControlledBuySellFilterWithBuyOnlyDataSource",
+    "Filtering/ColumnFilters/ToggleFilter/ControlledBuySellFilterWithBuyOnlyDataSource",
   );
 
   const buyButton = component.getByRole("radio", { name: "BUY" });
@@ -117,7 +117,7 @@ test(`A togglefilter with datasource where all values have data
     flags no values as unavailable
      `, async ({ mount }) => {
   const component = await mount(
-    "Filters/ToggleFilter/ControlledBuySellFilterWithDataSource",
+    "Filtering/ColumnFilters/ToggleFilter/ControlledBuySellFilterWithDataSource",
   );
   await expect(component.getByRole("radio")).toHaveCount(3);
   await expect(
@@ -130,7 +130,7 @@ test.describe("availability check when toggle value is applied as DataSource fil
     mount,
   }) => {
     const component = await mount(
-      "Filters/ToggleFilter/BuySellFilterAppliedToDataSource",
+      "Filtering/ColumnFilters/ToggleFilter/BuySellFilterAppliedToDataSource",
     );
     const buyButton = component.getByRole("radio", { name: "BUY" });
     const sellButton = component.getByRole("radio", { name: "SELL" });
@@ -145,7 +145,7 @@ test.describe("availability check when toggle value is applied as DataSource fil
     mount,
   }) => {
     const component = await mount(
-      "Filters/ToggleFilter/BuySellFilterAppliedToBuyOnlyDataSource",
+      "Filtering/ColumnFilters/ToggleFilter/BuySellFilterAppliedToBuyOnlyDataSource",
     );
     const buyButton = component.getByRole("radio", { name: "BUY" });
     const sellButton = component.getByRole("radio", { name: "SELL" });
@@ -159,7 +159,7 @@ test.describe("availability check when toggle value is applied as DataSource fil
     mount,
   }) => {
     const component = await mount(
-      "Filters/ToggleFilter/BuySellFilterAppliedToBuyOnlyDataSourceInitialised",
+      "Filtering/ColumnFilters/ToggleFilter/BuySellFilterAppliedToBuyOnlyDataSourceInitialised",
     );
     const sellButton = component.getByRole("radio", { name: "SELL" });
     await expect(component.getByRole("radio", { name: "BUY" })).toBeChecked();
@@ -177,7 +177,7 @@ test.describe("multiple interacting ToggleFilters", () => {
     mount,
   }) => {
     const component = await mount(
-      "Filters/ToggleFilter/MultipleInteractingToggleFilters",
+      "Filtering/ColumnFilters/ToggleFilter/MultipleInteractingToggleFilters",
     );
     const sideFilter = component.getByTestId("side-filter");
     const regionFilter = component.getByTestId("region-filter");

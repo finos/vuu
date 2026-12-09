@@ -1,21 +1,17 @@
-import { SvgDottySeparator } from "@site/src/components/SvgDottySeparator";
-
 # Filter Components
-
-<SvgDottySeparator style={{marginBottom: 32}}/>
 
 `@vuu-ui/vuu-filters` provides components for building, showing and managing filters. They fall into two
 families:
 
 - **Column filters.** One control per column, each contributing one clause, combined with `and`. `ColumnFilter`,
   `FilterContainer`, `FilterPanel`, `TabbedFilterContainer`, `InlineFilter` and `ToggleFilter` are in this family,
-  along with the saved filter components. They work with the [FilterProvider](filter_provider.md).
+  along with the saved filter components. They work with the [FilterProvider](./06-FilterProvider.mdx).
 - **The FilterBar.** A toolbar of filter pills, each an arbitrary filter, with an editor that supports `and`, `or`
   and `in`, plus optional quick filters. It manages its own state.
 
 None of the components applies a filter to a DataSource itself. They report filters, and the application, or a
 wrapper like `FilterTable`, calls `dataSource.setFilter`. Every example below assumes a `DataSourceProvider` above
-the components, so that [typeahead](typeahead.md) works.
+the components, so that [typeahead](./04-Typeahead.mdx) works.
 
 ## ColumnFilter
 
@@ -69,14 +65,14 @@ When the last clause is cleared it calls `onFilterCleared`.
 
 The `filter` prop sets the values shown in the column filters. The children can be laid out however you like,
 so long as they are inside the container. The filters it produces are `FilterContainerFilter`s (see
-[The Filter Type](filter_type.md#filters-used-by-filter-components)).
+[The Filter Type](./02-FilterType.mdx#filters-used-by-filter-components)).
 
 `FilterContainer` is a building block. Most applications use `FilterPanel`.
 
 ## FilterPanel
 
 `FilterPanel` is a `FilterContainer` with **Clear** and **Save** buttons, connected to the
-[FilterProvider](filter_provider.md). A filter the user builds becomes the provider's current filter, and Save
+[FilterProvider](./06-FilterProvider.mdx). A filter the user builds becomes the provider's current filter, and Save
 prompts for a name and saves it.
 
 ```tsx
@@ -199,7 +195,7 @@ const filterContextMenuProps = useFilterContextMenu({
 The menu updates the FilterProvider's current filter, so a FilterPanel shows the result. A cell value is matched as
 it is displayed: a scaled decimal cell showing `1.23` matches every value that displays as `1.23`, and a
 timestamp cell matches at the precision of the column's filter control (see
-[The FilterProvider](filter_provider.md#date-and-time-patterns)).
+[The FilterProvider](./06-FilterProvider.mdx#date-and-time-patterns)).
 
 ## FilterBar
 

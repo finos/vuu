@@ -1,17 +1,13 @@
-import { SvgDottySeparator } from "@site/src/components/SvgDottySeparator";
-
 # Filtering a DataSource
 
-<SvgDottySeparator style={{marginBottom: 32}}/>
-
-A UI component never talks to a viewport directly. It uses a `DataSource` (see [Vuu Data](../ui/vuu_data.md)), and
+A UI component never talks to a viewport directly. It uses a `DataSource` (see [Vuu Data](https://vuu.finos.org/desktop/docs/ui/vuu_data)), and
 the DataSource owns the viewport's config: columns, sort, groupBy, aggregations and filter. To filter a table,
 you set the filter on its DataSource.
 
 ## DataSourceFilter
 
-The DataSource holds its filter as a `DataSourceFilter`, the [wire](filter_language.md) `VuuFilter` with the
-[structure](filter_type.md) alongside it:
+The DataSource holds its filter as a `DataSourceFilter`, the [wire](./01-FilterLanguage.mdx) `VuuFilter` with the
+[structure](./02-FilterType.mdx) alongside it:
 
 ```ts
 interface DataSourceFilter {
@@ -67,7 +63,7 @@ Setting a filter changes the DataSource config. The DataSource:
 
 Components listen for the `config` event. The Table, for example, scrolls back to the top when the filter
 changes, and marks each column with the part of the filter that applies to it (`column.filter` on the runtime
-column descriptor). An application listens for the same event to [persist](filter_persistence.md) the config.
+column descriptor). An application listens for the same event to [persist](./07-FilterPersistence.mdx) the config.
 
 The server replies with the filtered row count and rows for the visible range. There is nothing else to do: as
 data ticks, the server keeps the viewport's rows in line with the filter.
@@ -106,7 +102,7 @@ Two features limit a viewport's rows without using `filterSpec`:
 
 - **Visual links.** A child viewport linked to a parent shows only the rows that relate to the parent's
   selected rows. The server applies this, and it combines with the child's own filter (see
-  [Visual Linking](../ui/visual_linking.md)).
+  [Visual Linking](https://vuu.finos.org/desktop/docs/ui/visual_linking)).
 - **Freeze.** `dataSource.freeze()` stops the viewport receiving rows created after the freeze, so a fast
   changing view holds still. `unfreeze()` removes it.
 

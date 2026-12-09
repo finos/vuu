@@ -22,7 +22,7 @@ import {
   filterColumns,
   InstrumentsExtendedColumnFilters,
   instrumentsExtendedColumns,
-} from "./instruments-extended-columns";
+} from "../instruments-extended-columns";
 
 const schema = getSchema("instrumentsExtended");
 

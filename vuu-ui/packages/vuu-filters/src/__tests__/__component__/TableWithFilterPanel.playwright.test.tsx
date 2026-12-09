@@ -3,7 +3,7 @@ import { expect, test } from "../../../../../playwright/fixtures";
 import { PwTable } from "@vuu-ui/vuu-playwright-helpers";
 
 const EXAMPLE =
-  "Filters/TableWithFilterPanel/InstrumentsExtendedWithFilterPanel";
+  "Filtering/FilterPanels/TableWithFilterPanel/InstrumentsExtendedWithFilterPanel";
 
 /** The text of every rendered cell in a Table column */
 const columnValues = async (page: Page, columnName: string) => {
@@ -161,7 +161,7 @@ test.describe("Table with FilterPanel and filter context menu", () => {
       page,
     }) => {
       await mount(
-        "Filters/TableWithFilterPanel/InstrumentsExtendedWithFilterPanelTruncated",
+        "Filtering/FilterPanels/TableWithFilterPanel/InstrumentsExtendedWithFilterPanelTruncated",
       );
       const fxRate = await cellText(page, "fxRate", 10);
 

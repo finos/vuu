@@ -1,12 +1,8 @@
-import { SvgDottySeparator } from "@site/src/components/SvgDottySeparator";
-
 # The Filter Type
-
-<SvgDottySeparator style={{marginBottom: 32}}/>
 
 The UI does not edit filter strings. It works with a `Filter` structure, defined in `@vuu-ui/vuu-filter-types`,
 which can express any filter the server supports. Components build and display `Filter`s, the FilterProvider
-stores them, and a DataSource converts them to a [filter string](filter_language.md) only when it sends them to
+stores them, and a DataSource converts them to a [filter string](./01-FilterLanguage.mdx) only when it sends them to
 the server.
 
 ## The Filter structure
@@ -123,7 +119,7 @@ const query = filterAsQuery(filter, {
 
 `getColumnsByNameForFilter` merges the table schema with any column descriptors the client has refined, for
 example a `long` column shown as a date. You rarely call `filterAsQuery` yourself: `dataSource.setFilter` does it
-(see [Filtering a DataSource](datasource_filtering.md)).
+(see [Filtering a DataSource](./03-DataSourceFiltering.mdx)).
 
 A round trip is not always exact. A clause on a date or scaled decimal column can expand to a range, which
 parses back as two clauses. This is why the DataSource keeps the original structure alongside the string,

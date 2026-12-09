@@ -5,7 +5,7 @@ test.describe("ColumnFilter operator picker", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/PriceFilterWithOperators", {
+    await mount("Filtering/ColumnFilters/ColumnFilter/PriceFilterWithOperators", {
       defaultValue: "100",
     });
     const picker = page
@@ -38,7 +38,7 @@ test.describe("ColumnFilter operator picker", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/PriceFilterWithOperators", {
+    await mount("Filtering/ColumnFilters/ColumnFilter/PriceFilterWithOperators", {
       operators: [">", "<"],
     });
     const picker = page
@@ -61,7 +61,7 @@ test.describe("ColumnFilter operator picker", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/PriceFilterWithOperators", {
+    await mount("Filtering/ColumnFilters/ColumnFilter/PriceFilterWithOperators", {
       column: { name: "ric", serverDataType: "string" },
       defaultValue: "AA",
     });
@@ -92,7 +92,7 @@ test.describe("ColumnFilter operator picker", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/ControlledPriceFilterWithOperators");
+    await mount("Filtering/ColumnFilters/ColumnFilter/ControlledPriceFilterWithOperators");
     const picker = page
       .locator('[data-field="operator"]')
       .getByRole("combobox");
@@ -117,7 +117,7 @@ test.describe("ColumnFilter operator picker", () => {
     page,
   }) => {
     await mount(
-      "Filters/ColumnFilter/ContainerManagedPriceFilterWithOperators",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedPriceFilterWithOperators",
     );
     const picker = page
       .locator('[data-field="operator"]')
@@ -162,7 +162,7 @@ test.describe("ColumnFilter operator picker", () => {
     page,
   }) => {
     await mount(
-      "Filters/ColumnFilter/ContainerManagedPriceFilterWithOperators",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedPriceFilterWithOperators",
       {
         filter: { column: "price", op: ">", value: 100 },
       },
@@ -193,7 +193,7 @@ test.describe("ColumnFilter operator picker", () => {
     page,
   }) => {
     await mount(
-      "Filters/ColumnFilter/ContainerManagedPriceFilterWithOperators",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedPriceFilterWithOperators",
       {
         operators: ["between-inclusive"],
       },
@@ -217,7 +217,7 @@ test.describe("ColumnFilter operator picker", () => {
     page,
   }) => {
     await mount(
-      "Filters/ColumnFilter/ContainerManagedPriceFilterWithOperators",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedPriceFilterWithOperators",
       { includeLotSize: true },
     );
     const price = page.locator(".vuuColumnFilter").first();
@@ -240,7 +240,7 @@ test.describe("ColumnFilter operator picker", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/SavedPriceFilterWithOperators");
+    await mount("Filtering/ColumnFilters/ColumnFilter/SavedPriceFilterWithOperators");
     const picker = page
       .locator('[data-field="operator"]')
       .getByRole("combobox");
@@ -257,14 +257,14 @@ test.describe("ColumnFilter operator picker", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/PriceFilterWithOperators", {
+    await mount("Filtering/ColumnFilters/ColumnFilter/PriceFilterWithOperators", {
       InputProps: { disabled: true },
     });
     const picker = page
       .locator('[data-field="operator"]')
       .getByRole("combobox");
     await expect(picker).toBeDisabled();
-    await mount("Filters/ColumnFilter/PriceFilterWithOperators", {
+    await mount("Filtering/ColumnFilters/ColumnFilter/PriceFilterWithOperators", {
       InputProps: { readOnly: true },
     });
     await picker.click();
@@ -275,7 +275,7 @@ test.describe("ColumnFilter operator picker", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/SavedPriceFilterWithOperators");
+    await mount("Filtering/ColumnFilters/ColumnFilter/SavedPriceFilterWithOperators");
     const picker = page
       .locator('[data-field="operator"]')
       .getByRole("combobox");

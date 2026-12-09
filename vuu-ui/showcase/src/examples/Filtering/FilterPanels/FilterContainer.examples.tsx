@@ -30,17 +30,17 @@ import {
   toColumnName,
 } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DemoTableContainer } from "../Table/DemoTableContainer";
+import { DemoTableContainer } from "../../Table/DemoTableContainer";
 import { FilterContainerFilter } from "@vuu-ui/vuu-filter-types";
 import {
   filterColumns,
   InstrumentsExtendedColumnFilters,
   instrumentsExtendedColumns,
-} from "./instruments-extended-columns";
+} from "../instruments-extended-columns";
 import {
   createDataSourceWithTwins,
   withRoundingRuleColumns,
-} from "./rounding-rule-columns";
+} from "../rounding-rule-columns";
 
 const schema = getSchema("instrumentsExtended");
 const filterColumnsByName = getColumnsByNameForFilter(schema);

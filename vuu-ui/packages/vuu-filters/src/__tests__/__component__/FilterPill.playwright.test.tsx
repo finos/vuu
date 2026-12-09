@@ -8,7 +8,7 @@ test.describe("FilterPill", () => {
     page,
   }) => {
     const component = await mount(
-      "Filters/FilterBar/FilterPill/FilterPillNotEditable",
+      "Filtering/FilterBar/FilterPill/FilterPillNotEditable",
     );
 
     await expect(component.locator(".vuuEditableLabel")).toHaveCount(0);
@@ -23,7 +23,7 @@ test.describe("FilterPill", () => {
     page,
   }) => {
     const component = await mount(
-      "Filters/FilterBar/FilterPill/FilterPillEditableLabel",
+      "Filtering/FilterBar/FilterPill/FilterPillEditableLabel",
     );
 
     await expect(component.locator(".vuuEditableLabel")).toHaveCount(1);

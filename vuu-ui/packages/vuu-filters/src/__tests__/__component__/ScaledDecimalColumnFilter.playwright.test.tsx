@@ -42,7 +42,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
       page,
     }) => {
       await mount(
-        "Filters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
+        "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
       );
       await commitValue(page, "FX rate", "1.23");
       await expect(page.getByTestId("callback-records")).toHaveValue(
@@ -72,7 +72,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
       page,
     }) => {
       await mount(
-        "Filters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
+        "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
       );
       await commitValue(page, "FX rate", "1.2");
       await expect(page.getByTestId("vuu-filter-query")).toHaveText(
@@ -85,7 +85,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
       page,
     }) => {
       await mount(
-        "Filters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
+        "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
       );
       await commitValue(page, "FX rate", "1.2345");
       await expect(page.getByTestId("vuu-filter-query")).toHaveText(
@@ -98,7 +98,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
       page,
     }) => {
       await mount(
-        "Filters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
+        "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
       );
       await commitValue(page, "FX rate", "1.234567");
       await expect(page.getByTestId("vuu-filter-query")).toHaveText(
@@ -111,7 +111,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
       page,
     }) => {
       await mount(
-        "Filters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
+        "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
       );
       await commitValue(page, "FX rate", "-0.5");
       await expect(page.getByTestId("vuu-filter-query")).toHaveText(
@@ -124,7 +124,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
       page,
     }) => {
       await mount(
-        "Filters/ColumnFilter/ContainerManagedScaledDecimalColumnFilterWithFilter",
+        "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimalColumnFilterWithFilter",
       );
       await expect(
         page.locator(".vuuColumnFilter").getByRole("textbox"),
@@ -139,7 +139,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
       page,
     }) => {
       await mount(
-        "Filters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
+        "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimalColumnFilter",
       );
       await commitValue(page, "FX rate", "abc");
       await expect(page.getByTestId("vuu-filter-query")).toHaveText("");
@@ -151,7 +151,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
     page,
   }) => {
     await mount(
-      "Filters/ColumnFilter/ContainerManagedScaledDecimal2ColumnFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimal2ColumnFilter",
     );
     await commitValue(page, "Notional", "1.23");
     await expect(page.getByTestId("vuu-filter-query")).toHaveText(
@@ -161,7 +161,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
 
   test("scaleddecimal4, displayed with 2 decimals", async ({ mount, page }) => {
     await mount(
-      "Filters/ColumnFilter/ContainerManagedScaledDecimal4ColumnFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimal4ColumnFilter",
     );
     await commitValue(page, "Close price", "100");
     await expect(page.getByTestId("vuu-filter-query")).toHaveText(
@@ -171,7 +171,7 @@ test.describe("ColumnFilter on a scaled decimal column", () => {
 
   test("scaleddecimal8, displayed with 4 decimals", async ({ mount, page }) => {
     await mount(
-      "Filters/ColumnFilter/ContainerManagedScaledDecimal8ColumnFilter",
+      "Filtering/ColumnFilters/ColumnFilter/ContainerManagedScaledDecimal8ColumnFilter",
     );
     await commitValue(page, "Weight", "0.03");
     await expect(page.getByTestId("vuu-filter-query")).toHaveText(
@@ -185,7 +185,7 @@ test.describe("ColumnFilter on a char column", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/ColumnFilter/ContainerManagedCharToggleFilter");
+    await mount("Filtering/ColumnFilters/ColumnFilter/ContainerManagedCharToggleFilter");
     await page.getByRole("radio", { name: "Sell" }).click();
     await expect(page.getByTestId("callback-records")).toHaveValue(
       JSON.stringify([[{ column: "side", op: "=", value: "S" }]]),
@@ -199,7 +199,7 @@ test.describe("FilterContainer with a filter for every column type", () => {
     page,
   }) => {
     await mount(
-      "Filters/FilterContainer/AllColumnTypesWithScaledDecimalFilter",
+      "Filtering/FilterPanels/FilterContainer/AllColumnTypesWithScaledDecimalFilter",
     );
     await expect(page.getByTestId("vuu-filter-query")).toHaveText(
       "fxRate >= 1.225000 and fxRate <= 1.234999",
@@ -214,7 +214,7 @@ test.describe("FilterContainer with a filter for every column type", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterContainer/AllColumnTypesWithOperators");
+    await mount("Filtering/FilterPanels/FilterContainer/AllColumnTypesWithOperators");
     await expect.poll(() => rowCount(page)).toBe(10_000);
 
     const queries: Record<string, string> = {
@@ -257,7 +257,7 @@ test.describe("FilterContainer with a filter for every column type", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterContainer/AllColumnTypes");
+    await mount("Filtering/FilterPanels/FilterContainer/AllColumnTypes");
     // closePrice 27.0593 displays as 27.06 (rounded), 27.05 (truncated)
     await commitValue(page, "Close price (round)", "27.059");
     await expect(page.getByTestId("vuu-filter-query")).toHaveText(
@@ -276,7 +276,7 @@ test.describe("FilterContainer with a filter for every column type", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterContainer/AllColumnTypes");
+      await mount("Filtering/FilterPanels/FilterContainer/AllColumnTypes");
       await commitValue(page, "Close price (round)", "27.06");
       await expect(page.getByTestId("vuu-filter-query")).toHaveText(
         "closePrice >= 27.0550 and closePrice <= 27.0649",
@@ -291,7 +291,7 @@ test.describe("FilterContainer with a filter for every column type", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterContainer/AllColumnTypes");
+      await mount("Filtering/FilterPanels/FilterContainer/AllColumnTypes");
       await commitValue(page, "Close price (truncate)", "27.05");
       await expect(page.getByTestId("vuu-filter-query")).toHaveText(
         "closePriceTruncated >= 27.0500 and closePriceTruncated <= 27.0599",
@@ -312,7 +312,7 @@ test.describe("FilterContainer with a filter for every column type", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterContainer/AllColumnTypesWithOperators");
+      await mount("Filtering/FilterPanels/FilterContainer/AllColumnTypesWithOperators");
       await expect.poll(() => rowCount(page)).toBe(10_000);
       const label = "FX rate (truncate)";
       const counts: Record<string, number> = {};
@@ -341,7 +341,7 @@ test.describe("FilterContainer with a filter for every column type", () => {
   });
 
   test("a char toggle filters the table", async ({ mount, page }) => {
-    await mount("Filters/FilterContainer/AllColumnTypes");
+    await mount("Filtering/FilterPanels/FilterContainer/AllColumnTypes");
     await page.getByRole("radio", { name: "Buy" }).click();
     await expect(page.getByTestId("vuu-filter-query")).toHaveText('side = "B"');
     await expect.poll(() => rowCount(page)).toBeLessThan(10_000);

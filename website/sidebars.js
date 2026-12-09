@@ -102,23 +102,6 @@ module.exports = {
     },
     {
       type: "category",
-      label: "Filtering",
-      items: [
-        "filtering/filter_language",
-        "filtering/filter_type",
-        "filtering/datasource_filtering",
-        "filtering/typeahead",
-        "filtering/filter_components",
-        "filtering/filter_provider",
-        "filtering/filter_persistence",
-      ],
-      link: {
-        type: "doc",
-        id: "filtering/filtering",
-      },
-    },
-    {
-      type: "category",
       label: "Performance Optimisation",
       items: ["perf/indices", "perf/query_planner"],
       link: {

@@ -24,7 +24,7 @@ test.describe("FilterBar overflow", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FilterBarOverflow");
+    await mount("Filtering/FilterBar/FilterBar/FilterBarOverflow");
 
     const overflowedCount = await overflowedPills(page).count();
     expect(overflowedCount).toBeGreaterThan(0);
@@ -42,7 +42,7 @@ test.describe("FilterBar overflow", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FilterBarOverflow");
+    await mount("Filtering/FilterBar/FilterBar/FilterBarOverflow");
 
     const hiddenPill = overflowedPills(page).first();
     const name = await hiddenPill.getAttribute("data-text");
@@ -69,7 +69,7 @@ test.describe("FilterBar overflow", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FilterBarOverflow");
+    await mount("Filtering/FilterBar/FilterBar/FilterBarOverflow");
 
     const addButton = page.getByRole("button", { name: "Add filter" });
     const lastPill = visiblePills(page).last();
@@ -93,7 +93,7 @@ test.describe("FilterBar quick filters", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FullFilters");
+    await mount("Filtering/FilterBar/FilterBar/FullFilters");
 
     await expect(quickFiltersToggle(page)).toHaveAttribute(
       "aria-pressed",
@@ -117,7 +117,7 @@ test.describe("FilterBar quick filters", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FullFilters");
+    await mount("Filtering/FilterBar/FilterBar/FullFilters");
 
     await quickFiltersToggle(page).hover();
     await expect(page.locator(".vuuHoverOverlay-panel")).toBeVisible();
@@ -138,7 +138,7 @@ test.describe("FilterBar quick filters", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FullFilters");
+    await mount("Filtering/FilterBar/FilterBar/FullFilters");
 
     await toggleQuickFilters(page);
     await page.getByRole("textbox", { name: "Search" }).fill("vod");
@@ -167,7 +167,7 @@ test.describe("FilterBar quick filters", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FullFilters");
+    await mount("Filtering/FilterBar/FilterBar/FullFilters");
 
     await toggleQuickFilters(page);
     await page.getByRole("textbox", { name: "Search" }).fill("vod");
@@ -190,7 +190,7 @@ test.describe("FilterBar quick filters", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FullFilters");
+    await mount("Filtering/FilterBar/FilterBar/FullFilters");
 
     await toggleQuickFilters(page);
     const currency = page
@@ -212,7 +212,7 @@ test.describe("FilterBar quick filters", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FullFilters");
+    await mount("Filtering/FilterBar/FilterBar/FullFilters");
 
     await toggleQuickFilters(page);
     await page
@@ -231,7 +231,7 @@ test.describe("FilterBar quick filters with a context panel", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FullFiltersWithContextPanel");
+    await mount("Filtering/FilterBar/FilterBar/FullFiltersWithContextPanel");
 
     await toggleQuickFilters(page);
     await page
@@ -270,7 +270,7 @@ test.describe("FilterBar column labels", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FullFilters");
+    await mount("Filtering/FilterBar/FilterBar/FullFilters");
 
     await quickFiltersToggle(page).hover();
     await expect(page.locator(".vuuHoverOverlay-panel")).toContainText(
@@ -301,7 +301,7 @@ test.describe("FilterBar column labels", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterBar/FullFilters");
+    await mount("Filtering/FilterBar/FilterBar/FullFilters");
 
     await page.getByRole("button", { name: "Add filter" }).click();
     await expect(page.getByRole("option", { name: "Venue" })).toBeVisible();
