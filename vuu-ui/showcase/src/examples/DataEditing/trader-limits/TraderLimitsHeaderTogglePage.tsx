@@ -22,7 +22,7 @@ import {
 } from "@vuu-ui/vuu-ui-controls";
 import { useData, VuuShellLocation } from "@vuu-ui/vuu-utils";
 import { isValidElement, useCallback, useMemo, useState } from "react";
-import { EmptyStatus } from "./EmptyStatus";
+import { EmptyStatusActions, TraderLimitsEmptyStatus } from "./EmptyStatus";
 import {
   LIMIT_DEFINITIONS_TABLE,
   limitColumnNames,
@@ -126,78 +126,72 @@ const TraderLimitsHeaderToggleContent = ({
     });
   }, [dataSource]);
 
-  const EmptyDisplay = useMemo(
-    () =>
-      function TraderLimitsEmptyStatus() {
-        return (
-          <EmptyStatus
-            onDownloadTemplate={downloadTemplate}
-            onImport={chooseFile}
-          />
-        );
-      },
+  const emptyStatusActions = useMemo(
+    () => ({ onDownloadTemplate: downloadTemplate, onImport: chooseFile }),
     [chooseFile, downloadTemplate],
   );
 
   return (
-    <ContextPanelProvider
-      hideContextPanel={hideContextPanel}
-      showContextPanel={showContextPanel}
-    >
-      <div className="TraderLimits">
-        <div className="TraderLimits-main">
-          <div className="TraderLimits-header">
-            <Text styleAs="h2">Limits</Text>
-            <EditModeToggle />
-          </div>
-          {saveError.banner}
-          <EditableTableContainer
-            allowDelete
-            confirmDiscard={confirmPrompts}
-            confirmSubmit={confirmPrompts ? CONFIRM_SUBMIT : false}
-            dataSource={dataSource}
-            {...saveError.handlers}
-          >
-            <EditableTableToolbar>
-              <div className="TraderLimits-toolbarSpacer" />
-              {showNextBusinessDay && canActivatePending ? (
-                <Button
-                  data-testid="next-business-day"
-                  disabled={!isViewMode}
-                  onClick={activatePendingLimits}
-                >
-                  Next business day
+    <EmptyStatusActions.Provider value={emptyStatusActions}>
+      <ContextPanelProvider
+        hideContextPanel={hideContextPanel}
+        showContextPanel={showContextPanel}
+      >
+        <div className="TraderLimits">
+          <div className="TraderLimits-main">
+            <div className="TraderLimits-header">
+              <Text styleAs="h2">Limits</Text>
+              <EditModeToggle />
+            </div>
+            {saveError.banner}
+            <EditableTableContainer
+              allowDelete
+              confirmDiscard={confirmPrompts}
+              confirmSubmit={confirmPrompts ? CONFIRM_SUBMIT : false}
+              dataSource={dataSource}
+              {...saveError.handlers}
+            >
+              <EditableTableToolbar>
+                <div className="TraderLimits-toolbarSpacer" />
+                {showNextBusinessDay && canActivatePending ? (
+                  <Button
+                    data-testid="next-business-day"
+                    disabled={!isViewMode}
+                    onClick={activatePendingLimits}
+                  >
+                    Next business day
+                  </Button>
+                ) : null}
+                <Button disabled={!isViewMode} onClick={downloadTemplate}>
+                  Download
                 </Button>
-              ) : null}
-              <Button disabled={!isViewMode} onClick={downloadTemplate}>
-                Download
-              </Button>
-              <Button disabled={!isViewMode} onClick={chooseFile}>
-                Import
-              </Button>
-            </EditableTableToolbar>
-            <EditableTable
-              EmptyDisplay={isViewMode ? EmptyDisplay : undefined}
-              className="TraderLimits-table"
-              config={tableConfig}
-              showColumnHeadersWhenEmpty
-              showInlineAddRow
-              undoColumn
-            />
-            <EditableTableFooter>
-              <DataSourceStats dataSource={dataSource} />
-              <TableFooterTray>
-                <ColumnPickerAction columnModel={columnModel} />
-              </TableFooterTray>
-            </EditableTableFooter>
-          </EditableTableContainer>
-          {importElements}
+                <Button disabled={!isViewMode} onClick={chooseFile}>
+                  Import
+                </Button>
+              </EditableTableToolbar>
+              <EditableTable
+                EmptyDisplay={isViewMode ? TraderLimitsEmptyStatus : undefined}
+                className="TraderLimits-table"
+                config={tableConfig}
+                showColumnHeadersWhenEmpty
+                showInlineAddRow
+                undoColumn
+              />
+              <EditableTableFooter>
+                <DataSourceStats dataSource={dataSource} />
+                <TableFooterTray>
+                  <ColumnPickerAction columnModel={columnModel} />
+                </TableFooterTray>
+              </EditableTableFooter>
+            </EditableTableContainer>
+            {importElements}
+          </div>
+          <ContextPanel
+            {...contextPanelProps}
+            id={VuuShellLocation.ContextPanel}
+          />
         </div>
-        <ContextPanel
-          {...contextPanelProps}
-          id={VuuShellLocation.ContextPanel}
-        />
-      </div>
-    </ContextPanelProvider>
+      </ContextPanelProvider>
+    </EmptyStatusActions.Provider>
   );
 };
