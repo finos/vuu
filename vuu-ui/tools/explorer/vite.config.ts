@@ -17,7 +17,7 @@ const websocketUrl = new URL(serverConfig.websocketUrl);
  * hand them the string.
  */
 const cssInlinePackages =
-  /[\\/]packages[\\/](grid-layout|vuu-chart|vuu-context-menu|vuu-datatable|vuu-data-react|vuu-filters|vuu-layout|vuu-notifications|vuu-shell|vuu-table|vuu-table-extras|vuu-ui-controls|workspace)[\\/].*\.tsx$|[\\/]tools[\\/]explorer[\\/]src[\\/](?!main\.tsx).*\.tsx$/;
+  /[\\/]packages[\\/](core|grid-layout|vuu-chart|vuu-context-menu|vuu-datatable|vuu-data-react|vuu-filters|vuu-layout|vuu-notifications|vuu-shell|vuu-table|vuu-table-extras|vuu-ui-controls|workspace)[\\/].*\.tsx$|[\\/]tools[\\/]explorer[\\/]src[\\/](?!main\.tsx).*\.tsx$/;
 
 const cssInline = (): Plugin => ({
   enforce: "pre",
