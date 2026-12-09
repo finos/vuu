@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { PwTable } from "@vuu-ui/vuu-playwright-helpers";
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const STORY = "Filters/FilterContainer/FilterContainerWithTable";
+const STORY = "Filtering/FilterPanels/FilterContainer/FilterContainerWithTable";
 
 const distinct = (values: string[]) => Array.from(new Set(values)).sort();
 

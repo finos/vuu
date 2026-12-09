@@ -16,7 +16,7 @@ import { useWorkspacePageContext } from "./WorkspacePageContext";
 
 const classBase = "ShowcaseWorkspacePanel";
 
-/** e.g /Filters/FilterBar/DefaultFilterBar => Filters › Filter bar */
+/** e.g /Filtering/FilterBar/DefaultFilterBar => Filtering › Filter bar */
 const folderLabel = (path: string) =>
   path.slice(1).split("/").slice(0, -1).join(" › ");
 

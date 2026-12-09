@@ -5,7 +5,7 @@ test.describe("FilterContainer operator examples", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterContainer/WithMultiClauseFilterAndOperators");
+    await mount("Filtering/FilterPanels/FilterContainer/WithMultiClauseFilterAndOperators");
     const container = page.locator(".vuuFilterContainer");
     await container.evaluate((el) => {
       el.style.height = "360px";
@@ -37,7 +37,7 @@ test.describe("FilterContainer operator examples", () => {
     page,
   }) => {
     await mount(
-      "Filters/FilterContainer/SimpleFilterContainerEmptyWithOperators",
+      "Filtering/FilterPanels/FilterContainer/SimpleFilterContainerEmptyWithOperators",
     );
     const timeFilter = page.locator(".vuuColumnFilter").first();
     const input = timeFilter.getByRole("textbox");
@@ -63,7 +63,7 @@ test.describe("FilterContainer operator examples", () => {
     page,
   }) => {
     await mount(
-      "Filters/FilterContainer/SimpleFilterContainerEmptyWithOperators",
+      "Filtering/FilterPanels/FilterContainer/SimpleFilterContainerEmptyWithOperators",
     );
     const timeFilter = page.locator(".vuuColumnFilter").first();
     const input = timeFilter.getByRole("textbox");
@@ -83,7 +83,7 @@ test.describe("FilterContainer operator examples", () => {
     page,
   }) => {
     await mount(
-      "Filters/FilterContainer/SimpleFilterContainerEmptyWithOperators",
+      "Filtering/FilterPanels/FilterContainer/SimpleFilterContainerEmptyWithOperators",
     );
     const pickers = page
       .locator('[data-field="operator"]')
@@ -105,7 +105,7 @@ test.describe("FilterContainer operator examples", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterContainer/WithSimpleFilterAndOperators");
+    await mount("Filtering/FilterPanels/FilterContainer/WithSimpleFilterAndOperators");
     const currency = page.locator(".vuuColumnFilter").nth(2);
     await expect(
       currency.locator('[data-field="operator"]').getByRole("combobox"),
@@ -120,7 +120,7 @@ test.describe("FilterContainer operator examples", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterContainer/WithMultiClauseFilterAndOperators");
+    await mount("Filtering/FilterPanels/FilterContainer/WithMultiClauseFilterAndOperators");
     const filters = page.locator(".vuuColumnFilter");
     await expect(
       page.locator('[data-field="operator"]').getByRole("combobox"),

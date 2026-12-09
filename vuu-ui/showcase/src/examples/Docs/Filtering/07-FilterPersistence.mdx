@@ -1,8 +1,4 @@
-import { SvgDottySeparator } from "@site/src/components/SvgDottySeparator";
-
 # Persisting Filters
-
-<SvgDottySeparator style={{marginBottom: 32}}/>
 
 Users expect two things of filters across sessions:
 
@@ -19,7 +15,7 @@ in application settings (`saveApplicationSettings` and `getApplicationSettings` 
 ## Filters are JSON
 
 Every `Filter` can be written with `JSON.stringify` and read back with `JSON.parse`. This includes the
-[extended filters](filter_type.md#extended-filters) for times and scaled decimals: their options are plain
+[extended filters](./02-FilterType.mdx#extended-filters) for times and scaled decimals: their options are plain
 values, and a time filter saved with `date: "today"` applies to the day it is restored, not the day it was saved.
 
 Persist the structure, not the query string. The query is created from the structure when needed, and some
@@ -82,7 +78,7 @@ Restoring the DataSource filter does not restore what the filter components show
 
 `FilterProvider` takes the saved filters as its `savedFilters` prop and reports every change through
 `onFiltersSaved`. Both use a `SavedFilterRecord`: the filter descriptors of each filter set, keyed by
-[filter set key](filter_provider.md#filter-sets-and-keys).
+[filter set key](./06-FilterProvider.mdx#filter-sets-and-keys).
 
 ```ts
 type SavedFilterRecord = Record<string, FilterContainerFilterDescriptor[]>;

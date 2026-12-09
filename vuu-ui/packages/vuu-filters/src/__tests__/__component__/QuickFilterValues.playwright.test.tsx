@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "../../../../../playwright/fixtures";
 
-const EXAMPLE = "Filters/FilterBar/FilterBar/ControlledQuickFilterValues";
+const EXAMPLE = "Filtering/FilterBar/FilterBar/ControlledQuickFilterValues";
 
 const quickFilter = (page: Page, column: string) =>
   page.locator(`.vuuQuickFilters-filter[data-field="${column}"]`);

@@ -25,7 +25,7 @@ import {
 import { useData } from "@vuu-ui/core";
 import { DataSourceProvider, toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useState } from "react";
-import { DemoTableContainer } from "../Table/DemoTableContainer";
+import { DemoTableContainer } from "../../Table/DemoTableContainer";
 import { FormField, FormFieldLabel } from "@salt-ds/core";
 import {
   ContextMenuProvider,
@@ -33,7 +33,7 @@ import {
   MenuBuilder,
 } from "@vuu-ui/vuu-context-menu";
 import { VuuDataSource } from "@vuu-ui/vuu-data-remote";
-import { useAutoLoginToVuuServer } from "../utils";
+import { useAutoLoginToVuuServer } from "../../utils";
 
 const schema = getSchema("instrumentsExtended");
 

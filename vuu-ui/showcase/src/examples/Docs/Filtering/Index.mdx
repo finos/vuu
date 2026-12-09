@@ -1,8 +1,4 @@
-import { SvgDottySeparator } from "@site/src/components/SvgDottySeparator";
-
 # Filtering
-
-<SvgDottySeparator style={{marginBottom: 32}}/>
 
 Filtering in Vuu happens on the server. A client never downloads a table and filters it locally. It asks the
 server for a viewport with a filter, and the server sends only the rows that pass. Because a viewport only
@@ -11,18 +7,18 @@ filter on a table of ten.
 
 The pages in this section follow a filter from the server outwards:
 
-- [The Filter Language](filter_language.md) - the string format a filter takes on the wire, as parsed by
+- [The Filter Language](./01-FilterLanguage.mdx) - the string format a filter takes on the wire, as parsed by
   the server, with every operator it supports.
-- [The Filter Type](filter_type.md) - the structured `Filter` type the UI works with, how it converts to and
+- [The Filter Type](./02-FilterType.mdx) - the structured `Filter` type the UI works with, how it converts to and
   from the wire format, and the extensions the UI adds for dates, times and scaled decimals.
-- [Filtering a DataSource](datasource_filtering.md) - how a filter gets onto a viewport: `setFilter`, base
+- [Filtering a DataSource](./03-DataSourceFiltering.mdx) - how a filter gets onto a viewport: `setFilter`, base
   filters, and what the DataSource does with the filter columns.
-- [Filters and Typeahead](typeahead.md) - the typeahead service that suggests filter values, and why the
+- [Filters and Typeahead](./04-Typeahead.mdx) - the typeahead service that suggests filter values, and why the
   suggestions depend on the filter in effect.
-- [Filter Components](filter_components.md) - the React components in `@vuu-ui/vuu-filters`.
-- [The FilterProvider](filter_provider.md) - the context that holds the current filter and saved filters,
+- [Filter Components](./05-FilterComponents.mdx) - the React components in `@vuu-ui/vuu-filters`.
+- [The FilterProvider](./06-FilterProvider.mdx) - the context that holds the current filter and saved filters,
   shared by filter components and the Table context menu.
-- [Persisting Filters](filter_persistence.md) - keeping the filter in effect, and a user's saved filters,
+- [Persisting Filters](./07-FilterPersistence.mdx) - keeping the filter in effect, and a user's saved filters,
   across sessions.
 
 ## The big picture

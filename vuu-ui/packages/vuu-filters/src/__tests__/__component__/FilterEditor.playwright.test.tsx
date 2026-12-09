@@ -25,7 +25,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilter");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilter");
       await expect(page.getByRole("combobox")).toHaveCount(1);
     });
 
@@ -33,7 +33,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilter");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilter");
       await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
     });
 
@@ -41,7 +41,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilter");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilter");
       await expect(page.getByRole("combobox")).toBeFocused();
       await expect(page.getByRole("listbox")).toBeVisible();
     });
@@ -52,7 +52,7 @@ test.describe("FilterEditor", () => {
           mount,
           page,
         }) => {
-          await mount("Filters/FilterBar/FilterEditor/NewFilter");
+          await mount("Filtering/FilterBar/FilterEditor/NewFilter");
           await assertComboboxReady(page);
           await page.getByRole("combobox").press("Enter");
           await expect(page.getByRole("listbox")).toBeVisible();
@@ -68,7 +68,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilter");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilter");
       await assertComboboxReady(page);
       await selectListItem(page, "description");
       await selectListItem(page, "starts");
@@ -91,7 +91,7 @@ test.describe("FilterEditor", () => {
         mount,
         page,
       }) => {
-        await mount("Filters/FilterBar/FilterEditor/NewFilter");
+        await mount("Filtering/FilterBar/FilterEditor/NewFilter");
         await selectListItem(page, "description");
         await selectListItem(page, "starts");
         const value = page.getByRole("combobox").nth(2);
@@ -106,7 +106,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilter");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilter");
       await selectListItem(page, "lotSize");
 
       for (const operator of ["=", "!=", ">", ">=", "<", "<="]) {
@@ -124,7 +124,7 @@ test.describe("FilterEditor", () => {
         mount,
         page,
       }) => {
-        await mount("Filters/FilterBar/FilterEditor/NewFilter");
+        await mount("Filtering/FilterBar/FilterEditor/NewFilter");
         await selectListItem(page, "lotSize");
         await selectListItem(page, ">");
         const value = page.getByRole("textbox");
@@ -141,7 +141,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilter");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilter");
       await selectListItem(page, "lotSize");
       await selectListItem(page, ">");
       const value = page.getByRole("textbox");
@@ -159,7 +159,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterBar/FilterBarOneSimpleFilter");
+      await mount("Filtering/FilterBar/FilterBar/FilterBarOneSimpleFilter");
       await page
         .locator('.vuuFilterPill[data-index="0"] .vuuSplitButton-trigger')
         .click();
@@ -177,7 +177,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterBar/FilterBarOneSimpleFilter");
+      await mount("Filtering/FilterBar/FilterBar/FilterBarOneSimpleFilter");
       await page
         .locator('.vuuFilterPill[data-index="0"] .vuuSplitButton-trigger')
         .click();
@@ -200,7 +200,7 @@ test.describe("FilterEditor", () => {
     test.describe("WHEN rendered with new FilterClauseModel", () => {
       test.describe("WHEN Enter is pressed twice to accept default selections", () => {
         test("THEN filter clause value is focused", async ({ mount, page }) => {
-          await mount("Filters/FilterBar/FilterEditor/NewFilter");
+          await mount("Filtering/FilterBar/FilterEditor/NewFilter");
           await assertComboboxReady(page);
           await page.getByRole("combobox").press("Enter");
           await expect(page.getByRole("listbox")).toBeVisible();
@@ -215,7 +215,7 @@ test.describe("FilterEditor", () => {
           mount,
           page,
         }) => {
-          await mount("Filters/FilterBar/FilterEditor/NewFilter");
+          await mount("Filtering/FilterBar/FilterEditor/NewFilter");
           await assertComboboxReady(page);
 
           await page.getByRole("combobox").press("Enter");
@@ -239,7 +239,7 @@ test.describe("FilterEditor", () => {
           mount,
           page,
         }) => {
-          await mount("Filters/FilterBar/FilterEditor/NewFilter");
+          await mount("Filtering/FilterBar/FilterEditor/NewFilter");
           await assertComboboxReady(page);
 
           await page.getByRole("combobox").press("Enter");
@@ -274,7 +274,7 @@ test.describe("FilterEditor", () => {
         mount,
         page,
       }) => {
-        await mount("Filters/FilterBar/FilterEditor/NewFilter");
+        await mount("Filtering/FilterBar/FilterEditor/NewFilter");
         await assertComboboxReady(page);
 
         // accept all the default values
@@ -292,7 +292,7 @@ test.describe("FilterEditor", () => {
         mount,
         page,
       }) => {
-        await mount("Filters/FilterBar/FilterEditor/NewFilter");
+        await mount("Filtering/FilterBar/FilterEditor/NewFilter");
         await assertComboboxReady(page);
 
         // accept all the default values
@@ -315,7 +315,7 @@ test.describe("FilterEditor", () => {
 
     test.describe("WHEN second clause is completed and SAVE pressed", () => {
       test("THEN two clause filter is saved", async ({ mount, page }) => {
-        await mount("Filters/FilterBar/FilterEditor/NewFilter");
+        await mount("Filtering/FilterBar/FilterEditor/NewFilter");
         await assertComboboxReady(page);
 
         // accept all the default values
@@ -369,7 +369,7 @@ test.describe("FilterEditor", () => {
           mount,
           page,
         }) => {
-          await mount("Filters/FilterBar/FilterEditor/NewFilter");
+          await mount("Filtering/FilterBar/FilterEditor/NewFilter");
           await assertComboboxReady(page);
 
           // accept all the default values
@@ -399,7 +399,7 @@ test.describe("FilterEditor", () => {
             mount,
             page,
           }) => {
-            await mount("Filters/FilterBar/FilterEditor/NewFilter");
+            await mount("Filtering/FilterBar/FilterEditor/NewFilter");
             await assertComboboxReady(page);
 
             await page.getByRole("combobox").press("Enter");
@@ -435,7 +435,7 @@ test.describe("FilterEditor", () => {
             mount,
             page,
           }) => {
-            await mount("Filters/FilterBar/FilterEditor/NewFilter");
+            await mount("Filtering/FilterBar/FilterEditor/NewFilter");
             await assertComboboxReady(page);
 
             await page.getByRole("combobox").press("Enter");
@@ -481,7 +481,7 @@ test.describe("FilterEditor", () => {
           mount,
           page,
         }) => {
-          await mount("Filters/FilterBar/FilterEditor/EditMultiClauseOrFilter");
+          await mount("Filtering/FilterBar/FilterEditor/EditMultiClauseOrFilter");
 
           await expect(page.getByRole("combobox")).toHaveCount(6);
 
@@ -545,7 +545,7 @@ test.describe("FilterEditor", () => {
           mount,
           page,
         }) => {
-          await mount("Filters/FilterBar/FilterEditor/EditMultiClauseOrFilter");
+          await mount("Filtering/FilterBar/FilterEditor/EditMultiClauseOrFilter");
 
           await expect(page.getByRole("combobox")).toHaveCount(6);
 
@@ -606,7 +606,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/EditNumericFilter");
+      await mount("Filtering/FilterBar/FilterEditor/EditNumericFilter");
       // shown as the shortest exact shorthand
       await expect(page.getByRole("textbox")).toHaveValue("1k");
       await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
@@ -616,7 +616,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilter");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilter");
       await selectListItem(page, "lotSize");
       await selectListItem(page, ">");
       await page.getByRole("textbox").fill("1000");
@@ -634,7 +634,7 @@ test.describe("FilterEditor", () => {
         mount,
         page,
       }) => {
-        await mount("Filters/FilterBar/FilterEditor/NewFilter");
+        await mount("Filtering/FilterBar/FilterEditor/NewFilter");
         await selectListItem(page, "lotSize");
         await selectListItem(page, ">");
         const value = page.getByRole("textbox");
@@ -652,7 +652,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
       await assertComboboxReady(page);
       await expect(
         page.getByRole("option", { name: "side", exact: true }),
@@ -671,7 +671,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilterNoTypeahead");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilterNoTypeahead");
       await selectListItem(page, "currency");
       await selectListItem(page, "=");
       const value = page.getByRole("textbox");
@@ -691,7 +691,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilterNoTypeahead");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilterNoTypeahead");
       await selectListItem(page, "currency");
       await selectListItem(page, "in");
       const value = page.getByRole("textbox");
@@ -714,7 +714,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/EditMultiClauseAndFilter");
+      await mount("Filtering/FilterBar/FilterEditor/EditMultiClauseAndFilter");
       await expect(page.getByRole("combobox").first()).toBeFocused();
       const save = page.getByRole("button", { name: "Save" });
       await save.focus();
@@ -727,7 +727,7 @@ test.describe("FilterEditor", () => {
     });
 
     test("editing an OR filter does not offer AND", async ({ mount, page }) => {
-      await mount("Filters/FilterBar/FilterEditor/EditMultiClauseOrFilter");
+      await mount("Filtering/FilterBar/FilterEditor/EditMultiClauseOrFilter");
       await expect(page.getByRole("combobox").first()).toBeFocused();
       const save = page.getByRole("button", { name: "Save" });
       await save.focus();
@@ -742,7 +742,7 @@ test.describe("FilterEditor", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/NewFilter");
+      await mount("Filtering/FilterBar/FilterEditor/NewFilter");
       // Shift+Tab out of the editor needs somewhere to go: Firefox keeps
       // focus in place when Shift+Tab would leave the page.
       await page.evaluate(() => {
@@ -779,7 +779,7 @@ test.describe("Value suggestions", () => {
     mount,
     page,
   }) => {
-    await mount("Filters/FilterBar/FilterEditor/EditSimplerFilter");
+    await mount("Filtering/FilterBar/FilterEditor/EditSimplerFilter");
     const value = page.getByRole("combobox").nth(2);
     await expect(value).toHaveValue("EUR");
     await value.click();
@@ -801,7 +801,7 @@ test.describe("Value suggestions", () => {
   });
   test.describe("WHEN Shift+Tab moves back through a complete clause", () => {
     test("THEN the clause values are unchanged", async ({ mount, page }) => {
-      await mount("Filters/FilterBar/FilterEditor/EditMultiClauseAndFilter");
+      await mount("Filtering/FilterBar/FilterEditor/EditMultiClauseAndFilter");
       const comboboxes = page.getByRole("combobox");
       await expect(comboboxes.first()).toBeFocused();
       await comboboxes.first().press("Tab");
@@ -823,7 +823,7 @@ test.describe("Value suggestions", () => {
     });
 
     test("THEN Enter on the value keeps it", async ({ mount, page }) => {
-      await mount("Filters/FilterBar/FilterEditor/EditSimplerFilter");
+      await mount("Filtering/FilterBar/FilterEditor/EditSimplerFilter");
       const comboboxes = page.getByRole("combobox");
       await expect(comboboxes.first()).toBeFocused();
       await comboboxes.first().press("Tab");
@@ -846,7 +846,7 @@ test.describe("Value suggestions", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/EditMultiClauseAndFilter");
+      await mount("Filtering/FilterBar/FilterEditor/EditMultiClauseAndFilter");
       const comboboxes = page.getByRole("combobox");
       await expect(comboboxes.first()).toBeFocused();
       const firstValue = comboboxes.nth(2);
@@ -867,7 +867,7 @@ test.describe("Value suggestions", () => {
       mount,
       page,
     }) => {
-      await mount("Filters/FilterBar/FilterEditor/EditSimplerFilter");
+      await mount("Filtering/FilterBar/FilterEditor/EditSimplerFilter");
       const comboboxes = page.getByRole("combobox");
       const options = page.getByRole("option");
       await expect(comboboxes.first()).toBeFocused();
@@ -897,7 +897,7 @@ test.describe("Value suggestions", () => {
     });
 
     test("THEN typing filters the options", async ({ mount, page }) => {
-      await mount("Filters/FilterBar/FilterEditor/EditSimplerFilter");
+      await mount("Filtering/FilterBar/FilterEditor/EditSimplerFilter");
       const comboboxes = page.getByRole("combobox");
       const options = page.getByRole("option");
       await expect(comboboxes.first()).toBeFocused();

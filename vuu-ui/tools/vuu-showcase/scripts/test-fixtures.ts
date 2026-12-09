@@ -6,7 +6,7 @@ import type { NodeData } from "./treeSourceFromFileSystem";
 
 /**
  * Playwright component tests mount showcase examples by id, e.g.
- * mount("Filters/ColumnFilter/ControlledTextColumnFilter"). Recording which
+ * mount("Filtering/ColumnFilters/ColumnFilter/ControlledTextColumnFilter"). Recording which
  * tests use each example warns developers that changing it may break tests.
  */
 export const TEST_FILE_PATTERN = /\.playwright\.test\.tsx?$/;
