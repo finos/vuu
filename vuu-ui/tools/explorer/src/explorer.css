@@ -17,6 +17,29 @@
   padding: var(--salt-spacing-100) var(--salt-spacing-200);
 }
 
+.vuuExplorer-title {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-200);
+  min-width: 0;
+}
+
+.vuuExplorerConnection {
+  align-items: center;
+  border: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
+  border-radius: 999px;
+  display: flex;
+  gap: var(--salt-spacing-100);
+  min-width: 0;
+  padding: var(--salt-spacing-50) var(--salt-spacing-150);
+}
+
+.vuuExplorerConnection-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .vuuExplorer-user {
   align-items: center;
   display: flex;

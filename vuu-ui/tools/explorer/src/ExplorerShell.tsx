@@ -15,6 +15,7 @@ import {
   emptyWorkspaceSnapshot,
 } from "@vuu-ui/workspace";
 import { Suspense, useMemo, useState } from "react";
+import { ConnectionStatusPill } from "./ConnectionStatusPill";
 import { ExplorerNav } from "./ExplorerNav";
 import { SaveLayoutDialog } from "./SaveLayoutDialog";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
@@ -38,6 +39,11 @@ export interface ExplorerShellProps {
   /** Shows a Log out button in the header. */
   onLogout?: () => void;
   username: string;
+  /**
+   * The Vuu server's websocket url. With it, the header shows the state of
+   * the connection.
+   */
+  websocketUrl?: string;
 }
 
 /**
@@ -45,7 +51,11 @@ export interface ExplorerShellProps {
  * workspaces of table panels. Tables and data come from the enclosing data
  * provider. Workspaces and saved filters are kept in the browser, per user.
  */
-export const ExplorerShell = ({ onLogout, username }: ExplorerShellProps) => {
+export const ExplorerShell = ({
+  onLogout,
+  username,
+  websocketUrl,
+}: ExplorerShellProps) => {
   const targetWindow = useWindow();
   useComponentCssInjection({
     css: explorerCss,
@@ -86,7 +96,12 @@ export const ExplorerShell = ({ onLogout, username }: ExplorerShellProps) => {
           <LayoutOutlineSync />
           <div className="vuuExplorer">
             <header className="vuuExplorer-header">
-              <Text styleAs="h3">Vuu Explorer</Text>
+              <span className="vuuExplorer-title">
+                <Text styleAs="h3">Vuu Explorer</Text>
+                {websocketUrl ? (
+                  <ConnectionStatusPill url={websocketUrl} />
+                ) : null}
+              </span>
               <span className="vuuExplorer-user">
                 <Text>{username}</Text>
                 {onLogout ? (

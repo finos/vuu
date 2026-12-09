@@ -40,7 +40,11 @@ const Explorer = ({ authUrl, websocketUrl }: ExplorerConfig) => {
 
   return username ? (
     <VuuDataSourceProvider>
-      <ExplorerShell onLogout={logout} username={username} />
+      <ExplorerShell
+        onLogout={logout}
+        username={username}
+        websocketUrl={websocketUrl}
+      />
     </VuuDataSourceProvider>
   ) : (
     <LoginPanel onLogin={login} />
