@@ -1,6 +1,6 @@
 import type { JsonValue } from "@vuu-ui/grid-layout";
 import { type WorkspaceSnapshotV1, useWorkspace } from "@vuu-ui/workspace";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { VUU_TABLE_COMPONENT_TYPE } from "./VuuTablePanel";
 
 /** Application setting holding what My Layouts shows for each saved layout. */
@@ -28,7 +28,8 @@ const span = ({ span, start }: { span: number; start: number }) =>
 
 /**
  * The panels of a workspace, as grid areas with the table each shows. Of a
- * stack of panels, only the selected one is included.
+ * stack of panels, only the selected one is included; empty drop targets
+ * are left out.
  */
 export const outlineLayout = (
   snapshot: WorkspaceSnapshotV1,
@@ -53,7 +54,10 @@ export const outlineLayout = (
     columns: layout.columns.length,
     group,
     panels: layout.items
-      .filter(({ id }) => !hiddenInStacks.has(id))
+      .filter(
+        ({ id }) =>
+          !hiddenInStacks.has(id) && components.some((c) => c.id === id),
+      )
       .map(({ column, id, row }) => ({
         column: span(column),
         label: tableOf(id),
@@ -107,4 +111,29 @@ export const useSavedLayouts = () => {
     [getApplicationSetting, setApplicationSetting],
   );
   return { savedLayouts, setLayoutInfo };
+};
+
+const sameOutline = (a: SavedLayoutInfo, b: SavedLayoutInfo) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * Keeps the outline of each saved layout in step with the layout. Edits to
+ * an open saved layout are saved to it, which updates its metadata; then the
+ * outline is recomputed from the open workspace.
+ */
+export const useSyncLayoutOutlines = () => {
+  const { controllers, namedWorkspaces } = useWorkspace();
+  const { savedLayouts, setLayoutInfo } = useSavedLayouts();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: namedWorkspaces changes when an open saved layout is edited
+  useEffect(() => {
+    for (const { definitionId, snapshot } of controllers) {
+      const info = definitionId ? savedLayouts[definitionId] : undefined;
+      if (definitionId && info) {
+        const outline = outlineLayout(snapshot, info.group);
+        if (!sameOutline(outline, info)) {
+          void setLayoutInfo(definitionId, outline);
+        }
+      }
+    }
+  }, [controllers, namedWorkspaces, savedLayouts, setLayoutInfo]);
 };

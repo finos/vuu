@@ -1,4 +1,6 @@
 import { Button, Text } from "@salt-ds/core";
+import { useComponentCssInjection } from "@salt-ds/styles";
+import { useWindow } from "@salt-ds/window";
 import {
   ApplicationStateProvider,
   LocalStoragePersistenceBackend,
@@ -16,8 +18,9 @@ import { Suspense, useMemo, useState } from "react";
 import { ExplorerNav } from "./ExplorerNav";
 import { SaveLayoutDialog } from "./SaveLayoutDialog";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
+import { useSyncLayoutOutlines } from "./layouts";
 
-import "./explorer.css";
+import explorerCss from "./explorer.css";
 
 const APPLICATION_ID = "vuu-explorer";
 const APPLICATION_VERSION = 1;
@@ -25,6 +28,11 @@ const APPLICATION_VERSION = 1;
 const registries = createWorkspaceComponentRegistries([
   vuuTablePanelRegistration,
 ]);
+
+const LayoutOutlineSync = () => {
+  useSyncLayoutOutlines();
+  return null;
+};
 
 export interface ExplorerShellProps {
   /** Shows a Log out button in the header. */
@@ -38,6 +46,12 @@ export interface ExplorerShellProps {
  * provider. Workspaces and saved filters are kept in the browser, per user.
  */
 export const ExplorerShell = ({ onLogout, username }: ExplorerShellProps) => {
+  const targetWindow = useWindow();
+  useComponentCssInjection({
+    css: explorerCss,
+    testId: "vuu-explorer",
+    window: targetWindow,
+  });
   const [saveLayoutOpen, setSaveLayoutOpen] = useState(false);
   const workspacePersistence = useMemo(
     () =>
@@ -69,6 +83,7 @@ export const ExplorerShell = ({ onLogout, username }: ExplorerShellProps) => {
           settingsCodecs={registries.settingsCodecs}
           userId={username}
         >
+          <LayoutOutlineSync />
           <div className="vuuExplorer">
             <header className="vuuExplorer-header">
               <Text styleAs="h3">Vuu Explorer</Text>

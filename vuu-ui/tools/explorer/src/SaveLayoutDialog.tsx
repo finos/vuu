@@ -40,9 +40,11 @@ export const SaveLayoutDialog = ({ onClose, open }: SaveLayoutDialogProps) => {
     [activeWorkspace, group, open],
   );
 
+  const hasPanels = (preview?.panels.length ?? 0) > 0;
+
   const handleSubmit = async (evt: FormEvent) => {
     evt.preventDefault();
-    if (!activeWorkspace || !name.trim()) {
+    if (!activeWorkspace || !hasPanels || !name.trim()) {
       return;
     }
     try {
@@ -92,7 +94,10 @@ export const SaveLayoutDialog = ({ onClose, open }: SaveLayoutDialogProps) => {
               />
             </FormField>
             <Text color="secondary" styleAs="label">
-              {error ?? "Saves the panels, their table settings and filters."}
+              {error ??
+                (hasPanels
+                  ? "Saves the panels, their table settings and filters."
+                  : "Add a table to the workspace before saving it.")}
             </Text>
           </StackLayout>
         </DialogContent>
@@ -102,7 +107,7 @@ export const SaveLayoutDialog = ({ onClose, open }: SaveLayoutDialogProps) => {
           </Button>
           <Button
             appearance="solid"
-            disabled={!name.trim()}
+            disabled={!hasPanels || !name.trim()}
             sentiment="accented"
             type="submit"
           >
