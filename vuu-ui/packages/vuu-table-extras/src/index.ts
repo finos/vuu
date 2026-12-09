@@ -50,6 +50,10 @@ export {
   type TabbedTableConfigPanelTab,
 } from "./tabbed-table-config-panel/TabbedTableConfigPanel";
 export { TabbedTableSettingsAction } from "./tabbed-table-config-panel/TabbedTableSettingsAction";
+export {
+  TableColumnsAction,
+  type TableColumnsActionProps,
+} from "./tabbed-table-config-panel/TableColumnsAction";
 export { TableFooter, TableFooterTray } from "./table-footer/TableFooter";
 export {
   defaultTableSettingsPermissions,

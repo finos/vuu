@@ -4,7 +4,10 @@ import { useContextPanel } from "@vuu-ui/vuu-ui-controls";
 import { useCallback, useRef } from "react";
 import { ColumnPickerProps } from "../column-picker/ColumnPicker";
 import { TableSettingsPanelProps } from "../table-settings-panel/TableSettingsPanel";
-import { TabbedTableConfigPanel } from "./TabbedTableConfigPanel";
+import {
+  TabbedTableConfigPanel,
+  type TabbedTableConfigPanelTab,
+} from "./TabbedTableConfigPanel";
 
 export interface TabbedTableConfigPanelHookProps
   extends
@@ -16,6 +19,8 @@ export interface TabbedTableConfigPanelHookProps
    */
   vuuTable?: VuuTable;
   allowCreateCalculatedColumn?: boolean;
+  /** The tab the panel opens on. Default: "table-settings". */
+  selectedTab?: TabbedTableConfigPanelTab;
 }
 
 export const useTabbedTableConfigPanel = ({
@@ -23,6 +28,7 @@ export const useTabbedTableConfigPanel = ({
   columnModel,
   config,
   onDisplayAttributeChange,
+  selectedTab,
   vuuTable,
 }: TabbedTableConfigPanelHookProps) => {
   const showContextPanel = useContextPanel();
@@ -38,6 +44,7 @@ export const useTabbedTableConfigPanel = ({
           columnModel={columnModel}
           config={config}
           onDisplayAttributeChange={onDisplayAttributeChange}
+          selectedTab={selectedTab}
           vuuTable={vuuTable}
         />,
         title,
@@ -48,6 +55,7 @@ export const useTabbedTableConfigPanel = ({
       columnModel,
       config,
       onDisplayAttributeChange,
+      selectedTab,
       showContextPanel,
       vuuTable,
     ],

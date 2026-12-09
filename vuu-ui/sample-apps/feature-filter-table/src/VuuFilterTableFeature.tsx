@@ -2,7 +2,7 @@ import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 import { FilterTable } from "@vuu-ui/vuu-datatable";
 import {
   DataSourceStats,
-  TabbedTableSettingsAction,
+  TableColumnsAction,
   TableFooter,
   TableFooterTray,
 } from "@vuu-ui/vuu-table-extras";
@@ -62,7 +62,7 @@ const VuuFilterTableFeature = ({
             <TableFooter>
               <DataSourceStats dataSource={tableProps.dataSource} />
               <TableFooterTray>
-                <TabbedTableSettingsAction
+                <TableColumnsAction
                   allowCreateCalculatedColumn
                   columnModel={columnModel}
                   config={tableProps.config}
