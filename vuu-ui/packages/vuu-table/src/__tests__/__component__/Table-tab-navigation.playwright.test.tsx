@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "../../../../../playwright/fixtures";
 import { PwTable } from "@vuu-ui/vuu-playwright-helpers";
 
@@ -21,6 +22,42 @@ const editCell = async (table: PwTable, row: number, column: number) => {
   await cell.press("Enter");
   await table.assertCellIsFocused(cell, "textbox");
 };
+
+/**
+ * The aria-rowindex of a row that is fully visible below the header, whose
+ * next row is also fully visible but rendered by an element earlier in the
+ * DOM. Returns -1 if there is none, or while the rendered rows do not yet
+ * reach the bottom of the visible area (the new range has not arrived).
+ */
+const findVisibleRowRenderedAfterNextRow = (page: Page) =>
+  page.locator(".vuuTable-contentContainer").evaluate((container) => {
+    const header = container.querySelector(".vuuTableHeader");
+    const top = (header ?? container).getBoundingClientRect().bottom;
+    const bottom = container.getBoundingClientRect().bottom;
+    const rows = Array.from(
+      container.querySelectorAll('.vuuTable-body [role="row"]'),
+    ).map((el, domIndex) => ({
+      domIndex,
+      rect: el.getBoundingClientRect(),
+      rowIndex: Number(el.getAttribute("aria-rowindex")),
+    }));
+    if (!rows.some(({ rect }) => rect.bottom >= bottom)) {
+      return -1;
+    }
+    const isVisible = ({ rect }: (typeof rows)[number]) =>
+      rect.top >= top && rect.bottom <= bottom;
+    const byRowIndex = new Map(rows.map((r) => [r.rowIndex, r]));
+    const match = rows.find((r) => {
+      const next = byRowIndex.get(r.rowIndex + 1);
+      return (
+        next !== undefined &&
+        next.domIndex < r.domIndex &&
+        isVisible(r) &&
+        isVisible(next)
+      );
+    });
+    return match?.rowIndex ?? -1;
+  });
 
 test.describe("Tab in an editable Table", () => {
   test.describe("while editing", () => {
@@ -179,11 +216,13 @@ test.describe("Tab in an editable Table", () => {
       await table.scrollDown(100);
       await table.scrollDown(100);
       await table.scrollDown(300);
-      const lastRowInDom = await page
-        .locator('.vuuTable-body [role="row"]')
-        .last()
-        .getAttribute("aria-rowindex");
-      const row = Number(lastRowInDom);
+      let row = -1;
+      await expect
+        .poll(async () => {
+          row = await findVisibleRowRenderedAfterNextRow(page);
+          return row;
+        })
+        .toBeGreaterThan(0);
       await expect(table.row(row + 1)).toHaveCount(1);
       await expect(table.row(row)).toBeInViewport();
 
