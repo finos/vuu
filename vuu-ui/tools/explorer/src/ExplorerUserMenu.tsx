@@ -6,6 +6,7 @@ import {
   MenuTrigger,
   Text,
 } from "@salt-ds/core";
+import { useSavedStateDialog } from "@vuu-ui/core";
 import { Icon, IconButton } from "@vuu-ui/vuu-ui-controls";
 
 export type ColourMode = "light" | "dark" | "system";
@@ -36,7 +37,7 @@ export interface ExplorerUserMenuProps {
 
 /**
  * The signed-in user, at the foot of the side panel: their avatar and name,
- * and a menu with the colour mode and Log out.
+ * and a menu with the colour mode, Saved state and Log out.
  */
 export const ExplorerUserMenu = ({
   colourMode,
@@ -50,7 +51,11 @@ export const ExplorerUserMenu = ({
       {initialsOf(username)}
     </span>
   );
-  const hasMenu = onColourModeChange !== undefined || onLogout !== undefined;
+  const savedState = useSavedStateDialog();
+  const hasMenu =
+    onColourModeChange !== undefined ||
+    onLogout !== undefined ||
+    savedState.available;
   const menu = hasMenu ? (
     <Menu>
       <MenuTrigger>
@@ -88,6 +93,9 @@ export const ExplorerUserMenu = ({
               </MenuItem>
             ))}
           </MenuGroup>
+        ) : null}
+        {savedState.available ? (
+          <MenuItem onClick={() => savedState.open()}>Saved state…</MenuItem>
         ) : null}
         {onLogout ? <MenuItem onClick={onLogout}>Log out</MenuItem> : null}
       </MenuPanel>

@@ -143,6 +143,12 @@ origin (the host and port the app is served from):
 
 `vuu-explorer` stores nothing.
 
+**Saved state…** in the user menu opens the Saved state dialog from
+`@vuu-ui/core`. It lists the application settings and, under Workspaces, the
+saved layouts and the changed default workspace, and the user can clear any
+of them. Clearing a saved layout deletes it; clearing the default workspace
+resets it.
+
 ## Development
 
 `npm run dev` runs the app from source with Vite. Vite's dev server does the
