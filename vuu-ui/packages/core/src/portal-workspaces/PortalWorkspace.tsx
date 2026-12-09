@@ -29,10 +29,12 @@ import {
   WorkspaceDropZone,
   type WorkspaceEmptyContent,
 } from "../panels-palette/WorkspaceDropZone";
-import type { WorkspaceController } from "../workspace/WorkspaceController";
-import { WorkspacePersistentStateProvider } from "../workspace/WorkspacePersistentState";
-import { useWorkspace } from "../workspace/WorkspaceProvider";
-import { WorkspaceStartPanel } from "../workspace/WorkspaceStartPanel";
+import {
+  useWorkspace,
+  type WorkspaceController,
+  WorkspacePersistentStateProvider,
+  WorkspaceStartPanel,
+} from "@vuu-ui/workspace";
 import { PortalWorkspaceHeader } from "./PortalWorkspaceHeader";
 import {
   getWorkspaceIdFromPath,

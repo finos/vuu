@@ -6,15 +6,17 @@ import {
   ModuleServerMap,
   ShellContextPanel,
   ShellContextPanelProvider,
-  WorkspaceProvider,
 } from "@vuu-ui/core";
+import {
+  MemoryWorkspacePersistenceService,
+  WorkspaceProvider,
+} from "@vuu-ui/workspace";
 import {
   ApplicationStateProvider,
   type ApplicationStateStore,
   createPortalComponentRegistries,
   createPortalPersistenceService,
   InMemoryPersistenceBackend,
-  MemoryWorkspacePersistenceService,
   PANELS_PALETTE_PINNED_KEY,
   type PortalPersistenceService,
   VuuServerMonitorProvider,

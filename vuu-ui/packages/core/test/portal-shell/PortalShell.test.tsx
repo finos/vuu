@@ -91,7 +91,6 @@ vi.mock("@vuu-ui/vuu-notifications", () => ({
   }),
 }));
 // The workspace model is not exercised here and pulls in heavy UI controls.
-vi.mock("../../src/workspace", () => ({}));
 vi.mock("../../src/portal-workspaces/PortalWorkspace", () => ({
   PortalWorkspace: ({
     emptyContent,

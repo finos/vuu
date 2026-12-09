@@ -27,6 +27,7 @@ export {
 } from "./remote-module/remote-module-config";
 export * from "./data-context";
 export * from "./persistence";
+export * from "./saved-state";
 export {
   type SelectedSourceTable,
   TableRegistrationContext,
@@ -34,4 +35,3 @@ export {
   type TableSourceStatus,
   useTableRegistration,
 } from "./context-definitions/TableRegistrationContext";
-export * from "./workspace";

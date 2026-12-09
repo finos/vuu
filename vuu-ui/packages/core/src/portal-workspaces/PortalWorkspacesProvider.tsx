@@ -8,10 +8,12 @@ import type { WorkspaceEmptyContent } from "../panels-palette/WorkspaceDropZone"
 import { useOptionalAuthenticatedUser } from "../auth/AuthenticationProvider";
 import { ANONYMOUS_USER } from "../common-shell/PortalPersistenceRoot";
 import { DEFAULT_PORTAL_ID } from "../persistence/LocalStoragePersistenceBackend";
-import { LocalWorkspacePersistenceService } from "../workspace/LocalWorkspacePersistenceService";
-import type { WorkspacePersistenceService } from "../workspace/WorkspacePersistenceService";
-import { WorkspaceProvider } from "../workspace/WorkspaceProvider";
-import type { NamedWorkspaceDefinitionV1 } from "../workspace/workspace-schemas";
+import {
+  LocalWorkspacePersistenceService,
+  type NamedWorkspaceDefinitionV1,
+  type WorkspacePersistenceService,
+  WorkspaceProvider,
+} from "@vuu-ui/workspace";
 import { SavedStateWorkspaces } from "./SavedStateWorkspaces";
 
 /** Workspace persistence namespace of portal workspaces. */

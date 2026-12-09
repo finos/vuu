@@ -74,7 +74,6 @@ export {
 } from "./portal-workspaces/PortalWorkspacesProvider";
 export { WORKSPACES_SECTION_ID } from "./portal-workspaces/PortalNavWorkspaces";
 export {
-  MemoryWorkspacePersistenceService,
   type TransientWorkspace,
   type TransientWorkspaceOptions,
   useTransientWorkspace,

@@ -19,8 +19,6 @@ import {
 } from "@vuu-ui/workspace";
 import { useMemo } from "react";
 
-const user = { username: "why-the-lucky-stiff", token: "test-token" };
-
 export const DefaultLayoutNoStoredState = () => {
   const demoPersistenceManager = useMemo(
     () => new StaticPersistenceManager({}),
@@ -41,27 +39,6 @@ export const DefaultLayoutNoStoredStateLoadDelay = () => {
   return (
     <PersistenceProvider persistenceManager={demoPersistenceManager}>
       <Shell />
-    </PersistenceProvider>
-  );
-};
-
-export const CustomDefaultLayoutNoStoredState = () => {
-  const demoPersistenceManager = useMemo(
-    () => new StaticPersistenceManager({}),
-    [],
-  );
-  const layoutJSON = useMemo(
-    () => ({
-      type: "div",
-      props: {
-        style: { backgroundColor: "yellow", height: "100%" },
-      },
-    }),
-    [],
-  );
-  return (
-    <PersistenceProvider persistenceManager={demoPersistenceManager}>
-      <Shell workspaceProps={{ layoutJSON }}></Shell>
     </PersistenceProvider>
   );
 };
@@ -97,55 +74,6 @@ export const DefaultLayoutStoredState = () => {
   return (
     <PersistenceProvider persistenceManager={demoPersistenceManager}>
       <Shell />
-    </PersistenceProvider>
-  );
-};
-
-export const CustomLayoutStoredState = () => {
-  const layoutJSON = useMemo(
-    () => ({
-      type: "div",
-      props: {
-        style: { backgroundColor: "yellow", height: "100%" },
-      },
-    }),
-    [],
-  );
-
-  const demoPersistenceManager = useMemo(
-    () =>
-      new StaticPersistenceManager({
-        applicationJSON: {
-          workspaceJSON: {
-            ...getStackWorkspaceJSON(),
-            props: {
-              ...getStackWorkspaceJSON().props,
-              active: 1,
-            },
-            children: [
-              {
-                type: "div",
-                props: {
-                  title: "Red",
-                  style: { backgroundColor: "red", height: "100%" },
-                },
-              },
-              {
-                type: "div",
-                props: {
-                  title: "Blue",
-                  style: { backgroundColor: "blue", height: "100%" },
-                },
-              },
-            ],
-          },
-        },
-      }),
-    [],
-  );
-  return (
-    <PersistenceProvider persistenceManager={demoPersistenceManager}>
-      <Shell workspaceProps={{ layoutJSON }} />
     </PersistenceProvider>
   );
 };

@@ -11,10 +11,10 @@ import {
 } from "@salt-ds/core";
 import { RefreshIcon, SaveIcon } from "@salt-ds/icons";
 import {
-  type WorkspaceSnapshotV1,
   useOptionalWorkspace,
   useWorkspace,
-} from "@vuu-ui/core";
+  type WorkspaceSnapshotV1,
+} from "@vuu-ui/workspace";
 import {
   AddPanelButton,
   createPortalComponentRegistries,

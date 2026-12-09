@@ -16,6 +16,7 @@ const DEFAULT_INCLUDE = [
   "/packages/vuu-table/",
   "/packages/vuu-table-extras/",
   "/packages/vuu-ui-controls/",
+  "/packages/workspace/",
 ];
 
 const DEFAULT_EXCLUDE = [".stories.tsx"];

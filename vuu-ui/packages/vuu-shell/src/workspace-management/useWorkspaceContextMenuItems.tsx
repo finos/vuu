@@ -8,7 +8,7 @@ import { type TabContextMenuOptions } from "@vuu-ui/vuu-ui-controls";
 import type { LayoutMetadataDto } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo } from "react";
 import { SaveLayoutPanel } from "./SaveLayoutPanel";
-import { useWorkspace } from "@vuu-ui/core";
+import { useWorkspace } from "@vuu-ui/workspace";
 
 export const useWorkspaceContextMenuItems = () => {
   const { activeWorkspace, closeWorkspace, saveActiveWorkspaceAs } =

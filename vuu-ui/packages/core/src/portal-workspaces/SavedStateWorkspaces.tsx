@@ -7,7 +7,7 @@ import {
   type SavedStateWorkspacesClearResult,
   useOptionalSavedState,
 } from "../saved-state/SavedStateContext";
-import { useWorkspace } from "../workspace/WorkspaceProvider";
+import { useWorkspace } from "@vuu-ui/workspace";
 
 /**
  * Lists the user's saved workspaces in the Saved state dialog, so they can

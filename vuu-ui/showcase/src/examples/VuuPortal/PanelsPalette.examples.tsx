@@ -1,9 +1,9 @@
 import { Button } from "@salt-ds/core";
 import {
   AuthenticationProvider,
-  type NamedWorkspaceDefinitionV1,
   type PortalModuleRegistry,
 } from "@vuu-ui/core";
+import type { NamedWorkspaceDefinitionV1 } from "@vuu-ui/workspace";
 import {
   AddPanelButton,
   createPortalComponentRegistries,

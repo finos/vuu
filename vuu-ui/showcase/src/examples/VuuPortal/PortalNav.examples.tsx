@@ -23,7 +23,7 @@ import {
   type VuuServerMonitorProviderProps,
   type VuuServerStatus,
 } from "@vuu-ui/core/portal";
-import type { NamedWorkspaceDefinitionV1 } from "@vuu-ui/core";
+import type { NamedWorkspaceDefinitionV1 } from "@vuu-ui/workspace";
 import { VuuLogo } from "@vuu-ui/vuu-icons";
 import {
   type ReactNode,
@@ -52,7 +52,7 @@ import {
   panelComponent,
   showcaseGridComponentRenderers,
   showcaseGridSettingsCodecs,
-} from "../GridLayout/GridLayoutPersistenceFixtures";
+} from "../Layout/GridLayout/GridLayoutPersistenceFixtures";
 
 let navOrder = 0;
 const navModule = (

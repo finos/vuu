@@ -38,7 +38,8 @@
     "@vuu-ui/vuu-table-types": "5.0.0-alpha.5",
     "@vuu-ui/vuu-ui-controls": "5.0.0-alpha.5",
     "@vuu-ui/vuu-utils": "5.0.0-alpha.5",
-    "keycloak-js": "26.2.4",
+    "@vuu-ui/workspace": "5.0.0-alpha.5",
+    "keycloak-js": "26.2.5",
     "react-router-dom": "7.18.3"
   },
   "peerDependencies": {
