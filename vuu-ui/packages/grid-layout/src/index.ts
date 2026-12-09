@@ -228,3 +228,4 @@ export type {
 export { layoutFromJson } from "./layoutFromJson";
 export { useDraggable } from "./useDraggable";
 export { GridPlaceholder } from "./GridPlaceholder";
+export { TabDialog } from "./TabDialog";

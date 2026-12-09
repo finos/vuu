@@ -1,9 +1,17 @@
+import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import {
   PersistenceProvider,
   Shell,
   StaticPersistenceManager,
   getStackWorkspaceJSON,
 } from "@vuu-ui/vuu-shell";
+import {
+  MemoryWorkspacePersistenceService,
+  WorkspaceHost,
+  WorkspaceProvider,
+  createWorkspaceComponentRegistries,
+  emptyWorkspaceSnapshot,
+} from "@vuu-ui/workspace";
 import { useMemo } from "react";
 
 const user = { username: "why-the-lucky-stiff", token: "test-token" };
@@ -134,5 +142,33 @@ export const CustomLayoutStoredState = () => {
     <PersistenceProvider persistenceManager={demoPersistenceManager}>
       <Shell workspaceProps={{ layoutJSON }} user={user}></Shell>
     </PersistenceProvider>
+  );
+};
+
+const workspaceRegistries = createWorkspaceComponentRegistries([]);
+
+/**
+ * The workspace tabs on their own, saved in memory. Create Tab adds a
+ * workspace; each tab's menu offers Rename and Close.
+ */
+export const WorkspaceTabs = () => {
+  const persistenceService = useMemo(
+    () => new MemoryWorkspacePersistenceService(),
+    [],
+  );
+  return (
+    <NotificationsProvider>
+      <WorkspaceProvider
+        componentRenderers={workspaceRegistries.renderers}
+        defaultWorkspace={emptyWorkspaceSnapshot}
+        persistenceService={persistenceService}
+        settingsCodecs={workspaceRegistries.settingsCodecs}
+        userId={persistenceService.scope.userId}
+      >
+        <div style={{ height: 400, padding: 8, width: 700 }}>
+          <WorkspaceHost />
+        </div>
+      </WorkspaceProvider>
+    </NotificationsProvider>
   );
 };
