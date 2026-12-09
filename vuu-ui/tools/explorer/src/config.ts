@@ -3,6 +3,12 @@ export interface ExplorerConfig {
   authUrl: string;
   /** The Vuu server's websocket. */
   websocketUrl: string;
+  /**
+   * The Vuu websocket to show in the header, when the app connects to it
+   * through a proxy (websocketUrl is then the proxy's). vuu-explorer adds it
+   * to the config.json it serves.
+   */
+  vuuWebsocketUrl?: string;
 }
 
 const sameOriginWebsocketUrl = () =>
@@ -21,5 +27,6 @@ export const loadConfig = async (): Promise<ExplorerConfig> => {
   return {
     authUrl: config.authUrl ?? "/api/authn",
     websocketUrl: config.websocketUrl ?? sameOriginWebsocketUrl(),
+    vuuWebsocketUrl: config.vuuWebsocketUrl,
   };
 };

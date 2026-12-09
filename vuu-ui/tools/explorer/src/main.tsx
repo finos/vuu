@@ -14,7 +14,11 @@ import "./app.css";
 // The vuu-theme defines a purple accent, which Salt's Accent type omits.
 const vuuPurple = "purple" as Accent;
 
-const Explorer = ({ authUrl, websocketUrl }: ExplorerConfig) => {
+const Explorer = ({
+  authUrl,
+  vuuWebsocketUrl,
+  websocketUrl,
+}: ExplorerConfig) => {
   const [username, setUsername] = useState<string>();
 
   const login = useCallback(
@@ -43,7 +47,7 @@ const Explorer = ({ authUrl, websocketUrl }: ExplorerConfig) => {
       <ExplorerShell
         onLogout={logout}
         username={username}
-        websocketUrl={websocketUrl}
+        websocketUrl={vuuWebsocketUrl ?? websocketUrl}
       />
     </VuuDataSourceProvider>
   ) : (

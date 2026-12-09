@@ -67,7 +67,10 @@ describe("serving the app", () => {
     expect(asset.headers.get("cache-control")).toContain("immutable");
 
     const config = await fetch(`http://${host}/config.json`);
-    expect(await config.json()).toEqual({});
+    expect(config.headers.get("cache-control")).toBe("no-cache");
+    expect(await config.json()).toEqual({
+      vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
+    });
   });
 
   it("serves index.html for app routes, and 404 for missing files", async () => {

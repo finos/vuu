@@ -1,5 +1,5 @@
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import https from "node:https";
 import path from "node:path";
@@ -7,6 +7,7 @@ import type { ExplorerServerConfig } from "./config.ts";
 import { type ProxyErrorHandler, proxyRequest, proxyUpgrade } from "./proxy.ts";
 
 const AUTH_PATH = "/api/authn";
+const CONFIG_PATH = "/config.json";
 const WEBSOCKET_PATH = "/websocket";
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -83,6 +84,30 @@ const serveApp = async (
 };
 
 /**
+ * The app's config.json, with the Vuu websocket the proxy connects to, for
+ * the app to show: the app itself connects to this server's /websocket.
+ */
+const serveConfig = async (
+  req: IncomingMessage,
+  res: ServerResponse,
+  appDir: string,
+  vuuWebsocketUrl: string,
+) => {
+  const appConfig = JSON.parse(
+    await readFile(path.join(appDir, "config.json"), "utf8").catch(() => "{}"),
+  );
+  res.writeHead(200, {
+    "cache-control": "no-cache",
+    "content-type": CONTENT_TYPES[".json"],
+  });
+  res.end(
+    req.method === "HEAD"
+      ? undefined
+      : JSON.stringify({ ...appConfig, vuuWebsocketUrl }),
+  );
+};
+
+/**
  * Serves the built Explorer, and proxies /api/authn and /websocket to the
  * Vuu server, so the browser only talks to this server. Not yet listening.
  */
@@ -102,7 +127,12 @@ export const createExplorerServer = ({
     if (pathname === AUTH_PATH) {
       proxyRequest(req, res, authUrl, proxyOptions);
     } else {
-      serveApp(req, res, root, pathname).catch((error: Error) => {
+      const serve =
+        pathname === CONFIG_PATH &&
+        (req.method === "GET" || req.method === "HEAD")
+          ? serveConfig(req, res, root, config.websocketUrl)
+          : serveApp(req, res, root, pathname);
+      serve.catch((error: Error) => {
         onError(error.message);
         if (!res.headersSent) res.writeHead(500);
         res.end();

@@ -29,11 +29,22 @@ const cssInline = (): Plugin => ({
   },
 });
 
+/** config.json names the Vuu websocket the dev server connects to, for the header. */
+const configJson = (): Plugin => ({
+  configureServer(server) {
+    server.middlewares.use("/config.json", (_req, res) => {
+      res.setHeader("content-type", "application/json; charset=utf-8");
+      res.end(JSON.stringify({ vuuWebsocketUrl: serverConfig.websocketUrl }));
+    });
+  },
+  name: "vuu-explorer-config-json",
+});
+
 export default defineConfig({
   // Relative asset urls, so an exported app can be hosted under any path.
   base: "./",
   build: { outDir: "dist/app" },
-  plugins: [cssInline()],
+  plugins: [cssInline(), configJson()],
   server: {
     proxy: {
       "/api/authn": {
