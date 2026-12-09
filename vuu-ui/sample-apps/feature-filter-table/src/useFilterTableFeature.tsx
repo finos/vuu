@@ -2,7 +2,6 @@ import { useIdMemo } from "@salt-ds/core";
 import {
   MenuActionConfig,
   useSessionDataSource,
-  useVisualLinks,
   useVuuMenuActions,
 } from "@vuu-ui/vuu-data-react";
 import {
@@ -12,7 +11,6 @@ import {
   DataSourceVisualLinkCreatedMessage,
   SchemaColumn,
 } from "@vuu-ui/vuu-data-types";
-import { usePersistFilterState } from "@vuu-ui/vuu-datatable";
 import {
   FilterBarProps,
   FilterMode,
@@ -30,6 +28,8 @@ import {
   useShellContext,
 } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { usePersistFilterState } from "./usePersistFilterState";
+import { useVisualLinks } from "./useVisualLinks";
 
 const NO_CONFIG: FilterTableConfig = {};
 

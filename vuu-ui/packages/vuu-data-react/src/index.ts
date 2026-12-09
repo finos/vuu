@@ -6,7 +6,6 @@ export {
   getTypeaheadParams,
   useTypeaheadSuggestions,
 } from "@vuu-ui/vuu-utils";
-export { useVisualLinks } from "./hooks/useVisualLinks";
 export {
   isRowMenu,
   isSelectionMenu,

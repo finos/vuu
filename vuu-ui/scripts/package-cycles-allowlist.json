@@ -3,9 +3,7 @@
     "vuu-utils -> vuu-filter-parser",
     "vuu-ui-controls -> vuu-layout",
     "vuu-ui-controls -> vuu-table",
-    "vuu-table -> vuu-data-react",
-    "vuu-layout -> vuu-data-react",
-    "vuu-layout -> vuu-datatable"
+    "vuu-table -> vuu-data-react"
   ],
   "deepImports": [
     "vuu-utils -> @vuu-ui/vuu-filters/src/filter-container/ExtendedSingleValueFilterClause",

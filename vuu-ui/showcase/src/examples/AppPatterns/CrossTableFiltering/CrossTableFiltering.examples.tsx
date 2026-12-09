@@ -1,17 +1,15 @@
 import {
   Table as DataTable,
-  getSchema,
   TickingArrayDataSource,
 } from "@vuu-ui/vuu-data-test";
 import { TableSchema } from "@vuu-ui/vuu-data-types";
 import {
-  Flexbox,
   FlexboxLayout,
   LayoutProvider,
   StackLayout,
   View,
 } from "@vuu-ui/vuu-layout";
-import { Table, TableProps } from "@vuu-ui/vuu-table";
+import { Table } from "@vuu-ui/vuu-table";
 import {
   SelectionChangeHandler,
   TableConfig,
@@ -19,10 +17,6 @@ import {
   TableRowSelectHandler,
 } from "@vuu-ui/vuu-table-types";
 import { useCallback, useMemo } from "react";
-import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
-import { LinkedDataSources, LinkedTableView } from "@vuu-ui/vuu-datatable";
-import { TableSearch } from "@vuu-ui/vuu-ui-controls";
-import { useData } from "@vuu-ui/core";
 
 // prettier-ignore
 const ParentTableSchema:TableSchema = {
@@ -279,122 +273,5 @@ export const SimpleCrossTableFiltering = () => {
         </View>
       </FlexboxLayout>
     </LayoutProvider>
-  );
-};
-
-const TableSearchTemplate = ({
-  schema,
-  TableProps: TablePropsProp,
-}: {
-  schema: TableSchema;
-  TableProps: Partial<TableProps>;
-}) => {
-  const { VuuDataSource } = useData();
-  const { table } = schema;
-  const TableProps = useMemo<TableProps>(
-    () => ({
-      config: {
-        columns: [
-          {
-            name: "description",
-            width: 200,
-            type: {
-              name: "string",
-              renderer: {
-                name: "search-cell",
-              },
-            },
-          },
-        ],
-      },
-      dataSource: new VuuDataSource({
-        columns: schema.columns.map((c) => c.name),
-        table,
-      }),
-      ...TablePropsProp,
-    }),
-    [TablePropsProp, VuuDataSource, schema.columns, table],
-  );
-
-  return (
-    <TableSearch
-      TableProps={TableProps}
-      autoFocus
-      searchColumns={["description"]}
-      style={{ height: 400, width: 250 }}
-    />
-  );
-};
-
-export const FilteredLinkedTableView = () => {
-  const linkedDataSources = useMemo<LinkedDataSources>(() => {
-    return {
-      "1": {
-        dataSource: {
-          table: { module: "SIMUL", table: "instruments" },
-        },
-        title: "instruments",
-      },
-      "2": {
-        dataSource: {
-          table: { module: "SIMUL", table: "parentOrders" },
-        },
-        title: "Orders",
-        vuuLink: {
-          fromColumn: "ric",
-          toColumn: "ric",
-        },
-      },
-      "3": [
-        {
-          vuuLink: {
-            fromColumn: "parentOrderId",
-            toColumn: "id",
-          },
-          dataSource: {
-            table: { module: "SIMUL", table: "childOrders" },
-            title: "Child Orders",
-          },
-          title: "Child Orders 1",
-        },
-        {
-          vuuLink: {
-            fromColumn: "parentOrderId",
-            toColumn: "id",
-          },
-          dataSource: {
-            table: { module: "SIMUL", table: "childOrders" },
-          },
-          title: "Child Orders 2",
-        },
-      ],
-    };
-  }, []);
-
-  const schema = getSchema("instruments");
-
-  const onSelect = useCallback<TableRowSelectHandler>((row) => {
-    console.log({ row });
-  }, []);
-
-  return (
-    <LocalDataSourceProvider>
-      <Flexbox style={{ height: "100%" }}>
-        <div
-          style={{
-            borderRight: "solid 1px black",
-            flexGrow: 0,
-            flexShrink: 0,
-            flexBasis: 200,
-          }}
-        >
-          <TableSearchTemplate TableProps={{ onSelect }} schema={schema} />
-        </div>
-        <LinkedTableView
-          linkedDataSources={linkedDataSources}
-          style={{ flexGrow: 1, flexShrink: 1, flexBasis: 0 }}
-        />
-      </Flexbox>
-    </LocalDataSourceProvider>
   );
 };
