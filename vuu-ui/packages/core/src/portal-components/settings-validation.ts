@@ -1,5 +1,5 @@
 import type { GridSettingsCodecResult, JsonValue } from "@vuu-ui/grid-layout";
-import { jsonValueWorkspaceComponentCodec } from "../workspace/workspace-component-registry";
+import { jsonValueWorkspaceComponentCodec } from "@vuu-ui/workspace";
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

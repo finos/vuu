@@ -16,10 +16,10 @@ import {
   type ApplicationSessionV1,
   type NamedWorkspaceDefinitionV1,
   type NamedWorkspaceMetadataV1,
-  WorkspaceProvider,
   type WorkspacePersistenceService,
+  WorkspaceProvider,
   type WorkspaceSnapshotRecordV1,
-} from "../../src/workspace";
+} from "@vuu-ui/workspace";
 
 const definition = (id: string, name: string): NamedWorkspaceDefinitionV1 => ({
   createdAt: "2026-01-01T00:00:00.000Z",

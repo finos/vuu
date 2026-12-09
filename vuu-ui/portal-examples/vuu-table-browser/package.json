@@ -23,6 +23,7 @@
     "@salt-ds/icons": "1.20.0",
     "@vuu-ui/core": "5.0.0-alpha.5",
     "@vuu-ui/vuu-notifications": "5.0.0-alpha.5",
+    "@vuu-ui/workspace": "5.0.0-alpha.5",
     "react-router-dom": "7.18.3"
   },
   "peerDependencies": {
