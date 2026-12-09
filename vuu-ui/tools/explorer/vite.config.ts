@@ -1,16 +1,15 @@
 import { defineConfig, type Plugin } from "vite";
+import { configFromEnv, resolveConfig } from "./cli/config.ts";
 
 /**
- * Where the dev server sends authentication and websocket traffic. The app
+ * Where the dev server sends authentication and websocket traffic: the
+ * vuu-explorer defaults, or VUU_AUTH_URL and VUU_WEBSOCKET_URL. The app
  * itself uses same-origin /api/authn and /websocket, so the browser never
  * needs to trust the Vuu server's certificate or allow cross-origin calls.
  */
-const authUrl = new URL(
-  process.env.VUU_AUTH_URL ?? "https://localhost:8443/api/authn",
-);
-const websocketUrl = new URL(
-  process.env.VUU_WEBSOCKET_URL ?? "wss://localhost:8090/websocket",
-);
+const serverConfig = resolveConfig(configFromEnv(process.env));
+const authUrl = new URL(serverConfig.authUrl);
+const websocketUrl = new URL(serverConfig.websocketUrl);
 
 /**
  * Vuu component packages, and Explorer's own components (not main.tsx),
@@ -31,6 +30,7 @@ const cssInline = (): Plugin => ({
 });
 
 export default defineConfig({
+  build: { outDir: "dist/app" },
   plugins: [cssInline()],
   server: {
     proxy: {

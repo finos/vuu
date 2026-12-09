@@ -1,0 +1,127 @@
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import http, { type IncomingMessage, type ServerResponse } from "node:http";
+import https from "node:https";
+import path from "node:path";
+import type { ExplorerServerConfig } from "./config.ts";
+import { type ProxyErrorHandler, proxyRequest, proxyUpgrade } from "./proxy.ts";
+
+const AUTH_PATH = "/api/authn";
+const WEBSOCKET_PATH = "/websocket";
+
+const CONTENT_TYPES: Record<string, string> = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".map": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".ttf": "font/ttf",
+  ".webmanifest": "application/manifest+json",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+};
+
+export interface ExplorerServerOptions {
+  /** The built app: index.html, config.json and assets. */
+  appDir: string;
+  /** Certificate and key contents, for HTTPS. */
+  certificate?: { cert: Buffer; key: Buffer };
+  config: Pick<ExplorerServerConfig, "authUrl" | "insecure" | "websocketUrl">;
+  onError: ProxyErrorHandler;
+}
+
+const isFile = async (filePath: string) =>
+  (await stat(filePath).catch(() => undefined))?.isFile() === true;
+
+const sendFile = (
+  req: IncomingMessage,
+  res: ServerResponse,
+  filePath: string,
+  cacheControl: string,
+) => {
+  res.writeHead(200, {
+    "cache-control": cacheControl,
+    "content-type":
+      CONTENT_TYPES[path.extname(filePath)] ?? "application/octet-stream",
+  });
+  if (req.method === "HEAD") {
+    res.end();
+  } else {
+    createReadStream(filePath).pipe(res);
+  }
+};
+
+const serveApp = async (
+  req: IncomingMessage,
+  res: ServerResponse,
+  appDir: string,
+  pathname: string,
+) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    res.writeHead(405, { allow: "GET, HEAD" }).end();
+    return;
+  }
+  const filePath = path.join(
+    appDir,
+    path.normalize(decodeURIComponent(pathname)),
+  );
+  if (filePath.startsWith(appDir + path.sep) && (await isFile(filePath))) {
+    // Built assets have content hashes in their names; the rest can change.
+    const cacheControl = pathname.startsWith("/assets/")
+      ? "public, max-age=31536000, immutable"
+      : "no-cache";
+    sendFile(req, res, filePath, cacheControl);
+  } else if (path.extname(pathname) === "") {
+    sendFile(req, res, path.join(appDir, "index.html"), "no-cache");
+  } else {
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    res.end("Not found");
+  }
+};
+
+/**
+ * Serves the built Explorer, and proxies /api/authn and /websocket to the
+ * Vuu server, so the browser only talks to this server. Not yet listening.
+ */
+export const createExplorerServer = ({
+  appDir,
+  certificate,
+  config,
+  onError,
+}: ExplorerServerOptions) => {
+  const root = path.resolve(appDir);
+  const authUrl = new URL(config.authUrl);
+  const websocketUrl = new URL(config.websocketUrl);
+  const proxyOptions = { insecure: config.insecure, onError };
+
+  const handleRequest = (req: IncomingMessage, res: ServerResponse) => {
+    const { pathname } = new URL(req.url ?? "/", "http://localhost");
+    if (pathname === AUTH_PATH) {
+      proxyRequest(req, res, authUrl, proxyOptions);
+    } else {
+      serveApp(req, res, root, pathname).catch((error: Error) => {
+        onError(error.message);
+        if (!res.headersSent) res.writeHead(500);
+        res.end();
+      });
+    }
+  };
+
+  const server = certificate
+    ? https.createServer(certificate, handleRequest)
+    : http.createServer(handleRequest);
+
+  server.on("upgrade", (req, socket, head) => {
+    const { pathname } = new URL(req.url ?? "/", "http://localhost");
+    if (pathname === WEBSOCKET_PATH) {
+      proxyUpgrade(req, socket, head, websocketUrl, proxyOptions);
+    } else {
+      socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+    }
+  });
+
+  return server;
+};

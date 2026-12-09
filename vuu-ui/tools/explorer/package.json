@@ -7,8 +7,15 @@
   "type": "module",
   "private": true,
   "main": "src/index.ts",
+  "bin": {
+    "vuu-explorer": "dist/vuu-explorer.js"
+  },
   "scripts": {
-    "dev": "vite"
+    "dev": "vite",
+    "build": "vite build && vite build --config vite.cli.config.ts",
+    "start": "node dist/vuu-explorer.js",
+    "test": "vitest run --root ../.. tools/explorer/test",
+    "typecheck:cli": "tsc -p cli/tsconfig.json"
   },
   "dependencies": {
     "@salt-ds/core": "1.77.0",
