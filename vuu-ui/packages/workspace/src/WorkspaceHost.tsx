@@ -27,6 +27,10 @@ import {
   WorkspacePersistentStateProvider,
   WorkspacePersistentStateStore,
 } from "./WorkspacePersistentState";
+import {
+  EMPTY_WORKSPACE_GRID,
+  RegisterWorkspaceGridCommands,
+} from "./WorkspaceGridCommands";
 import { emptyWorkspaceSnapshot, useWorkspace } from "./WorkspaceProvider";
 import { WorkspaceStartPanel } from "./WorkspaceStartPanel";
 import { WorkspaceTabMenu } from "./WorkspaceTabMenu";
@@ -78,6 +82,7 @@ const WorkspaceGrid = ({
           options={gridLayoutOptions}
           settingsCodecs={controller.settingsCodecs}
         >
+          <RegisterWorkspaceGridCommands registryKey={controller.instanceId} />
           <GridLayout
             id={controller.snapshot.layout.layout.id}
             maximizable={maximizable}
@@ -159,6 +164,7 @@ const EmptyWorkspaceDropTarget = () => {
           options={gridLayoutOptions}
           settingsCodecs={settingsCodecs}
         >
+          <RegisterWorkspaceGridCommands registryKey={EMPTY_WORKSPACE_GRID} />
           <GridLayout
             className="vuuWorkspaceHost-emptyGrid"
             colsAndRows={{ cols: ["1fr"], rows: ["1fr"] }}

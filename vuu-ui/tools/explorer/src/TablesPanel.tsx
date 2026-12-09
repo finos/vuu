@@ -1,10 +1,11 @@
-import { Input, Text } from "@salt-ds/core";
+import { Button, Input, Text } from "@salt-ds/core";
 import { useData } from "@vuu-ui/core";
 import type { TypedComponentTemplate } from "@vuu-ui/grid-layout";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import { Icon } from "@vuu-ui/vuu-ui-controls";
 import {
   WorkspaceDragSourceScope,
+  useWorkspace,
   useWorkspaceDragSource,
 } from "@vuu-ui/workspace";
 import { useEffect, useMemo, useState } from "react";
@@ -34,20 +35,30 @@ const TableListItem = ({ module, table }: VuuTable) => {
     [module, table],
   );
   const dragSource = useWorkspaceDragSource(template);
+  const { addToActiveWorkspace } = useWorkspace();
   return (
     <li
       {...dragSource}
       className="vuuExplorerTables-item"
       title={`${module}.${table}`}
     >
-      <Icon name="box" />
-      <Text>{table}</Text>
+      <Button
+        appearance="transparent"
+        aria-label={`Open ${module}.${table}`}
+        className="vuuExplorerTables-open"
+        onClick={() => addToActiveWorkspace(template)}
+        sentiment="neutral"
+      >
+        <Icon name="box" />
+        <Text>{table}</Text>
+      </Button>
     </li>
   );
 };
 
 /**
- * The server's tables, by module. Drag a table into a workspace to open it.
+ * The server's tables, by module. Drag a table into a workspace to open it,
+ * or select it to add it to the active workspace.
  */
 export const TablesPanel = () => {
   const { getServerAPI } = useData();
@@ -84,7 +95,7 @@ export const TablesPanel = () => {
           value={search}
         />
         <Text color="secondary" styleAs="label">
-          Drag a table into a workspace
+          Drag a table into a workspace, or select it to open it
         </Text>
       </div>
       <WorkspaceDragSourceScope>

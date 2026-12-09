@@ -110,15 +110,17 @@
 }
 
 .vuuExplorerTables-item {
-  align-items: center;
-  cursor: grab;
   display: flex;
-  gap: var(--salt-spacing-100);
-  padding: var(--salt-spacing-50) var(--salt-spacing-200);
+  padding: 0 var(--salt-spacing-100);
 }
 
-.vuuExplorerTables-item:hover {
-  background: var(--salt-actionable-subtle-background-hover);
+.vuuExplorerTables-item .vuuExplorerTables-open {
+  cursor: grab;
+  flex: 1;
+  font-weight: var(--salt-text-fontWeight);
+  gap: var(--salt-spacing-100);
+  justify-content: flex-start;
+  text-transform: none;
 }
 
 .vuuExplorerLayouts {
