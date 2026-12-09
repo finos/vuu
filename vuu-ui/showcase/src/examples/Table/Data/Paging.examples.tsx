@@ -8,9 +8,9 @@ import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { ColumnLayout } from "@vuu-ui/vuu-table-types";
 import { applyDefaultColumnConfig } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo } from "react";
-import { DemoTableContainer } from "./DemoTableContainer";
+import { DemoTableContainer } from "../DemoTableContainer";
 import { VuuDataSource } from "@vuu-ui/vuu-data-remote";
-import { useAutoLoginToVuuServer } from "../utils";
+import { useAutoLoginToVuuServer } from "../../utils";
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 
 const SimulTable = ({

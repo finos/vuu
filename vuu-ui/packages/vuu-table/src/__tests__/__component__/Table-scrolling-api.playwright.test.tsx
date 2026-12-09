@@ -46,7 +46,7 @@ const toAriaRowIndex = (rowIndex: number) => rowIndex + HEADER_COUNT + 1;
 
 test.describe("Table scrolling API, scrollToIndex", () => {
   test.beforeEach(async ({ mount, page }) => {
-    await mount("Table/BigData/TableScrollingAPI");
+    await mount("Table/Data/BigData/TableScrollingAPI");
     await expect(page.getByRole("row").nth(1)).toBeVisible();
   });
 

@@ -5,7 +5,7 @@ test.describe("TabbedConfigPanel", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/TabbedConfigPanel/ColumnsAndQuickFilters");
+    await mount("Table/Tools/TabbedConfigPanel/ColumnsAndQuickFilters");
 
     const tabList = page.getByRole("tablist", {
       name: "Columns and quick filters",
@@ -31,7 +31,7 @@ test.describe("TabbedConfigPanel", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/TabbedConfigPanel/ConditionalAndDisabledTabs");
+    await mount("Table/Tools/TabbedConfigPanel/ConditionalAndDisabledTabs");
 
     const tabs = page.getByRole("tab");
     await expect(tabs).toHaveText(["Display", "General", "Extra", "Advanced"]);
@@ -47,7 +47,7 @@ test.describe("TabbedConfigPanel", () => {
   });
 
   test("tabs support keyboard navigation", async ({ mount, page }) => {
-    await mount("TableExtras/TabbedConfigPanel/ColumnsAndQuickFilters");
+    await mount("Table/Tools/TabbedConfigPanel/ColumnsAndQuickFilters");
 
     const columnsTab = page.getByRole("tab", { name: "Columns" });
     const quickFiltersTab = page.getByRole("tab", { name: "Quick filters" });

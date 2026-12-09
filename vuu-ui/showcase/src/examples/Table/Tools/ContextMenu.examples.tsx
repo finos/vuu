@@ -3,7 +3,7 @@ import {
   TableContextMenuOptions,
   TableMenuLocation,
 } from "@vuu-ui/vuu-table-types";
-import { SimulTable } from "./SimulTableTemplate";
+import { SimulTable } from "../SimulTableTemplate";
 import { MenuActionHandler, MenuBuilder } from "@vuu-ui/vuu-context-menu";
 import { createContext, useCallback, useContext, useState } from "react";
 

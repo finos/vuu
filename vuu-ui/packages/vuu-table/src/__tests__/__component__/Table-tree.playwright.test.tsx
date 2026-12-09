@@ -22,7 +22,7 @@ test.describe("Table with a parent-key tree", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Tree/EditableTree");
+    await mount("Table/Rows/Tree/EditableTree");
     const table = new PwTable(page);
     await expect
       .poll(() => table.columnValues("name"))
@@ -40,7 +40,7 @@ test.describe("Table with a parent-key tree", () => {
   });
 
   test("starts collapsed by default", async ({ mount, page }) => {
-    await mount("Table/Tree/EditableTree", { openDepth: 0 });
+    await mount("Table/Rows/Tree/EditableTree", { openDepth: 0 });
     const table = new PwTable(page);
     await expect.poll(() => table.columnValues("name")).toEqual(["Firm"]);
   });
@@ -49,7 +49,7 @@ test.describe("Table with a parent-key tree", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Tree/EditableTree");
+    await mount("Table/Rows/Tree/EditableTree");
     const table = new PwTable(page);
     const legalEntityA = await table.cell("name", LEGAL_ENTITY_A);
     await legalEntityA.locator(".vuuToggleIconButton").click();
@@ -71,7 +71,7 @@ test.describe("Table with a parent-key tree", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Tree/EditableTree");
+    await mount("Table/Rows/Tree/EditableTree");
     const table = new PwTable(page);
     await (await table.cell("name", FIRM))
       .locator(".vuuToggleIconButton")
@@ -89,7 +89,7 @@ test.describe("Table with a parent-key tree", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Tree/EditableTree");
+    await mount("Table/Rows/Tree/EditableTree");
     const table = new PwTable(page);
     await (await table.cell("name", RATES_DESK)).click();
     await page.keyboard.press("ArrowUp");
@@ -108,7 +108,7 @@ test.describe("Table with a parent-key tree", () => {
   });
 
   test("edits a value in a parent row", async ({ mount, page }) => {
-    await mount("Table/Tree/EditableTree");
+    await mount("Table/Rows/Tree/EditableTree");
     const table = new PwTable(page);
     await table.editCell("maxQuantity", LEGAL_ENTITY_A, "9000");
     await table.assertCellValue(

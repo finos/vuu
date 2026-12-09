@@ -28,7 +28,7 @@ import {
 import { useData } from "@vuu-ui/core";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { DemoTableContainer } from "../Table/DemoTableContainer";
+import { DemoTableContainer } from "../DemoTableContainer";
 
 const schema = getSchema("instrumentsExtended");
 

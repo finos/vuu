@@ -15,7 +15,7 @@ import {
 } from "@vuu-ui/vuu-table-types";
 import { ListBox, Option } from "@salt-ds/core";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { columnGenerator, rowGenerator } from "./SimpleTableDataGenerator";
+import { columnGenerator, rowGenerator } from "../SimpleTableDataGenerator";
 import { VuuRpcMenuRequest } from "@vuu-ui/vuu-protocol-types";
 import { useData } from "@vuu-ui/core";
 import { useCell } from "@vuu-ui/vuu-table/src/useCell";

@@ -125,7 +125,7 @@ test.describe("PwTable scroll helpers", () => {
       const table = await mountTable(
         mount,
         page,
-        "Table/BigData/SimpleTableMillionRows",
+        "Table/Data/BigData/SimpleTableMillionRows",
       );
       await table.scrollDown("end");
       await expect(table.locateCell(1_000_001, 1)).toBeVisible();

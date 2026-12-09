@@ -4,7 +4,7 @@ import { PwTable } from "@vuu-ui/vuu-playwright-helpers";
 test.describe("WHEN context menu is configured on table", () => {
   test.describe("WHEN cell is right clicked", () => {
     test("THEN context menu is displayed", async ({ mount, page }) => {
-      await mount("Table/ContextMenu/LocalContextMenu");
+      await mount("Table/Tools/ContextMenu/LocalContextMenu");
 
       const table = new PwTable(page);
       await table.locateCell("AAOP N").click({ button: "right" });
@@ -19,7 +19,7 @@ test.describe("WHEN context menu is configured on table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/ContextMenu/LocalContextMenu");
+      await mount("Table/Tools/ContextMenu/LocalContextMenu");
 
       const table = new PwTable(page);
       const cell = table.locateCell("AAOP N");
@@ -35,7 +35,7 @@ test.describe("WHEN context menu is configured on table", () => {
 test.describe("WHEN no context menu is configured on table", () => {
   test.describe("WHEN cell is right clicked", () => {
     test("THEN no context menu is displayed", async ({ mount, page }) => {
-      await mount("Table/Modules/SIMUL/ParentOrders");
+      await mount("Table/Data/Modules/SIMUL/ParentOrders");
 
       const table = new PwTable(page);
       await table.assertNoContextMenu("ccy", 2);

@@ -6,7 +6,7 @@ test.describe("exportCsvTemplate", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportTemplate");
+    await mount("Table/ImportExport/CsvExport/CsvExportTemplate");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -30,7 +30,7 @@ test.describe("exportCsvTemplate", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportTemplate");
+    await mount("Table/ImportExport/CsvExport/CsvExportTemplate");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -51,7 +51,7 @@ test.describe("exportToCsv", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportSimple");
+    await mount("Table/ImportExport/CsvExport/CsvExportSimple");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -65,7 +65,7 @@ test.describe("exportToCsv", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportSimple");
+    await mount("Table/ImportExport/CsvExport/CsvExportSimple");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -88,7 +88,7 @@ test.describe("exportToCsv", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportSimple");
+    await mount("Table/ImportExport/CsvExport/CsvExportSimple");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -108,7 +108,7 @@ test.describe("exportToCsv", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithRowLimit");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithRowLimit");
 
     // ensure no spurious download event fires
     let downloadFired = false;
@@ -126,7 +126,7 @@ test.describe("exportToCsv", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportAllRows");
+    await mount("Table/ImportExport/CsvExport/CsvExportAllRows");
 
     // select the first row via the row checkbox then export selected
     await page
@@ -154,7 +154,7 @@ test.describe("ExportColumnDescriptor — exportFormatter and label", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithFormatters");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithFormatters");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -177,7 +177,7 @@ test.describe("ExportColumnDescriptor — exportFormatter and label", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithFormatters");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithFormatters");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -201,7 +201,7 @@ test.describe("exportCsvTemplate and exportToCsv with overrides", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithOverrides");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithOverrides");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -223,7 +223,7 @@ test.describe("exportCsvTemplate and exportToCsv with overrides", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithOverrides");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithOverrides");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -247,7 +247,7 @@ test.describe("useCsvExport hook", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithHook");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithHook");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -270,7 +270,7 @@ test.describe("useCsvExport hook", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithHook");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithHook");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -291,7 +291,7 @@ test.describe("Client columns and automatic action column exclusion", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithClientColumns");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithClientColumns");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -325,7 +325,7 @@ test.describe("export with headerMapping", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithHeaderMapping");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithHeaderMapping");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -347,7 +347,7 @@ test.describe("export with headerMapping", () => {
     mount,
     page,
   }) => {
-    await mount("TableExtras/CsvExport/CsvExportWithHeaderMapping");
+    await mount("Table/ImportExport/CsvExport/CsvExportWithHeaderMapping");
 
     const [download] = await Promise.all([
       page.waitForEvent("download"),

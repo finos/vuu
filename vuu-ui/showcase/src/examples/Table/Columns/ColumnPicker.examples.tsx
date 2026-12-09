@@ -14,7 +14,7 @@ import { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { MouseEventHandler, useCallback, useMemo } from "react";
-import { DemoTableContainer } from "../Table/DemoTableContainer";
+import { DemoTableContainer } from "../DemoTableContainer";
 
 const ColumnPickerTemplate = ({
   columnModel,

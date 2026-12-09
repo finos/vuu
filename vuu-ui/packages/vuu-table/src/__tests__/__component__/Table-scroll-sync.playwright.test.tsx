@@ -29,7 +29,7 @@ test.describe("Table scrollbar and content containers stay in sync", () => {
       mount,
       page,
     }) => {
-      await mount("Table/BigData/SimpleTableMillionRows");
+      await mount("Table/Data/BigData/SimpleTableMillionRows");
       const table = new PwTable(page);
       const cell = table.locateCell(2, 1);
       await cell.click();
@@ -56,7 +56,7 @@ test.describe("Table scrollbar and content containers stay in sync", () => {
       mount,
       page,
     }) => {
-      await mount("Table/BigData/SimpleTableMillionRows");
+      await mount("Table/Data/BigData/SimpleTableMillionRows");
       const table = new PwTable(page);
       await expect(table.locateCell(2, 1)).toBeVisible();
 
