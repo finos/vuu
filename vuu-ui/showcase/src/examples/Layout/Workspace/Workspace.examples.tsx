@@ -4,6 +4,7 @@ import {
   Shell,
   StaticPersistenceManager,
   getStackWorkspaceJSON,
+  shellWorkspaceComponentRegistrations,
 } from "@vuu-ui/vuu-shell";
 import type { TypedComponentTemplate } from "@vuu-ui/grid-layout";
 import {
@@ -152,7 +153,9 @@ export const CustomLayoutStoredState = () => {
   );
 };
 
-const workspaceRegistries = createWorkspaceComponentRegistries([]);
+const workspaceRegistries = createWorkspaceComponentRegistries(
+  shellWorkspaceComponentRegistrations,
+);
 
 /**
  * The workspace tabs on their own, saved in memory. Create Tab adds a

@@ -6,24 +6,37 @@ import {
 } from "@vuu-ui/grid-layout";
 import {
   Tab,
-  Tabstrip,
-  type ExitTabEditModeHandler,
-} from "@vuu-ui/vuu-ui-controls";
-import { useCallback, useRef, useState } from "react";
+  TabBar,
+  TabList,
+  TabPanel,
+  Tabs,
+  TabTrigger,
+} from "@salt-ds/core";
+import { useComponentCssInjection } from "@salt-ds/styles";
+import { useWindow } from "@salt-ds/window";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
+import {
+  type KeyboardEvent,
+  type SyntheticEvent,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import {
   WorkspacePersistentStateProvider,
   WorkspacePersistentStateStore,
 } from "./WorkspacePersistentState";
 import { emptyWorkspaceSnapshot, useWorkspace } from "./WorkspaceProvider";
 import { WorkspaceStartPanel } from "./WorkspaceStartPanel";
+import { WorkspaceTabMenu } from "./WorkspaceTabMenu";
+
+import workspaceHostCss from "./WorkspaceHost.css";
 import { WORKSPACE_SNAPSHOT_VERSION } from "./workspace-schemas";
 
 const WorkspaceGrid = ({
-  active,
   controller,
   maximizable,
 }: {
-  readonly active: boolean;
   readonly controller: NonNullable<
     ReturnType<typeof useWorkspace>["activeWorkspace"]
   >;
@@ -48,14 +61,11 @@ const WorkspaceGrid = ({
     [controller],
   );
   return (
-    <section
-      aria-hidden={!active}
-      aria-labelledby={`${controller.instanceId}-tab`}
+    <TabPanel
       className="vuuWorkspaceHost-workspace"
       data-workspace-instance-id={controller.instanceId}
-      hidden={!active}
       id={controller.instanceId}
-      role="tabpanel"
+      value={controller.instanceId}
     >
       <WorkspacePersistentStateProvider store={controller.persistentState}>
         <GridLayoutProvider
@@ -73,7 +83,7 @@ const WorkspaceGrid = ({
           />
         </GridLayoutProvider>
       </WorkspacePersistentStateProvider>
-    </section>
+    </TabPanel>
   );
 };
 
@@ -166,6 +176,12 @@ export interface WorkspaceHostProps {
 export const WorkspaceHost = ({
   maximizable = false,
 }: WorkspaceHostProps = {}) => {
+  const targetWindow = useWindow();
+  useComponentCssInjection({
+    testId: "vuu-workspace-host",
+    css: workspaceHostCss,
+    window: targetWindow,
+  });
   const {
     activeWorkspaceInstanceId,
     closeWorkspace,
@@ -176,27 +192,11 @@ export const WorkspaceHost = ({
     selectWorkspace,
     status,
   } = useWorkspace();
-  const [tabRevision, setTabRevision] = useState(0);
-  const activeWorkspaceIndex = controllers.findIndex(
-    ({ instanceId }) => instanceId === activeWorkspaceInstanceId,
-  );
-  const handleActiveChange = useCallback(
-    (tabIndex: number) => {
-      const controller = controllers[tabIndex];
-      if (controller) {
-        void selectWorkspace(controller.instanceId);
-      }
+  const handleChange = useCallback(
+    (_: SyntheticEvent | null, instanceId: string) => {
+      void selectWorkspace(instanceId);
     },
-    [controllers, selectWorkspace],
-  );
-  const handleCloseTab = useCallback(
-    (tabIndex: number) => {
-      const controller = controllers[tabIndex];
-      if (controller) {
-        void closeWorkspace(controller.instanceId);
-      }
-    },
-    [closeWorkspace, controllers],
+    [selectWorkspace],
   );
   const handleAddTab = useCallback(() => {
     const titles = new Set(controllers.map(({ name }) => name));
@@ -210,16 +210,14 @@ export const WorkspaceHost = ({
       () => undefined,
     );
   }, [controllers, createWorkspaceFromSnapshot]);
-  const handleExitEditMode = useCallback<ExitTabEditModeHandler>(
-    (originalTitle, title, _allowDeactivation, tabIndex) => {
-      const controller = controllers[tabIndex];
-      if (controller && title !== originalTitle) {
-        void renameWorkspace(controller.instanceId, title).catch(() => {
-          setTabRevision((revision) => revision + 1);
-        });
+  const handleTriggerKeyDown = useCallback(
+    (evt: KeyboardEvent<HTMLButtonElement>, instanceId: string) => {
+      if (evt.key === "Delete" || evt.key === "Backspace") {
+        evt.preventDefault();
+        void closeWorkspace(instanceId);
       }
     },
-    [controllers, renameWorkspace],
+    [closeWorkspace],
   );
 
   if (status === "loading") {
@@ -237,38 +235,50 @@ export const WorkspaceHost = ({
     );
   }
   return (
-    <div className="vuuWorkspaceHost vuu-workspace-tabs">
-      <Tabstrip
-        activeTabIndex={activeWorkspaceIndex}
-        allowAddTab
-        allowCloseTab
-        allowRenameTab
-        animateSelectionThumb={false}
-        aria-label="Workspace Tabs"
-        className="vuuTabHeader"
-        onActiveChange={handleActiveChange}
-        onAddTab={handleAddTab}
-        onCloseTab={handleCloseTab}
-        onExitEditMode={handleExitEditMode}
-        variant="primary"
-      >
-        {controllers.map((controller) => (
-          <Tab
-            ariaControls={controller.instanceId}
-            id={`${controller.instanceId}-tab`}
-            key={`${controller.instanceId}-${tabRevision}`}
-            label={controller.name}
-            onClose={() => void closeWorkspace(controller.instanceId)}
-          />
-        ))}
-      </Tabstrip>
+    <Tabs
+      className="vuuWorkspaceHost vuu-workspace-tabs"
+      onChange={handleChange}
+      value={activeWorkspaceInstanceId ?? ""}
+    >
+      <TabBar className="vuuWorkspaceHost-tabBar">
+        <TabList aria-label="Workspace Tabs" appearance="transparent">
+          {controllers.map(({ instanceId, name }) => (
+            <Tab
+              className="vuuWorkspaceHost-tab"
+              data-workspace-instance-id={instanceId}
+              key={instanceId}
+              value={instanceId}
+            >
+              <TabTrigger
+                onKeyDown={(evt) => handleTriggerKeyDown(evt, instanceId)}
+              >
+                {name}
+              </TabTrigger>
+              <WorkspaceTabMenu
+                label={name}
+                onClose={() => void closeWorkspace(instanceId)}
+                onRename={(title) =>
+                  void renameWorkspace(instanceId, title).catch(() => undefined)
+                }
+              />
+            </Tab>
+          ))}
+        </TabList>
+        <IconButton
+          appearance="transparent"
+          aria-label="Create Tab"
+          className="vuuWorkspaceHost-addTab"
+          icon="add"
+          onClick={handleAddTab}
+          sentiment="neutral"
+        />
+      </TabBar>
       <div className="vuuWorkspaceHost-content">
         {status === "empty" ? (
           <EmptyWorkspaceDropTarget />
         ) : (
           controllers.map((controller) => (
             <WorkspaceGrid
-              active={controller.instanceId === activeWorkspaceInstanceId}
               controller={controller}
               key={controller.instanceId}
               maximizable={maximizable}
@@ -276,6 +286,6 @@ export const WorkspaceHost = ({
           ))
         )}
       </div>
-    </div>
+    </Tabs>
   );
 };
