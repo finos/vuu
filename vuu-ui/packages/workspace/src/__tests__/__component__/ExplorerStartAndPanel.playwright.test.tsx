@@ -39,7 +39,7 @@ test.describe("Vuu Explorer: start screen", () => {
 });
 
 test.describe("Vuu Explorer: context panel", () => {
-  test("the table footer's settings open beside the workspace", async ({
+  test("the table footer's Columns button opens the columns beside the workspace", async ({
     mount,
     page,
   }) => {
@@ -47,12 +47,12 @@ test.describe("Vuu Explorer: context panel", () => {
     await openTable(page, "SIMUL.instruments");
 
     await visibleWorkspace(page)
-      .locator('[data-action="table-settings"]')
+      .getByRole("button", { name: "Columns" })
       .click();
     const panel = page.getByRole("complementary", { name: "Table settings" });
     await expect(panel).toBeVisible();
     await expect(
-      panel.getByRole("tab", { name: "Table columns" }),
+      panel.getByRole("tab", { name: "Table columns", selected: true }),
     ).toBeVisible();
 
     await panel.getByRole("button", { name: "Close Table settings" }).click();
