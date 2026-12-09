@@ -12,6 +12,7 @@ on:
       - "vuu-ui/package-lock.json"
       - "vuu-ui/scripts/check-licenses.ts"
       - "vuu-ui/scripts/license-allowlist.json"
+      - "vuu-ui/scripts/publishable-packages.ts"
       - ".github/workflows/legal-report-node.yml"
 
 jobs:
