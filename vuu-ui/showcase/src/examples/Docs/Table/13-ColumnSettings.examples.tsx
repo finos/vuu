@@ -1,4 +1,4 @@
-import { useData } from "@vuu-ui/core";
+import { ModalProvider, useData } from "@vuu-ui/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { Table, useTableConfig } from "@vuu-ui/vuu-table";
 import {
@@ -11,7 +11,6 @@ import {
   useColumnSetModel,
 } from "@vuu-ui/vuu-table-extras";
 import type { TableConfig } from "@vuu-ui/vuu-table-types";
-import { ModalProvider } from "@vuu-ui/vuu-ui-controls";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useMemo, useState } from "react";
 

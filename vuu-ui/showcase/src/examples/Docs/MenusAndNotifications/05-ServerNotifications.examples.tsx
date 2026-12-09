@@ -1,5 +1,5 @@
 import { Button } from "@salt-ds/core";
-import { useData } from "@vuu-ui/core";
+import { ModalProvider, useData } from "@vuu-ui/core";
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 import { useVuuMenuActions } from "@vuu-ui/vuu-data-react";
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
@@ -10,7 +10,6 @@ import {
 import type { ShowNotificationAction } from "@vuu-ui/vuu-protocol-types";
 import { Table } from "@vuu-ui/vuu-table";
 import type { TableConfig } from "@vuu-ui/vuu-table-types";
-import { ModalProvider } from "@vuu-ui/vuu-ui-controls";
 import { EventEmitter, toColumnName } from "@vuu-ui/vuu-utils";
 import { useMemo } from "react";
 import "./menu-examples.css";
