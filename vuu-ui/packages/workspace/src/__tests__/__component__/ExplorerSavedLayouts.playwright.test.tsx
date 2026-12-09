@@ -4,12 +4,12 @@ import { expect, test } from "../../../../../playwright/fixtures";
 const example = "VuuExplorer/Explorer/VuuExplorer";
 
 const addTable = async (page: Page, name: string) => {
-  await page.getByRole("tab", { name: "Vuu Tables" }).click();
+  await page.getByRole("radio", { name: "Tables" }).click();
   await page
     .getByRole("listitem", { exact: true, name })
     .dragTo(page.locator(".vuuGridPlaceholder").filter({ visible: true }), {
-      // The start panel's add button, centred on the target, animates, so
-      // the target never settles. Drop clear of the button.
+      // The start screen's cards and links are in the drop target: drop
+      // at its corner, clear of them.
       force: true,
       targetPosition: { x: 40, y: 40 },
     });
@@ -26,7 +26,7 @@ const saveLayout = async (page: Page, name: string, group: string) => {
 };
 
 const openMyLayouts = (page: Page) =>
-  page.getByRole("tab", { name: "My Layouts" }).click();
+  page.getByRole("radio", { name: "Layouts" }).click();
 
 const layouts = (page: Page) =>
   page.getByRole("navigation", { name: "Explorer" });

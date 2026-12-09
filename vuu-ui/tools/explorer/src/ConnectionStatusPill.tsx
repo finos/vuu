@@ -1,4 +1,4 @@
-import { StatusIndicator, Text, type ValidationStatus } from "@salt-ds/core";
+import { Text, type ValidationStatus } from "@salt-ds/core";
 import {
   ConnectionManager,
   type ConnectionStatus,
@@ -22,8 +22,25 @@ const describe = (
   }
 };
 
-/** The state of the connection to the Vuu server, and its websocket url. */
-export const ConnectionStatusPill = ({ url }: { url: string }) => {
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+};
+
+/**
+ * The state of the connection to the Vuu server and the server's host; the
+ * full websocket url is in the tooltip. Compact shows the status dot alone.
+ */
+export const ConnectionStatusPill = ({
+  compact = false,
+  url,
+}: {
+  compact?: boolean;
+  url: string;
+}) => {
   const [connectionStatus, setConnectionStatus] = useState(
     ConnectionManager.connectionStatus,
   );
@@ -45,18 +62,23 @@ export const ConnectionStatusPill = ({ url }: { url: string }) => {
       className="vuuExplorerConnection"
       data-status={status}
       role="status"
+      title={url}
     >
-      <StatusIndicator status={status} />
-      <Text styleAs="label">
-        <strong>{label}</strong>
-      </Text>
-      <Text
-        className="vuuExplorerConnection-url"
-        color="secondary"
-        styleAs="label"
-      >
-        {url}
-      </Text>
+      <span aria-hidden className="vuuExplorerConnection-dot" />
+      {compact ? null : (
+        <>
+          <Text styleAs="label">
+            <strong>{label}</strong>
+          </Text>
+          <Text
+            className="vuuExplorerConnection-url"
+            color="secondary"
+            styleAs="label"
+          >
+            {hostOf(url)}
+          </Text>
+        </>
+      )}
     </span>
   );
 };

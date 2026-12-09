@@ -7,7 +7,7 @@ const visibleWorkspace = (page: Page) =>
   page.locator(".vuuWorkspaceHost-workspace:not([hidden])");
 
 const openWithKeyboard = async (page: Page, name: string) => {
-  await page.getByRole("tab", { name: "Vuu Tables" }).click();
+  await page.getByRole("radio", { name: "Tables" }).click();
   await page.getByRole("button", { exact: true, name: `Open ${name}` }).focus();
   await page.keyboard.press("Enter");
 };

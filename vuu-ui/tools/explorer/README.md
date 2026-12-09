@@ -19,7 +19,8 @@ password.
 `vuu-explorer` serves the app, and passes its sign-in requests and websocket
 on to the Vuu server, so the browser only talks to `vuu-explorer`. The Vuu
 server doesn't need to allow cross-origin requests, and the browser doesn't
-need to trust its certificate.
+need to trust its certificate. [How it works](./HOW-IT-WORKS.md) describes
+exactly what it does with each request.
 
 To install it instead:
 

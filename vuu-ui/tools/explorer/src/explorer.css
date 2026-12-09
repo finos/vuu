@@ -1,86 +1,151 @@
+/*
+ * Panel chrome: the workspace is the panel colour, panels have no border,
+ * and a light divider under each title bar and tab bar and a hairline
+ * splitter separate them.
+ */
 .vuuExplorer {
+  --vuuExplorer-dividerColor: color-mix(in srgb, var(--salt-separable-tertiary-borderColor) 40%, transparent);
+  --vuuExplorer-raisedBorderColor: color-mix(in srgb, var(--salt-content-primary-foreground) 18%, transparent);
+  background: var(--salt-container-primary-background);
+  color: var(--salt-content-primary-foreground);
   display: grid;
-  grid-template-areas:
-    "header header"
-    "nav main";
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto 1fr;
+  grid-template-areas: "nav main panel";
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: 100%;
   height: 100%;
 }
 
-.vuuExplorer-header {
-  align-items: center;
-  border-bottom: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
+.vuuExplorer .vuuGridLayout {
+  --vuuGridLayoutItem-borderColor: transparent;
+  --vuuGridLayoutItemHeader-background: transparent;
+  --vuuGridLayoutItemHeader-background-active: transparent;
+  --vuuGridLayoutItemHeader-borderColor: var(--vuuExplorer-dividerColor);
+  --vuuGridLayoutItemHeader-fontSize: var(--salt-text-fontSize);
+  --vuuGridLayoutItemHeader-height: 28px;
+  --vuuGridLayoutItemHeader-title-fontWeight: var(--salt-text-fontWeight);
+  background: var(--salt-container-primary-background);
+}
+
+.vuuExplorer .vuuGridSplitter {
+  --splitter-background: color-mix(in srgb, var(--salt-separable-tertiary-borderColor) 85%, transparent);
+  --splitter-borderColor: var(--salt-container-primary-background);
+}
+
+.vuuExplorer .vuuGridSplitter:is(:hover, :focus-visible),
+.vuuExplorer .vuuGridSplitter-active {
+  --splitter-background: var(--salt-separable-primary-borderColor);
+}
+
+/* Stacked tabs: no fill, the title bars' divider, the selected tab bold. */
+.vuuExplorer .vuuGridLayoutStackedItem {
+  .saltTabBar,
+  .saltTabList {
+    background: transparent;
+  }
+
+  .saltTabBar-divider::before {
+    border-bottom-color: var(--vuuExplorer-dividerColor);
+  }
+
+  .saltTab-selected .saltTabTrigger {
+    font-weight: var(--salt-text-fontWeight-strong);
+  }
+}
+
+.vuuExplorer .vuuWorkspaceHost {
+  --vuuWorkspaceHost-tabBar-background: transparent;
+}
+
+.vuuExplorer .vuuWorkspaceHost-tabBar {
+  border-bottom: var(--salt-size-border) solid var(--vuuExplorer-dividerColor);
+  padding-right: var(--salt-spacing-150);
+}
+
+.vuuExplorer .vuuWorkspaceHost-tabBar .saltTabBar-divider::before {
+  border-bottom-color: transparent;
+}
+
+.vuuExplorer .vuuWorkspaceHost-tabBar .saltTab-selected .saltTabTrigger {
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+/* Toggle button groups, raised: a faint track with a hairline border, the
+   selected option a panel-coloured chip with the same border. The selectors
+   out-rank vuu-theme's own toggle button group rules. */
+.vuuExplorer .vuuExplorerNav-views.saltToggleButtonGroup-horizontal {
+  background: var(--salt-container-secondary-background);
+  border: var(--salt-size-border) solid var(--vuuExplorer-raisedBorderColor);
+  border-radius: 4px;
   display: flex;
-  grid-area: header;
-  justify-content: space-between;
-  padding: var(--salt-spacing-100) var(--salt-spacing-200);
+  gap: 1px;
+  padding: 1px;
 }
 
-.vuuExplorer-title {
-  align-items: center;
-  display: flex;
-  gap: var(--salt-spacing-200);
-  min-width: 0;
+.vuuExplorer .vuuExplorerNav-views.saltToggleButtonGroup-horizontal .saltToggleButton.saltToggleButton-neutral {
+  background: transparent;
+  border: var(--salt-size-border) solid transparent;
+  border-radius: 3px;
+  color: var(--salt-content-secondary-foreground);
+  flex: 1;
+  font-weight: var(--salt-text-fontWeight-strong);
+  height: 24px;
+  text-transform: none;
 }
 
-.vuuExplorerConnection {
-  align-items: center;
-  border: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
-  border-radius: 999px;
-  display: flex;
-  gap: var(--salt-spacing-100);
-  min-width: 0;
-  padding: var(--salt-spacing-50) var(--salt-spacing-150);
+.salt-theme .vuuExplorer .vuuExplorerNav-views.saltToggleButtonGroup-horizontal .saltToggleButton.saltToggleButton-neutral.saltToggleButton-solid[aria-checked="true"] {
+  background: var(--salt-container-primary-background);
+  border-color: var(--vuuExplorer-raisedBorderColor);
+  color: var(--salt-content-primary-foreground);
 }
 
-.vuuExplorerConnection-url {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.vuuExplorer-user {
-  align-items: center;
-  display: flex;
-  gap: var(--salt-spacing-100);
-}
-
+/* The side panel */
 .vuuExplorerNav,
 .vuuExplorerNav-rail {
   background: var(--salt-container-secondary-background);
-  border-right: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
+  border-right: var(--salt-size-border) solid var(--vuuExplorer-dividerColor);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   grid-area: nav;
   min-height: 0;
 }
 
 .vuuExplorerNav {
-  display: flex;
-  flex-direction: column;
-  width: 250px;
+  width: 248px;
 }
 
 .vuuExplorerNav-rail {
   align-items: center;
-  display: flex;
-  flex-direction: column;
   gap: var(--salt-spacing-50);
-  padding-top: var(--salt-spacing-100);
+  padding: var(--salt-spacing-150) 0;
   width: 48px;
 }
 
-.vuuExplorerNav-tabs {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
+.vuuExplorerNav-logo {
+  flex: none;
 }
 
-.vuuExplorerNav-tabBar {
+.vuuExplorerNav-rail .vuuExplorerNav-logo {
+  margin-bottom: var(--salt-spacing-100);
+}
+
+.vuuExplorerNav-brand {
   align-items: center;
   display: flex;
-  justify-content: space-between;
-  padding: 0 var(--salt-spacing-100);
+  flex: none;
+  gap: var(--salt-spacing-100);
+  height: 52px;
+  padding: 0 var(--salt-spacing-100) 0 var(--salt-spacing-200);
+}
+
+.vuuExplorerNav-title {
+  flex: 1;
+  font-size: 15px;
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+.vuuExplorerNav .vuuExplorerNav-views {
+  margin: 0 var(--salt-spacing-300);
 }
 
 .vuuExplorerNav-panel {
@@ -89,18 +154,176 @@
   overflow: auto;
 }
 
+.vuuExplorerNav-footer,
+.vuuExplorerNav-railFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+}
+
+.vuuExplorerNav-footer {
+  border-top: var(--salt-size-border) solid var(--vuuExplorer-dividerColor);
+  padding: var(--salt-spacing-200) var(--salt-spacing-300);
+}
+
+.vuuExplorerNav-railFooter {
+  align-items: center;
+  margin-top: auto;
+}
+
+.vuuExplorerConnection {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-100);
+  min-width: 0;
+}
+
+.vuuExplorerConnection-dot {
+  background: var(--salt-status-error-foreground-decorative);
+  border-radius: 50%;
+  flex: none;
+  height: 8px;
+  width: 8px;
+}
+
+.vuuExplorerConnection[data-status="success"] .vuuExplorerConnection-dot {
+  background: var(--salt-status-success-foreground-decorative);
+}
+
+.vuuExplorerConnection[data-status="warning"] .vuuExplorerConnection-dot {
+  background: var(--salt-status-warning-foreground-decorative);
+}
+
+.vuuExplorerConnection-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vuuExplorerUser {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-100);
+}
+
+.vuuExplorerUser-name {
+  flex: 1;
+  font-weight: var(--salt-text-fontWeight-strong);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vuuExplorerUser-avatar {
+  background: var(--salt-accent-background);
+  border-radius: 50%;
+  color: var(--salt-content-primary-foreground-accent, #fff);
+  display: grid;
+  flex: none;
+  font-size: 11px;
+  font-weight: var(--salt-text-fontWeight-strong);
+  height: 28px;
+  place-items: center;
+  width: 28px;
+}
+
+.vuuExplorerUser-avatarButton {
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+}
+
+.vuuExplorerUser-avatarButton:focus-visible {
+  outline: var(--salt-focused-outline);
+}
+
+.vuuExplorerUser-check {
+  display: inline-flex;
+  width: 16px;
+}
+
+/* The workspaces */
+.vuuExplorer-main {
+  grid-area: main;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* The start screen, in an empty workspace */
+.vuuExplorer .vuuGridPlaceholder:has(> .vuuExplorerStart) {
+  background-color: transparent;
+}
+
+.vuuExplorerStart {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-150);
+  height: 100%;
+  max-width: 760px;
+  overflow: auto;
+  padding: 56px 64px;
+}
+
+.vuuExplorerStart-counts {
+  display: flex;
+  gap: var(--salt-spacing-300);
+  margin-top: var(--salt-spacing-100);
+
+  strong {
+    color: var(--salt-content-primary-foreground);
+  }
+}
+
+.vuuExplorerStart-recent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  margin-top: var(--salt-spacing-400);
+}
+
+.vuuExplorerStart-heading,
+.vuuExplorerTables-module,
+.vuuExplorerLayouts-group {
+  color: var(--salt-content-secondary-foreground);
+  font-weight: var(--salt-text-fontWeight-strong);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.vuuExplorerStart-cards {
+  display: grid;
+  gap: var(--salt-spacing-150);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.vuuExplorerStart-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-75);
+  padding: var(--salt-spacing-100);
+}
+
 .vuuExplorerTables-search {
   display: flex;
   flex-direction: column;
   gap: var(--salt-spacing-50);
-  padding: var(--salt-spacing-100);
+  padding: var(--salt-spacing-150) var(--salt-spacing-300) var(--salt-spacing-50);
 }
 
-.vuuExplorerTables-module,
+.vuuExplorerTables-module {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding: var(--salt-spacing-150) var(--salt-spacing-300) var(--salt-spacing-50);
+}
+
 .vuuExplorerLayouts-group {
   display: block;
   padding: var(--salt-spacing-100) var(--salt-spacing-100) var(--salt-spacing-50);
-  text-transform: uppercase;
 }
 
 .vuuExplorerTables-list ul {
@@ -111,7 +334,7 @@
 
 .vuuExplorerTables-item {
   display: flex;
-  padding: 0 var(--salt-spacing-100);
+  padding: 0 var(--salt-spacing-150);
 }
 
 .vuuExplorerTables-item .vuuExplorerTables-open {
@@ -177,12 +400,44 @@
   padding: 2px 4px;
 }
 
-.vuuExplorer-main {
-  grid-area: main;
+.vuuExplorerContextPanel {
+  border-left: var(--salt-size-border) solid var(--vuuExplorer-dividerColor);
+  display: flex;
+  flex-direction: column;
+  grid-area: panel;
   min-height: 0;
-  padding: var(--salt-spacing-100);
+  width: 300px;
+}
+
+.vuuExplorerContextPanel-header {
+  align-items: center;
+  border-bottom: var(--salt-size-border) solid var(--vuuExplorer-dividerColor);
+  display: flex;
+  flex: none;
+  gap: var(--salt-spacing-100);
+  height: 28px;
+  padding: 0 var(--salt-spacing-50) 0 var(--salt-spacing-150);
+}
+
+.vuuExplorerContextPanel-header .saltText {
+  flex: 1;
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+/* Positioned: panel content such as the table settings fills it absolutely. */
+.vuuExplorerContextPanel-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
 }
 
 .vuuExplorerPanel-message {
   padding: var(--salt-spacing-200);
+}
+
+.vuuExplorerStart-card .vuuExplorerLayoutThumbnail {
+  height: 72px;
+  margin-bottom: var(--salt-spacing-50);
+  width: 100%;
 }

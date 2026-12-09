@@ -1,6 +1,6 @@
 /**
  * Completes the published package in dist/: its package.json (the command,
- * no dependencies: the app and the command are bundled) and README.
+ * no dependencies: the app and the command are bundled) and docs.
  */
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -34,7 +34,6 @@ writeFileSync(
   path.join(distDir, "package.json"),
   `${JSON.stringify(published, null, 2)}\n`,
 );
-copyFileSync(
-  path.join(packageRoot, "README.md"),
-  path.join(distDir, "README.md"),
-);
+for (const doc of ["README.md", "HOW-IT-WORKS.md"]) {
+  copyFileSync(path.join(packageRoot, doc), path.join(distDir, doc));
+}

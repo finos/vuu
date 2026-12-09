@@ -56,15 +56,10 @@ const TableListItem = ({ module, table }: VuuTable) => {
   );
 };
 
-/**
- * The server's tables, by module. Drag a table into a workspace to open it,
- * or select it to add it to the active workspace.
- */
-export const TablesPanel = () => {
+/** The server's tables, by module then name; undefined until they load. */
+export const useTableList = () => {
   const { getServerAPI } = useData();
   const [tables, setTables] = useState<VuuTable[]>();
-  const [search, setSearch] = useState("");
-
   useEffect(() => {
     let active = true;
     getServerAPI()
@@ -76,6 +71,16 @@ export const TablesPanel = () => {
       active = false;
     };
   }, [getServerAPI]);
+  return tables;
+};
+
+/**
+ * The server's tables, by module. Drag a table into a workspace to open it,
+ * or select it to add it to the active workspace.
+ */
+export const TablesPanel = () => {
+  const tables = useTableList();
+  const [search, setSearch] = useState("");
 
   const groups = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -90,21 +95,23 @@ export const TablesPanel = () => {
         <Input
           inputProps={{ "aria-label": "Find a table" }}
           onChange={(evt) => setSearch((evt.target as HTMLInputElement).value)}
-          placeholder="Find a table"
+          placeholder={
+            tables ? `Filter ${tables.length} tables` : "Find a table"
+          }
           startAdornment={<Icon name="search" />}
           value={search}
         />
-        <Text color="secondary" styleAs="label">
-          Drag a table into a workspace, or select it to open it
-        </Text>
       </div>
       <WorkspaceDragSourceScope>
         <div className="vuuExplorerTables-list">
           {[...groups].map(([module, moduleTables]) => (
             <section aria-label={module} key={module}>
-              <Text className="vuuExplorerTables-module" styleAs="label">
-                {module}
-              </Text>
+              <div className="vuuExplorerTables-module">
+                <Text styleAs="label">{module}</Text>
+                <Text color="secondary" styleAs="label">
+                  {moduleTables.length}
+                </Text>
+              </div>
               <ul>
                 {moduleTables.map((table) => (
                   <TableListItem key={table.table} {...table} />

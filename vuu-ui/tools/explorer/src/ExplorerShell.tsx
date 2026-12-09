@@ -1,4 +1,4 @@
-import { Button, Text } from "@salt-ds/core";
+import { Button } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import {
@@ -16,7 +16,10 @@ import {
 } from "@vuu-ui/workspace";
 import { Suspense, useMemo, useState } from "react";
 import { ConnectionStatusPill } from "./ConnectionStatusPill";
+import { ExplorerContextPanel } from "./ExplorerContextPanel";
 import { ExplorerNav } from "./ExplorerNav";
+import { ExplorerStart } from "./ExplorerStart";
+import { type ColourMode, ExplorerUserMenu } from "./ExplorerUserMenu";
 import { SaveLayoutDialog } from "./SaveLayoutDialog";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
 import { useSyncLayoutOutlines } from "./layouts";
@@ -36,12 +39,18 @@ const LayoutOutlineSync = () => {
 };
 
 export interface ExplorerShellProps {
-  /** Shows a Log out button in the header. */
+  /**
+   * The colour mode chosen. With onColourModeChange, the user menu offers
+   * Light, Dark and System.
+   */
+  colourMode?: ColourMode;
+  onColourModeChange?: (mode: ColourMode) => void;
+  /** Adds Log out to the user menu. */
   onLogout?: () => void;
   username: string;
   /**
-   * The Vuu server's websocket url. With it, the header shows the state of
-   * the connection.
+   * The Vuu server's websocket url. With it, the side panel shows the state
+   * of the connection.
    */
   websocketUrl?: string;
 }
@@ -52,6 +61,8 @@ export interface ExplorerShellProps {
  * provider. Workspaces and saved filters are kept in the browser, per user.
  */
 export const ExplorerShell = ({
+  colourMode,
+  onColourModeChange,
   onLogout,
   username,
   websocketUrl,
@@ -83,6 +94,13 @@ export const ExplorerShell = ({
     [username],
   );
 
+  const userMenuProps = {
+    colourMode,
+    onColourModeChange,
+    onLogout,
+    username,
+  };
+
   return (
     <ApplicationStateProvider store={applicationState}>
       <NotificationsProvider>
@@ -95,42 +113,46 @@ export const ExplorerShell = ({
         >
           <LayoutOutlineSync />
           <div className="vuuExplorer">
-            <header className="vuuExplorer-header">
-              <span className="vuuExplorer-title">
-                <Text styleAs="h3">Vuu Explorer</Text>
-                {websocketUrl ? (
-                  <ConnectionStatusPill url={websocketUrl} />
-                ) : null}
-              </span>
-              <span className="vuuExplorer-user">
-                <Text>{username}</Text>
-                {onLogout ? (
-                  <Button appearance="transparent" onClick={onLogout}>
-                    Log out
-                  </Button>
-                ) : null}
-              </span>
-            </header>
-            <ExplorerNav />
-            <main className="vuuExplorer-main">
-              <Suspense fallback={null}>
-                <WorkspaceHost
-                  tabBarActions={
-                    <Button
-                      appearance="bordered"
-                      onClick={() => setSaveLayoutOpen(true)}
-                      sentiment="neutral"
-                    >
-                      Save layout
-                    </Button>
-                  }
-                />
-              </Suspense>
-            </main>
-            <SaveLayoutDialog
-              onClose={() => setSaveLayoutOpen(false)}
-              open={saveLayoutOpen}
-            />
+            <ExplorerContextPanel>
+              <ExplorerNav
+                footer={
+                  <>
+                    {websocketUrl ? (
+                      <ConnectionStatusPill url={websocketUrl} />
+                    ) : null}
+                    <ExplorerUserMenu {...userMenuProps} />
+                  </>
+                }
+                railFooter={
+                  <>
+                    {websocketUrl ? (
+                      <ConnectionStatusPill compact url={websocketUrl} />
+                    ) : null}
+                    <ExplorerUserMenu {...userMenuProps} compact />
+                  </>
+                }
+              />
+              <main className="vuuExplorer-main">
+                <Suspense fallback={null}>
+                  <WorkspaceHost
+                    startContent={<ExplorerStart />}
+                    tabBarActions={
+                      <Button
+                        appearance="bordered"
+                        onClick={() => setSaveLayoutOpen(true)}
+                        sentiment="neutral"
+                      >
+                        Save layout
+                      </Button>
+                    }
+                  />
+                </Suspense>
+              </main>
+              <SaveLayoutDialog
+                onClose={() => setSaveLayoutOpen(false)}
+                open={saveLayoutOpen}
+              />
+            </ExplorerContextPanel>
           </div>
         </WorkspaceProvider>
       </NotificationsProvider>

@@ -1,0 +1,173 @@
+# How Vuu Explorer works
+
+This describes what `vuu-explorer` does with each request, how the app finds
+the Vuu server, and where state is kept. For installing and running it, see
+the [README](./README.md).
+
+## The pieces
+
+- **The app**: a single-page React app, built to static files (`app/` in the
+  published package). It has no server-side code.
+- **`vuu-explorer`**: a small Node.js server (`bin/vuu-explorer.js`, built
+  from `cli/`) that serves the app and forwards two kinds of request to the
+  Vuu server. It uses only Node's built-in modules.
+- **The Vuu server**: an authentication endpoint (`authUrl`, by default
+  `https://localhost:8443/api/authn`) and a websocket (`websocketUrl`, by
+  default `wss://localhost:8090/websocket`).
+
+```mermaid
+flowchart LR
+  browser["Browser<br/>(the app)"]
+  explorer["vuu-explorer<br/>localhost:8080"]
+  auth["Vuu auth<br/>authUrl"]
+  ws["Vuu websocket<br/>websocketUrl"]
+  browser -- "GET / , /assets/* , /config.json" --> explorer
+  browser -- "POST /api/authn" --> explorer
+  browser -- "/websocket (upgrade)" --> explorer
+  explorer -- "POST" --> auth
+  explorer -- "websocket" --> ws
+```
+
+The browser only ever talks to `vuu-explorer`. That is why the Vuu server
+doesn't need to allow cross-origin requests (the core Vuu server sends no CORS
+headers), and why the browser doesn't need to trust the Vuu server's
+certificate.
+
+## What vuu-explorer does with each request
+
+| Request | What happens |
+| --- | --- |
+| `/api/authn`, any method | Forwarded to `authUrl` (see below) |
+| `/websocket` with `Upgrade` | Forwarded to `websocketUrl` (see below) |
+| `GET /config.json` | The app's `config.json`, plus `vuuWebsocketUrl` (see below) |
+| `GET` / `HEAD` of a file in the app | The file. Files under `/assets/` have a content hash in their name and are cached for a year; everything else is `no-cache` |
+| `GET` / `HEAD` of a path with no extension | `index.html` |
+| Any other path with an extension | `404` |
+| Any other method | `405` |
+| An upgrade on any other path | `404`, connection closed |
+
+Paths are resolved inside the app directory only; a path that leads outside
+it (`..`) is a `404`.
+
+### Sign-in: `/api/authn`
+
+The request is sent on to `authUrl` with the same method, headers and body,
+except that `Host` is set to the auth server's host. The path is replaced by
+`authUrl`'s path. The response comes back unchanged: status, headers
+(including `vuu-auth-token` and any cookies) and body.
+
+If the auth server can't be reached, or its certificate is refused, the
+browser gets a `502` and `vuu-explorer` logs the reason. An untrusted
+certificate is refused unless `insecure` is set; the log suggests
+`--insecure` when that is the cause.
+
+### The websocket: `/websocket`
+
+`vuu-explorer` opens a TCP connection (TLS for `wss:`) to the websocket's
+host and port, and replays the browser's upgrade request on it: the same
+headers, with `Host` set to the Vuu server's host, and `websocketUrl`'s path
+and query in place of the browser's. After that it copies bytes both ways
+without reading them, until either side closes. The Vuu server answers the
+upgrade itself; `vuu-explorer` takes no part in the websocket protocol.
+
+If the Vuu server can't be reached before the upgrade, the browser gets a
+`502`. A failure after it closes the browser's connection, which the app
+shows as Disconnected.
+
+## How the app finds the Vuu server
+
+On start the app fetches `config.json` from its own location:
+
+| Field | Used for | When it is missing |
+| --- | --- | --- |
+| `authUrl` | Where the login form posts the username and password | `/api/authn` on the app's host |
+| `websocketUrl` | The websocket the app connects to | `ws(s)://<app host>/websocket` |
+| `vuuWebsocketUrl` | Shown with the connection state at the foot of the side panel: its host, and the full url in a tooltip | `websocketUrl` is shown |
+
+The `config.json` built into the app is empty, so a served app uses its own
+host for both. `vuu-explorer` adds `vuuWebsocketUrl` (its `websocketUrl`
+setting) when it serves the file, so the side panel names the Vuu server rather
+than `vuu-explorer`'s own `/websocket`.
+
+`vuu-explorer export` copies the app and writes `config.json` with the urls
+given to it, if any. It never writes `vuuWebsocketUrl`. An exported app with
+an empty `config.json` needs a web server that forwards `/api/authn` and
+`/websocket` the way `vuu-explorer` does. If its urls point straight at the
+Vuu server, the browser calls them itself, so the Vuu server must allow the
+app's origin and the browser must trust its certificate.
+
+## Signing in
+
+1. The login form posts `{ "username", "password" }` as JSON to `authUrl`.
+2. The Vuu auth endpoint answers with the token in the `vuu-auth-token`
+   response header.
+3. The app opens the websocket (from a web worker) and sends a `LOGIN`
+   message with the token. Once the server accepts it, the app shows the
+   tables.
+
+The token is kept in memory only. Reloading the page, or Log out, means
+signing in again. `vuu-explorer` neither checks nor stores credentials or
+tokens: authentication is the Vuu server's.
+
+## TLS
+
+There are two separate connections, each with its own setting:
+
+- **Browser to `vuu-explorer`**: plain HTTP, unless `cert` and `key` are
+  given; then HTTPS (and `wss:` for the websocket).
+- **`vuu-explorer` to Vuu**: whatever `authUrl` and `websocketUrl` say.
+  Certificates are checked against Node's trusted roots, unless `insecure`
+  is set.
+
+## Settings
+
+Each setting comes from, in order of precedence: a command-line option, an
+environment variable, the config file (`vuu-explorer.config.json` in the
+current directory, or the one named by `--config` / `VUU_EXPLORER_CONFIG`),
+or the default. The [README](./README.md#settings) lists them. Bad values stop
+`vuu-explorer` with a message naming where the value came from.
+
+## Where state is kept
+
+Everything is in the browser's local storage, so it is per browser and per
+origin (the host and port the app is served from):
+
+- Workspaces, saved layouts and each panel's settings (columns, sort,
+  filters, quick filter values, filter bar and footer shown):
+  keys starting `vuu-workspace:vuu-explorer:vuu-explorer:<user>`.
+- Application settings: keys starting
+  `vuu-portal:vuu-explorer:state:<user>`.
+- The colour mode chosen in the user menu (Light, Dark or System), for
+  every user of the browser: `vuu-explorer:colour-mode`. With none, the
+  app follows the system.
+
+`vuu-explorer` stores nothing.
+
+## Development
+
+`npm run dev` runs the app from source with Vite. Vite's dev server does the
+same forwarding of `/api/authn` and `/websocket`, to `VUU_AUTH_URL` and
+`VUU_WEBSOCKET_URL` (or the same defaults), and serves `config.json` with
+`vuuWebsocketUrl`. Unlike `vuu-explorer`, it accepts any Vuu certificate.
+
+## The published package
+
+`npm run build` writes the package to `dist/`:
+
+- `app/`: the app, with React, Salt, the Vuu libraries and the filter-table
+  feature bundled into it. Asset paths are relative, so it can be served
+  from any path.
+- `bin/vuu-explorer.js`: the command, bundled.
+- `package.json`: the `vuu-explorer` command and no dependencies.
+- `README.md`.
+
+Explorer is published on its own (`npm run publish:npm` in `tools/explorer`),
+not with the other `@vuu-ui` packages, and has its own version.
+
+## What it doesn't do
+
+- It has no access control of its own. Anyone who can reach it can load the
+  app and try to sign in, and every forwarded request is the Vuu server's to
+  authenticate. Use `host` to limit which network interfaces it listens on.
+- It doesn't log requests: only startup, and failures to reach Vuu.
+- It doesn't limit request sizes or rates.
