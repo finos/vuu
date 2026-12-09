@@ -6,7 +6,8 @@ import {
   Text,
 } from "@salt-ds/core";
 import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
-import { ConnectionManager, authenticate } from "@vuu-ui/vuu-data-remote";
+import { authenticateWithUsernamePassword } from "@vuu-ui/core";
+import { ConnectionManager } from "@vuu-ui/vuu-data-remote";
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { version } from "../package.json";
@@ -133,7 +134,11 @@ const Explorer = ({ servers }: ExplorerConfig) => {
 
   const login = useCallback(
     async (user: string, password: string) => {
-      const { token } = await authenticate(user, password, server.restfulUrl);
+      const { token } = await authenticateWithUsernamePassword(
+        server.restfulUrl,
+        user,
+        password,
+      );
       await connect(server, token);
       saveLogin(loginKey(server), { token, username: user });
       keepServer();
