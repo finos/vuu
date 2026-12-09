@@ -1,8 +1,8 @@
 import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import "../../Rendering/row-classname-generators/BuySellRowClassNameGenerator";
-import "../../Rendering/row-classname-generators/FilledRowClassNameGenerator";
-import { SimulTable, SimulTableProps } from "../../SimulTableTemplate";
+import "../../Table/Rendering/row-classname-generators/BuySellRowClassNameGenerator";
+import "../../Table/Rendering/row-classname-generators/FilledRowClassNameGenerator";
+import { SimulTable, SimulTableProps } from "../../Table/SimulTableTemplate";
 
 const getDefaultColumnConfig = (
   tableName: string,

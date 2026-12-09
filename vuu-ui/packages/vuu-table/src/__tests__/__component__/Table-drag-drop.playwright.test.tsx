@@ -11,7 +11,7 @@ test.describe("Table drag drop", () => {
         //TODO investigate why test fails on Safari
         test.skip(browserName === "webkit");
 
-        await mount("Table/Data/Modules/SIMUL/Instruments");
+        await mount("DataSources/TestModules/SIMUL/Instruments");
 
         const currencyColumn = page.getByRole("columnheader", {
           name: "currency column header",

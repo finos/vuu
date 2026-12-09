@@ -35,7 +35,7 @@ test.describe("WHEN context menu is configured on table", () => {
 test.describe("WHEN no context menu is configured on table", () => {
   test.describe("WHEN cell is right clicked", () => {
     test("THEN no context menu is displayed", async ({ mount, page }) => {
-      await mount("Table/Data/Modules/SIMUL/ParentOrders");
+      await mount("DataSources/TestModules/SIMUL/ParentOrders");
 
       const table = new PwTable(page);
       await table.assertNoContextMenu("ccy", 2);
