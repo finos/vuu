@@ -18,10 +18,11 @@ const getScrollTops = (page: Page) =>
   });
 
 type ScrollTopPosition = { scrollTop: number; maxScrollTop: number };
-// scrollHeight and clientHeight are rounded to integers, so the true max
-// scrollTop may differ from scrollHeight - clientHeight by up to 1px.
+// scrollHeight and clientHeight are rounded to integers, and above 2^24px
+// Firefox holds scroll positions to 2px precision, so a container scrolled
+// to the end may stop up to 2px short of scrollHeight - clientHeight.
 const isScrolledToEnd = ({ scrollTop, maxScrollTop }: ScrollTopPosition) =>
-  maxScrollTop - scrollTop <= 1;
+  maxScrollTop - scrollTop <= 2;
 
 test.describe("Table scrollbar and content containers stay in sync", () => {
   test.describe("WHEN browser fires a scroll event without a change of position (e.g. on zoom) and End key pressed", () => {
