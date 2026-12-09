@@ -75,6 +75,7 @@ const WorkspaceGrid = ({
           documentController={controller.documentController}
           onDocumentChange={handleDocumentChange}
           onDocumentError={handleDocumentError}
+          options={gridLayoutOptions}
           settingsCodecs={controller.settingsCodecs}
         >
           <GridLayout
@@ -87,6 +88,9 @@ const WorkspaceGrid = ({
     </TabPanel>
   );
 };
+
+/** Panels dropped into a workspace have a header: title, Close, Maximize. */
+const gridLayoutOptions = { newChildItem: { header: true } };
 
 const EmptyWorkspaceDropTarget = () => {
   const { componentRenderers, createWorkspaceFromSnapshot, settingsCodecs } =
@@ -152,6 +156,7 @@ const EmptyWorkspaceDropTarget = () => {
           key={generation}
           onDocumentChange={handleDocumentChange}
           onDocumentError={handleDocumentError}
+          options={gridLayoutOptions}
           settingsCodecs={settingsCodecs}
         >
           <GridLayout

@@ -27,6 +27,10 @@ import {
   useShellContext,
 } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  appliedFilterCount,
+  usePanelDisplaySettings,
+} from "./usePanelDisplaySettings";
 import { usePanelState } from "./usePanelState";
 import { usePersistFilterState } from "./usePersistFilterState";
 import { useSavedFiltersStore } from "./useSavedFiltersStore";
@@ -155,6 +159,12 @@ export const useFilterTableFeature = ({
     [filterConfigFromState, save],
   );
 
+  const [quickFilterCount, setQuickFilterCount] = useState(0);
+  const handleQuickFilterChange = useCallback(
+    (_filter: unknown, count: number) => setQuickFilterCount(count),
+    [],
+  );
+
   const handleChangeQuickFilterColumns = useCallback(
     (columns: string[]) => {
       setQuickFilterColumns(columns);
@@ -194,6 +204,7 @@ export const useFilterTableFeature = ({
   > = {
     QuickFilterProps: {
       onChangeQuickFilterColumns: handleChangeQuickFilterColumns,
+      onQuickFilterChange: handleQuickFilterChange,
       quickFilterColumns,
     },
     columnDescriptors: tableConfig.columns,
@@ -240,8 +251,13 @@ export const useFilterTableFeature = ({
     onRpcResponse: handleRpcResponse,
   });
 
+  const displaySettings = usePanelDisplaySettings(panelState);
+  const filterCount = appliedFilterCount(filterState, quickFilterCount);
+
   return {
     columnModel,
+    displaySettings,
+    filterCount,
     menuBuilder,
     filterBarProps,
     menuActionHandler,
