@@ -105,11 +105,19 @@
   padding: var(--salt-spacing-100);
 }
 
+.vuuExplorerLayouts-tileRow {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-50);
+  margin-bottom: var(--salt-spacing-50);
+}
+
 .vuuExplorerLayouts-tile {
   align-items: center;
   display: flex;
+  flex: 1;
   gap: var(--salt-spacing-100);
-  margin-bottom: var(--salt-spacing-50);
+  min-width: 0;
   padding: var(--salt-spacing-100);
 }
 

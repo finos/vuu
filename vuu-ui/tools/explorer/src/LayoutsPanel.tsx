@@ -1,12 +1,17 @@
-import { InteractableCard, Text } from "@salt-ds/core";
-import { useWorkspace } from "@vuu-ui/workspace";
-import { useMemo } from "react";
 import {
-  SAVED_LAYOUTS_SETTING,
-  type SavedLayoutInfo,
-  savedWhen,
-  toSavedLayouts,
-} from "./layouts";
+  InteractableCard,
+  Menu,
+  MenuItem,
+  MenuPanel,
+  MenuTrigger,
+  Text,
+} from "@salt-ds/core";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
+import { useWorkspace } from "@vuu-ui/workspace";
+import { useMemo, useState } from "react";
+import { DeleteLayoutDialog } from "./DeleteLayoutDialog";
+import { EditLayoutDialog } from "./EditLayoutDialog";
+import { type SavedLayoutInfo, savedWhen, useSavedLayouts } from "./layouts";
 
 const NO_GROUP = "Other";
 
@@ -46,11 +51,14 @@ const tablesLabel = (count: number) =>
  * tab.
  */
 export const LayoutsPanel = () => {
-  const { getApplicationSetting, namedWorkspaces, openNamedWorkspace } =
-    useWorkspace();
-  const savedLayouts = toSavedLayouts(
-    getApplicationSetting(SAVED_LAYOUTS_SETTING),
-  );
+  const { namedWorkspaces, openNamedWorkspace } = useWorkspace();
+  const { savedLayouts } = useSavedLayouts();
+  const [action, setAction] = useState<{
+    id: string;
+    name: string;
+    type: "delete" | "rename";
+  }>();
+  const closeAction = () => setAction(undefined);
 
   const groups = useMemo(() => {
     const result = new Map<string, typeof namedWorkspaces>();
@@ -85,20 +93,45 @@ export const LayoutsPanel = () => {
           {workspaces.map(({ id, name, updatedAt }) => {
             const info = savedLayouts[id];
             return (
-              <InteractableCard
-                className="vuuExplorerLayouts-tile"
-                key={id}
-                onClick={() => void openNamedWorkspace(id)}
-              >
-                {info ? <LayoutThumbnail info={info} /> : null}
-                <span className="vuuExplorerLayouts-tileText">
-                  <Text>{name}</Text>
-                  <Text color="secondary" styleAs="label">
-                    {info ? `${tablesLabel(info.tableCount)} · ` : ""}
-                    {savedWhen(updatedAt)}
-                  </Text>
-                </span>
-              </InteractableCard>
+              <div className="vuuExplorerLayouts-tileRow" key={id}>
+                <InteractableCard
+                  aria-label={`Open ${name}`}
+                  className="vuuExplorerLayouts-tile"
+                  onClick={() => void openNamedWorkspace(id)}
+                >
+                  {info ? <LayoutThumbnail info={info} /> : null}
+                  <span className="vuuExplorerLayouts-tileText">
+                    <Text>{name}</Text>
+                    <Text color="secondary" styleAs="label">
+                      {info ? `${tablesLabel(info.tableCount)} · ` : ""}
+                      {savedWhen(updatedAt)}
+                    </Text>
+                  </span>
+                </InteractableCard>
+                <Menu>
+                  <MenuTrigger>
+                    <IconButton
+                      appearance="transparent"
+                      aria-label={`${name} menu`}
+                      className="vuuExplorerLayouts-tileMenu"
+                      icon="more-vert"
+                      sentiment="neutral"
+                    />
+                  </MenuTrigger>
+                  <MenuPanel>
+                    <MenuItem
+                      onClick={() => setAction({ id, name, type: "rename" })}
+                    >
+                      Rename
+                    </MenuItem>
+                    <MenuItem
+                      onClick={() => setAction({ id, name, type: "delete" })}
+                    >
+                      Delete
+                    </MenuItem>
+                  </MenuPanel>
+                </Menu>
+              </div>
             );
           })}
         </section>
@@ -106,6 +139,20 @@ export const LayoutsPanel = () => {
       <Text color="secondary" styleAs="label">
         Open a layout to add it as a new workspace tab.
       </Text>
+      {action?.type === "rename" ? (
+        <EditLayoutDialog
+          id={action.id}
+          info={savedLayouts[action.id]}
+          name={action.name}
+          onClose={closeAction}
+        />
+      ) : action?.type === "delete" ? (
+        <DeleteLayoutDialog
+          id={action.id}
+          name={action.name}
+          onClose={closeAction}
+        />
+      ) : null}
     </div>
   );
 };

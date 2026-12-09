@@ -1,5 +1,6 @@
 import type { JsonValue } from "@vuu-ui/grid-layout";
-import type { WorkspaceSnapshotV1 } from "@vuu-ui/workspace";
+import { type WorkspaceSnapshotV1, useWorkspace } from "@vuu-ui/workspace";
+import { useCallback } from "react";
 import { VUU_TABLE_COMPONENT_TYPE } from "./VuuTablePanel";
 
 /** Application setting holding what My Layouts shows for each saved layout. */
@@ -82,4 +83,28 @@ export const savedWhen = (isoDate: string, now = new Date()) => {
   return date.toDateString() === now.toDateString()
     ? "saved today"
     : dayFormat.format(date);
+};
+
+/**
+ * What My Layouts shows for each saved layout, and a setter that records or
+ * (given undefined) removes the entry for one layout.
+ */
+export const useSavedLayouts = () => {
+  const { getApplicationSetting, setApplicationSetting } = useWorkspace();
+  const savedLayouts = toSavedLayouts(
+    getApplicationSetting(SAVED_LAYOUTS_SETTING),
+  );
+  const setLayoutInfo = useCallback(
+    (id: string, info: SavedLayoutInfo | undefined) => {
+      const { [id]: _previous, ...others } = toSavedLayouts(
+        getApplicationSetting(SAVED_LAYOUTS_SETTING),
+      );
+      return setApplicationSetting(
+        SAVED_LAYOUTS_SETTING,
+        (info ? { ...others, [id]: info } : others) as unknown as JsonValue,
+      );
+    },
+    [getApplicationSetting, setApplicationSetting],
+  );
+  return { savedLayouts, setLayoutInfo };
 };

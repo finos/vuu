@@ -14,11 +14,7 @@ import {
 import { useWorkspace } from "@vuu-ui/workspace";
 import { type FormEvent, useMemo, useState } from "react";
 import { LayoutThumbnail } from "./LayoutsPanel";
-import {
-  SAVED_LAYOUTS_SETTING,
-  outlineLayout,
-  toSavedLayouts,
-} from "./layouts";
+import { outlineLayout, useSavedLayouts } from "./layouts";
 
 export interface SaveLayoutDialogProps {
   onClose: () => void;
@@ -30,12 +26,8 @@ export interface SaveLayoutDialogProps {
  * its group.
  */
 export const SaveLayoutDialog = ({ onClose, open }: SaveLayoutDialogProps) => {
-  const {
-    activeWorkspace,
-    getApplicationSetting,
-    saveActiveWorkspaceAs,
-    setApplicationSetting,
-  } = useWorkspace();
+  const { activeWorkspace, saveActiveWorkspaceAs } = useWorkspace();
+  const { setLayoutInfo } = useSavedLayouts();
   const [name, setName] = useState("");
   const [group, setGroup] = useState("");
   const [error, setError] = useState<string>();
@@ -56,10 +48,7 @@ export const SaveLayoutDialog = ({ onClose, open }: SaveLayoutDialogProps) => {
     try {
       const outline = outlineLayout(activeWorkspace.snapshot, group.trim());
       const id = await saveActiveWorkspaceAs(name.trim());
-      await setApplicationSetting(SAVED_LAYOUTS_SETTING, {
-        ...toSavedLayouts(getApplicationSetting(SAVED_LAYOUTS_SETTING)),
-        [id]: outline,
-      } as never);
+      await setLayoutInfo(id, outline);
       setName("");
       setGroup("");
       onClose();
