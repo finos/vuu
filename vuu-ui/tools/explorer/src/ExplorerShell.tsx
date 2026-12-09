@@ -13,8 +13,9 @@ import {
   createWorkspaceComponentRegistries,
   emptyWorkspaceSnapshot,
 } from "@vuu-ui/workspace";
-import { Suspense, useMemo } from "react";
-import { TableList } from "./TableList";
+import { Suspense, useMemo, useState } from "react";
+import { ExplorerNav } from "./ExplorerNav";
+import { SaveLayoutDialog } from "./SaveLayoutDialog";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
 
 const APPLICATION_ID = "vuu-explorer";
@@ -33,6 +34,7 @@ export interface ExplorerShellProps {
  * Workspaces and saved filters are kept in the browser, per user.
  */
 export const ExplorerShell = ({ onLogout, username }: ExplorerShellProps) => {
+  const [saveLayoutOpen, setSaveLayoutOpen] = useState(false);
   const workspacePersistence = useMemo(
     () =>
       new LocalWorkspacePersistenceService({
@@ -74,12 +76,26 @@ export const ExplorerShell = ({ onLogout, username }: ExplorerShellProps) => {
                   </Button>
                 </span>
               </header>
-              <TableList />
+              <ExplorerNav />
               <main className="vuuExplorer-main">
                 <Suspense fallback={null}>
-                  <WorkspaceHost />
+                  <WorkspaceHost
+                    tabBarActions={
+                      <Button
+                        appearance="bordered"
+                        onClick={() => setSaveLayoutOpen(true)}
+                        sentiment="neutral"
+                      >
+                        Save layout
+                      </Button>
+                    }
+                  />
                 </Suspense>
               </main>
+              <SaveLayoutDialog
+                onClose={() => setSaveLayoutOpen(false)}
+                open={saveLayoutOpen}
+              />
             </div>
           </WorkspaceProvider>
         </NotificationsProvider>

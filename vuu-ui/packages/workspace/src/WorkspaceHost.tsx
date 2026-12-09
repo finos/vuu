@@ -17,6 +17,7 @@ import { useWindow } from "@salt-ds/window";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import {
   type KeyboardEvent,
+  type ReactNode,
   type SyntheticEvent,
   useCallback,
   useRef,
@@ -171,10 +172,13 @@ export interface WorkspaceHostProps {
    * GridLayout `maximizable`. Default: false.
    */
   readonly maximizable?: boolean;
+  /** Rendered at the end of the tab bar, e.g. a Save layout button. */
+  readonly tabBarActions?: ReactNode;
 }
 
 export const WorkspaceHost = ({
   maximizable = false,
+  tabBarActions,
 }: WorkspaceHostProps = {}) => {
   const targetWindow = useWindow();
   useComponentCssInjection({
@@ -272,6 +276,9 @@ export const WorkspaceHost = ({
           onClick={handleAddTab}
           sentiment="neutral"
         />
+        {tabBarActions ? (
+          <div className="vuuWorkspaceHost-tabBarActions">{tabBarActions}</div>
+        ) : null}
       </TabBar>
       <div className="vuuWorkspaceHost-content">
         {status === "empty" ? (

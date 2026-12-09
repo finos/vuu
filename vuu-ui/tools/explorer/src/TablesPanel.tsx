@@ -1,0 +1,111 @@
+import { Input, Text } from "@salt-ds/core";
+import { useData } from "@vuu-ui/core";
+import type { TypedComponentTemplate } from "@vuu-ui/grid-layout";
+import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
+import { Icon } from "@vuu-ui/vuu-ui-controls";
+import {
+  WorkspaceDragSourceScope,
+  useWorkspaceDragSource,
+} from "@vuu-ui/workspace";
+import { useEffect, useMemo, useState } from "react";
+import { VUU_TABLE_COMPONENT_TYPE } from "./VuuTablePanel";
+
+const byModuleThenName = (a: VuuTable, b: VuuTable) =>
+  a.module.localeCompare(b.module) || a.table.localeCompare(b.table);
+
+const groupByModule = (tables: VuuTable[]) => {
+  const groups = new Map<string, VuuTable[]>();
+  for (const table of tables) {
+    groups.set(table.module, [...(groups.get(table.module) ?? []), table]);
+  }
+  return groups;
+};
+
+const TableListItem = ({ module, table }: VuuTable) => {
+  const template = useMemo<TypedComponentTemplate>(
+    () => ({
+      component: {
+        settings: { module, table },
+        type: VUU_TABLE_COMPONENT_TYPE,
+        version: 1,
+      },
+      label: table,
+    }),
+    [module, table],
+  );
+  const dragSource = useWorkspaceDragSource(template);
+  return (
+    <li
+      {...dragSource}
+      className="vuuExplorerTables-item"
+      title={`${module}.${table}`}
+    >
+      <Icon name="box" />
+      <Text>{table}</Text>
+    </li>
+  );
+};
+
+/**
+ * The server's tables, by module. Drag a table into a workspace to open it.
+ */
+export const TablesPanel = () => {
+  const { getServerAPI } = useData();
+  const [tables, setTables] = useState<VuuTable[]>();
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getServerAPI()
+      .then((serverAPI) => serverAPI.getTableList())
+      .then(
+        ({ tables }) => active && setTables([...tables].sort(byModuleThenName)),
+      );
+    return () => {
+      active = false;
+    };
+  }, [getServerAPI]);
+
+  const groups = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return groupByModule(
+      (tables ?? []).filter(({ table }) => table.toLowerCase().includes(term)),
+    );
+  }, [search, tables]);
+
+  return (
+    <div className="vuuExplorerTables">
+      <div className="vuuExplorerTables-search">
+        <Input
+          inputProps={{ "aria-label": "Find a table" }}
+          onChange={(evt) => setSearch((evt.target as HTMLInputElement).value)}
+          placeholder="Find a table"
+          startAdornment={<Icon name="search" />}
+          value={search}
+        />
+        <Text color="secondary" styleAs="label">
+          Drag a table into a workspace
+        </Text>
+      </div>
+      <WorkspaceDragSourceScope>
+        <div className="vuuExplorerTables-list">
+          {[...groups].map(([module, moduleTables]) => (
+            <section aria-label={module} key={module}>
+              <Text className="vuuExplorerTables-module" styleAs="label">
+                {module}
+              </Text>
+              <ul>
+                {moduleTables.map((table) => (
+                  <TableListItem key={table.table} {...table} />
+                ))}
+              </ul>
+            </section>
+          ))}
+          {tables && groups.size === 0 ? (
+            <Text color="secondary">No tables match "{search}"</Text>
+          ) : null}
+        </div>
+      </WorkspaceDragSourceScope>
+    </div>
+  );
+};

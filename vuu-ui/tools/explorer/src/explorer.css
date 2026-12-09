@@ -15,7 +15,7 @@ body,
   grid-template-areas:
     "header header"
     "nav main";
-  grid-template-columns: 220px 1fr;
+  grid-template-columns: auto 1fr;
   grid-template-rows: auto 1fr;
   height: 100%;
 }
@@ -35,28 +35,125 @@ body,
   gap: var(--salt-spacing-100);
 }
 
-.vuuExplorerTableList {
+.vuuExplorerNav,
+.vuuExplorerNav-rail {
+  background: var(--salt-container-secondary-background);
   border-right: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
   grid-area: nav;
+  min-height: 0;
+}
+
+.vuuExplorerNav {
+  display: flex;
+  flex-direction: column;
+  width: 250px;
+}
+
+.vuuExplorerNav-rail {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-50);
+  padding-top: var(--salt-spacing-100);
+  width: 48px;
+}
+
+.vuuExplorerNav-tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.vuuExplorerNav-tabBar {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 var(--salt-spacing-100);
+}
+
+.vuuExplorerNav-panel {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
+}
+
+.vuuExplorerTables-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-50);
   padding: var(--salt-spacing-100);
 }
 
-.vuuExplorerTableList ul {
+.vuuExplorerTables-module,
+.vuuExplorerLayouts-group {
+  display: block;
+  padding: var(--salt-spacing-100) var(--salt-spacing-100) var(--salt-spacing-50);
+  text-transform: uppercase;
+}
+
+.vuuExplorerTables-list ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.vuuExplorerTableList-item {
+.vuuExplorerTables-item {
+  align-items: center;
   cursor: grab;
   display: flex;
-  flex-direction: column;
-  padding: var(--salt-spacing-50) var(--salt-spacing-100);
+  gap: var(--salt-spacing-100);
+  padding: var(--salt-spacing-50) var(--salt-spacing-200);
 }
 
-.vuuExplorerTableList-item:hover {
+.vuuExplorerTables-item:hover {
   background: var(--salt-actionable-subtle-background-hover);
+}
+
+.vuuExplorerLayouts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-50);
+  padding: var(--salt-spacing-100);
+}
+
+.vuuExplorerLayouts-tile {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-100);
+  margin-bottom: var(--salt-spacing-50);
+  padding: var(--salt-spacing-100);
+}
+
+.vuuExplorerLayouts-tileText {
+  display: flex;
+  flex-direction: column;
+}
+
+.vuuExplorerLayoutThumbnail {
+  background: var(--salt-container-tertiary-background);
+  border: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
+  border-radius: 4px;
+  box-sizing: border-box;
+  display: grid;
+  flex: none;
+  gap: 2px;
+  height: 44px;
+  padding: 3px;
+  width: 64px;
+}
+
+[role="img"] > .vuuExplorerLayoutThumbnail {
+  font-size: 11px;
+  height: 120px;
+  width: 100%;
+}
+
+.vuuExplorerLayoutThumbnail-panel {
+  background: var(--salt-container-primary-background);
+  border-radius: 1px;
+  overflow: hidden;
+  padding: 2px 4px;
 }
 
 .vuuExplorer-main {
