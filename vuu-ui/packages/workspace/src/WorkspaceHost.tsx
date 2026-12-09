@@ -17,6 +17,7 @@ import { useWindow } from "@salt-ds/window";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import {
   type KeyboardEvent,
+  type ReactNode,
   type SyntheticEvent,
   useCallback,
   useRef,
@@ -26,6 +27,10 @@ import {
   WorkspacePersistentStateProvider,
   WorkspacePersistentStateStore,
 } from "./WorkspacePersistentState";
+import {
+  EMPTY_WORKSPACE_GRID,
+  RegisterWorkspaceGridCommands,
+} from "./WorkspaceGridCommands";
 import { emptyWorkspaceSnapshot, useWorkspace } from "./WorkspaceProvider";
 import { WorkspaceStartPanel } from "./WorkspaceStartPanel";
 import { WorkspaceTabMenu } from "./WorkspaceTabMenu";
@@ -36,11 +41,13 @@ import { WORKSPACE_SNAPSHOT_VERSION } from "./workspace-schemas";
 const WorkspaceGrid = ({
   controller,
   maximizable,
+  startContent,
 }: {
   readonly controller: NonNullable<
     ReturnType<typeof useWorkspace>["activeWorkspace"]
   >;
   readonly maximizable: boolean;
+  readonly startContent: ReactNode;
 }) => {
   const [isEmpty, setIsEmpty] = useState(
     controller.snapshot.layout.components.length === 0,
@@ -74,12 +81,14 @@ const WorkspaceGrid = ({
           documentController={controller.documentController}
           onDocumentChange={handleDocumentChange}
           onDocumentError={handleDocumentError}
+          options={gridLayoutOptions}
           settingsCodecs={controller.settingsCodecs}
         >
+          <RegisterWorkspaceGridCommands registryKey={controller.instanceId} />
           <GridLayout
             id={controller.snapshot.layout.layout.id}
             maximizable={maximizable}
-            placeholderContent={isEmpty ? <WorkspaceStartPanel /> : undefined}
+            placeholderContent={isEmpty ? startContent : undefined}
           />
         </GridLayoutProvider>
       </WorkspacePersistentStateProvider>
@@ -87,7 +96,14 @@ const WorkspaceGrid = ({
   );
 };
 
-const EmptyWorkspaceDropTarget = () => {
+/** Panels dropped into a workspace have a header: title, Close, Maximize. */
+const gridLayoutOptions = { newChildItem: { header: true } };
+
+const EmptyWorkspaceDropTarget = ({
+  startContent,
+}: {
+  readonly startContent: ReactNode;
+}) => {
   const { componentRenderers, createWorkspaceFromSnapshot, settingsCodecs } =
     useWorkspace();
   const creating = useRef(false);
@@ -151,13 +167,15 @@ const EmptyWorkspaceDropTarget = () => {
           key={generation}
           onDocumentChange={handleDocumentChange}
           onDocumentError={handleDocumentError}
+          options={gridLayoutOptions}
           settingsCodecs={settingsCodecs}
         >
+          <RegisterWorkspaceGridCommands registryKey={EMPTY_WORKSPACE_GRID} />
           <GridLayout
             className="vuuWorkspaceHost-emptyGrid"
             colsAndRows={{ cols: ["1fr"], rows: ["1fr"] }}
             id={emptyWorkspaceSnapshot.layout.layout.id}
-            placeholderContent={<WorkspaceStartPanel />}
+            placeholderContent={startContent}
           />
         </GridLayoutProvider>
       </WorkspacePersistentStateProvider>
@@ -171,10 +189,19 @@ export interface WorkspaceHostProps {
    * GridLayout `maximizable`. Default: false.
    */
   readonly maximizable?: boolean;
+  /**
+   * Shown in an empty workspace, which is also where a dragged panel can be
+   * dropped. Default: a prompt to add a table.
+   */
+  readonly startContent?: ReactNode;
+  /** Rendered at the end of the tab bar, e.g. a Save layout button. */
+  readonly tabBarActions?: ReactNode;
 }
 
 export const WorkspaceHost = ({
   maximizable = false,
+  startContent = <WorkspaceStartPanel />,
+  tabBarActions,
 }: WorkspaceHostProps = {}) => {
   const targetWindow = useWindow();
   useComponentCssInjection({
@@ -272,16 +299,20 @@ export const WorkspaceHost = ({
           onClick={handleAddTab}
           sentiment="neutral"
         />
+        {tabBarActions ? (
+          <div className="vuuWorkspaceHost-tabBarActions">{tabBarActions}</div>
+        ) : null}
       </TabBar>
       <div className="vuuWorkspaceHost-content">
         {status === "empty" ? (
-          <EmptyWorkspaceDropTarget />
+          <EmptyWorkspaceDropTarget startContent={startContent} />
         ) : (
           controllers.map((controller) => (
             <WorkspaceGrid
               controller={controller}
               key={controller.instanceId}
               maximizable={maximizable}
+              startContent={startContent}
             />
           ))
         )}

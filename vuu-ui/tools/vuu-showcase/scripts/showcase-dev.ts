@@ -59,6 +59,7 @@ function cssInline(): PluginOption {
     "**/packages/vuu-table-extras/**/*.{tsx,jsx}",
     "**/packages/vuu-ui-controls/**/*.{tsx,jsx}",
     "**/packages/workspace/**/*.{tsx,jsx}",
+    "**/tools/explorer/src/**/*.{tsx,jsx}",
   ];
   const filter = createFilter(include, exclude);
 

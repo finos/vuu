@@ -11,6 +11,7 @@
       "packages/**/*",
       "!packages/*/design/*/source",
       "sample-apps/**/*",
+      "tools/explorer/**/*",
       "benchmarks/**/*",
       "!benchmarks/results",
       "!benchmarks/dist"

@@ -11,7 +11,8 @@
     "sample-apps/**",
     "tools/vite-plugin-inline-css",
     "tools/vuu-showcase",
-    "tools/vuu-theme-model"
+    "tools/vuu-theme-model",
+    "tools/explorer"
   ],
   "scripts": {
     "lint": "biome lint",

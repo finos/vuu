@@ -8,3 +8,13 @@
   background: var(--salt-container-primary-background);
   border-top: var(--salt-container-primary-borderColor) solid 1px;
 }
+
+.vuuFilterTablePanelSettings {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-50);
+}
+
+.vuuFilterTablePanelSettings-filterCount {
+  gap: var(--salt-spacing-50);
+}

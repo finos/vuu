@@ -8,6 +8,7 @@ export {
   useOptionalDragContext,
 } from "./drag-drop-next/DragDropProviderNext";
 export {
+  TemplateDragSessionProvider,
   useTemplateDragState,
   type TemplateDragState,
 } from "./drag-drop-next/TemplateDragSession";

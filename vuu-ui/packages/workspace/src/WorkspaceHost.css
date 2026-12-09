@@ -67,3 +67,10 @@
 .vuuWorkspaceHost-tabBar > .saltTabList {
   width: auto;
 }
+
+.vuuWorkspaceHost-tabBarActions {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-100);
+  margin-left: auto;
+}

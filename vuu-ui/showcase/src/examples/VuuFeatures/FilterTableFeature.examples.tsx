@@ -175,8 +175,10 @@ const filterTableWorkspace: WorkspaceSnapshotV1 = {
       items: [
         {
           column: { span: 1, start: 1 },
+          header: true,
           id: "instruments-panel",
           row: { span: 1, start: 1 },
+          title: "instruments",
         },
       ],
       placeholderIds: [],

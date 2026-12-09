@@ -11,6 +11,8 @@ import {
   type VuuFilterTableFeatureProps,
 } from "./useFilterTableFeature";
 
+import { PanelSettingsMenu } from "./PanelSettingsMenu";
+
 import "./VuuFilterTableFeature.css";
 import { ContextPanelProvider } from "@vuu-ui/vuu-ui-controls";
 
@@ -23,6 +25,8 @@ const VuuFilterTableFeature = ({
 }: VuuFilterTableFeatureProps) => {
   const {
     columnModel,
+    displaySettings: { setSetting, settings },
+    filterCount,
     menuBuilder,
     filterBarProps,
     menuActionHandler,
@@ -35,28 +39,40 @@ const VuuFilterTableFeature = ({
       menuBuilder={menuBuilder}
     >
       <ContextPanelProvider>
+        <PanelSettingsMenu
+          filterCount={filterCount}
+          onChange={setSetting}
+          settings={settings}
+        />
         <div
           className={classBase}
           style={{ display: "flex", flexDirection: "column", height: "100%" }}
         >
           <FilterTable
-            FilterBarProps={filterBarProps}
+            FilterBarProps={
+              settings.showFilterBar
+                ? filterBarProps
+                : // Hidden, not unmounted, so the filters keep their values.
+                  { ...filterBarProps, style: { display: "none" } }
+            }
             TableProps={tableProps}
             style={{ flex: "1 1 auto" }}
           />
-          <TableFooter>
-            <DataSourceStats dataSource={tableProps.dataSource} />
-            <TableFooterTray>
-              <TabbedTableSettingsAction
-                allowCreateCalculatedColumn
-                columnModel={columnModel}
-                config={tableProps.config}
-                data-embedded
-                onDisplayAttributeChange={onTableDisplayAttributeChange}
-                vuuTable={tableSchema.table}
-              />
-            </TableFooterTray>
-          </TableFooter>
+          {settings.showFooter ? (
+            <TableFooter>
+              <DataSourceStats dataSource={tableProps.dataSource} />
+              <TableFooterTray>
+                <TabbedTableSettingsAction
+                  allowCreateCalculatedColumn
+                  columnModel={columnModel}
+                  config={tableProps.config}
+                  data-embedded
+                  onDisplayAttributeChange={onTableDisplayAttributeChange}
+                  vuuTable={tableSchema.table}
+                />
+              </TableFooterTray>
+            </TableFooter>
+          ) : null}
         </div>
       </ContextPanelProvider>
     </ContextMenuProvider>

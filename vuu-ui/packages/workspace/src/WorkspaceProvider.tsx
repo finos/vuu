@@ -7,6 +7,8 @@ import {
   type GridComponentSettingsRegistry,
   type GridLayoutDocument,
   type JsonValue,
+  TemplateDragSessionProvider,
+  type TypedComponentTemplate,
 } from "@vuu-ui/grid-layout";
 import { useNotifications } from "@vuu-ui/vuu-notifications";
 import {
@@ -23,6 +25,12 @@ import {
 import { useOptionalWorkspacePersistenceService } from "./WorkspacePersistenceContext";
 import type { WorkspacePersistenceService } from "./WorkspacePersistenceService";
 import { WorkspaceController } from "./WorkspaceController";
+import {
+  EMPTY_WORKSPACE_GRID,
+  insertIntoGrid,
+  WorkspaceGridCommandsContext,
+  WorkspaceGridCommandsRegistry,
+} from "./WorkspaceGridCommands";
 import {
   APPLICATION_SESSION_VERSION,
   NAMED_WORKSPACE_DEFINITION_VERSION,
@@ -103,6 +111,14 @@ export interface WorkspaceContextValue {
   /** The system or named workspace id backing the active workspace instance. */
   readonly activeWorkspaceId: string | null;
   readonly activeWorkspaceInstanceId: string | null;
+  /**
+   * Adds a component, rendered from template, to the active workspace: into
+   * its first empty cell, otherwise to the right of its last panel. With no
+   * workspace open, the component starts a new one, as a drop on the start
+   * screen does. For opening a component without dragging it, e.g. from the
+   * keyboard. Throws if no WorkspaceHost is mounted.
+   */
+  readonly addToActiveWorkspace: (template: TypedComponentTemplate) => void;
   readonly closeWorkspace: (instanceId: string) => Promise<void>;
   readonly componentRenderers?: GridComponentRendererRegistry;
   readonly controllers: readonly WorkspaceController[];
@@ -175,6 +191,9 @@ const missing = async () => {
 const NO_WORKSPACE_PROVIDER: WorkspaceContextValue = {
   activeWorkspaceId: null,
   activeWorkspaceInstanceId: null,
+  addToActiveWorkspace: () => {
+    throw new Error("WorkspaceProvider is not mounted");
+  },
   closeWorkspace: missing,
   createWorkspaceFromSnapshot: async () => {
     throw new Error("WorkspaceProvider is not mounted");
@@ -1491,6 +1510,23 @@ export const WorkspaceProvider = ({
     return { namedWorkspaces: named, workspaces: summaries };
   }, [definitionMetadata, systemWorkspaces]);
 
+  const [gridCommands] = useState(() => new WorkspaceGridCommandsRegistry());
+  const activeWorkspaceInstanceId = session?.activeWorkspaceInstanceId ?? null;
+  const addToActiveWorkspace = useCallback(
+    (template: TypedComponentTemplate) => {
+      const key =
+        status === "empty" ? EMPTY_WORKSPACE_GRID : activeWorkspaceInstanceId;
+      const commands = key === null ? undefined : gridCommands.get(key);
+      if (!commands) {
+        throw new Error(
+          "[WorkspaceProvider] addToActiveWorkspace: no workspace is mounted, render a WorkspaceHost",
+        );
+      }
+      insertIntoGrid(commands, template);
+    },
+    [activeWorkspaceInstanceId, gridCommands, status],
+  );
+
   const value = useMemo<WorkspaceContextValue>(() => {
     const settings = session?.settings ?? {};
     const visibleControllers = status === "loading" ? [] : controllers;
@@ -1500,7 +1536,8 @@ export const WorkspaceProvider = ({
     return {
       activeWorkspace,
       activeWorkspaceId: activeWorkspace?.definitionId ?? null,
-      activeWorkspaceInstanceId: session?.activeWorkspaceInstanceId ?? null,
+      activeWorkspaceInstanceId,
+      addToActiveWorkspace,
       closeWorkspace,
       componentRenderers,
       controllers: visibleControllers,
@@ -1531,6 +1568,8 @@ export const WorkspaceProvider = ({
       workspaces,
     };
   }, [
+    activeWorkspaceInstanceId,
+    addToActiveWorkspace,
     closeWorkspace,
     componentRenderers,
     controllers,
@@ -1560,7 +1599,9 @@ export const WorkspaceProvider = ({
 
   return (
     <WorkspaceContext.Provider value={value}>
-      {children}
+      <WorkspaceGridCommandsContext.Provider value={gridCommands}>
+        <TemplateDragSessionProvider>{children}</TemplateDragSessionProvider>
+      </WorkspaceGridCommandsContext.Provider>
     </WorkspaceContext.Provider>
   );
 };

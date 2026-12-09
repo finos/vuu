@@ -15,6 +15,7 @@ import {
   FilterBarProps,
   FilterMode,
   QuickFilterProps,
+  QuickFilterValues,
 } from "@vuu-ui/vuu-filters";
 import { VuuRange } from "@vuu-ui/vuu-protocol-types";
 import { useTableConfig } from "@vuu-ui/vuu-table";
@@ -27,6 +28,10 @@ import {
   useShellContext,
 } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  appliedFilterCount,
+  usePanelDisplaySettings,
+} from "./usePanelDisplaySettings";
 import { usePanelState } from "./usePanelState";
 import { usePersistFilterState } from "./usePersistFilterState";
 import { useSavedFiltersStore } from "./useSavedFiltersStore";
@@ -46,6 +51,7 @@ type FilterTableConfig = {
   "datasource-config"?: DataSourceConfig;
   "filter-config"?: Pick<FilterBarProps, "filterMode"> &
     Pick<QuickFilterProps, "quickFilterColumns">;
+  "quick-filter-values"?: QuickFilterValues;
   "table-config"?: TableConfig;
 };
 
@@ -87,6 +93,7 @@ export const useFilterTableFeature = ({
     // "available-columns": availableColumnsFromState,
     "datasource-config": datasourceConfigFromState,
     "filter-config": filterConfigFromState,
+    "quick-filter-values": quickFilterValuesFromState,
     "table-config": tableConfigFromState,
   } = useMemo<FilterTableConfig>(() => load?.() ?? NO_CONFIG, [load]);
 
@@ -155,6 +162,26 @@ export const useFilterTableFeature = ({
     [filterConfigFromState, save],
   );
 
+  const [quickFilterValues, setQuickFilterValues] = useState<QuickFilterValues>(
+    quickFilterValuesFromState ?? {},
+  );
+  const handleQuickFilterValuesChange = useCallback(
+    (values: QuickFilterValues) => {
+      setQuickFilterValues(values);
+      save?.(
+        Object.keys(values).length > 0 ? values : undefined,
+        "quick-filter-values",
+      );
+    },
+    [save],
+  );
+
+  const [quickFilterCount, setQuickFilterCount] = useState(0);
+  const handleQuickFilterChange = useCallback(
+    (_filter: unknown, count: number) => setQuickFilterCount(count),
+    [],
+  );
+
   const handleChangeQuickFilterColumns = useCallback(
     (columns: string[]) => {
       setQuickFilterColumns(columns);
@@ -194,15 +221,19 @@ export const useFilterTableFeature = ({
   > = {
     QuickFilterProps: {
       onChangeQuickFilterColumns: handleChangeQuickFilterColumns,
+      onQuickFilterChange: handleQuickFilterChange,
+      onQuickFilterValuesChange: handleQuickFilterValuesChange,
       quickFilterColumns,
+      quickFilterValues,
     },
     columnDescriptors: tableConfig.columns,
-    defaultFilterMode: filterConfigFromState?.filterMode,
+    defaultFilterMode: filterConfigFromState?.filterMode ?? "quick-filter",
     filterState,
     onChangeFilterMode: handleChangeFilterMode,
     onFilterDeleted,
     onFilterRenamed,
     onFilterStateChanged,
+    variant: "full-filters",
     vuuTable: tableSchema.table,
   };
 
@@ -239,8 +270,13 @@ export const useFilterTableFeature = ({
     onRpcResponse: handleRpcResponse,
   });
 
+  const displaySettings = usePanelDisplaySettings(panelState);
+  const filterCount = appliedFilterCount(filterState, quickFilterCount);
+
   return {
     columnModel,
+    displaySettings,
+    filterCount,
     menuBuilder,
     filterBarProps,
     menuActionHandler,
