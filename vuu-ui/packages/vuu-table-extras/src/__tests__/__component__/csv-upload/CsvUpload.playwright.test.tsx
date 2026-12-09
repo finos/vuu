@@ -254,7 +254,7 @@ test.describe("Given a DataUploadPreview", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmptyWithUpload");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmptyWithUpload");
 
     await expect(
       page.getByRole("button", { name: "Upload (preview)" }),
@@ -281,7 +281,7 @@ test.describe("Given a DataUploadPreview", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmptyWithUpload");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmptyWithUpload");
 
     await page.getByRole("button", { name: "Upload (preview)" }).click();
     await page.locator('input[type="file"]').setInputFiles({

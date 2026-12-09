@@ -4,7 +4,10 @@
 hooks, fields and forms). `@vuu-ui/vuu-table-extras` composes them into ready
 made patterns. The examples in this folder show each pattern working against
 local test data. Start with the highest level component that fits, and drop
-down a layer only when you need to.
+down a layer only when you need to. To learn data editing step by step, start
+with the [Data editing guide](../Docs/DataEditing/Index.mdx).
+
+Packages: `@vuu-ui/vuu-data-editing`, `@vuu-ui/vuu-table-extras`, `@vuu-ui/vuu-table`.
 
 | #   | Pattern                         | Use it when                                                              | Example                                       |
 | --- | ------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------- |
@@ -22,7 +25,7 @@ down a layer only when you need to.
 | 7   | Custom edit field               | A field needs a non standard editor (list, picker, permissions …)        | `EditForms / CustomEditField`                 |
 | 8   | Bulk edit dialog                | Users select rows and edit them together, away from the main table       | `BulkEdit / BulkEditDialog`                   |
 | 9   | Unsaved changes                 | Changes must not be lost by accident: confirm discard, force save        | `EditableTableContainer / UnsavedChanges`              |
-| 10  | Divergent edit schema           | The session table has different columns from the table being viewed      | `Table / Editing / UseEditableTableWithEditColumns` |
+| 10  | Divergent edit schema           | The session table has different columns from the table being viewed      | `Building blocks / Editing / UseEditableTableWithEditColumns` |
 
 ## Layers
 
@@ -35,5 +38,9 @@ down a layer only when you need to.
 3. **Core** – `EditSession`, `DirectEditSession`, `DataEditingProvider`,
    `EditModeToggle`, `EditModeProvider`. Use these when the hooks do not fit.
 
-See the Data Editing section of the Vuu documentation for a getting started
-guide and the detailed reference.
+## Also in this area
+
+- **Building blocks** – the lower layers on their own: edit sessions on a
+  `Table` (`Editing`, with its own notes), inline add row, an inline edit form,
+  and forms over a session table.
+- **Trader limits** – a complete limits screen built from the patterns above.

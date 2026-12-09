@@ -290,7 +290,7 @@ export class PwTable extends PwComponent {
    *
    * @example
    * test("edit bbg", async ({ mount, page }) => {
-   *   await mount("Table/Editing/EditableInstrumentsInlineEdit");
+   *   await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit");
    *   await page.getByRole("radio", { name: "Edit" }).click();
    *   const table = new PwTable(page);
    *   const textbox = (await table.cell("bbg", 2)).getByRole("textbox");
@@ -624,7 +624,7 @@ export class PwTable extends PwComponent {
    *
    * @example
    * test("first cell is editable", async ({ mount, page }) => {
-   *   await mount("Table/Editing/EditableInstruments");
+   *   await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
    *   await page.getByRole("radio", { name: "Edit" }).click();
    *   const table = new PwTable(page);
    *   await table.assertCellIsEditable(2, 1, true, "AAOO L");
@@ -666,7 +666,7 @@ export class PwTable extends PwComponent {
    *
    * @example
    * test("editable cell value", async ({ mount, page }) => {
-   *   await mount("Table/Editing/EditableInstruments");
+   *   await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
    *   await page.getByRole("radio", { name: "Edit" }).click();
    *   const table = new PwTable(page);
    *   await table.assertCellValue(2, 1, "AAOO L", "textbox");
@@ -743,7 +743,7 @@ export class PwTable extends PwComponent {
    *
    * @example
    * test("click focuses editable cell", async ({ mount, page }) => {
-   *   await mount("Table/Editing/EditableInstruments");
+   *   await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
    *   await page.getByRole("radio", { name: "Edit" }).click();
    *   const table = new PwTable(page);
    *   const cell = table.locateCell(3, 3);
@@ -786,7 +786,7 @@ export class PwTable extends PwComponent {
    *
    * @example
    * test("Enter starts editing, Escape stops", async ({ mount, page }) => {
-   *   await mount("Table/Editing/EditableInstruments");
+   *   await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
    *   await page.getByRole("radio", { name: "Edit" }).click();
    *   const table = new PwTable(page);
    *   const cell = table.locateCell(3, 3);

@@ -6,7 +6,7 @@ test.describe("Undo cell renderer", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsInlineEdit");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const row = page.getByRole("row").nth(2);
@@ -27,7 +27,7 @@ test.describe("Undo cell renderer", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmptyWithUpload");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmptyWithUpload");
     await page.getByRole("button", { name: "Upload (preview)" }).click();
     await page.locator('input[type="file"]').setInputFiles({
       name: "import.csv",

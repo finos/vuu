@@ -28,7 +28,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       await editCell(table, 3, 5);
 
@@ -42,7 +42,7 @@ test.describe("Tab in an editable Table", () => {
     });
 
     test("Tab commits the edited value", async ({ mount, page }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       await editCell(table, 3, 5);
       const textbox = table.locateCell(3, 5).getByRole("textbox");
@@ -62,7 +62,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       await editCell(table, 3, 2);
 
@@ -78,7 +78,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       await editCell(table, 3, 8);
 
@@ -96,7 +96,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       await editCell(table, 3, 5);
 
@@ -111,7 +111,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       await editCell(table, 3, 7);
 
@@ -125,7 +125,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       await editCell(table, 4, 2);
 
@@ -137,7 +137,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       await editCell(table, 3, 5);
 
@@ -152,7 +152,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       // the last fully visible row
       await editCell(table, 32, 8);
@@ -172,7 +172,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       // Row elements are reused as the table scrolls, so DOM order no
       // longer matches row order.
@@ -197,7 +197,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable", { width: 500 });
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable", { width: 500 });
       const table = new PwTable(page);
       await editCell(table, 3, 5);
 
@@ -225,7 +225,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       // With nothing after the table, Firefox would Tab to the browser UI
       await page.evaluate(() => {
         const input = document.createElement("input");
@@ -248,7 +248,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       const cell = table.locateCell(3, 5);
       await cell.click();
@@ -264,7 +264,7 @@ test.describe("Tab in an editable Table", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       const cell = table.locateCell(3, 2);
       await cell.click();
