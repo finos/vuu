@@ -4,8 +4,8 @@ export * from "./defaultWorkspaceJSON";
 export * from "./useWorkspaceContextMenuItems";
 export * from "./shell-workspace-components";
 /**
- * The workspace model now lives in @vuu-ui/core. These re-exports keep
- * existing @vuu-ui/vuu-shell imports working.
+ * The workspace model lives in @vuu-ui/workspace. These re-exports keep
+ * @vuu-ui/vuu-shell imports of it working.
  */
 export {
   APPLICATION_SESSION_VERSION,
@@ -55,4 +55,4 @@ export {
   type WorkspaceSummary,
   WorkspaceValidationError,
   type WorkspaceValidationIssue,
-} from "@vuu-ui/core";
+} from "@vuu-ui/workspace";

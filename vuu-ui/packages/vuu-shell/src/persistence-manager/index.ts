@@ -3,7 +3,7 @@ export * from "./PersistenceProvider";
 export * from "./LocalPersistenceManager";
 export * from "./RemotePersistenceManager";
 export * from "./StaticPersistenceManager";
-// Workspace persistence now lives in @vuu-ui/core.
+// Workspace persistence lives in @vuu-ui/workspace.
 export {
   LocalWorkspacePersistenceService,
   type PersistenceScope,
@@ -13,4 +13,4 @@ export {
   WorkspacePersistenceError,
   type WorkspacePersistenceService,
   type WorkspaceRequestInitProvider,
-} from "@vuu-ui/core";
+} from "@vuu-ui/workspace";

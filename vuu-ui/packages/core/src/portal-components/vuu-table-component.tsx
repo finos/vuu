@@ -37,7 +37,7 @@ import {
 } from "../auth/AuthenticationProvider";
 import { useData } from "../context-definitions/DataProvider";
 import { useManualVuuServers } from "../portal-servers/ManualVuuServers";
-import type { WorkspaceComponentRegistration } from "../workspace/workspace-component-registry";
+import type { WorkspaceComponentRegistration } from "@vuu-ui/workspace";
 import {
   invalidSettings,
   isJsonValue,

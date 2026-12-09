@@ -10,6 +10,7 @@
     "core -> vuu-table",
     "core -> vuu-table-extras",
     "core -> vuu-ui-controls",
+    "core -> workspace",
     "vuu-utils -> core"
   ],
   "deepImports": [

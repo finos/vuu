@@ -28,6 +28,7 @@
     "@vuu-ui/vuu-table": "5.0.0-alpha.5",
     "@vuu-ui/vuu-ui-controls": "5.0.0-alpha.5",
     "@vuu-ui/vuu-utils": "5.0.0-alpha.5",
+    "@vuu-ui/workspace": "5.0.0-alpha.5",
     "html-to-image": "^1.11.11",
     "@vuu-ui/grid-layout": "5.0.0-alpha.5",
     "@module-federation/enhanced": "2.8.0",

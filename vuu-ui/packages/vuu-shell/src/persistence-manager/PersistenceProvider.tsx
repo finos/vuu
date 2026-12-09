@@ -1,7 +1,7 @@
 import {
   WorkspacePersistenceProvider,
   type WorkspacePersistenceService,
-} from "@vuu-ui/core";
+} from "@vuu-ui/workspace";
 import {
   type ReactElement,
   type ReactNode,
@@ -13,7 +13,7 @@ import type { IPersistenceManager } from "./PersistenceManager";
 export {
   useOptionalWorkspacePersistenceService,
   useWorkspacePersistenceService,
-} from "@vuu-ui/core";
+} from "@vuu-ui/workspace";
 
 export interface PersistenceContextProps {
   persistenceManager?: IPersistenceManager;

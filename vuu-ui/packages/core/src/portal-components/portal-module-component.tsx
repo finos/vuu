@@ -12,7 +12,7 @@ import { PortalModuleIdContext } from "../notifications/PortalNotificationsConte
 import { usePortalModuleRegistry } from "../portal-module-registry/PortalModuleRegistry";
 import type { RemoteModuleDescriptor } from "../RemoteModuleDescriptor";
 import { RemoteModule } from "../remote-module/RemoteModule";
-import type { WorkspaceComponentRegistration } from "../workspace/workspace-component-registry";
+import type { WorkspaceComponentRegistration } from "@vuu-ui/workspace";
 import { IsolatedModuleRouter } from "./IsolatedModuleRouter";
 import {
   invalidSettings,
