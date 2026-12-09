@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/workspace",
-  "version": "5.0.0",
+  "version": "5.0.0-alpha.5",
   "description": "Deprecated: import from @vuu-ui/core/workspace",
   "author": "heswell",
   "main": "src/index.ts",

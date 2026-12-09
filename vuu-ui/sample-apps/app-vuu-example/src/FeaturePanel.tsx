@@ -10,6 +10,7 @@ import {
   type DynamicFeatureDescriptor,
   importCSS,
   isVuuTables,
+  type VuuConfig,
   wordify,
 } from "@vuu-ui/vuu-utils";
 import type { WorkspaceComponentRegistration } from "@vuu-ui/core/workspace";
@@ -27,8 +28,24 @@ import { getDefaultColumnConfig } from "./columnMetaData";
 const FEATURE_PANEL_TYPE = "feature";
 const FEATURE_PANEL_VERSION = 1;
 
+/**
+ * A feature of config.json. The urls of its bundle and stylesheet are
+ * relative to the page.
+ */
+export interface AppFeature
+  extends Pick<
+    DynamicFeatureDescriptor,
+    "featureProps" | "leftNavLocation" | "name" | "title"
+  > {
+  css?: string;
+  url: string;
+}
+
 /** The features of config.json. */
-export const features = Object.values((await vuuConfig).features);
+export const features = Object.values(
+  ((await vuuConfig) as VuuConfig & { features: Record<string, AppFeature> })
+    .features,
+);
 
 /** What is saved in a workspace to identify the content of a panel. */
 export interface FeaturePanelSettings {
@@ -82,7 +99,7 @@ export const tableTitle = ({ module, table }: VuuTable) =>
 
 /** Adds a panel showing a feature to a workspace. */
 export const featurePanelTemplate = (
-  { name, title }: DynamicFeatureDescriptor,
+  { name, title }: AppFeature,
   table?: VuuTable,
 ): TypedComponentTemplate => ({
   component: {
@@ -113,7 +130,7 @@ const importFeature = (
 ): Promise<{ default: ComponentType<FeatureProps> }> =>
   import(/* webpackIgnore: true */ /* @vite-ignore */ url);
 
-const loadFeature = async ({ css, url }: DynamicFeatureDescriptor) => {
+const loadFeature = async ({ css, url }: AppFeature) => {
   const [{ default: Feature }, styleSheet] = await Promise.all([
     importFeature(pageUrl(url)),
     css ? importCSS(pageUrl(css)) : undefined,
@@ -131,7 +148,7 @@ const featureComponents = new Map(
 
 /** The tables a feature uses, and the props that take their schemas. */
 const tablesByProp = (
-  { featureProps }: DynamicFeatureDescriptor,
+  { featureProps }: AppFeature,
   table?: VuuTable,
 ): [string, VuuTable][] => {
   if (table) {
@@ -146,10 +163,7 @@ const tablesByProp = (
 type SchemaProps = Record<string, TableSchema>;
 
 /** The schemas are read from the server each time a panel mounts. */
-const useSchemaProps = (
-  feature: DynamicFeatureDescriptor,
-  table?: VuuTable,
-) => {
+const useSchemaProps = (feature: AppFeature, table?: VuuTable) => {
   const { getServerAPI } = useData();
   const [schemaProps, setSchemaProps] = useState<SchemaProps>();
   const [error, setError] = useState<string>();
@@ -218,7 +232,7 @@ const FeaturePanel = ({
   table,
 }: {
   componentId: string;
-  feature: DynamicFeatureDescriptor;
+  feature: AppFeature;
   table?: VuuTable;
 }) => {
   const { error, schemaProps } = useSchemaProps(feature, table);
