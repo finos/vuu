@@ -1,6 +1,6 @@
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const EXAMPLE = "Table/Editing/BulkEditTable";
+const EXAMPLE = "DataEditing/BuildingBlocks/Editing/BulkEditTable";
 
 test.describe("Bulk edit panel", () => {
   test("the key column has no input to set every row", async ({

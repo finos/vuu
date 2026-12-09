@@ -11,7 +11,7 @@ test.describe("useEditableTable session readiness", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/UseEditableTableSessionReadiness");
+    await mount("DataEditing/BuildingBlocks/Editing/UseEditableTableSessionReadiness");
 
     const readiness = page.locator("output");
     await page.getByRole("button", { name: "Start edit session" }).click();
@@ -26,7 +26,7 @@ test.describe("useEditableTable session readiness", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/UseEditableTableSessionReadiness", {
+    await mount("DataEditing/BuildingBlocks/Editing/UseEditableTableSessionReadiness", {
       delaySubscription: false,
     });
 
@@ -41,7 +41,7 @@ test.describe("useEditableTable session readiness", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/UseEditableTableSessionReadiness", {
+    await mount("DataEditing/BuildingBlocks/Editing/UseEditableTableSessionReadiness", {
       delaySubscription: false,
     });
 
@@ -81,7 +81,7 @@ test.describe("useEditableTable with a divergent edit table", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/UseEditableTableWithEditColumns");
+    await mount("DataEditing/BuildingBlocks/Editing/UseEditableTableWithEditColumns");
 
     const output = page.locator("output");
     await page.getByRole("button", { name: "Start edit session" }).click();
@@ -97,7 +97,7 @@ test.describe("Inline add row", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsWithInlineAddRow");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsWithInlineAddRow");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -112,7 +112,7 @@ test.describe("Inline add row", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsWithInlineAddRow");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsWithInlineAddRow");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -131,7 +131,7 @@ test.describe("Inline add row", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsWithInlineAddRow");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsWithInlineAddRow");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -149,7 +149,7 @@ test.describe("Inline add row", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsWithInlineAddRow");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsWithInlineAddRow");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -165,7 +165,7 @@ test.describe("Inline add row", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsWithInlineAddRow");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsWithInlineAddRow");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -182,7 +182,7 @@ test.describe("Test table editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmpty");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmpty");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -222,7 +222,7 @@ test.describe("Test table editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmpty");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmpty");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -274,7 +274,7 @@ test.describe("Test table editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmpty");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmpty");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -309,7 +309,7 @@ test.describe("Test table editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmpty");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmpty");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -348,7 +348,7 @@ test.describe("Test table editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmpty");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmpty");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const inlineAddRow = page.locator(".vuuInlineAddRow");
@@ -381,7 +381,7 @@ test.describe("Test table editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableFIveRows");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableFIveRows");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const quantity = page.getByRole("textbox", { name: "quantity" }).nth(1);
@@ -399,7 +399,7 @@ test.describe("Test table editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmpty");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmpty");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const quantity = page
@@ -417,7 +417,7 @@ test.describe("Test table editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmpty", {
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmpty", {
       optionalColumns: ["quantity"],
     });
     await page.getByRole("radio", { name: "Edit" }).click();
@@ -462,7 +462,7 @@ test.describe("Test table editing", () => {
   });
 
   test("updates and deletes existing rows", async ({ mount, page }) => {
-    await mount("Table/Editing/TestTableFIveRows");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableFIveRows");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const descriptionCell = page
@@ -531,7 +531,7 @@ const expectErrorMessage = async (
 
 test.describe("Inline add row with a dropdown final column", () => {
   test.beforeEach(async ({ mount, page }) => {
-    await mount("Table/Editing/TestTableEmptyFinalDropdown");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmptyFinalDropdown");
     await page.getByRole("radio", { name: "Edit" }).click();
   });
 
@@ -593,7 +593,7 @@ test.describe("Inline add row with a dropdown final column", () => {
 test.describe("Inline add row with optional columns", () => {
   test.describe("optional columns before the final column", () => {
     test.beforeEach(async ({ mount, page }) => {
-      await mount("Table/Editing/TestTableEmptyOptionalColumns");
+      await mount("DataEditing/BuildingBlocks/Editing/TestTableEmptyOptionalColumns");
       await page.getByRole("radio", { name: "Edit" }).click();
     });
 
@@ -765,7 +765,7 @@ test.describe("Inline add row with optional columns", () => {
 
   test.describe("optional final column", () => {
     test.beforeEach(async ({ mount, page }) => {
-      await mount("Table/Editing/TestTableEmptyOptionalFinalColumn");
+      await mount("DataEditing/BuildingBlocks/Editing/TestTableEmptyOptionalFinalColumn");
       await page.getByRole("radio", { name: "Edit" }).click();
     });
 
@@ -856,7 +856,7 @@ test.describe("Inline add row with optional columns", () => {
 test.describe("Edit validation", () => {
   test.describe("client-side rules", () => {
     test.beforeEach(async ({ mount, page }) => {
-      await mount("Table/Editing/TestTableFiveRowsClientValidation");
+      await mount("DataEditing/BuildingBlocks/Editing/TestTableFiveRowsClientValidation");
       await page.getByRole("radio", { name: "Edit" }).click();
     });
 
@@ -1038,7 +1038,7 @@ test.describe("Edit validation", () => {
 
   test.describe("server-side rules", () => {
     test.beforeEach(async ({ mount, page }) => {
-      await mount("Table/Editing/TestTableFiveRowsServerValidation");
+      await mount("DataEditing/BuildingBlocks/Editing/TestTableFiveRowsServerValidation");
       await page.getByRole("radio", { name: "Edit" }).click();
     });
 
@@ -1233,7 +1233,7 @@ test.describe("Added row deletion reconciles edit counters", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmpty");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmpty");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const submitButton = page.getByRole("button", { name: "Submit" });
@@ -1267,7 +1267,7 @@ test.describe("Added row deletion reconciles edit counters", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmpty");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmpty");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const submitButton = page.getByRole("button", { name: "Submit" });
@@ -1287,7 +1287,7 @@ test.describe("Added row deletion reconciles edit counters", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableFIveRows");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableFIveRows");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const submitButton = page.getByRole("button", { name: "Submit" });
@@ -1330,7 +1330,7 @@ test.describe("Added row deletion reconciles edit counters", () => {
 
 test.describe("Editable table navigation", () => {
   test("smoke test", async ({ mount, page }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table1 = new PwTable(page, '[data-testid="table-1"]');
     const editButton = page.getByRole("radio", { name: "Edit" });
 
@@ -1346,7 +1346,7 @@ test.describe("Editable table navigation", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1367,7 +1367,7 @@ test.describe("Editable table navigation", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1426,7 +1426,7 @@ test.describe("Editable table navigation", () => {
     // Safari doesn't transfer focus on 'vuu-commit'
     test.skip(browserName === "webkit");
 
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1455,7 +1455,7 @@ test.describe("Editable table navigation", () => {
     // Safari doesn't transfer focus on 'vuu-commit'
     test.skip(browserName === "webkit");
 
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1500,7 +1500,7 @@ test.describe("Editable table navigation", () => {
     // Safari doesn't transfer focus on 'vuu-commit'
     test.skip(browserName === "webkit");
 
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1528,7 +1528,7 @@ test.describe("Editable table navigation", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1563,7 +1563,7 @@ test.describe("Editable table navigation", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1582,7 +1582,7 @@ test.describe("Editable table navigation", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1611,7 +1611,7 @@ test.describe("Editable table navigation", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1631,7 +1631,7 @@ test.describe("Editable table navigation", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -1669,7 +1669,7 @@ test.describe("editable-cell navigation style", () => {
     page,
   }) => {
     // description and isin are not editable
-    await mount("Table/TableEditing/EditableTable");
+    await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
     const table = new PwTable(page);
 
     const bbg = await table.locateCell(2, "bbg");
@@ -1699,7 +1699,7 @@ test.describe("editable-cell navigation style", () => {
     mount,
     page,
   }) => {
-    await mount("Table/TableEditing/EditableTable");
+    await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
     const table = new PwTable(page);
 
     const description = await table.locateCell(2, "description");
@@ -1718,7 +1718,7 @@ test.describe("Edit mode navigation with selection and inline add row", () => {
   // Aria row 1 is the column headers, 2 the inline add row, data from 3.
   // Aria col 1 is the selection checkbox, 2 bbg.
   test.beforeEach(async ({ mount, page }) => {
-    await mount("Table/Editing/EditableInstrumentsAddEditDelete");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsAddEditDelete");
     await page.getByRole("radio", { name: "Edit" }).click();
     await expect(page.locator(".vuuInlineAddRow")).toBeVisible();
   });
@@ -1794,7 +1794,7 @@ test.describe("editOptions clickAction", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       const cell = table.locateCell(3, 2);
       await cell.click();
@@ -1814,7 +1814,7 @@ test.describe("editOptions clickAction", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       const table = new PwTable(page);
       const cell = table.locateCell(3, 3);
       const listbox = page.getByRole("listbox");
@@ -1836,7 +1836,7 @@ test.describe("editOptions clickAction", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       await page.getByText("Click to edit").click();
       const table = new PwTable(page);
       const cell = table.locateCell(3, 2);
@@ -1855,7 +1855,7 @@ test.describe("editOptions clickAction", () => {
       mount,
       page,
     }) => {
-      await mount("Table/TableEditing/EditableTable");
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
       await page.getByText("Click to edit").click();
       const table = new PwTable(page);
       const cell = table.locateCell(3, 3);
@@ -1877,7 +1877,7 @@ test.describe("Backspace and Delete on a focused cell", () => {
       mount,
       page,
     }) => {
-      await mount("Table/Editing/EditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
       await page.getByRole("radio", { name: "Edit" }).click();
       const table = new PwTable(page);
       // description
@@ -1903,7 +1903,7 @@ test.describe("Backspace and Delete on a focused cell", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     const table = new PwTable(page);
     // lotSize
@@ -1922,7 +1922,7 @@ test.describe("Backspace and Delete on a focused cell", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     const table = new PwTable(page);
     // description
@@ -1944,7 +1944,7 @@ test.describe("F2 and Shift+Enter", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     const table = new PwTable(page);
     // description
@@ -1959,7 +1959,7 @@ test.describe("F2 and Shift+Enter", () => {
   });
 
   test("F2 while editing is ignored", async ({ mount, page }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     const table = new PwTable(page);
     // description
@@ -1978,7 +1978,7 @@ test.describe("F2 and Shift+Enter", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     const table = new PwTable(page);
     // lotSize
@@ -2004,7 +2004,7 @@ test("Home and End while editing move the caret, Shift extends the selection", a
   mount,
   page,
 }) => {
-  await mount("Table/Editing/EditableInstruments");
+  await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
   await page.getByRole("radio", { name: "Edit" }).click();
   const table = new PwTable(page);
   // description
@@ -2048,7 +2048,7 @@ test.describe("Copy and paste on a focused cell", () => {
     mount,
     page,
   }) => {
-    await mount("Table/TableEditing/EditableTable");
+    await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
     const table = new PwTable(page);
     const cell = table.locateCell(3, 2);
     const value = await cell.getByRole("textbox").inputValue();
@@ -2060,7 +2060,7 @@ test.describe("Copy and paste on a focused cell", () => {
   });
 
   test("copy shows a brief confirmation of the value copied", async ({ mount, page }) => {
-    await mount("Table/TableEditing/EditableTable");
+    await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
     const table = new PwTable(page);
     const cell = table.locateCell(3, 2);
     const value = await cell.getByRole("textbox").inputValue();
@@ -2076,7 +2076,7 @@ test.describe("Copy and paste on a focused cell", () => {
     mount,
     page,
   }) => {
-    await mount("Table/TableEditing/EditableTable");
+    await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
     await page.getByText("Copied tooltip").click();
     const table = new PwTable(page);
     const cell = table.locateCell(3, 2);
@@ -2091,7 +2091,7 @@ test.describe("Copy and paste on a focused cell", () => {
     mount,
     page,
   }) => {
-    await mount("Table/TableEditing/EditableTable");
+    await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
     const table = new PwTable(page);
     const cell = table.locateCell(3, 4);
     await cell.click();
@@ -2104,7 +2104,7 @@ test.describe("Copy and paste on a focused cell", () => {
     mount,
     page,
   }) => {
-    await mount("Table/TableEditing/EditableTable");
+    await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
     await page.evaluate(() => navigator.clipboard.writeText("PASTED"));
     const table = new PwTable(page);
     const cell = table.locateCell(3, 2);
@@ -2121,7 +2121,7 @@ test.describe("Copy and paste on a focused cell", () => {
   });
 
   test("a pasted value is committed by Enter", async ({ mount, page }) => {
-    await mount("Table/TableEditing/EditableTable");
+    await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
     await page.evaluate(() => navigator.clipboard.writeText("PASTED"));
     const table = new PwTable(page);
     const cell = table.locateCell(3, 2);
@@ -2140,7 +2140,7 @@ test.describe("Cell editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const cell = await table.locateCell(2, "lotSize");
     const originalValue = await cell.textContent();
@@ -2161,7 +2161,7 @@ test.describe("Cell editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -2187,7 +2187,7 @@ test.describe("Cell editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -2213,7 +2213,7 @@ test.describe("Cell editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -2245,7 +2245,7 @@ test.describe("Cell editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
     const table = new PwTable(page);
     const editButton = page.getByRole("radio", { name: "Edit" });
     await editButton.click();
@@ -2279,7 +2279,7 @@ test.describe("Cell editing", () => {
 test.describe("Edit conflicts", () => {
   test.describe("View mode", () => {
     test("smoke test", async ({ mount, page }) => {
-      await mount("Table/Editing/TwoEditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/TwoEditableInstruments");
       const table1 = new PwTable(page, '[data-testid="table-1"]');
       await table1.assertRenderedRows({ from: 0, to: 10 }, 10, 10_000, 1);
       await table1.assertCellIsEditable(2, 1, NOT_EDITABLE, "AAOO L");
@@ -2293,7 +2293,7 @@ test.describe("Edit conflicts", () => {
       mount,
       page,
     }) => {
-      await mount("Table/Editing/TwoEditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/TwoEditableInstruments");
       const table = new PwTable(page, '[data-testid="table-1"]');
       // get the first data cell
 
@@ -2313,7 +2313,7 @@ test.describe("Edit conflicts", () => {
 
   test.describe("Edit mode", () => {
     test("smoke test", async ({ mount, page }) => {
-      await mount("Table/Editing/TwoEditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/TwoEditableInstruments");
 
       const editButton = page.getByTestId("toggle-edit-1");
       const table1 = new PwTable(page, '[data-testid="table-1"]');
@@ -2332,7 +2332,7 @@ test.describe("Edit conflicts", () => {
       mount,
       page,
     }) => {
-      await mount("Table/Editing/TwoEditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/TwoEditableInstruments");
 
       const first = page.getByTestId("edit-table-1");
       const second = page.getByTestId("edit-table-2");
@@ -2387,7 +2387,7 @@ test.describe("Edit conflicts", () => {
       mount,
       page,
     }) => {
-      await mount("Table/Editing/EditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
       const table = new PwTable(page, '[data-testid="table-1"]');
       const editButton = page.getByRole("radio", { name: "Edit" });
       await editButton.click();
@@ -2419,7 +2419,7 @@ test.describe("Edit conflicts", () => {
       mount,
       page,
     }) => {
-      await mount("Table/Editing/EditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
       const table = new PwTable(page, '[data-testid="table-1"]');
       await page.getByRole("radio", { name: "Edit" }).click();
 
@@ -2445,7 +2445,7 @@ test.describe("Edit conflicts", () => {
       mount,
       page,
     }) => {
-      await mount("Table/Editing/EditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
       const table = new PwTable(page, '[data-testid="table-1"]');
       await page.getByRole("radio", { name: "Edit" }).click();
 
@@ -2473,7 +2473,7 @@ test.describe("Edit conflicts", () => {
     });
 
     test("Save disabled whilst rejected edits", async ({ mount, page }) => {
-      await mount("Table/Editing/EditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
       const table = new PwTable(page, '[data-testid="table-1"]');
       const editButton = page.getByRole("radio", { name: "Edit" });
       await editButton.click();
@@ -2515,7 +2515,7 @@ test.describe("Edit conflicts", () => {
       mount,
       page,
     }) => {
-      await mount("Table/Editing/EditableInstruments");
+      await mount("DataEditing/BuildingBlocks/Editing/EditableInstruments");
       const table = new PwTable(page, '[data-testid="table-1"]');
       await page.getByRole("radio", { name: "Edit" }).click();
 
@@ -2557,7 +2557,7 @@ test.describe("Inline row editing (session)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsInlineEdit");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit");
 
     const table = page.getByRole("table");
     const tableRoot = page.locator("[data-viewport]");
@@ -2601,7 +2601,7 @@ test.describe("Inline row editing (session)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsInlineEdit");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit");
 
     // View mode: no Delete/Add Rows/Submit buttons visible
     await expect(
@@ -2624,7 +2624,7 @@ test.describe("Inline row editing (session)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsInlineEdit");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const submitButton = page.getByRole("button", { name: "Submit" });
@@ -2648,7 +2648,7 @@ test.describe("Inline row editing (session)", () => {
     page,
   }) => {
     test.slow();
-    await mount("Table/Editing/EditableInstrumentsInlineEdit");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const tableLocator = page.getByRole("table");
@@ -2687,7 +2687,7 @@ test.describe("Inline row editing (session)", () => {
     page,
   }) => {
     test.skip(browserName === "webkit" || browserName === "firefox");
-    await mount("Table/Editing/EditableInstrumentsInlineEdit");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const table = new PwTable(page);
@@ -2713,7 +2713,7 @@ test.describe("Inline row editing (session)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsInlineEdit");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const table = new PwTable(page);
@@ -2734,7 +2734,7 @@ test.describe("Inline row editing (session)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsInlineEdit");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const table = new PwTable(page);
@@ -2761,7 +2761,7 @@ test.describe("Session table editing (createSessionTable)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/CreateSessionTableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/CreateSessionTableInstruments");
     const table = new PwTable(page);
 
     await page.getByRole("radio", { name: "Edit" }).click();
@@ -2779,7 +2779,7 @@ test.describe("Session table editing (createSessionTable)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/CreateSessionTableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/CreateSessionTableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     await expect(
       page.getByRole("status", { name: "Loading session table" }),
@@ -2802,7 +2802,7 @@ test.describe("Session table editing (createSessionTable)", () => {
   });
 
   test("selecting a row enables the Delete button", async ({ mount, page }) => {
-    await mount("Table/Editing/CreateSessionTableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/CreateSessionTableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     await expect(
       page.getByRole("status", { name: "Loading session table" }),
@@ -2822,7 +2822,7 @@ test.describe("Session table editing (createSessionTable)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/CreateSessionTableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/CreateSessionTableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     await expect(
       page.getByRole("status", { name: "Loading session table" }),
@@ -2842,7 +2842,7 @@ test.describe("Session table editing (createSessionTable)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/CreateSessionTableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/CreateSessionTableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     await expect(
       page.getByRole("status", { name: "Loading session table" }),
@@ -2873,7 +2873,7 @@ test.describe("Session table editing (createSessionTable)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/CreateSessionTableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/CreateSessionTableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     await expect(
       page.getByRole("status", { name: "Loading session table" }),
@@ -2900,7 +2900,7 @@ test.describe("Session table editing (createSessionTable)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/CreateSessionTableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/CreateSessionTableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     await expect(
       page.getByRole("status", { name: "Loading session table" }),
@@ -2921,7 +2921,7 @@ test.describe("Session table editing (createSessionTable)", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/CreateSessionTableInstruments");
+    await mount("DataEditing/BuildingBlocks/Editing/CreateSessionTableInstruments");
     await page.getByRole("radio", { name: "Edit" }).click();
     await expect(
       page.getByRole("status", { name: "Loading session table" }),
@@ -2954,7 +2954,7 @@ test.describe("Insert-only column", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/TestTableEmptyInsertOnlyId");
+    await mount("DataEditing/BuildingBlocks/Editing/TestTableEmptyInsertOnlyId");
     await page.getByRole("radio", { name: "Edit" }).click();
 
     const { id, description, quantity, price, externalId } =

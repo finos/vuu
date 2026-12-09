@@ -64,11 +64,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { SimulTable } from "./SimulTableTemplate";
+import { SimulTable } from "../../Table/SimulTableTemplate";
 import type { CopyOption, DataSource, TableSchema } from "@vuu-ui/vuu-data-types";
 import { LayoutProvider, Stack, View } from "@vuu-ui/vuu-layout";
 import { ColumnFilter } from "@vuu-ui/vuu-filters";
-import { Toolbar } from "./Toolbar";
+import { Toolbar } from "../../Table/Toolbar";
 import {
   ColumnFilterChangeHandler,
   ColumnFilterCommitHandler,

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const EXAMPLE = "Table/Editing/EditableInstrumentsCellBlockEditing";
+const EXAMPLE = "DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockEditing";
 
 /** The cell of a column in a data row; the first data row is 1. */
 const cell = (page: Page, row: number, column: string) =>
@@ -375,7 +375,7 @@ test.describe("Table cell block editing", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Editing/EditableInstrumentsCellBlockSelection");
+    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockSelection");
     await editMode(page);
     const before = await lotSizes(page, [1, 2]);
 
