@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { exec } from "child_process";
-import symlinkDir from "symlink-dir";
+import { symlinkDirSync } from "symlink-dir";
 
 export const readPackageJson = (path = "package.json") => readJson(path);
 
@@ -230,7 +230,7 @@ export const linkSourceDirectory = (dir: "dev" | "prod") => {
   const pathToSrc = path.join(cwd, "src");
   const pathToBase = path.join(cwd, `.showcase/${dir}`, "src");
 
-  const { reused, warn = "" } = symlinkDir.sync(pathToSrc, pathToBase);
+  const { reused, warn = "" } = symlinkDirSync(pathToSrc, pathToBase);
   console.log(
     `[linkSourceDirectory] pathToSrc ${pathToSrc}, pathToBase ${pathToBase}, reused ${reused} ${warn}`,
   );
