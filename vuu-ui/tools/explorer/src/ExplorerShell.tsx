@@ -11,25 +11,23 @@ import {
 } from "@vuu-ui/core";
 import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import {
-  LocalWorkspacePersistenceService,
   WorkspaceHost,
   WorkspaceProvider,
   createWorkspaceComponentRegistries,
   emptyWorkspaceSnapshot,
+  type WorkspaceSnapshotV1,
 } from "@vuu-ui/workspace";
-import { Suspense, useCallback, useMemo } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ConnectionStatusPill } from "./ConnectionStatusPill";
 import { ExplorerContextPanel } from "./ExplorerContextPanel";
 import { ExplorerNav } from "./ExplorerNav";
 import { ExplorerStart } from "./ExplorerStart";
-import {
-  type ColourMode,
-  ExplorerUserMenu,
-  type ExplorerUserMenuServer,
-} from "./ExplorerUserMenu";
+import { type ColourMode, ExplorerUserMenu } from "./ExplorerUserMenu";
 import { SavedStateWorkspaces } from "./SavedStateWorkspaces";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
 
+import { ScopedWorkspacePersistenceService } from "./scopedWorkspacePersistence";
+import { WorkspaceScopeContext } from "./WorkspaceScopeContext";
 import explorerCss from "./explorer.css";
 
 const APPLICATION_ID = "vuu-explorer";
@@ -59,22 +57,20 @@ export interface ExplorerShellProps {
   /** Adds Log out to the user menu. */
   onLogout?: () => void;
   /**
-   * Switches to another of `servers`, by its id. With it, the user menu
-   * offers the servers to switch to.
+   * The application the Vuu server serves. Workspaces and saved state are
+   * kept per app; without it, per user only.
    */
-  onSwitchServer?: (serverId: string) => void;
-  /** The id of the Vuu server signed in to, among `servers`. */
-  serverId?: string;
-  /** The Vuu server's name, beside the connection state. Default its host. */
-  serverLabel?: string;
-  /** The Vuu servers Explorer offers, for switching between them. */
-  servers?: ExplorerUserMenuServer[];
+  app?: string;
   /**
-   * Keeps workspaces and saved state apart for each Vuu server: a key for
-   * the server, such as its websocket url. Without it, they're kept per
-   * user only.
+   * The environment the Vuu server is deployed in, among the app's
+   * `environments`. With more than one, a workspace can be kept for this
+   * environment only, rather than for the app in every environment.
    */
-  storageScope?: string;
+  environment?: string;
+  /** How many environments the app is deployed in. Default 1. */
+  environmentCount?: number;
+  /** The Vuu server's name, beside the connection state. */
+  serverLabel?: string;
   username: string;
   /** The app's version, shown under the user menu in the side panel. */
   version?: string;
@@ -89,25 +85,25 @@ export interface ExplorerShellProps {
  * The Explorer application: tables and workspaces in a side panel, and
  * tabs of workspaces of table panels. Tables and data come from the
  * enclosing data provider. Workspaces save themselves as they change; they
- * and saved filters are kept in the browser, per user and, with
- * storageScope, per Vuu server.
+ * and saved filters are kept in the browser, per user and, with app, per
+ * app, or per app and environment.
  */
 export const ExplorerShell = ({
   colourMode,
   onColourModeChange,
+  app,
+  environment,
+  environmentCount = 1,
   onLogout,
-  onSwitchServer,
-  serverId,
   serverLabel,
-  servers,
-  storageScope,
   username,
   version,
   websocketUrl,
 }: ExplorerShellProps) => {
-  const storageNamespace = storageScope
-    ? `${APPLICATION_ID}:${storageScope}`
-    : APPLICATION_ID;
+  const storageNamespace = app ? `${APPLICATION_ID}:${app}` : APPLICATION_ID;
+  // Workspaces can be kept per environment when the app has several.
+  const workspaceEnvironment =
+    app && environmentCount > 1 ? environment : undefined;
   const targetWindow = useWindow();
   useComponentCssInjection({
     css: explorerCss,
@@ -116,12 +112,54 @@ export const ExplorerShell = ({
   });
   const workspacePersistence = useMemo(
     () =>
-      new LocalWorkspacePersistenceService({
+      new ScopedWorkspacePersistenceService({
+        app,
         applicationId: APPLICATION_ID,
-        applicationNamespace: storageNamespace,
+        environment: workspaceEnvironment,
+        namespace: APPLICATION_ID,
         userId: username,
       }),
-    [storageNamespace, username],
+    [app, username, workspaceEnvironment],
+  );
+  // The workspace a new session starts with. The first session in another
+  // of the app's environments starts with none, on the start page, when the
+  // app has workspaces already: another would be added to them each time.
+  const [startingWorkspace, setStartingWorkspace] = useState<
+    { snapshot?: WorkspaceSnapshotV1 } | undefined
+  >(workspaceEnvironment ? undefined : { snapshot: emptyWorkspaceSnapshot });
+  useEffect(() => {
+    if (!workspaceEnvironment) {
+      setStartingWorkspace({ snapshot: emptyWorkspaceSnapshot });
+      return;
+    }
+    let current = true;
+    setStartingWorkspace(undefined);
+    workspacePersistence.listNamedWorkspaceMetadata().then(
+      (workspaces) => {
+        if (current) {
+          setStartingWorkspace(
+            workspaces.length > 0 ? {} : { snapshot: emptyWorkspaceSnapshot },
+          );
+        }
+      },
+      () => {
+        if (current) setStartingWorkspace({ snapshot: emptyWorkspaceSnapshot });
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [workspaceEnvironment, workspacePersistence]);
+  const workspaceScope = useMemo(
+    () =>
+      app && workspaceEnvironment
+        ? {
+            app,
+            environment: workspaceEnvironment,
+            service: workspacePersistence,
+          }
+        : undefined,
+    [app, workspaceEnvironment, workspacePersistence],
   );
   const persistence = useMemo(
     () =>
@@ -142,7 +180,7 @@ export const ExplorerShell = ({
   );
 
   // Saved state is written in the background: write what's pending before
-  // leaving this server, for another server or by logging out.
+  // logging out.
   const leaveAfterSaving = useCallback(
     async (leave: () => void) => {
       await persistence.flushAll().catch(() => undefined);
@@ -155,76 +193,77 @@ export const ExplorerShell = ({
     colourMode,
     onColourModeChange,
     onLogout: onLogout ? () => void leaveAfterSaving(onLogout) : undefined,
-    onSwitchServer: onSwitchServer
-      ? (id: string) => void leaveAfterSaving(() => onSwitchServer(id))
-      : undefined,
-    serverId,
     serverLabel,
-    servers,
     serverUrl: websocketUrl,
     username,
   };
 
+  if (!startingWorkspace) {
+    return null;
+  }
+
   return (
-    <PortalPersistenceProvider service={persistence}>
-      <ApplicationStateProvider store={applicationState}>
-        <SavedStateProvider applications={savedStateApplications}>
-          <NotificationsProvider>
-            <WorkspaceProvider
-              componentRenderers={registries.renderers}
-              defaultWorkspace={emptyWorkspaceSnapshot}
-              persistenceService={workspacePersistence}
-              settingsCodecs={registries.settingsCodecs}
-              userId={username}
-            >
-              <SavedStateWorkspaces />
-              <div className="vuuExplorer">
-                <ExplorerContextPanel>
-                  <ExplorerNav
-                    footer={
-                      <>
-                        {websocketUrl ? (
-                          <ConnectionStatusPill
-                            label={serverLabel}
-                            url={websocketUrl}
-                          />
-                        ) : null}
-                        <ExplorerUserMenu {...userMenuProps} />
-                        {version ? (
-                          <Text
-                            className="vuuExplorerNav-version"
-                            color="secondary"
-                            styleAs="label"
-                          >
-                            Version {version}
-                          </Text>
-                        ) : null}
-                      </>
-                    }
-                    railFooter={
-                      <>
-                        {websocketUrl ? (
-                          <ConnectionStatusPill
-                            compact
-                            label={serverLabel}
-                            url={websocketUrl}
-                          />
-                        ) : null}
-                        <ExplorerUserMenu {...userMenuProps} compact />
-                      </>
-                    }
-                  />
-                  <main className="vuuExplorer-main">
-                    <Suspense fallback={null}>
-                      <WorkspaceHost startContent={<ExplorerStart />} />
-                    </Suspense>
-                  </main>
-                </ExplorerContextPanel>
-              </div>
-            </WorkspaceProvider>
-          </NotificationsProvider>
-        </SavedStateProvider>
-      </ApplicationStateProvider>
-    </PortalPersistenceProvider>
+    <WorkspaceScopeContext.Provider value={workspaceScope}>
+      <PortalPersistenceProvider service={persistence}>
+        <ApplicationStateProvider store={applicationState}>
+          <SavedStateProvider applications={savedStateApplications}>
+            <NotificationsProvider>
+              <WorkspaceProvider
+                componentRenderers={registries.renderers}
+                defaultWorkspace={startingWorkspace.snapshot}
+                persistenceService={workspacePersistence}
+                settingsCodecs={registries.settingsCodecs}
+                userId={username}
+              >
+                <SavedStateWorkspaces />
+                <div className="vuuExplorer">
+                  <ExplorerContextPanel>
+                    <ExplorerNav
+                      footer={
+                        <>
+                          {websocketUrl ? (
+                            <ConnectionStatusPill
+                              label={serverLabel}
+                              url={websocketUrl}
+                            />
+                          ) : null}
+                          <ExplorerUserMenu {...userMenuProps} />
+                          {version ? (
+                            <Text
+                              className="vuuExplorerNav-version"
+                              color="secondary"
+                              styleAs="label"
+                            >
+                              Version {version}
+                            </Text>
+                          ) : null}
+                        </>
+                      }
+                      railFooter={
+                        <>
+                          {websocketUrl ? (
+                            <ConnectionStatusPill
+                              compact
+                              label={serverLabel}
+                              url={websocketUrl}
+                            />
+                          ) : null}
+                          <ExplorerUserMenu {...userMenuProps} compact />
+                        </>
+                      }
+                    />
+                    <main className="vuuExplorer-main">
+                      <Suspense fallback={null}>
+                        <WorkspaceHost startContent={<ExplorerStart />} />
+                      </Suspense>
+                    </main>
+                  </ExplorerContextPanel>
+                </div>
+              </WorkspaceProvider>
+            </NotificationsProvider>
+          </SavedStateProvider>
+        </ApplicationStateProvider>
+      </PortalPersistenceProvider>
+    </WorkspaceScopeContext.Provider>
   );
 };

@@ -460,6 +460,12 @@
   white-space: nowrap;
 }
 
+/* Kept to this environment only: after the name, at the row's end. */
+.vuuExplorerWorkspaces-open .vuuExplorerWorkspaces-scope {
+  flex: none;
+  margin-left: auto;
+}
+
 .vuuExplorerWorkspaces-item .vuuExplorerWorkspaces-open[aria-current="true"] {
   background: var(--salt-selectable-background-selected);
   font-weight: var(--salt-text-fontWeight-strong);

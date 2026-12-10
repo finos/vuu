@@ -11,11 +11,14 @@ import { useWorkspace } from "@vuu-ui/workspace";
 import { useMemo, useState } from "react";
 import { DeleteWorkspaceDialog } from "./DeleteWorkspaceDialog";
 import { RenameWorkspaceDialog } from "./RenameWorkspaceDialog";
+import { useWorkspaceScope } from "./WorkspaceScopeContext";
 import { copyName } from "./workspaceNames";
 
 /**
  * The user's workspaces, by name. Selecting one shows it, opening a tab for
- * it if it has none. Workspaces save themselves as they change.
+ * it if it has none. Workspaces save themselves as they change. When the
+ * app is deployed in several environments, a workspace is shared by all of
+ * them, or kept to this one, and its menu moves it between the two.
  */
 export const WorkspacesPanel = () => {
   const {
@@ -31,12 +34,14 @@ export const WorkspacesPanel = () => {
     type: "delete" | "rename";
   }>();
   const closeAction = () => setAction(undefined);
+  const workspaceScope = useWorkspaceScope();
 
   const workspaces = useMemo(
     () => [...namedWorkspaces].sort((a, b) => a.name.localeCompare(b.name)),
     [namedWorkspaces],
   );
 
+  // A copy is kept where the workspace it copies is.
   const duplicate = (id: string, name: string) =>
     void duplicateNamedWorkspace(
       id,
@@ -44,7 +49,11 @@ export const WorkspacesPanel = () => {
         name,
         namedWorkspaces.map((workspace) => workspace.name),
       ),
-    ).catch(() => undefined);
+    )
+      .then((copyId) =>
+        workspaceScope?.setScope(copyId, workspaceScope.scopeOf(id)),
+      )
+      .catch(() => undefined);
 
   return (
     <div className="vuuExplorerWorkspaces">
@@ -76,6 +85,15 @@ export const WorkspacesPanel = () => {
               >
                 <Icon name="tabs" />
                 <Text>{name}</Text>
+                {workspaceScope?.scopeOf(id) === "environment" ? (
+                  <Text
+                    className="vuuExplorerWorkspaces-scope"
+                    color="secondary"
+                    styleAs="label"
+                  >
+                    {workspaceScope.environment} only
+                  </Text>
+                ) : null}
               </Button>
               <Menu>
                 <MenuTrigger>
@@ -96,6 +114,29 @@ export const WorkspacesPanel = () => {
                   <MenuItem onClick={() => duplicate(id, name)}>
                     Duplicate
                   </MenuItem>
+                  {workspaceScope ? (
+                    workspaceScope.scopeOf(id) === "environment" ? (
+                      <MenuItem
+                        onClick={() =>
+                          void workspaceScope
+                            .setScope(id, "app")
+                            .catch(() => undefined)
+                        }
+                      >
+                        Share with all {workspaceScope.app} environments
+                      </MenuItem>
+                    ) : (
+                      <MenuItem
+                        onClick={() =>
+                          void workspaceScope
+                            .setScope(id, "environment")
+                            .catch(() => undefined)
+                        }
+                      >
+                        Only in {workspaceScope.environment}
+                      </MenuItem>
+                    )
+                  ) : null}
                   <MenuItem
                     onClick={() => setAction({ id, name, type: "delete" })}
                   >

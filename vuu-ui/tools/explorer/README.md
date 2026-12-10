@@ -10,7 +10,8 @@ you work.
 You need Node.js 22.12 or later, and a running Vuu server.
 
 ```sh
-npx @vuu-ui/explorer --restful-url https://vuu.example.com:8443/api/authn \
+npx @vuu-ui/explorer --app trading --environment uat \
+  --restful-url https://vuu.example.com:8443/api/authn \
   --websocket-url wss://vuu.example.com:8090/websocket
 ```
 
@@ -40,7 +41,9 @@ vuu-explorer --help
 | `--host` | `host` | `VUU_EXPLORER_HOST` | `localhost` |
 | `--cert` | `cert` | `VUU_EXPLORER_CERT` | |
 | `--key` | `key` | `VUU_EXPLORER_KEY` | |
-| `--label` | `vuu-servers[].label` | `VUU_SERVER_LABEL` | the websocket's host |
+| `--app` | `vuu-servers[].app` | `VUU_SERVER_APP` | required |
+| `--environment` | `vuu-servers[].environment` | `VUU_SERVER_ENVIRONMENT` | required |
+| `--label` | `vuu-servers[].label` | `VUU_SERVER_LABEL` | `<app> (<environment>)` |
 | `--auth` | `vuu-servers[].auth` | `VUU_EXPLORER_AUTH` | `vuu-login` |
 | `--restful-url` | `vuu-servers[].restfulUrl` | `VUU_RESTFUL_URL` | `https://localhost:8443/api/authn` |
 | `--restful-method` | `vuu-servers[].restfulMethod` | `VUU_RESTFUL_METHOD` | `GET` |
@@ -75,13 +78,26 @@ there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
   "key": "tls/explorer.key",
   "vuu-servers": [
     {
-      "label": "Trading",
+      "app": "trading",
+      "environment": "uat",
       "auth": "keycloak",
-      "authUrl": "https://keycloak.example.com",
-      "restfulUrl": "https://vuu.example.com:8443/api/login",
-      "websocketUrl": "wss://vuu.example.com:8090/websocket"
+      "authUrl": "https://keycloak-uat.example.com",
+      "authClientId": "trading-ui",
+      "restfulUrl": "https://trading-uat.example.com:8443/api/login",
+      "websocketUrl": "wss://trading-uat.example.com:8090/websocket"
     },
     {
+      "app": "trading",
+      "environment": "prod",
+      "auth": "keycloak",
+      "authUrl": "https://keycloak.example.com",
+      "authClientId": "trading-ui",
+      "restfulUrl": "https://trading.example.com:8443/api/login",
+      "websocketUrl": "wss://trading.example.com:8090/websocket"
+    },
+    {
+      "app": "refdata",
+      "environment": "prod",
       "label": "Reference data",
       "restfulUrl": "https://refdata.example.com:8443/api/authn",
       "websocketUrl": "wss://refdata.example.com:8090/websocket"
@@ -92,11 +108,18 @@ there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
 
 - **`explorer`** holds the settings of Explorer itself: `port`, and
   `logHttp`.
-- **`vuu-servers`** lists the Vuu servers Explorer offers, each with its
-  `label` and how to sign in to it and reach it. With more than one, the
-  sign-in page asks which to use, choosing the last one used first. The
-  label is shown there and beside the connection state. Workspaces are
-  kept apart for each server, and the user menu switches between servers.
+- **`vuu-servers`** lists the Vuu servers Explorer offers. Each names the
+  `app` it serves and the `environment` it is deployed in, and says how to
+  sign in to it and reach it. The servers of one app, in each of its
+  environments, have the same tables. With more than one server, the
+  sign-in page asks which to use, choosing the last one used first. Its
+  `label`, by default `<app> (<environment>)`, is shown there and beside
+  the connection state. To use another server, log out and choose it.
+- **Workspaces** belong to an app: a workspace made in one environment is
+  seen in all of that app's environments. Its menu in the side panel can
+  keep it to the environment signed in to (**Only in uat**), and share it
+  again (**Share with all trading environments**). Workspaces of one app
+  are never seen in another.
 - Paths to `cert` and `key` in the file are relative to the file.
 
 - **HTTPS**: give `cert` and `key` (PEM files) to serve over HTTPS.

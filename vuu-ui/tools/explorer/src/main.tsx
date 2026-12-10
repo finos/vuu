@@ -65,13 +65,6 @@ const LAST_SERVER_KEY = "vuu-explorer:last-server";
 const findServer = (servers: ExplorerServer[], id: string | null) =>
   servers.find((server) => server.id === id);
 
-/**
- * Leaving the server signed in to: for another server, or logging out. The
- * shell unmounts first, so its data sources unsubscribe, then the
- * connection closes.
- */
-type Leaving = { to: ExplorerServer } | { logout: true };
-
 /** Identifies the server a kept sign-in is for, as saved state does. */
 const loginKey = ({ vuuWebsocketUrl, websocketUrl }: ExplorerServer) =>
   vuuWebsocketUrl ?? websocketUrl;
@@ -105,43 +98,33 @@ const Explorer = ({ servers }: ExplorerConfig) => {
       findServer(servers, localStorage.getItem(LAST_SERVER_KEY)) ??
       servers[0],
   );
-  // Signing in to a server switched to, without the user asking again.
-  const [autoSignIn, setAutoSignIn] = useState(false);
   // Reconnecting with the sign-in kept for the server, before showing the
   // login form.
   const [reconnecting, setReconnecting] = useState(() =>
     hasStoredLogin(server),
   );
-  const [leaving, setLeaving] = useState<Leaving>();
+  // Logging out: the shell unmounts first, so its data sources unsubscribe,
+  // then the connection closes, then Keycloak signs out.
+  const [loggingOut, setLoggingOut] = useState(false);
   const keycloak = useMemo(
     () =>
       server.auth === "keycloak" ? createKeycloakSignIn(server) : undefined,
     [server],
   );
 
-  // Runs once the shell has unmounted: closes the connection, then signs
-  // in to the server switched to, or shows sign-in again after logging out.
-  // keycloak-js signs in to one Keycloak per page, so a server with another
-  // Keycloak is signed in to on a fresh page.
+  // Runs once the shell has unmounted: closes the connection, then signs out
+  // of Keycloak, which sends the browser back to a fresh page, or shows
+  // sign-in again.
   useEffect(() => {
-    if (!leaving) return;
+    if (!loggingOut) return;
     ConnectionManager.disconnect().then(() => {
-      if ("to" in leaving) {
-        const next = leaving.to;
-        if (!canSignInHere(next)) {
-          sessionStorage.setItem(SESSION_SERVER_KEY, next.id);
-          location.reload();
-          return;
-        }
-        setServer(next);
-        setAutoSignIn(next.auth === "keycloak");
-        setReconnecting(hasStoredLogin(next));
+      if (keycloak) {
+        void keycloak.logout();
       } else {
-        setAutoSignIn(false);
+        setLoggingOut(false);
       }
-      setLeaving(undefined);
     });
-  }, [leaving]);
+  }, [keycloak, loggingOut]);
 
   const keepServer = useCallback(() => {
     sessionStorage.setItem(SESSION_SERVER_KEY, server.id);
@@ -182,6 +165,13 @@ const Explorer = ({ servers }: ExplorerConfig) => {
   }, [keepServer, reconnecting, server]);
 
   const chooseServer = useCallback((next: ExplorerServer) => {
+    // keycloak-js signs in to one Keycloak per page: after trying one,
+    // sign-in to another Keycloak's server goes on in a fresh page.
+    if (!canSignInHere(next)) {
+      sessionStorage.setItem(SESSION_SERVER_KEY, next.id);
+      location.reload();
+      return;
+    }
     setServer(next);
     setReconnecting(hasStoredLogin(next));
   }, []);
@@ -198,48 +188,36 @@ const Explorer = ({ servers }: ExplorerConfig) => {
   const logout = useCallback(() => {
     sessionStorage.removeItem(SESSION_SERVER_KEY);
     clearLogin(loginKey(server));
-    if (keycloak) {
-      // Keycloak signs out, then sends the browser back to a fresh page.
-      keycloak.logout();
-    } else {
-      setUsername(undefined);
-      setLeaving({ logout: true });
-    }
-  }, [keycloak, server]);
-
-  const switchServer = useCallback(
-    (id: string) => {
-      const next = findServer(servers, id);
-      if (next && next !== server) {
-        setUsername(undefined);
-        setLeaving({ to: next });
-      }
-    },
-    [server, servers],
-  );
+    setUsername(undefined);
+    setLoggingOut(true);
+  }, [server]);
 
   const serverField =
     servers.length > 1 ? (
       <ServerField onChange={chooseServer} server={server} servers={servers} />
     ) : undefined;
 
-  const signedIn = username !== undefined && leaving === undefined;
+  const signedIn = username !== undefined && !loggingOut;
+  // The app's environments, among the servers.
+  const environmentCount = new Set(
+    servers
+      .filter(({ app }) => app === server.app)
+      .map(({ environment }) => environment),
+  ).size;
 
   const signInScreen = () => {
-    if (leaving || reconnecting) {
+    if (loggingOut || reconnecting) {
       return (
         <div className="vuuExplorerLogin">
           <StackLayout align="center" direction="row" gap={1}>
             <Spinner
-              aria-label={leaving ? "Disconnecting" : "Connecting"}
+              aria-label={loggingOut ? "Disconnecting" : "Connecting"}
               size="small"
             />
             <Text>
-              {leaving === undefined
-                ? `Connecting to ${serverName(server)}…`
-                : "to" in leaving
-                  ? `Switching to ${serverName(leaving.to)}…`
-                  : "Logging out…"}
+              {loggingOut
+                ? "Logging out…"
+                : `Connecting to ${serverName(server)}…`}
             </Text>
           </StackLayout>
         </div>
@@ -248,7 +226,7 @@ const Explorer = ({ servers }: ExplorerConfig) => {
     if (keycloak) {
       return (
         <KeycloakSignInPanel
-          autoStart={servers.length === 1 || server === resumed || autoSignIn}
+          autoStart={servers.length === 1 || server === resumed}
           key={server.id}
           onSignedIn={setUsername}
           serverField={serverField}
@@ -274,15 +252,11 @@ const Explorer = ({ servers }: ExplorerConfig) => {
           <ExplorerShell
             colourMode={colourMode}
             onColourModeChange={changeColourMode}
+            app={server.app}
+            environment={server.environment}
+            environmentCount={environmentCount}
             onLogout={logout}
-            onSwitchServer={servers.length > 1 ? switchServer : undefined}
-            serverId={server.id}
             serverLabel={serverName(server)}
-            servers={servers.map((candidate) => ({
-              id: candidate.id,
-              label: serverName(candidate),
-            }))}
-            storageScope={server.vuuWebsocketUrl ?? server.websocketUrl}
             username={username}
             version={version}
             websocketUrl={server.vuuWebsocketUrl ?? server.websocketUrl}

@@ -89,8 +89,8 @@ export const createKeycloakSignIn = (server: ExplorerServer) => {
     return user.userName;
   };
 
+  /** Signs out of Keycloak, once the connection to Vuu is closed. */
   const logout = async () => {
-    ConnectionManager.disconnect();
     await authHandler?.logout();
   };
 

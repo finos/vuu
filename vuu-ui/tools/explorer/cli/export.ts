@@ -14,8 +14,12 @@ import {
 } from "./config.ts";
 
 export interface ExportOptions extends Partial<AppAuthConfig> {
+  /** The application the Vuu server serves; workspaces are kept per app. */
+  app?: string;
   /** The built app to copy. */
   appDir: string;
+  /** The environment the Vuu server is deployed in. */
+  environment?: string;
   /**
    * Where the browser signs in: an http(s) url, or a path on the host
    * serving the app. Default /api/authn.
@@ -67,7 +71,9 @@ const checkExportUrls = ({
  */
 export const exportApp = ({
   appDir,
+  app,
   auth,
+  environment,
   restfulUrl,
   restfulMethod,
   force = false,
@@ -94,6 +100,8 @@ export const exportApp = ({
   mkdirSync(outDir, { recursive: true });
   cpSync(appDir, outDir, { recursive: true });
   const config = {
+    ...(app === undefined ? {} : { app }),
+    ...(environment === undefined ? {} : { environment }),
     ...(auth === undefined
       ? {}
       : appAuthConfig({
