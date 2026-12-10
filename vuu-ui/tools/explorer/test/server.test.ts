@@ -91,6 +91,7 @@ describe("serving the app", () => {
       auth: "keycloak",
       authRealm: "vuu",
       authUrl: "https://keycloak:8443",
+      restfulMethod: "POST",
     });
     expect(await (await fetch(`http://${host}/config.json`)).json()).toEqual({
       vuuServers: [
@@ -100,6 +101,7 @@ describe("serving the app", () => {
           id: "0",
           authRealm: "vuu",
           authUrl: "https://keycloak:8443",
+          restfulMethod: "POST",
           label: "127.0.0.1:1",
           vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
           websocketUrl: "/servers/0/websocket",

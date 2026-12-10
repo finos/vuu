@@ -148,6 +148,27 @@ describe("keycloak auth", () => {
     });
   });
 
+  it("reads restfulMethod, GET or POST, from flags, environment or file", () => {
+    expect(configFromEnv({ VUU_RESTFUL_METHOD: "post" })).toEqual({
+      restfulMethod: "POST",
+    });
+    expect(
+      configFromFile(
+        { "vuu-servers": [{ restfulMethod: "GET" }] },
+        "/x/config.json",
+      ).servers,
+    ).toEqual([{ restfulMethod: "GET" }]);
+    expect(() => configFromEnv({ VUU_RESTFUL_METHOD: "PUT" })).toThrow(
+      'VUU_RESTFUL_METHOD: restfulMethod must be GET or POST, not "PUT"',
+    );
+  });
+
+  it("refuses restfulMethod without keycloak auth", () => {
+    expect(() => resolveConfig({ restfulMethod: "GET" })).toThrow(
+      "restfulMethod is for keycloak auth",
+    );
+  });
+
   it("rejects an unknown auth mode", () => {
     expect(() => configFromEnv({ VUU_EXPLORER_AUTH: "oauth" })).toThrow(
       'VUU_EXPLORER_AUTH: auth must be vuu-login or keycloak, not "oauth"',

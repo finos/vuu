@@ -40,6 +40,22 @@ describe("exchangeVuuToken", () => {
     });
   });
 
+  it("exchanges the token with GET when the target asks for it", async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ token }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetch);
+
+    await exchangeVuuToken("identity-token", { ...target, restMethod: "GET" });
+    expect(fetch).toHaveBeenCalledWith(target.restUrl, {
+      headers: { Authorization: "Bearer identity-token" },
+      method: "GET",
+    });
+  });
+
   it.each([
     [401, "authentication-rejected", "token exchange rejected"],
     [403, "authorization-denied", "authorization denied"],

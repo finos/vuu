@@ -9,6 +9,11 @@ export type ExplorerAuth = "vuu-login" | "keycloak";
 
 export const AUTH_MODES: ExplorerAuth[] = ["vuu-login", "keycloak"];
 
+/** The HTTP method of the Keycloak token exchange at restfulUrl. */
+export type RestfulMethod = "GET" | "POST";
+
+export const RESTFUL_METHODS: RestfulMethod[] = ["GET", "POST"];
+
 /** A Vuu server Explorer offers, after flags, environment and file are merged. */
 export interface VuuServerConfig {
   auth: ExplorerAuth;
@@ -17,6 +22,11 @@ export interface VuuServerConfig {
    * https://vuu:8443/api/login. Sign-in requests are sent there unchanged.
    */
   restfulUrl: string;
+  /**
+   * For keycloak auth: the HTTP method that sends the Keycloak token to
+   * restfulUrl. Default GET.
+   */
+  restfulMethod?: RestfulMethod;
   /** Accept a Vuu server or Keycloak certificate that isn't trusted. */
   insecure: boolean;
   /** The Keycloak client Explorer signs in with. Default vuu-portal. */
@@ -80,6 +90,7 @@ type Setting = keyof ExplorerSettings | keyof VuuServerConfig;
 export const ENV_VARS: Record<Setting, string> = {
   auth: "VUU_EXPLORER_AUTH",
   restfulUrl: "VUU_RESTFUL_URL",
+  restfulMethod: "VUU_RESTFUL_METHOD",
   cert: "VUU_EXPLORER_CERT",
   host: "VUU_EXPLORER_HOST",
   insecure: "VUU_EXPLORER_INSECURE",
@@ -136,6 +147,19 @@ export const parseAuth = (value: unknown, source: string): ExplorerAuth => {
   return value as ExplorerAuth;
 };
 
+export const parseRestfulMethod = (
+  value: unknown,
+  source: string,
+): RestfulMethod => {
+  const method = typeof value === "string" ? value.toUpperCase() : value;
+  if (!RESTFUL_METHODS.includes(method as RestfulMethod)) {
+    throw new ConfigError(
+      `${source}: restfulMethod must be ${RESTFUL_METHODS.join(" or ")}, not ${JSON.stringify(value)}`,
+    );
+  }
+  return method as RestfulMethod;
+};
+
 const parseBoolean = (value: string, source: string) => {
   if (/^(1|true|yes)$/i.test(value)) return true;
   if (/^(0|false|no|)$/i.test(value)) return false;
@@ -153,6 +177,8 @@ export const configFromEnv = (
     if (value === undefined || value === "") continue;
     if (setting === "port") config.port = parsePort(value, name);
     else if (setting === "auth") config.auth = parseAuth(value, name);
+    else if (setting === "restfulMethod")
+      config.restfulMethod = parseRestfulMethod(value, name);
     else if (setting === "insecure" || setting === "logHttp")
       config[setting] = parseBoolean(value, name);
     else config[setting] = value;
@@ -169,6 +195,7 @@ const SERVER_KEYS = [
   "label",
   "auth",
   "restfulUrl",
+  "restfulMethod",
   "websocketUrl",
   "authUrl",
   "authRealm",
@@ -225,6 +252,8 @@ const serverFromFile = (
   for (const [setting, value] of Object.entries(server)) {
     if (setting === "auth") {
       config.auth = parseAuth(value, source);
+    } else if (setting === "restfulMethod") {
+      config.restfulMethod = parseRestfulMethod(value, source);
     } else if (setting === "insecure") {
       if (typeof value !== "boolean") {
         throw new ConfigError(`${source}: insecure must be true or false`);
@@ -232,7 +261,10 @@ const serverFromFile = (
       config.insecure = value;
     } else {
       config[
-        setting as Exclude<(typeof SERVER_KEYS)[number], "auth" | "insecure">
+        setting as Exclude<
+          (typeof SERVER_KEYS)[number],
+          "auth" | "insecure" | "restfulMethod"
+        >
       ] = stringSetting(value, setting, source);
     }
   }
@@ -346,7 +378,7 @@ export const checkUrl = (
 /** The sign-in settings the app reads from config.json. */
 export type AppAuthConfig = Pick<
   VuuServerConfig,
-  "auth" | "authClientId" | "authRealm" | "authUrl"
+  "auth" | "authClientId" | "authRealm" | "authUrl" | "restfulMethod"
 >;
 
 /** The sign-in settings for config.json; Keycloak's only for keycloak auth. */
@@ -355,9 +387,18 @@ export const appAuthConfig = ({
   authClientId,
   authRealm,
   authUrl,
+  restfulMethod,
 }: AppAuthConfig): AppAuthConfig =>
   auth === "keycloak"
-    ? JSON.parse(JSON.stringify({ auth, authClientId, authRealm, authUrl }))
+    ? JSON.parse(
+        JSON.stringify({
+          auth,
+          authClientId,
+          authRealm,
+          authUrl,
+          restfulMethod,
+        }),
+      )
     : { auth };
 
 const defined = <T extends object>(object: T): Partial<T> =>
@@ -374,6 +415,10 @@ const checkServer = (server: VuuServerConfig, source: string) => {
       throw new ConfigError(`${prefix}keycloak auth needs authUrl`);
     }
     checkUrl(server.authUrl, `${prefix}authUrl`, ["http:", "https:"]);
+  } else if (server.restfulMethod) {
+    throw new ConfigError(
+      `${prefix}restfulMethod is for keycloak auth; vuu-login always POSTs the username and password`,
+    );
   } else if (server.authUrl) {
     // authUrl named the Vuu server's login url before it was restfulUrl.
     throw new ConfigError(

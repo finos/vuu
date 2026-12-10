@@ -13,6 +13,7 @@ const DEFAULT_REALM = "vuu";
  * token at restfulUrl; and connects to the Vuu server with it.
  */
 export const createKeycloakSignIn = ({
+  restfulMethod = "GET",
   restfulUrl,
   id,
   authClientId,
@@ -45,7 +46,12 @@ export const createKeycloakSignIn = ({
     await authHandler.authenticate();
     const { token, user } = await exchangeVuuToken(
       await authHandler.getIdentityToken(),
-      { connectionId: "vuu", restUrl: restfulUrl, websocketUrl },
+      {
+        connectionId: "vuu",
+        restMethod: restfulMethod,
+        restUrl: restfulUrl,
+        websocketUrl,
+      },
     );
     const status = await ConnectionManager.connect(
       { token, url: websocketUrl },

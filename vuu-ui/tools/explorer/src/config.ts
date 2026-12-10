@@ -10,6 +10,11 @@ export interface ExplorerServer {
    * Vuu auth token.
    */
   restfulUrl: string;
+  /**
+   * For keycloak auth: the HTTP method that sends the Keycloak token to
+   * restfulUrl. Default GET.
+   */
+  restfulMethod?: "GET" | "POST";
   /** Identifies the server among those listed; vuu-explorer uses its index. */
   id: string;
   /** For keycloak auth: the Keycloak client. Default vuu-portal. */
@@ -49,6 +54,10 @@ const toServer = (
 ): ExplorerServer => ({
   auth: value.auth === "keycloak" ? "keycloak" : "vuu-login",
   restfulUrl: asString(value.restfulUrl) ?? "/api/authn",
+  restfulMethod:
+    value.restfulMethod === "POST" || value.restfulMethod === "GET"
+      ? value.restfulMethod
+      : undefined,
   id,
   authClientId: asString(value.authClientId),
   authRealm: asString(value.authRealm),

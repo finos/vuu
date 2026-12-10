@@ -69,6 +69,7 @@ export const exportApp = ({
   appDir,
   auth,
   restfulUrl,
+  restfulMethod,
   force = false,
   authClientId,
   authRealm,
@@ -82,6 +83,8 @@ export const exportApp = ({
       throw new ConfigError("keycloak auth needs authUrl");
     }
     checkUrl(authUrl, "authUrl", ["http:", "https:"]);
+  } else if (restfulMethod !== undefined) {
+    throw new ConfigError("restfulMethod is for keycloak auth");
   }
   if (existsSync(outDir) && readdirSync(outDir).length > 0 && !force) {
     throw new ConfigError(
@@ -93,7 +96,13 @@ export const exportApp = ({
   const config = {
     ...(auth === undefined
       ? {}
-      : appAuthConfig({ auth, authClientId, authRealm, authUrl })),
+      : appAuthConfig({
+          auth,
+          authClientId,
+          authRealm,
+          authUrl,
+          restfulMethod,
+        })),
     ...(restfulUrl === undefined ? {} : { restfulUrl }),
     ...(websocketUrl === undefined ? {} : { websocketUrl }),
   };

@@ -40,6 +40,7 @@ vuu-explorer --help
 | `--label` | `vuu-servers[].label` | `VUU_SERVER_LABEL` | the websocket's host |
 | `--auth` | `vuu-servers[].auth` | `VUU_EXPLORER_AUTH` | `vuu-login` |
 | `--restful-url` | `vuu-servers[].restfulUrl` | `VUU_RESTFUL_URL` | `https://localhost:8443/api/authn` |
+| `--restful-method` | `vuu-servers[].restfulMethod` | `VUU_RESTFUL_METHOD` | `GET` |
 | `--websocket-url` | `vuu-servers[].websocketUrl` | `VUU_WEBSOCKET_URL` | `wss://localhost:8090/websocket` |
 | `--auth-url` | `vuu-servers[].authUrl` | `VUU_AUTH_URL` | |
 | `--auth-realm` | `vuu-servers[].authRealm` | `VUU_AUTH_REALM` | `vuu` |
@@ -50,7 +51,10 @@ vuu-explorer --help
 `restfulUrl` is the Vuu server's login url, used exactly as given: give the
 whole url, path included, such as `https://vuu.example.com:8443/api/login`.
 `authUrl`, `authRealm` and `authClientId` are the Keycloak server, realm and
-client, for `keycloak` auth.
+client, for `keycloak` auth. `restfulMethod`, also for `keycloak` auth, is how
+the app sends the Keycloak token to `restfulUrl`: `GET` (the default) or
+`POST`, whichever the Vuu server's token exchange accepts. With `vuu-login`,
+the username and password are always POSTed.
 
 Options take precedence over environment variables, and environment variables
 over the config file. The Vuu server options and environment variables

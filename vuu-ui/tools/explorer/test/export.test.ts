@@ -90,6 +90,29 @@ describe("exportApp", () => {
     });
   });
 
+  it("writes restfulMethod for keycloak auth, and refuses it otherwise", () => {
+    const outDir = path.join(tmp, "out");
+    exportApp({
+      appDir,
+      auth: "keycloak",
+      authUrl: "https://keycloak:8443",
+      outDir,
+      restfulMethod: "POST",
+    });
+    expect(readConfig(outDir)).toEqual({
+      auth: "keycloak",
+      authUrl: "https://keycloak:8443",
+      restfulMethod: "POST",
+    });
+    expect(() =>
+      exportApp({
+        appDir,
+        outDir: path.join(tmp, "other"),
+        restfulMethod: "GET",
+      }),
+    ).toThrow("restfulMethod is for keycloak auth");
+  });
+
   it("needs a Keycloak url for keycloak auth", () => {
     const outDir = path.join(tmp, "out");
     expect(() => exportApp({ appDir, auth: "keycloak", outDir })).toThrow(

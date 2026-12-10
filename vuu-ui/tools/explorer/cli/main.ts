@@ -14,6 +14,7 @@ import {
   configFromEnv,
   configFromFile,
   parseAuth,
+  parseRestfulMethod,
   resolveConfig,
   serverLabel,
 } from "./config.ts";
@@ -47,6 +48,8 @@ Options:
                          or keycloak              (default ${DEFAULT_SERVER.auth})
   --restful-url <url>    The Vuu server's login url, used as given
                                                   (default ${DEFAULT_SERVER.restfulUrl})
+  --restful-method <m>   GET or POST: how the Keycloak token is sent to
+                         --restful-url, for --auth keycloak (default GET)
   --auth-url <url>       Keycloak server, for --auth keycloak
   --auth-realm <name>    Keycloak realm           (default vuu)
   --auth-client-id <id>  Keycloak client          (default vuu-portal)
@@ -80,7 +83,7 @@ or the config file (named by ${CONFIG_FILE_ENV_VAR}, or the default):
     ]
   }
 
-A vuu-servers entry also takes authUrl, authRealm and
+A vuu-servers entry also takes restfulMethod, authUrl, authRealm and
 authClientId; the file also takes host, cert and key at the top level.
 vuu-servers lists one server for now. Options take precedence over the
 environment, and the environment over the config file.
@@ -92,6 +95,7 @@ its own host: the web server must proxy them to Vuu.
 Export options:
   --auth <mode>          vuu-login or keycloak
   --restful-url <url>    Where the browser signs in (url, or path such as /vuu/api/login)
+  --restful-method <m>   GET or POST, for --auth keycloak (default GET)
   --auth-url <url>       Keycloak server, for --auth keycloak
   --auth-realm <name>, --auth-client-id <id>
   --websocket-url <url>  Vuu websocket url the browser connects to
@@ -135,6 +139,7 @@ const runExport = (args: string[]) => {
     options: {
       auth: { type: "string" },
       "restful-url": { type: "string" },
+      "restful-method": { type: "string" },
       force: { type: "boolean" },
       "auth-client-id": { type: "string" },
       "auth-realm": { type: "string" },
@@ -155,6 +160,10 @@ const runExport = (args: string[]) => {
     auth:
       values.auth === undefined ? undefined : parseAuth(values.auth, "--auth"),
     restfulUrl: values["restful-url"],
+    restfulMethod:
+      values["restful-method"] === undefined
+        ? undefined
+        : parseRestfulMethod(values["restful-method"], "--restful-method"),
     force: values.force,
     authClientId: values["auth-client-id"],
     authRealm: values["auth-realm"],
@@ -176,6 +185,7 @@ const main = () => {
     options: {
       auth: { type: "string" },
       "restful-url": { type: "string" },
+      "restful-method": { type: "string" },
       cert: { type: "string" },
       config: { type: "string" },
       help: { short: "h", type: "boolean" },
@@ -208,6 +218,7 @@ const main = () => {
   const fromFlags = configFromEnv({
     [ENV_VARS.auth]: flags.auth,
     [ENV_VARS.restfulUrl]: flags["restful-url"],
+    [ENV_VARS.restfulMethod]: flags["restful-method"],
     [ENV_VARS.cert]: flags.cert,
     [ENV_VARS.host]: flags.host,
     [ENV_VARS.insecure]: flags.insecure ? "true" : undefined,
