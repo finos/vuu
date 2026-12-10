@@ -3,11 +3,18 @@ import {
   IdentityProviderUnavailableError,
   VuuTokenExchangeError,
 } from "@vuu-ui/core";
-import { useCallback, useEffect, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { KeycloakClientError } from "./keycloakClientCheck";
 
 export interface KeycloakSignInPanelProps {
+  /**
+   * Sign in as soon as the panel shows. Otherwise it waits for Sign in with
+   * Keycloak to be pressed. Default true.
+   */
+  autoStart?: boolean;
   onSignedIn: (username: string) => void;
+  /** Shown below the heading, e.g. a choice of Vuu server. */
+  serverField?: ReactNode;
   /** Signs in and connects, resolving to the Vuu user name. */
   signIn: () => Promise<string>;
 }
@@ -52,29 +59,46 @@ const describeError = (error: unknown) => {
   return error instanceof Error ? error.message : String(error);
 };
 
+type SignInState = "idle" | "signing-in" | { error: string };
+
 /**
- * Signs in through Keycloak as soon as it shows, then hands over the user
- * name. While Keycloak redirects, it says it is signing in; when sign-in
- * fails, it says why and offers to try again.
+ * Signs in through Keycloak, as soon as it shows or when Sign in with
+ * Keycloak is pressed, then hands over the user name. While Keycloak
+ * redirects, it says it is signing in; when sign-in fails, it says why and
+ * offers to try again.
  */
 export const KeycloakSignInPanel = ({
+  autoStart = true,
   onSignedIn,
+  serverField,
   signIn,
 }: KeycloakSignInPanelProps) => {
-  const [error, setError] = useState<string>();
+  const [state, setState] = useState<SignInState>(
+    autoStart ? "signing-in" : "idle",
+  );
 
   const attempt = useCallback(() => {
-    setError(undefined);
-    signIn().then(onSignedIn, (err) => setError(describeError(err)));
+    setState("signing-in");
+    signIn().then(onSignedIn, (err) => setState({ error: describeError(err) }));
   }, [onSignedIn, signIn]);
 
-  useEffect(attempt, [attempt]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only on first show
+  useEffect(() => {
+    if (autoStart) attempt();
+  }, []);
+
+  const error = typeof state === "object" ? state.error : undefined;
 
   return (
     <div className="vuuExplorerLogin">
       <StackLayout gap={2}>
         <Text styleAs="h2">Vuu Explorer</Text>
-        {error === undefined ? (
+        {serverField}
+        {state === "idle" ? (
+          <Button appearance="solid" onClick={attempt} sentiment="accented">
+            Sign in with Keycloak
+          </Button>
+        ) : error === undefined ? (
           <StackLayout align="center" direction="row" gap={1}>
             <Spinner aria-label="Signing in" size="small" />
             <Text>Signing in with Keycloak…</Text>

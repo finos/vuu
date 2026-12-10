@@ -37,17 +37,19 @@ vuu-explorer --help
 | `--host` | `host` | `VUU_EXPLORER_HOST` | `localhost` |
 | `--cert` | `cert` | `VUU_EXPLORER_CERT` | |
 | `--key` | `key` | `VUU_EXPLORER_KEY` | |
-| `--label` | `vuu-servers[0].label` | `VUU_SERVER_LABEL` | the websocket's host |
-| `--auth` | `vuu-servers[0].auth` | `VUU_EXPLORER_AUTH` | `vuu-login` |
-| `--auth-url` | `vuu-servers[0].authUrl` | `VUU_AUTH_URL` | `https://localhost:8443/api/authn` |
-| `--websocket-url` | `vuu-servers[0].websocketUrl` | `VUU_WEBSOCKET_URL` | `wss://localhost:8090/websocket` |
-| `--keycloak-url` | `vuu-servers[0].keycloakUrl` | `VUU_KEYCLOAK_URL` | |
-| `--keycloak-realm` | `vuu-servers[0].keycloakRealm` | `VUU_KEYCLOAK_REALM` | `vuu` |
-| `--keycloak-client-id` | `vuu-servers[0].keycloakClientId` | `VUU_KEYCLOAK_CLIENT_ID` | `vuu-portal` |
-| `--insecure` | `vuu-servers[0].insecure` | `VUU_EXPLORER_INSECURE` | `false` |
+| `--label` | `vuu-servers[].label` | `VUU_SERVER_LABEL` | the websocket's host |
+| `--auth` | `vuu-servers[].auth` | `VUU_EXPLORER_AUTH` | `vuu-login` |
+| `--auth-url` | `vuu-servers[].authUrl` | `VUU_AUTH_URL` | `https://localhost:8443/api/authn` |
+| `--websocket-url` | `vuu-servers[].websocketUrl` | `VUU_WEBSOCKET_URL` | `wss://localhost:8090/websocket` |
+| `--keycloak-url` | `vuu-servers[].keycloakUrl` | `VUU_KEYCLOAK_URL` | |
+| `--keycloak-realm` | `vuu-servers[].keycloakRealm` | `VUU_KEYCLOAK_REALM` | `vuu` |
+| `--keycloak-client-id` | `vuu-servers[].keycloakClientId` | `VUU_KEYCLOAK_CLIENT_ID` | `vuu-portal` |
+| `--insecure` | `vuu-servers[].insecure` | `VUU_EXPLORER_INSECURE` | `false` |
 
 Options take precedence over environment variables, and environment variables
-over the config file.
+over the config file. The Vuu server options and environment variables
+describe one server: given any of them, Explorer offers that server instead of
+the config file's `vuu-servers`.
 
 The config file is `vuu-explorer.config.json` in the current directory, if
 there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
@@ -65,15 +67,22 @@ there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
       "keycloakUrl": "https://keycloak.example.com",
       "authUrl": "https://vuu.example.com:8443/api/authn",
       "websocketUrl": "wss://vuu.example.com:8090/websocket"
+    },
+    {
+      "label": "Reference data",
+      "authUrl": "https://refdata.example.com:8443/api/authn",
+      "websocketUrl": "wss://refdata.example.com:8090/websocket"
     }
   ]
 }
 ```
 
 - **`explorer`** holds the settings of Explorer itself: `port`.
-- **`vuu-servers`** lists the Vuu server Explorer connects to, with its
-  `label`, shown in the app beside the connection state, and how to sign in
-  to it and reach it. It lists one server for now.
+- **`vuu-servers`** lists the Vuu servers Explorer offers, each with its
+  `label` and how to sign in to it and reach it. With more than one, the
+  sign-in page asks which to use, choosing the last one used first. The
+  label is shown there and beside the connection state. Saved layouts are
+  kept apart for each server.
 - Paths to `cert` and `key` in the file are relative to the file.
 
 - **HTTPS**: give `cert` and `key` (PEM files) to serve over HTTPS.

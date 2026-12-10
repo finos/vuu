@@ -9,6 +9,16 @@ test.describe("Vuu Explorer: Keycloak sign-in", () => {
     await expect(page.getByRole("textbox")).toHaveCount(0);
   });
 
+  test("waits for Sign in with Keycloak without autoStart", async ({
+    mount,
+    page,
+  }) => {
+    await mount(example, { autoStart: false });
+    await expect(page.getByText("Signed in as keycloak-user")).toHaveCount(0);
+    await page.getByRole("button", { name: "Sign in with Keycloak" }).click();
+    await expect(page.getByText("Signed in as keycloak-user")).toBeVisible();
+  });
+
   for (const [failure, reason] of [
     [
       "identity-provider-unavailable",
@@ -66,5 +76,31 @@ test.describe("Vuu Explorer: Keycloak sign-in", () => {
 
     await tryAgain.click();
     await expect(page.getByText("Signed in as keycloak-user")).toBeVisible();
+  });
+});
+
+test.describe("Vuu Explorer: choosing a Vuu server", () => {
+  const serverChoice = "VuuExplorer/Explorer/ServerChoice";
+
+  test("signs in to the chosen server, the way it asks for", async ({
+    mount,
+    page,
+  }) => {
+    await mount(serverChoice);
+    const servers = page.getByRole("combobox");
+    await expect(servers).toHaveText("Trading");
+    await expect(
+      page.getByRole("button", { name: "Sign in with Keycloak" }),
+    ).toBeVisible();
+
+    await servers.click();
+    await page.getByRole("option", { name: "Reference data" }).click();
+    await expect(servers).toHaveText("Reference data");
+    await expect(
+      page.getByRole("button", { name: "Sign in with Keycloak" }),
+    ).toHaveCount(0);
+    await page.getByRole("textbox").first().fill("steve");
+    await page.getByRole("button", { name: "Log in" }).click();
+    await expect(page.getByText("steve on Reference data")).toBeVisible();
   });
 });

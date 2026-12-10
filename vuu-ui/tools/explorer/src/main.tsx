@@ -3,12 +3,18 @@ import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
 import { ConnectionManager, authenticate } from "@vuu-ui/vuu-data-remote";
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { type ExplorerConfig, loadConfig } from "./config";
+import {
+  type ExplorerConfig,
+  type ExplorerServer,
+  loadConfig,
+  serverName,
+} from "./config";
 import { ExplorerShell } from "./ExplorerShell";
 import type { ColourMode } from "./ExplorerUserMenu";
 import { KeycloakSignInPanel } from "./KeycloakSignInPanel";
 import { createKeycloakSignIn } from "./keycloakSignIn";
 import { LoginPanel } from "./LoginPanel";
+import { ServerField } from "./ServerField";
 
 import "@vuu-ui/vuu-icons/index.css";
 import "@vuu-ui/vuu-theme/index.css";
@@ -43,18 +49,42 @@ const useColourMode = () => {
   return { changeColourMode, colourMode, mode } as const;
 };
 
-const Explorer = (config: ExplorerConfig) => {
-  const { auth, authUrl, vuuServerLabel, vuuWebsocketUrl, websocketUrl } =
-    config;
+/** The server this tab signs in to, kept across Keycloak's redirect. */
+const SESSION_SERVER_KEY = "vuu-explorer:server";
+/** The server last signed in to, chosen first next time. */
+const LAST_SERVER_KEY = "vuu-explorer:last-server";
+
+const findServer = (servers: ExplorerServer[], id: string | null) =>
+  servers.find((server) => server.id === id);
+
+const Explorer = ({ servers }: ExplorerConfig) => {
   const { changeColourMode, colourMode, mode } = useColourMode();
   const [username, setUsername] = useState<string>();
-  const keycloak = useMemo(
-    () => (auth === "keycloak" ? createKeycloakSignIn(config) : undefined),
-    [auth, config],
+  // Signing in to a server in this tab before: Keycloak's redirect back, or
+  // a reload. Sign-in carries on with that server.
+  const [resumed] = useState(() =>
+    findServer(servers, sessionStorage.getItem(SESSION_SERVER_KEY)),
   );
+  const [server, setServer] = useState(
+    () =>
+      resumed ??
+      findServer(servers, localStorage.getItem(LAST_SERVER_KEY)) ??
+      servers[0],
+  );
+  const keycloak = useMemo(
+    () =>
+      server.auth === "keycloak" ? createKeycloakSignIn(server) : undefined,
+    [server],
+  );
+
+  const keepServer = useCallback(() => {
+    sessionStorage.setItem(SESSION_SERVER_KEY, server.id);
+    localStorage.setItem(LAST_SERVER_KEY, server.id);
+  }, [server]);
 
   const login = useCallback(
     async (user: string, password: string) => {
+      const { authUrl, websocketUrl } = server;
       const { token } = await authenticate(user, password, authUrl);
       const status = await ConnectionManager.connect(
         { token, url: websocketUrl },
@@ -63,12 +93,23 @@ const Explorer = (config: ExplorerConfig) => {
       if (status !== "connected") {
         throw Error(`Unable to connect to ${websocketUrl}: ${status}`);
       }
+      keepServer();
       setUsername(user);
     },
-    [authUrl, websocketUrl],
+    [keepServer, server],
   );
 
+  const keycloakSignIn = useCallback(() => {
+    if (!keycloak) {
+      return Promise.reject(Error("Not a Keycloak server"));
+    }
+    // Before Keycloak's redirect, so the page it sends back to carries on.
+    keepServer();
+    return keycloak.signIn();
+  }, [keepServer, keycloak]);
+
   const logout = useCallback(() => {
+    sessionStorage.removeItem(SESSION_SERVER_KEY);
     if (keycloak) {
       // Keycloak signs out, then sends the browser back to a fresh page.
       keycloak.logout();
@@ -78,6 +119,11 @@ const Explorer = (config: ExplorerConfig) => {
       location.reload();
     }
   }, [keycloak]);
+
+  const serverField =
+    servers.length > 1 ? (
+      <ServerField onChange={setServer} server={server} servers={servers} />
+    ) : undefined;
 
   return (
     <SaltProviderNext
@@ -93,18 +139,22 @@ const Explorer = (config: ExplorerConfig) => {
             colourMode={colourMode}
             onColourModeChange={changeColourMode}
             onLogout={logout}
-            serverLabel={vuuServerLabel}
+            serverLabel={serverName(server)}
+            storageScope={server.vuuWebsocketUrl ?? server.websocketUrl}
             username={username}
-            websocketUrl={vuuWebsocketUrl ?? websocketUrl}
+            websocketUrl={server.vuuWebsocketUrl ?? server.websocketUrl}
           />
         </VuuDataSourceProvider>
       ) : keycloak ? (
         <KeycloakSignInPanel
+          autoStart={servers.length === 1 || server === resumed}
+          key={server.id}
           onSignedIn={setUsername}
-          signIn={keycloak.signIn}
+          serverField={serverField}
+          signIn={keycloakSignIn}
         />
       ) : (
-        <LoginPanel onLogin={login} />
+        <LoginPanel key={server.id} onLogin={login} serverField={serverField} />
       )}
     </SaltProviderNext>
   );

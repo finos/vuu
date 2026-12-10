@@ -5,10 +5,13 @@ import {
   type VuuTokenExchangeFailure,
 } from "@vuu-ui/core";
 import {
+  type ExplorerServer,
   ExplorerShell,
   KeycloakClientError,
   type KeycloakClientFailure,
   KeycloakSignInPanel,
+  LoginPanel,
+  ServerField,
 } from "@vuu-ui/explorer";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import { useMemo, useState } from "react";
@@ -68,8 +71,10 @@ const signInError = (failure: SignInFailure) => {
  * tags=data-consumer
  */
 export const KeycloakSignIn = ({
+  autoStart,
   failures = [],
 }: {
+  autoStart?: boolean;
   failures?: SignInFailure[];
 }) => {
   const [username, setUsername] = useState<string>();
@@ -85,6 +90,64 @@ export const KeycloakSignIn = ({
   return username ? (
     <Text>Signed in as {username}</Text>
   ) : (
-    <KeycloakSignInPanel onSignedIn={setUsername} signIn={signIn} />
+    <KeycloakSignInPanel
+      autoStart={autoStart}
+      onSignedIn={setUsername}
+      signIn={signIn}
+    />
+  );
+};
+
+const showcaseServers: ExplorerServer[] = [
+  {
+    auth: "keycloak",
+    authUrl: "/servers/0/api/authn",
+    id: "0",
+    keycloakUrl: "https://keycloak:8443",
+    label: "Trading",
+    websocketUrl: "ws://localhost/servers/0/websocket",
+  },
+  {
+    auth: "vuu-login",
+    authUrl: "/servers/1/api/authn",
+    id: "1",
+    label: "Reference data",
+    websocketUrl: "ws://localhost/servers/1/websocket",
+  },
+];
+
+/**
+ * Vuu Explorer's sign-in page when it offers more than one Vuu server:
+ * choose the server, then sign in the way it asks for. Signing in (any
+ * username) names the server and user.
+ *
+ * tags=data-consumer
+ */
+export const ServerChoice = () => {
+  const [server, setServer] = useState(showcaseServers[0]);
+  const [signedIn, setSignedIn] = useState<string>();
+  const serverField = (
+    <ServerField
+      onChange={setServer}
+      server={server}
+      servers={showcaseServers}
+    />
+  );
+  return signedIn ? (
+    <Text>{signedIn}</Text>
+  ) : server.auth === "keycloak" ? (
+    <KeycloakSignInPanel
+      autoStart={false}
+      key={server.id}
+      onSignedIn={(user) => setSignedIn(`${user} on ${server.label}`)}
+      serverField={serverField}
+      signIn={() => Promise.resolve("keycloak-user")}
+    />
+  ) : (
+    <LoginPanel
+      key={server.id}
+      onLogin={async (user) => setSignedIn(`${user} on ${server.label}`)}
+      serverField={serverField}
+    />
   );
 };

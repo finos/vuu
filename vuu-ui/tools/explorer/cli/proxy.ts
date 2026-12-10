@@ -6,11 +6,24 @@ import tls from "node:tls";
 
 export type ProxyErrorHandler = (message: string) => void;
 
+/**
+ * What went wrong. Connecting to a host with several addresses (localhost:
+ * ::1 and 127.0.0.1) fails with an AggregateError whose own message is
+ * empty, so its errors' messages are used.
+ */
+const reason = (error: Error & { code?: string }): string => {
+  if (error.message) return error.message;
+  if (error instanceof AggregateError && error.errors.length > 0) {
+    return [...new Set(error.errors.map(reason))].join("; ");
+  }
+  return error.code ?? error.name;
+};
+
 const describe = (error: Error & { code?: string }, target: URL) => {
   const hint = /CERT|SELF_SIGNED|UNABLE_TO_VERIFY/.test(error.code ?? "")
     ? " (for a self-signed certificate, use --insecure)"
     : "";
-  return `${target.href}: ${error.message}${hint}`;
+  return `${target.href}: ${reason(error)}${hint}`;
 };
 
 /** Forwards an HTTP request to `target`, and its response back. */

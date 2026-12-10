@@ -5,7 +5,7 @@ import net, { type AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, afterAll, describe, expect, it } from "vitest";
-import type { AppAuthConfig } from "../cli/config.ts";
+import type { AppAuthConfig, VuuServerConfig } from "../cli/config.ts";
 import { createExplorerServer } from "../cli/server.ts";
 
 let appDir: string;
@@ -26,7 +26,7 @@ const startExplorer = (
   listen(
     createExplorerServer({
       appDir,
-      config: { ...authConfig, authUrl, insecure: false, websocketUrl },
+      servers: [{ ...authConfig, authUrl, insecure: false, websocketUrl }],
       onError: (message) => errors.push(message),
     }),
   );
@@ -71,9 +71,16 @@ describe("serving the app", () => {
     const config = await fetch(`http://${host}/config.json`);
     expect(config.headers.get("cache-control")).toBe("no-cache");
     expect(await config.json()).toEqual({
-      auth: "vuu-login",
-      vuuServerLabel: "127.0.0.1:1",
-      vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
+      vuuServers: [
+        {
+          auth: "vuu-login",
+          authUrl: "/servers/0/api/authn",
+          id: "0",
+          label: "127.0.0.1:1",
+          vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
+          websocketUrl: "/servers/0/websocket",
+        },
+      ],
     });
   });
 
@@ -84,12 +91,62 @@ describe("serving the app", () => {
       keycloakUrl: "https://keycloak:8443",
     });
     expect(await (await fetch(`http://${host}/config.json`)).json()).toEqual({
-      auth: "keycloak",
-      keycloakRealm: "vuu",
-      keycloakUrl: "https://keycloak:8443",
-      vuuServerLabel: "127.0.0.1:1",
-      vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
+      vuuServers: [
+        {
+          auth: "keycloak",
+          authUrl: "/servers/0/api/authn",
+          id: "0",
+          keycloakRealm: "vuu",
+          keycloakUrl: "https://keycloak:8443",
+          label: "127.0.0.1:1",
+          vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
+          websocketUrl: "/servers/0/websocket",
+        },
+      ],
     });
+  });
+
+  it("lists every Vuu server in config.json, each under its own paths", async () => {
+    const server = (label: string, port: number): VuuServerConfig => ({
+      auth: "vuu-login",
+      authUrl: `http://127.0.0.1:${port}/api/authn`,
+      insecure: false,
+      label,
+      websocketUrl: `ws://127.0.0.1:${port}/websocket`,
+    });
+    const host = await listen(
+      createExplorerServer({
+        appDir,
+        onError: () => undefined,
+        servers: [server("One", 1), server("Two", 2)],
+      }),
+    );
+    const { vuuServers } = await (
+      await fetch(`http://${host}/config.json`)
+    ).json();
+    expect(
+      vuuServers.map(
+        ({ authUrl, id, label, websocketUrl }: Record<string, string>) => ({
+          authUrl,
+          id,
+          label,
+          websocketUrl,
+        }),
+      ),
+    ).toEqual([
+      {
+        authUrl: "/servers/0/api/authn",
+        id: "0",
+        label: "One",
+        websocketUrl: "/servers/0/websocket",
+      },
+      {
+        authUrl: "/servers/1/api/authn",
+        id: "1",
+        label: "Two",
+        websocketUrl: "/servers/1/websocket",
+      },
+    ]);
   });
 
   it("serves index.html where Keycloak redirects back to", async () => {
@@ -117,7 +174,7 @@ describe("serving the app", () => {
 });
 
 describe("the sign-in proxy", () => {
-  it("forwards /api/authn to the auth url and returns its response", async () => {
+  it("forwards /servers/0/api/authn to the auth url and returns its response", async () => {
     let received: {
       authorization?: string;
       body: string;
@@ -142,7 +199,7 @@ describe("the sign-in proxy", () => {
     const authHost = await listen(auth);
     const host = await startExplorer(`http://${authHost}/auth/login`);
 
-    const res = await fetch(`http://${host}/api/authn`, {
+    const res = await fetch(`http://${host}/servers/0/api/authn`, {
       body: JSON.stringify({ password: "pw", username: "user" }),
       method: "POST",
     });
@@ -167,7 +224,7 @@ describe("the sign-in proxy", () => {
     });
     const host = await startExplorer(`http://${await listen(auth)}/api/authn`);
 
-    const res = await fetch(`http://${host}/api/authn`, {
+    const res = await fetch(`http://${host}/servers/0/api/authn`, {
       headers: { Authorization: "Bearer keycloak-token" },
       method: "POST",
     });
@@ -179,9 +236,25 @@ describe("the sign-in proxy", () => {
   it("answers 502 when the auth server can't be reached", async () => {
     const errors: string[] = [];
     const host = await startExplorer(undefined, undefined, errors);
-    const res = await fetch(`http://${host}/api/authn`, { method: "POST" });
+    const res = await fetch(`http://${host}/servers/0/api/authn`, {
+      method: "POST",
+    });
     expect(res.status).toBe(502);
     expect(errors).toHaveLength(1);
+  });
+
+  it("says why, when every address of the auth server refuses", async () => {
+    const errors: string[] = [];
+    const host = await startExplorer(
+      "http://localhost:1/api/authn",
+      undefined,
+      errors,
+    );
+    await fetch(`http://${host}/servers/0/api/authn`, { method: "POST" });
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatch(
+      /^http:\/\/localhost:1\/api\/authn: .*ECONNREFUSED/,
+    );
   });
 });
 
@@ -216,7 +289,7 @@ describe("the websocket proxy", () => {
     // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
     const host = await startExplorer(undefined, `ws://${vuuHost}/websocket`);
 
-    const { response, socket } = await upgrade(host, "/websocket");
+    const { response, socket } = await upgrade(host, "/servers/0/websocket");
     expect(response).toMatch(/^HTTP\/1.1 101 /);
     expect(upgradeRequest).toEqual({ host: vuuHost, url: "/websocket" });
 
@@ -235,7 +308,7 @@ describe("the websocket proxy", () => {
     expect(other.response).toMatch(/^HTTP\/1.1 404 /);
     other.socket.destroy();
 
-    const unreachable = await upgrade(host, "/websocket");
+    const unreachable = await upgrade(host, "/servers/0/websocket");
     expect(unreachable.response).toMatch(/^HTTP\/1.1 502 /);
     unreachable.socket.destroy();
     expect(errors).toHaveLength(1);

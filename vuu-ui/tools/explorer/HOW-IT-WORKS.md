@@ -1,7 +1,7 @@
 # How Vuu Explorer works
 
 This describes what `vuu-explorer` does with each request, how the app finds
-the Vuu server, and where state is kept. For installing and running it, see
+the Vuu servers, and where state is kept. For installing and running it, see
 the [README](./README.md).
 
 ## The pieces
@@ -9,11 +9,13 @@ the [README](./README.md).
 - **The app**: a single-page React app, built to static files (`app/` in the
   published package). It has no server-side code.
 - **`vuu-explorer`**: a small Node.js server (`bin/vuu-explorer.js`, built
-  from `cli/`) that serves the app and forwards two kinds of request to the
-  Vuu server. It uses only Node's built-in modules.
-- **The Vuu server**: an authentication endpoint (`authUrl`, by default
+  from `cli/`) that serves the app and forwards two kinds of request to
+  each Vuu server. It uses only Node's built-in modules.
+- **The Vuu servers**: one or more, listed in the config file's
+  `vuu-servers`. Each has an authentication endpoint (`authUrl`, by default
   `https://localhost:8443/api/authn`) and a websocket (`websocketUrl`, by
-  default `wss://localhost:8090/websocket`).
+  default `wss://localhost:8090/websocket`). The user chooses one on the
+  sign-in page.
 
 ```mermaid
 flowchart LR
@@ -22,8 +24,8 @@ flowchart LR
   auth["Vuu auth<br/>authUrl"]
   ws["Vuu websocket<br/>websocketUrl"]
   browser -- "GET / , /assets/* , /config.json" --> explorer
-  browser -- "POST /api/authn" --> explorer
-  browser -- "/websocket (upgrade)" --> explorer
+  browser -- "POST /servers/n/api/authn" --> explorer
+  browser -- "/servers/n/websocket (upgrade)" --> explorer
   explorer -- "POST" --> auth
   explorer -- "websocket" --> ws
 ```
@@ -37,10 +39,10 @@ certificate.
 
 | Request | What happens |
 | --- | --- |
-| `/api/authn`, any method | Forwarded to `authUrl` (see below) |
-| `/websocket` with `Upgrade` | Forwarded to `websocketUrl` (see below) |
-| `GET /config.json` | The app's `config.json`, plus `vuuServerLabel` and `vuuWebsocketUrl` (see below) |
-| `GET /api/keycloak-check?redirect_uri=…` | With `keycloak` auth, whether Keycloak accepts the sign-in request (see below); otherwise `404` |
+| `/servers/<n>/api/authn`, any method | Forwarded to the `authUrl` of server `n`, its index in `vuu-servers` (see below) |
+| `/servers/<n>/websocket` with `Upgrade` | Forwarded to the `websocketUrl` of server `n` (see below) |
+| `GET /config.json` | The app's `config.json`, plus `vuuServers` (see below) |
+| `GET /api/keycloak-check?server=<n>&redirect_uri=…` | When server `n` (default 0) uses `keycloak` auth, whether Keycloak accepts the sign-in request (see below); otherwise `404` |
 | `GET` / `HEAD` of a file in the app | The file. Files under `/assets/` have a content hash in their name and are cached for a year; everything else is `no-cache` |
 | `GET` / `HEAD` of a path with no extension | `index.html` |
 | Any other path with an extension | `404` |
@@ -50,7 +52,7 @@ certificate.
 Paths are resolved inside the app directory only; a path that leads outside
 it (`..`) is a `404`.
 
-### Sign-in: `/api/authn`
+### Sign-in: `/servers/<n>/api/authn`
 
 For a username and password, or a Keycloak token to exchange (in the
 `Authorization` header), the request is sent on to `authUrl` with the same
@@ -64,7 +66,7 @@ browser gets a `502` and `vuu-explorer` logs the reason. An untrusted
 certificate is refused unless `insecure` is set; the log suggests
 `--insecure` when that is the cause.
 
-### The websocket: `/websocket`
+### The websocket: `/servers/<n>/websocket`
 
 `vuu-explorer` opens a TCP connection (TLS for `wss:`) to the websocket's
 host and port, and replays the browser's upgrade request on it: the same
@@ -77,33 +79,35 @@ If the Vuu server can't be reached before the upgrade, the browser gets a
 `502`. A failure after it closes the browser's connection, which the app
 shows as Disconnected.
 
-## How the app finds the Vuu server
+## How the app finds the Vuu servers
 
-On start the app fetches `config.json` from its own location:
+On start the app fetches `config.json` from its own location. `vuu-explorer`
+serves it with `vuuServers`, a list with an entry for each Vuu server:
 
 | Field | Used for | When it is missing |
 | --- | --- | --- |
+| `id` | Which server: its index in `vuu-servers` | Its position in the list |
+| `label` | The server's name, on the sign-in page and with the connection state | The host of `vuuWebsocketUrl` or `websocketUrl` |
 | `auth` | `vuu-login` or `keycloak`: how users sign in | `vuu-login` |
-| `authUrl` | Where the login form posts the username and password, or the Keycloak token is exchanged | `/api/authn` on the app's host |
+| `authUrl` | Where the login form posts the username and password, or the Keycloak token is exchanged: `/servers/<n>/api/authn` | `/api/authn` on the app's host |
 | `keycloakUrl`, `keycloakRealm`, `keycloakClientId` | The Keycloak server, realm and client, for `keycloak` | Realm `vuu`, client `vuu-portal`; no url is an error the app shows |
-| `websocketUrl` | The websocket the app connects to | `ws(s)://<app host>/websocket` |
-| `vuuWebsocketUrl` | Shown with the connection state at the foot of the side panel: its host, and the full url in a tooltip | `websocketUrl` is shown |
-| `vuuServerLabel` | Shown in place of the host, with the connection state | The host is shown |
+| `websocketUrl` | The websocket the app connects to: `/servers/<n>/websocket` on the app's host | `ws(s)://<app host>/websocket` |
+| `vuuWebsocketUrl` | The server's own websocket: shown with the connection state at the foot of the side panel (its host, and the full url in a tooltip), and the key saved state is kept under | `websocketUrl` |
 
-The `config.json` built into the app is empty, so a served app uses its own
-host for both. `vuu-explorer` adds `auth`, the Keycloak settings for
-`keycloak`, `vuuServerLabel` (the server's `label`, or the host of its
-`websocketUrl`) and `vuuWebsocketUrl` (its `websocketUrl` setting) when it
-serves the file, so the side panel names the Vuu server rather than
-`vuu-explorer`'s own `/websocket`.
+With more than one server, the sign-in page asks which to use. It starts with
+the server last signed in to in this browser. Signing in remembers the
+server for the browser tab, so that Keycloak's redirect back, or a reload,
+carries on with it. Log out forgets it and shows the choice again.
 
-`vuu-explorer export` copies the app and writes `config.json` with the urls
-given to it, and `auth` and the Keycloak settings if given. It never writes
-`vuuServerLabel` or `vuuWebsocketUrl`. An exported app with
-an empty `config.json` needs a web server that forwards `/api/authn` and
-`/websocket` the way `vuu-explorer` does. If its urls point straight at the
-Vuu server, the browser calls them itself, so the Vuu server must allow the
-app's origin and the browser must trust its certificate.
+Without `vuuServers`, the app reads one server from the top level of
+`config.json`, with the same fields. The `config.json` built into the app is
+empty, so a served app uses its own host for both urls. `vuu-explorer export`
+copies the app and writes `config.json` with the urls given to it, and `auth`
+and the Keycloak settings if given. An exported app with an empty
+`config.json` needs a web server that forwards `/api/authn` and `/websocket`
+the way `vuu-explorer` does. If its urls point straight at the Vuu server,
+the browser calls them itself, so the Vuu server must allow the app's origin
+and the browser must trust its certificate.
 
 ## Signing in
 
@@ -116,7 +120,9 @@ With `vuu-login`:
    message with the token. Once the server accepts it, the app shows the
    tables.
 
-With `keycloak`, there is no login form:
+With `keycloak`, there is no login form. With one Vuu server, sign-in starts
+as soon as the page opens; with several, when **Sign in with Keycloak** is
+pressed, or straight away when Keycloak sends the browser back:
 
 1. The app asks `vuu-explorer` (`/api/keycloak-check`) whether Keycloak
    accepts the client, realm and the page's address as the redirect uri.
@@ -130,8 +136,8 @@ With `keycloak`, there is no login form:
    client. Without it the browser would block the real token request after
    sign-in. On any of these the app says what to change instead of sending
    the browser to Keycloak.
-   `vuu-explorer` makes the same check at startup, for the address it
-   prints. When Keycloak can't be asked, sign-in carries on.
+   `vuu-explorer` makes the same check at startup, for each Keycloak
+   server and the address it prints. When Keycloak can't be asked, sign-in carries on.
 2. The app sends the browser to Keycloak (authorization code flow with
    PKCE). Keycloak sends it back to the page's own address, with the result
    in the url's fragment, which the browser keeps to itself: `vuu-explorer`
@@ -176,10 +182,14 @@ Everything is in the browser's local storage, so it is per browser and per
 origin (the host and port the app is served from):
 
 - Workspaces, saved layouts and each panel's settings (columns, sort,
-  filters, quick filter values, filter bar and footer shown):
-  keys starting `vuu-workspace:vuu-explorer:vuu-explorer:<user>`.
-- Application settings: keys starting
-  `vuu-portal:vuu-explorer:state:<user>`.
+  filters, quick filter values, filter bar and footer shown), for each Vuu
+  server (its `vuuWebsocketUrl`):
+  keys starting `vuu-workspace:vuu-explorer%3A<server>:vuu-explorer:<user>`.
+- Application settings, for each Vuu server: keys starting
+  `vuu-portal:vuu-explorer%3A<server>:state:<user>`.
+- The Vuu server last signed in to, chosen first on the sign-in page:
+  `vuu-explorer:last-server`. The server signed in to in a tab is in session
+  storage, `vuu-explorer:server`.
 - The colour mode chosen in the user menu (Light, Dark or System), for
   every user of the browser: `vuu-explorer:colour-mode`. With none, the
   app follows the system.
@@ -195,9 +205,10 @@ resets it.
 ## Development
 
 `npm run dev` runs the app from source with Vite. Vite's dev server does the
-same forwarding of `/api/authn` and `/websocket`, to `VUU_AUTH_URL` and
-`VUU_WEBSOCKET_URL` (or the same defaults), and serves `config.json` with
-`vuuServerLabel` (`VUU_SERVER_LABEL`) and `vuuWebsocketUrl`. Unlike
+forwarding of `/api/authn` and `/websocket` to one Vuu server, at
+`VUU_AUTH_URL` and `VUU_WEBSOCKET_URL` (or the same defaults), and serves
+`config.json` listing that server, with its `label` (`VUU_SERVER_LABEL`) and
+`vuuWebsocketUrl`. Unlike
 `vuu-explorer`, it accepts any Vuu certificate.
 
 ## The published package

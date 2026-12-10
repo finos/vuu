@@ -1,6 +1,6 @@
 import { exchangeVuuToken, KeycloakAuthHandler } from "@vuu-ui/core";
 import { ConnectionManager } from "@vuu-ui/vuu-data-remote";
-import type { ExplorerConfig } from "./config";
+import type { ExplorerServer } from "./config";
 import { checkKeycloakClient } from "./keycloakClientCheck";
 
 const DEFAULT_CLIENT_ID = "vuu-portal";
@@ -14,11 +14,12 @@ const DEFAULT_REALM = "vuu";
  */
 export const createKeycloakSignIn = ({
   authUrl,
+  id,
   keycloakClientId,
   keycloakRealm,
   keycloakUrl,
   websocketUrl,
-}: ExplorerConfig) => {
+}: ExplorerServer) => {
   const authHandler = keycloakUrl
     ? new KeycloakAuthHandler({
         authUrl: keycloakUrl,
@@ -34,7 +35,7 @@ export const createKeycloakSignIn = ({
     if (!authHandler || !keycloakUrl) {
       throw Error("config.json: keycloak auth needs keycloakUrl");
     }
-    await checkKeycloakClient({
+    await checkKeycloakClient(id, {
       clientId: keycloakClientId ?? DEFAULT_CLIENT_ID,
       keycloakUrl,
       realm: keycloakRealm ?? DEFAULT_REALM,

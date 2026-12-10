@@ -12,7 +12,7 @@ import {
  * itself uses same-origin /api/authn and /websocket, so the browser never
  * needs to trust the Vuu server's certificate or allow cross-origin calls.
  */
-const serverConfig = resolveConfig(configFromEnv(process.env));
+const [serverConfig] = resolveConfig(configFromEnv(process.env)).servers;
 const authUrl = new URL(serverConfig.authUrl);
 const websocketUrl = new URL(serverConfig.websocketUrl);
 
@@ -44,9 +44,16 @@ const configJson = (): Plugin => ({
       res.setHeader("content-type", "application/json; charset=utf-8");
       res.end(
         JSON.stringify({
-          ...appAuthConfig(serverConfig),
-          vuuServerLabel: serverLabel(serverConfig),
-          vuuWebsocketUrl: serverConfig.websocketUrl,
+          vuuServers: [
+            {
+              id: "0",
+              label: serverLabel(serverConfig),
+              ...appAuthConfig(serverConfig),
+              authUrl: "/api/authn",
+              websocketUrl: "/websocket",
+              vuuWebsocketUrl: serverConfig.websocketUrl,
+            },
+          ],
         }),
       );
     });

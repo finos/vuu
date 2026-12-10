@@ -1,4 +1,5 @@
-export interface ExplorerConfig {
+/** A Vuu server the app can sign in to. */
+export interface ExplorerServer {
   /**
    * How users sign in: `vuu-login`, with a username and password; or
    * `keycloak`, through Keycloak.
@@ -9,45 +10,90 @@ export interface ExplorerConfig {
    * Vuu auth token.
    */
   authUrl: string;
+  /** Identifies the server among those listed; vuu-explorer uses its index. */
+  id: string;
   /** For keycloak auth: the Keycloak client. Default vuu-portal. */
   keycloakClientId?: string;
   /** For keycloak auth: the Keycloak realm. Default vuu. */
   keycloakRealm?: string;
   /** For keycloak auth: the Keycloak server. */
   keycloakUrl?: string;
+  /** The Vuu server's name, to show. */
+  label?: string;
   /** The Vuu server's websocket. */
   websocketUrl: string;
   /**
-   * The Vuu websocket to show in the header, when the app connects to it
-   * through a proxy (websocketUrl is then the proxy's). vuu-explorer adds it
-   * to the config.json it serves.
+   * The Vuu websocket to show, when the app connects to it through a proxy
+   * (websocketUrl is then the proxy's).
    */
   vuuWebsocketUrl?: string;
-  /** The Vuu server's name, to show. vuu-explorer adds it to config.json. */
-  vuuServerLabel?: string;
 }
 
-const sameOriginWebsocketUrl = () =>
-  `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/websocket`;
+export interface ExplorerConfig {
+  /** The Vuu servers users choose from, in the order to list them. */
+  servers: ExplorerServer[];
+}
+
+/** A websocket url, or a path of this page's server, as a websocket url. */
+const toWebsocketUrl = (urlOrPath: string) =>
+  urlOrPath.startsWith("/")
+    ? `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}${urlOrPath}`
+    : urlOrPath;
+
+const asString = (value: unknown) =>
+  typeof value === "string" ? value : undefined;
+
+const toServer = (
+  value: Record<string, unknown>,
+  id: string,
+): ExplorerServer => ({
+  auth: value.auth === "keycloak" ? "keycloak" : "vuu-login",
+  authUrl: asString(value.authUrl) ?? "/api/authn",
+  id,
+  keycloakClientId: asString(value.keycloakClientId),
+  keycloakRealm: asString(value.keycloakRealm),
+  keycloakUrl: asString(value.keycloakUrl),
+  label: asString(value.label),
+  websocketUrl: toWebsocketUrl(asString(value.websocketUrl) ?? "/websocket"),
+  vuuWebsocketUrl: asString(value.vuuWebsocketUrl),
+});
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
- * Reads config.json, served alongside the app. auth defaults to vuu-login.
- * Both Vuu urls are optional and default to the same-origin paths the
- * Explorer server proxies to the Vuu server.
+ * Reads config.json, served alongside the app. vuu-explorer lists its Vuu
+ * servers in `vuuServers`; an exported app's config.json describes one
+ * server at the top level. auth defaults to vuu-login, and the Vuu urls to
+ * the same-origin paths /api/authn and /websocket.
  */
 export const loadConfig = async (): Promise<ExplorerConfig> => {
   const response = await fetch("config.json");
-  const config: Partial<ExplorerConfig> = response.ok
-    ? await response.json()
-    : {};
+  const config: unknown = response.ok ? await response.json() : {};
+  const json = isObject(config) ? config : {};
+  const listed = Array.isArray(json.vuuServers)
+    ? json.vuuServers.filter(isObject)
+    : [];
   return {
-    auth: config.auth === "keycloak" ? "keycloak" : "vuu-login",
-    authUrl: config.authUrl ?? "/api/authn",
-    keycloakClientId: config.keycloakClientId,
-    keycloakRealm: config.keycloakRealm,
-    keycloakUrl: config.keycloakUrl,
-    websocketUrl: config.websocketUrl ?? sameOriginWebsocketUrl(),
-    vuuServerLabel: config.vuuServerLabel,
-    vuuWebsocketUrl: config.vuuWebsocketUrl,
+    servers:
+      listed.length > 0
+        ? listed.map((server, index) =>
+            toServer(server, asString(server.id) ?? String(index)),
+          )
+        : [toServer(json, "0")],
   };
+};
+
+/** The server's name, to show: its label, or its websocket's host. */
+export const serverName = ({
+  label,
+  vuuWebsocketUrl,
+  websocketUrl,
+}: ExplorerServer) => {
+  if (label) return label;
+  try {
+    return new URL(vuuWebsocketUrl ?? websocketUrl).host;
+  } catch {
+    return vuuWebsocketUrl ?? websocketUrl;
+  }
 };

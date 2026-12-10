@@ -7,13 +7,15 @@ import {
   StackLayout,
   Text,
 } from "@salt-ds/core";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 
 export interface LoginPanelProps {
   onLogin: (username: string, password: string) => Promise<void>;
+  /** Shown above the username, e.g. a choice of Vuu server. */
+  serverField?: ReactNode;
 }
 
-export const LoginPanel = ({ onLogin }: LoginPanelProps) => {
+export const LoginPanel = ({ onLogin, serverField }: LoginPanelProps) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string>();
@@ -35,9 +37,11 @@ export const LoginPanel = ({ onLogin }: LoginPanelProps) => {
     <form className="vuuExplorerLogin" onSubmit={handleSubmit}>
       <StackLayout gap={2}>
         <Text styleAs="h2">Vuu Explorer</Text>
+        {serverField}
         <FormField>
           <FormFieldLabel>Username</FormFieldLabel>
           <Input
+            bordered
             inputProps={{ autoComplete: "username", name: "username" }}
             onChange={(evt) =>
               setUsername((evt.target as HTMLInputElement).value)
@@ -48,6 +52,7 @@ export const LoginPanel = ({ onLogin }: LoginPanelProps) => {
         <FormField validationStatus={error ? "error" : undefined}>
           <FormFieldLabel>Password</FormFieldLabel>
           <Input
+            bordered
             inputProps={{
               autoComplete: "current-password",
               name: "password",

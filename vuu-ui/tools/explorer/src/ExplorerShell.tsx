@@ -63,6 +63,12 @@ export interface ExplorerShellProps {
   onLogout?: () => void;
   /** The Vuu server's name, beside the connection state. Default its host. */
   serverLabel?: string;
+  /**
+   * Keeps workspaces and saved state apart for each Vuu server: a key for
+   * the server, such as its websocket url. Without it, they're kept per
+   * user only.
+   */
+  storageScope?: string;
   username: string;
   /**
    * The Vuu server's websocket url. With it, the side panel shows the state
@@ -74,16 +80,21 @@ export interface ExplorerShellProps {
 /**
  * The Explorer application: tables and saved layouts in a side panel,
  * workspaces of table panels. Tables and data come from the enclosing data
- * provider. Workspaces and saved filters are kept in the browser, per user.
+ * provider. Workspaces and saved filters are kept in the browser, per user
+ * and, with storageScope, per Vuu server.
  */
 export const ExplorerShell = ({
   colourMode,
   onColourModeChange,
   onLogout,
   serverLabel,
+  storageScope,
   username,
   websocketUrl,
 }: ExplorerShellProps) => {
+  const storageNamespace = storageScope
+    ? `${APPLICATION_ID}:${storageScope}`
+    : APPLICATION_ID;
   const targetWindow = useWindow();
   useComponentCssInjection({
     css: explorerCss,
@@ -95,20 +106,20 @@ export const ExplorerShell = ({
     () =>
       new LocalWorkspacePersistenceService({
         applicationId: APPLICATION_ID,
-        applicationNamespace: APPLICATION_ID,
+        applicationNamespace: storageNamespace,
         userId: username,
       }),
-    [username],
+    [storageNamespace, username],
   );
   const persistence = useMemo(
     () =>
       createPortalPersistenceService({
         backend: new LocalStoragePersistenceBackend({
-          portalId: APPLICATION_ID,
+          portalId: storageNamespace,
         }),
         user: username,
       }),
-    [username],
+    [storageNamespace, username],
   );
   const applicationState = useMemo(
     () =>
