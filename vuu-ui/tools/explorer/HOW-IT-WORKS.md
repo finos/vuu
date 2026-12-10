@@ -182,9 +182,9 @@ or the default. The [README](./README.md#settings) lists them. Bad values stop
 Everything is in the browser's local storage, so it is per browser and per
 origin (the host and port the app is served from):
 
-- Workspaces, saved layouts and each panel's settings (columns, sort,
-  filters, quick filter values, filter bar and footer shown), for each Vuu
-  server (its `vuuWebsocketUrl`):
+- Workspaces and each panel's settings (columns, sort, filters, quick
+  filter values, filter bar and footer shown), for each Vuu server (its
+  `vuuWebsocketUrl`):
   keys starting `vuu-workspace:vuu-explorer%3A<server>:vuu-explorer:<user>`.
 - Application settings, for each Vuu server: keys starting
   `vuu-portal:vuu-explorer%3A<server>:state:<user>`.
@@ -199,9 +199,8 @@ origin (the host and port the app is served from):
 
 **Saved state…** in the user menu opens the Saved state dialog from
 `@vuu-ui/core`. It lists the application settings and, under Workspaces, the
-saved layouts and the changed default workspace, and the user can clear any
-of them. Clearing a saved layout deletes it; clearing the default workspace
-resets it.
+user's workspaces, and the user can clear any of them. Clearing a workspace
+deletes it.
 
 ## Development
 

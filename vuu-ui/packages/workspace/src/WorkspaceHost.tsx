@@ -104,7 +104,7 @@ const EmptyWorkspaceDropTarget = ({
 }: {
   readonly startContent: ReactNode;
 }) => {
-  const { componentRenderers, createWorkspaceFromSnapshot, settingsCodecs } =
+  const { componentRenderers, createWorkspace, settingsCodecs } =
     useWorkspace();
   const creating = useRef(false);
   const [creationPending, setCreationPending] = useState(false);
@@ -124,21 +124,18 @@ const EmptyWorkspaceDropTarget = ({
       }
       creating.current = true;
       setCreationPending(true);
-      void createWorkspaceFromSnapshot(
-        {
-          componentState: persistentState.getSnapshot(),
-          layout: document,
-          version: WORKSPACE_SNAPSHOT_VERSION,
-        },
-        "Untitled",
-      ).catch(() => {
+      void createWorkspace(undefined, {
+        componentState: persistentState.getSnapshot(),
+        layout: document,
+        version: WORKSPACE_SNAPSHOT_VERSION,
+      }).catch(() => {
         creating.current = false;
         setCreationPending(false);
         setPersistentState(new WorkspacePersistentStateStore());
         setGeneration((current) => current + 1);
       });
     },
-    [createWorkspaceFromSnapshot, persistentState],
+    [createWorkspace, persistentState],
   );
 
   if (!componentRenderers || !settingsCodecs) {
@@ -213,12 +210,21 @@ export const WorkspaceHost = ({
     activeWorkspaceInstanceId,
     closeWorkspace,
     controllers,
-    createWorkspaceFromSnapshot,
+    createWorkspace,
     error,
+    renameNamedWorkspace,
     renameWorkspace,
     selectWorkspace,
     status,
+    workspaces,
   } = useWorkspace();
+  // A tab of a named workspace renames the workspace, so its name is the
+  // same wherever it is listed. Other tabs, e.g. of a system workspace,
+  // rename only the tab.
+  const isNamed = (id: string | undefined): id is string =>
+    workspaces.some(
+      (workspace) => workspace.id === id && workspace.kind === "named",
+    );
   const handleChange = useCallback(
     (_: SyntheticEvent | null, instanceId: string) => {
       void selectWorkspace(instanceId);
@@ -226,17 +232,8 @@ export const WorkspaceHost = ({
     [selectWorkspace],
   );
   const handleAddTab = useCallback(() => {
-    const titles = new Set(controllers.map(({ name }) => name));
-    let suffix = 1;
-    let title = "Untitled";
-    while (titles.has(title)) {
-      suffix += 1;
-      title = `Untitled ${suffix}`;
-    }
-    void createWorkspaceFromSnapshot(emptyWorkspaceSnapshot, title).catch(
-      () => undefined,
-    );
-  }, [controllers, createWorkspaceFromSnapshot]);
+    void createWorkspace().catch(() => undefined);
+  }, [createWorkspace]);
   const handleTriggerKeyDown = useCallback(
     (evt: KeyboardEvent<HTMLButtonElement>, instanceId: string) => {
       if (evt.key === "Delete" || evt.key === "Backspace") {
@@ -269,7 +266,7 @@ export const WorkspaceHost = ({
     >
       <TabBar className="vuuWorkspaceHost-tabBar">
         <TabList aria-label="Workspace Tabs" appearance="transparent">
-          {controllers.map(({ instanceId, name }) => (
+          {controllers.map(({ definitionId, instanceId, name }) => (
             <Tab
               className="vuuWorkspaceHost-tab"
               data-workspace-instance-id={instanceId}
@@ -285,7 +282,11 @@ export const WorkspaceHost = ({
                 label={name}
                 onClose={() => void closeWorkspace(instanceId)}
                 onRename={(title) =>
-                  void renameWorkspace(instanceId, title).catch(() => undefined)
+                  void (
+                    isNamed(definitionId)
+                      ? renameNamedWorkspace(definitionId, title)
+                      : renameWorkspace(instanceId, title)
+                  ).catch(() => undefined)
                 }
               />
             </Tab>

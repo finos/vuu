@@ -1,4 +1,3 @@
-import { Button } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import {
@@ -17,7 +16,7 @@ import {
   createWorkspaceComponentRegistries,
   emptyWorkspaceSnapshot,
 } from "@vuu-ui/workspace";
-import { Suspense, useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo } from "react";
 import { ConnectionStatusPill } from "./ConnectionStatusPill";
 import { ExplorerContextPanel } from "./ExplorerContextPanel";
 import { ExplorerNav } from "./ExplorerNav";
@@ -27,10 +26,8 @@ import {
   ExplorerUserMenu,
   type ExplorerUserMenuServer,
 } from "./ExplorerUserMenu";
-import { SaveLayoutDialog } from "./SaveLayoutDialog";
 import { SavedStateWorkspaces } from "./SavedStateWorkspaces";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
-import { useSyncLayoutOutlines } from "./layouts";
 
 import explorerCss from "./explorer.css";
 
@@ -50,11 +47,6 @@ const savedStateApplications: SavedStateApplicationDescriptor[] = [
 const registries = createWorkspaceComponentRegistries([
   vuuTablePanelRegistration,
 ]);
-
-const LayoutOutlineSync = () => {
-  useSyncLayoutOutlines();
-  return null;
-};
 
 export interface ExplorerShellProps {
   /**
@@ -91,10 +83,11 @@ export interface ExplorerShellProps {
 }
 
 /**
- * The Explorer application: tables and saved layouts in a side panel,
- * workspaces of table panels. Tables and data come from the enclosing data
- * provider. Workspaces and saved filters are kept in the browser, per user
- * and, with storageScope, per Vuu server.
+ * The Explorer application: tables and workspaces in a side panel, and
+ * tabs of workspaces of table panels. Tables and data come from the
+ * enclosing data provider. Workspaces save themselves as they change; they
+ * and saved filters are kept in the browser, per user and, with
+ * storageScope, per Vuu server.
  */
 export const ExplorerShell = ({
   colourMode,
@@ -117,7 +110,6 @@ export const ExplorerShell = ({
     testId: "vuu-explorer",
     window: targetWindow,
   });
-  const [saveLayoutOpen, setSaveLayoutOpen] = useState(false);
   const workspacePersistence = useMemo(
     () =>
       new LocalWorkspacePersistenceService({
@@ -181,7 +173,6 @@ export const ExplorerShell = ({
               settingsCodecs={registries.settingsCodecs}
               userId={username}
             >
-              <LayoutOutlineSync />
               <SavedStateWorkspaces />
               <div className="vuuExplorer">
                 <ExplorerContextPanel>
@@ -212,24 +203,9 @@ export const ExplorerShell = ({
                   />
                   <main className="vuuExplorer-main">
                     <Suspense fallback={null}>
-                      <WorkspaceHost
-                        startContent={<ExplorerStart />}
-                        tabBarActions={
-                          <Button
-                            appearance="bordered"
-                            onClick={() => setSaveLayoutOpen(true)}
-                            sentiment="neutral"
-                          >
-                            Save layout
-                          </Button>
-                        }
-                      />
+                      <WorkspaceHost startContent={<ExplorerStart />} />
                     </Suspense>
                   </main>
-                  <SaveLayoutDialog
-                    onClose={() => setSaveLayoutOpen(false)}
-                    open={saveLayoutOpen}
-                  />
                 </ExplorerContextPanel>
               </div>
             </WorkspaceProvider>

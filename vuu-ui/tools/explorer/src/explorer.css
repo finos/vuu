@@ -339,8 +339,7 @@
 }
 
 .vuuExplorerStart-heading,
-.vuuExplorerTables-module,
-.vuuExplorerLayouts-group {
+.vuuExplorerTables-module {
   color: var(--salt-content-secondary-foreground);
   font-weight: var(--salt-text-fontWeight-strong);
   letter-spacing: 0.06em;
@@ -374,11 +373,6 @@
   padding: var(--salt-spacing-150) var(--salt-spacing-300) var(--salt-spacing-50);
 }
 
-.vuuExplorerLayouts-group {
-  display: block;
-  padding: var(--salt-spacing-100) var(--salt-spacing-100) var(--salt-spacing-50);
-}
-
 .vuuExplorerTables-list ul {
   list-style: none;
   margin: 0;
@@ -399,58 +393,60 @@
   text-transform: none;
 }
 
-.vuuExplorerLayouts {
+.vuuExplorerWorkspaces {
   display: flex;
   flex-direction: column;
-  gap: var(--salt-spacing-50);
-  padding: var(--salt-spacing-100);
-}
-
-.vuuExplorerLayouts-tileRow {
-  align-items: center;
-  display: flex;
-  gap: var(--salt-spacing-50);
-  margin-bottom: var(--salt-spacing-50);
-}
-
-.vuuExplorerLayouts-tile {
-  align-items: center;
-  display: flex;
-  flex: 1;
   gap: var(--salt-spacing-100);
-  min-width: 0;
-  padding: var(--salt-spacing-100);
+  padding: var(--salt-spacing-150) 0;
 }
 
-.vuuExplorerLayouts-tileText {
+.vuuExplorerWorkspaces .vuuExplorerWorkspaces-new {
+  gap: var(--salt-spacing-100);
+  margin: 0 var(--salt-spacing-300);
+  text-transform: none;
+}
+
+.vuuExplorerWorkspaces-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vuuExplorerWorkspaces-item {
+  align-items: center;
   display: flex;
-  flex-direction: column;
+  padding: 0 var(--salt-spacing-150);
 }
 
-.vuuExplorerLayoutThumbnail {
-  background: var(--salt-container-tertiary-background);
-  border: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
-  border-radius: 4px;
-  box-sizing: border-box;
-  display: grid;
-  flex: none;
-  gap: 2px;
-  height: 44px;
-  padding: 3px;
-  width: 64px;
+.vuuExplorerWorkspaces-item .vuuExplorerWorkspaces-open {
+  flex: 1;
+  font-weight: var(--salt-text-fontWeight);
+  gap: var(--salt-spacing-100);
+  justify-content: flex-start;
+  min-width: 0;
+  text-transform: none;
 }
 
-[role="img"] > .vuuExplorerLayoutThumbnail {
-  font-size: 11px;
-  height: 120px;
-  width: 100%;
-}
-
-.vuuExplorerLayoutThumbnail-panel {
-  background: var(--salt-container-primary-background);
-  border-radius: 1px;
+.vuuExplorerWorkspaces-open .saltText {
   overflow: hidden;
-  padding: 2px 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vuuExplorerWorkspaces-item .vuuExplorerWorkspaces-open[aria-current="true"] {
+  background: var(--salt-selectable-background-selected);
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+/* The row menu shows on hover or focus, and while open. */
+.vuuExplorerWorkspaces-menu {
+  opacity: 0;
+}
+
+.vuuExplorerWorkspaces-item:hover .vuuExplorerWorkspaces-menu,
+.vuuExplorerWorkspaces-item:focus-within .vuuExplorerWorkspaces-menu,
+.vuuExplorerWorkspaces-menu[aria-expanded="true"] {
+  opacity: 1;
 }
 
 .vuuExplorerContextPanel {
@@ -487,10 +483,4 @@
 
 .vuuExplorerPanel-message {
   padding: var(--salt-spacing-200);
-}
-
-.vuuExplorerStart-card .vuuExplorerLayoutThumbnail {
-  height: 72px;
-  margin-bottom: var(--salt-spacing-50);
-  width: 100%;
 }

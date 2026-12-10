@@ -17,20 +17,15 @@ const openTable = async (page: Page, name: string) => {
   ).toBeVisible();
 };
 
-const saveLayout = async (page: Page, name: string) => {
-  await page.getByRole("button", { name: "Save layout" }).click();
-  const dialog = page.getByRole("dialog", { name: "Save layout" });
-  await dialog.getByRole("textbox", { name: "Name" }).fill(name);
-  await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(dialog).toBeHidden();
-};
-
 const openSavedState = async (page: Page) => {
   await page
     .getByRole("button", { name: "showcase-user: user menu" })
     .filter({ visible: true })
     .click();
-  await page.getByRole("menuitem", { name: "Saved state…" }).click();
+  await page
+    .getByRole("dialog", { name: "User menu" })
+    .getByRole("button", { name: /^Saved state/ })
+    .click();
   await expect(savedStateDialog(page)).toBeVisible();
 };
 
@@ -41,40 +36,41 @@ test.describe("Vuu Explorer saved state", () => {
   }) => {
     await mount(example);
     await openSavedState(page);
-    await expect(savedStateDialog(page)).toContainText("No saved state");
+    await expect(
+      savedStateDialog(page).getByRole("treeitem", { name: /^Workspace,/ }),
+    ).toBeVisible();
   });
 
-  test("clears a saved layout", async ({ mount, page }) => {
+  test("clears a workspace", async ({ mount, page }) => {
     await mount(example);
     await openTable(page, "SIMUL.instruments");
-    await saveLayout(page, "Prices");
 
     await openSavedState(page);
-    const prices = savedStateDialog(page).getByRole("treeitem", {
-      name: /^Prices,/,
+    const workspace = savedStateDialog(page).getByRole("treeitem", {
+      name: /^Workspace,/,
     });
     await expect(
       savedStateDialog(page).getByRole("treeitem", { name: /^Workspaces,/ }),
     ).toBeVisible();
-    await prices.locator(".saltTreeNodeTrigger").first().click();
+    await workspace.locator(".saltTreeNodeTrigger").first().click();
     await savedStateDialog(page)
       .getByRole("button", { name: "Clear selected…" })
       .click();
     const confirmation = page.getByRole("dialog", {
       name: "Clear saved state?",
     });
-    await expect(confirmation).toContainText("Prices");
+    await expect(confirmation).toContainText("Workspace");
     await confirmation
       .getByRole("button", { name: "Clear saved state" })
       .click();
     await expect(page.getByText("Saved state cleared")).toBeVisible();
-    await expect(prices).toHaveCount(0);
+    await expect(workspace).toHaveCount(0);
 
     await page.keyboard.press("Escape");
     await expect(savedStateDialog(page)).toBeHidden();
-    await page.getByRole("radio", { name: "Layouts" }).click();
+    await page.getByRole("radio", { name: "Workspaces" }).click();
     await expect(
       page.getByRole("navigation", { name: "Explorer" }),
-    ).not.toContainText("Prices");
+    ).toContainText("No workspaces yet.");
   });
 });

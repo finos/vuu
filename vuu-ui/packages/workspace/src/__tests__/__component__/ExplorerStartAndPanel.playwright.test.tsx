@@ -17,21 +17,16 @@ test.describe("Vuu Explorer: start screen", () => {
     await mount(example);
     await expect(page.getByText(/^\d+ tables$/)).toBeVisible();
     await expect(page.getByText(/^\d+ modules$/)).toBeVisible();
-    await expect(page.getByText("0 saved layouts")).toBeVisible();
+    await expect(page.getByText("1 workspace", { exact: true })).toBeVisible();
   });
 
-  test("opens a recently saved layout", async ({ mount, page }) => {
+  test("opens a recent workspace", async ({ mount, page }) => {
     await mount(example);
     await openTable(page, "SIMUL.instruments");
-    await page.getByRole("button", { name: "Save layout" }).click();
-    const dialog = page.getByRole("dialog", { name: "Save layout" });
-    await dialog.getByRole("textbox", { name: "Name" }).fill("Prices");
-    await dialog.getByRole("button", { name: "Save" }).click();
-    await expect(dialog).toBeHidden();
 
     await page.getByRole("button", { name: "Create Tab" }).click();
-    const recent = page.getByRole("region", { name: "Recent layouts" });
-    await recent.getByRole("button", { name: "Open Prices" }).click();
+    const recent = page.getByRole("region", { name: "Recent workspaces" });
+    await recent.getByRole("button", { name: "Open Workspace" }).click();
 
     await expect(recent).toBeHidden();
     await expect(visibleWorkspace(page).getByRole("row").nth(1)).toBeVisible();

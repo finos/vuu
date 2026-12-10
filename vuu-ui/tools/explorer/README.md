@@ -2,7 +2,8 @@
 
 Browse and filter the tables of any [Vuu](https://github.com/finos/vuu) server
 in the browser. Sign in, pick tables from the server's table list, arrange
-them in workspaces, filter and sort them, and save the layouts you build.
+them in workspaces, and filter and sort them. Workspaces save themselves as
+you work.
 
 ## Run it
 
@@ -92,8 +93,8 @@ there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
 - **`vuu-servers`** lists the Vuu servers Explorer offers, each with its
   `label` and how to sign in to it and reach it. With more than one, the
   sign-in page asks which to use, choosing the last one used first. The
-  label is shown there and beside the connection state. Saved layouts are
-  kept apart for each server.
+  label is shown there and beside the connection state. Workspaces are
+  kept apart for each server, and the user menu switches between servers.
 - Paths to `cert` and `key` in the file are relative to the file.
 
 - **HTTPS**: give `cert` and `key` (PEM files) to serve over HTTPS.
@@ -171,10 +172,14 @@ origin must allow cross-origin requests from the app's origin.
 The app uses relative paths for its files, so it can be served from any path.
 `export` refuses a directory that isn't empty, unless you add `--force`.
 
-## Saved layouts
+## Workspaces
 
-Workspaces, layouts and table settings are saved in the browser's local
-storage, per Vuu user. They stay on that browser, and are separate for each
+Every workspace is saved as it changes, with the tables in it and their
+settings. The Workspaces side panel lists them: New workspace starts one, and
+each has Rename, Duplicate and Delete. Closing a workspace's tab keeps the
+workspace; select it in the side panel to open it again.
+
+Workspaces are saved in the browser's local storage, per Vuu user. They stay on that browser, and are separate for each
 host and port the app is served from.
 
 ## License

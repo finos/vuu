@@ -181,12 +181,14 @@ describe("workspace runtime", () => {
   const render = async (
     service: WorkspacePersistenceService,
     systemWorkspaces?: readonly NamedWorkspaceDefinitionV1[],
+    defaultWorkspace?: WorkspaceSnapshotV1,
   ) => {
     await act(async () => {
       root.render(
         <NotificationsProvider>
           <WorkspaceProvider
             componentRenderers={renderers}
+            defaultWorkspace={defaultWorkspace}
             persistenceService={service}
             settingsCodecs={codecs}
             systemWorkspaces={systemWorkspaces}
@@ -281,12 +283,14 @@ describe("workspace runtime", () => {
     await act(async () => latest?.openNamedWorkspace("second"));
     let untitledId: string | undefined;
     await act(async () => {
-      untitledId = await latest?.createWorkspaceFromSnapshot(
+      untitledId = await latest?.createWorkspace(
+        "Untitled",
         droppedSnapshot("first-drop"),
       );
     });
 
     expect(untitledId).toBeDefined();
+    expect(service.definitions.get(untitledId ?? "")?.name).toBe("Untitled");
     expect(latest?.controllers.map(({ name }) => name)).toEqual([
       "FIRST",
       "SECOND",
@@ -295,14 +299,16 @@ describe("workspace runtime", () => {
     expect(service.session?.workspaceOrder).toEqual(
       latest?.controllers.map(({ instanceId }) => instanceId),
     );
-    expect(service.session?.activeWorkspaceInstanceId).toBe(untitledId);
+    const untitledInstance = latest?.activeWorkspace?.instanceId;
+    expect(latest?.activeWorkspaceId).toBe(untitledId);
+    expect(service.session?.activeWorkspaceInstanceId).toBe(untitledInstance);
     expect(service.session?.openWorkspaces.map(({ title }) => title)).toEqual([
       "FIRST",
       "SECOND",
       "Untitled",
     ]);
     expect(
-      service.snapshots.get(untitledId ?? "")?.snapshot.layout.components,
+      service.snapshots.get(untitledInstance ?? "")?.snapshot.layout.components,
     ).toHaveLength(1);
 
     act(() => root.unmount());
@@ -317,8 +323,93 @@ describe("workspace runtime", () => {
     expect(latest?.controllers.map(({ instanceId }) => instanceId)).toEqual(
       service.session?.workspaceOrder,
     );
-    expect(latest?.activeWorkspace?.instanceId).toBe(untitledId);
+    expect(latest?.activeWorkspace?.instanceId).toBe(untitledInstance);
     expect(latest?.activeWorkspace?.snapshot.layout.components).toHaveLength(1);
+  });
+
+  it("duplicates a named workspace, with unsaved edits to an open instance", async () => {
+    const service = new MemoryService("alice", [
+      definition("first"),
+      definition("second"),
+    ]);
+    await render(service);
+
+    let closedCopyId: string | undefined;
+    await act(async () => {
+      closedCopyId = await latest?.duplicateNamedWorkspace(
+        "second",
+        "Second copy",
+      );
+    });
+    expect(service.definitions.get(closedCopyId ?? "")?.snapshot).toEqual(
+      service.definitions.get("second")?.snapshot,
+    );
+    expect(latest?.activeWorkspaceId).toBe(closedCopyId);
+
+    await act(async () => latest?.openNamedWorkspace("first"));
+    const edited = droppedSnapshot("first");
+    const open = latest?.controllers.find(
+      ({ definitionId }) => definitionId === "first",
+    );
+    vi.spyOn(open as WorkspaceController, "snapshot", "get").mockReturnValue(
+      edited,
+    );
+    let openCopyId: string | undefined;
+    await act(async () => {
+      openCopyId = await latest?.duplicateNamedWorkspace("first", "First copy");
+    });
+    expect(
+      service.definitions.get(openCopyId ?? "")?.snapshot.layout.components,
+    ).toHaveLength(1);
+    expect(latest?.controllers.map(({ name }) => name)).toEqual([
+      "Second copy",
+      "FIRST",
+      "First copy",
+    ]);
+  });
+
+  it("saves the first-run default workspace as a named workspace", async () => {
+    const service = new MemoryService();
+    await render(service, undefined, droppedSnapshot("default"));
+
+    const [saved] = service.definitions.values();
+    expect(saved?.name).toBe("Workspace");
+    expect(latest?.activeWorkspaceId).toBe(saved?.id);
+    expect(latest?.namedWorkspaces.map(({ name }) => name)).toEqual([
+      "Workspace",
+    ]);
+    expect(service.session?.openWorkspaces[0]?.definitionId).toBe(saved?.id);
+  });
+
+  it("saves an open workspace that has no named workspace when it loads", async () => {
+    const service = new MemoryService("alice", [definition("first")]);
+    service.snapshots.set("unsaved", {
+      revision: 1,
+      snapshot: droppedSnapshot("unsaved"),
+      version: 1,
+      workspaceInstanceId: "unsaved",
+    });
+    service.session = {
+      activeWorkspaceInstanceId: "unsaved",
+      openWorkspaces: [
+        { instanceId: "unsaved", snapshotId: "unsaved", title: "Old tab" },
+      ],
+      settings: {},
+      version: 1,
+      workspaceOrder: ["unsaved"],
+    };
+    await render(service);
+
+    const saved = [...service.definitions.values()].find(
+      ({ name }) => name === "Old tab",
+    );
+    expect(saved?.snapshot.layout.components).toHaveLength(1);
+    expect(latest?.activeWorkspaceId).toBe(saved?.id);
+    expect(service.session?.openWorkspaces[0]?.definitionId).toBe(saved?.id);
+    expect(latest?.namedWorkspaces.map(({ name }) => name)).toEqual([
+      "FIRST",
+      "Old tab",
+    ]);
   });
 
   it("hydrates state before use, preserves it while inactive, and purges only committed removals", async () => {
