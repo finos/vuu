@@ -34,3 +34,63 @@
   display: flex;
   padding: 0;
 }
+
+/* Quick filter values on fields not in view, as chips under the filter bar. */
+.vuuFilterTableFeature-alsoApplied {
+  align-items: center;
+  border: 0;
+  border-bottom: 1px solid var(--salt-separable-tertiary-borderColor);
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--salt-spacing-100);
+  margin: 0;
+  padding: 2px var(--salt-spacing-100);
+}
+
+.vuuFilterTableFeature-alsoAppliedLabel {
+  color: var(--salt-content-secondary-foreground);
+  float: left;
+  font-size: var(--salt-text-label-fontSize);
+  padding: 0;
+}
+
+.vuuFilterTableFeature-chip {
+  align-items: center;
+  background: var(--salt-container-secondary-background);
+  border: 1px solid var(--salt-separable-secondary-borderColor);
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: var(--salt-text-label-fontSize);
+  gap: 2px;
+  height: calc(var(--salt-size-base) - 2px);
+  padding-left: var(--salt-spacing-100);
+}
+
+.vuuFilterTableFeature-chipClear {
+  --saltButton-height: calc(var(--salt-size-base) - 4px);
+  --saltButton-minWidth: calc(var(--salt-size-base) - 4px);
+  --saltButton-padding: 0;
+  border-radius: 999px;
+}
+
+/* The Columns panel: Columns and Quick filters tabs. A note sits above the
+   quick filter fields picker, which takes the rest of the tab. */
+.vuuFilterTableColumnsPanel-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  min-height: 0;
+  padding-top: var(--salt-spacing-100);
+}
+
+.vuuFilterTableColumnsPanel-panel > .vuuColumnPicker,
+.vuuFilterTableColumnsPanel-quickFilters {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.vuuFilterTableColumnsPanel-note {
+  color: var(--salt-content-secondary-foreground);
+}

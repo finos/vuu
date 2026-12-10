@@ -26,6 +26,19 @@
     white-space: nowrap;
   }
 
+  .vuuColumnSetHeader-actions {
+    align-items: center;
+    display: flex;
+    gap: var(--salt-spacing-75);
+    justify-content: flex-end;
+  }
+
+  .vuuColumnSetHeader-edited {
+    color: var(--salt-content-secondary-foreground);
+    flex: 1 1 auto;
+    font-size: var(--salt-text-label-fontSize);
+  }
+
   .vuuColumnSetHeader-unnamed {
     color: var(--salt-content-secondary-foreground);
     font-weight: var(--salt-text-fontWeight);

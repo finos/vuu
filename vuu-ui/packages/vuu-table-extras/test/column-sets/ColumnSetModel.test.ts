@@ -239,6 +239,79 @@ describe("ColumnSetModel", () => {
     });
   });
 
+  describe("quick filter fields", () => {
+    it("are those of the active set, and edits are saved to it", () => {
+      const { columnSetModel, onChange } = createModels({
+        ...twoSets,
+        columnSets: twoSets.columnSets.map((set) =>
+          set.name === "Screening"
+            ? { ...set, quickFilterColumns: ["sector"] }
+            : set,
+        ),
+      });
+      expect(columnSetModel.quickFilterColumns).toBeUndefined();
+      columnSetModel.setQuickFilterColumns(["exchange", "currency"]);
+      expect(columnSetModel.activeColumnSet?.quickFilterColumns).toEqual([
+        "exchange",
+        "currency",
+      ]);
+      expect(onChange).toHaveBeenLastCalledWith(columnSetModel.state, "edited");
+      columnSetModel.setActiveColumnSet("Screening");
+      expect(columnSetModel.quickFilterColumns).toEqual(["sector"]);
+    });
+
+    it("with no set active, are saved by saveAs and kept by delete", () => {
+      const { columnSetModel } = createModels({ columnSets: [] });
+      columnSetModel.setQuickFilterColumns(["exchange"]);
+      expect(columnSetModel.quickFilterColumns).toEqual(["exchange"]);
+      columnSetModel.saveAs("Trading");
+      expect(columnSetModel.activeColumnSet?.quickFilterColumns).toEqual([
+        "exchange",
+      ]);
+      columnSetModel.setQuickFilterColumns(["sector"]);
+      columnSetModel.delete("Trading");
+      expect(columnSetModel.quickFilterColumns).toEqual(["sector"]);
+    });
+
+    it("are copied by duplicate", () => {
+      const { columnSetModel } = createModels(twoSets);
+      columnSetModel.setQuickFilterColumns(["exchange"]);
+      columnSetModel.duplicate("Watchlist");
+      expect(columnSetModel.activeColumnSet?.quickFilterColumns).toEqual([
+        "exchange",
+      ]);
+    });
+  });
+
+  describe("save", () => {
+    it("saves the columns of the active set, so revert restores them", () => {
+      const { columnModel, columnSetModel, onChange } = createModels(twoSets);
+      columnModel.removeItemFromSelectedColumns(
+        "description",
+        ColumnChangeSource.ColumnPicker,
+      );
+      const edited = names(columnModel.selectedColumns);
+      expect(columnSetModel.isModified).toBe(true);
+      columnSetModel.save();
+      expect(columnSetModel.activeColumnSet?.savedColumns).toEqual(edited);
+      expect(columnSetModel.isModified).toBe(false);
+      expect(onChange).toHaveBeenLastCalledWith(columnSetModel.state, "saved");
+
+      columnModel.removeItemFromSelectedColumns(
+        "last",
+        ColumnChangeSource.ColumnPicker,
+      );
+      columnSetModel.revertToSaved();
+      expect(names(columnModel.selectedColumns)).toEqual(edited);
+    });
+
+    it("does nothing when not modified", () => {
+      const { columnSetModel, onChange } = createModels(twoSets);
+      columnSetModel.save();
+      expect(onChange).not.toHaveBeenCalled();
+    });
+  });
+
   describe("rename", () => {
     it("renames the active set", () => {
       const { columnSetModel, onChange } = createModels(twoSets);

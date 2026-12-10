@@ -44,13 +44,13 @@ test.describe("Vuu Explorer: context panel", () => {
     await visibleWorkspace(page)
       .getByRole("button", { exact: true, name: "Columns" })
       .click();
-    const panel = page.getByRole("complementary", { name: "Table settings" });
+    const panel = page.getByRole("complementary", { name: "Columns" });
     await expect(panel).toBeVisible();
     await expect(
-      panel.getByRole("tab", { name: "Table columns", selected: true }),
+      panel.getByRole("tab", { exact: true, name: "Columns", selected: true }),
     ).toBeVisible();
 
-    await panel.getByRole("button", { name: "Close Table settings" }).click();
+    await panel.getByRole("button", { name: "Close Columns" }).click();
     await expect(panel).toBeHidden();
   });
 });

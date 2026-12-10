@@ -215,7 +215,9 @@ export const TableWithNoColumnSets = () => (
 );
 
 /**
- * A ColumnPicker with column sets, outside a context panel.
+ * A ColumnPicker with column sets, outside a context panel. The dropdown in
+ * its header switches the set in view; an edited set is marked Edited, with
+ * Save to keep the change.
  */
 export const ColumnPickerWithColumnSets = () => {
   const columnModel = useMemo(

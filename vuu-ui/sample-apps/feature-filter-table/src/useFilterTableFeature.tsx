@@ -17,17 +17,26 @@ import {
   QuickFilterProps,
   QuickFilterValues,
 } from "@vuu-ui/vuu-filters";
+import type { FilterHandler } from "@vuu-ui/vuu-filter-types";
 import { VuuRange } from "@vuu-ui/vuu-protocol-types";
 import { useTableConfig } from "@vuu-ui/vuu-table";
-import { TableConfig, TableConfigChangeHandler } from "@vuu-ui/vuu-table-types";
+import { useColumnSetsState } from "@vuu-ui/vuu-table-extras";
+import {
+  ColumnDescriptor,
+  TableConfig,
+  TableConfigChangeHandler,
+} from "@vuu-ui/vuu-table-types";
 import {
   FilterTableFeatureProps,
   applyDefaultColumnConfig,
+  getColumnsByName,
   isConfigChanged,
   toColumnName,
   useShellContext,
 } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { alsoAppliedValues } from "./AlsoApplied";
+import type { ColumnsPanelProps } from "./ColumnsPanel";
 import {
   appliedFilterCount,
   usePanelDisplaySettings,
@@ -100,9 +109,11 @@ export const useFilterTableFeature = ({
 
   const sessionKey = useIdMemo(id);
 
-  const [quickFilterColumns, setQuickFilterColumns] = useState<string[]>(
-    filterConfigFromState?.quickFilterColumns ?? [],
-  );
+  // The quick filter fields while no column set is shown, kept with the
+  // panel. A column set shows its own.
+  const [panelQuickFilterColumns, setPanelQuickFilterColumns] = useState<
+    string[]
+  >(filterConfigFromState?.quickFilterColumns ?? []);
 
   const handleDataSourceConfigChange =
     useCallback<DataSourceConfigChangeHandler>(
@@ -183,17 +194,6 @@ export const useFilterTableFeature = ({
     [],
   );
 
-  const handleChangeQuickFilterColumns = useCallback(
-    (columns: string[]) => {
-      setQuickFilterColumns(columns);
-      save?.(
-        { ...filterConfigFromState, quickFilterColumns: columns },
-        "filter-config",
-      );
-    },
-    [filterConfigFromState, save],
-  );
-
   const { getDefaultColumnConfig, handleRpcResponse } = useShellContext();
 
   const initialTableConfig = useMemo(
@@ -221,22 +221,111 @@ export const useFilterTableFeature = ({
     panelState,
     tableSchema,
   });
+  // Re-render as the column set in view, and its quick filters, change.
+  useColumnSetsState(columnSetModel);
 
-  const filterBarProps: Omit<
-    FilterBarProps,
-    "onApplyFilter" | "onClearFilter"
-  > = {
+  // With no set shown, a new set saves the panel's own quick filter fields.
+  useEffect(() => {
+    if (columnSetModel.activeColumnSet === undefined) {
+      columnSetModel.setQuickFilterColumns(panelQuickFilterColumns);
+    }
+  }, [columnSetModel, panelQuickFilterColumns]);
+
+  const quickFilterColumns =
+    columnSetModel.activeColumnSet === undefined
+      ? panelQuickFilterColumns
+      : (columnSetModel.quickFilterColumns ?? panelQuickFilterColumns);
+  const quickFilterColumnsRef = useRef(quickFilterColumns);
+  quickFilterColumnsRef.current = quickFilterColumns;
+
+  const handleChangeQuickFilterColumns = useCallback(
+    (columns: string[]) => {
+      if (columnSetModel.activeColumnSet) {
+        columnSetModel.setQuickFilterColumns(columns);
+      } else {
+        setPanelQuickFilterColumns(columns);
+        save?.(
+          { ...filterConfigFromState, quickFilterColumns: columns },
+          "filter-config",
+        );
+      }
+    },
+    [columnSetModel, filterConfigFromState, save],
+  );
+
+  // Filters and quick filters can be on any column of the table, shown or
+  // not.
+  const filterColumns = useMemo<ColumnDescriptor[]>(
+    () =>
+      tableSchema.columns.map(
+        (column) =>
+          tableConfig.columns.find(({ name }) => name === column.name) ??
+          column,
+      ),
+    [tableConfig.columns, tableSchema.columns],
+  );
+  const columnsByName = useMemo(
+    () => getColumnsByName(filterColumns),
+    [filterColumns],
+  );
+  const handleApplyFilter = useCallback<FilterHandler>(
+    (filter) => dataSource.setFilter?.(filter, { columnsByName }),
+    [columnsByName, dataSource],
+  );
+  const handleClearFilter = useCallback(
+    () => dataSource.clearFilter?.(),
+    [dataSource],
+  );
+
+  const alsoApplied = useMemo(
+    () => alsoAppliedValues(quickFilterValues, quickFilterColumns),
+    [quickFilterColumns, quickFilterValues],
+  );
+  const clearAlsoApplied = useCallback(
+    (column: string) => {
+      const { [column]: _, ...values } = quickFilterValues;
+      handleQuickFilterValuesChange(values);
+    },
+    [handleQuickFilterValuesChange, quickFilterValues],
+  );
+
+  const columnsPanelProps = useMemo<ColumnsPanelProps>(
+    () => ({
+      columnModel,
+      columnSetModel,
+      getQuickFilterColumns: () => quickFilterColumnsRef.current,
+      onChangeQuickFilterColumns: handleChangeQuickFilterColumns,
+      quickFilterItems: filterColumns.map(({ label, name }) => ({
+        label: label ?? name,
+        name,
+      })),
+    }),
+    [
+      columnModel,
+      columnSetModel,
+      filterColumns,
+      handleChangeQuickFilterColumns,
+    ],
+  );
+
+  const filterBarProps: FilterBarProps = {
     QuickFilterProps: {
+      // Values on fields a column set doesn't show still apply: they show
+      // as Also applied.
+      applyHiddenValues: true,
+      defaultQuickFilterColumns: [],
       onChangeQuickFilterColumns: handleChangeQuickFilterColumns,
       onQuickFilterChange: handleQuickFilterChange,
       onQuickFilterValuesChange: handleQuickFilterValuesChange,
       quickFilterColumns,
       quickFilterValues,
     },
-    columnDescriptors: tableConfig.columns,
+    columnDescriptors: filterColumns,
     defaultFilterMode: filterConfigFromState?.filterMode ?? "quick-filter",
     filterState,
+    onApplyFilter: handleApplyFilter,
     onChangeFilterMode: handleChangeFilterMode,
+    onClearFilter: handleClearFilter,
     onFilterDeleted,
     onFilterRenamed,
     onFilterStateChanged,
@@ -281,8 +370,11 @@ export const useFilterTableFeature = ({
   const filterCount = appliedFilterCount(filterState, quickFilterCount);
 
   return {
-    columnModel,
+    alsoApplied,
+    clearAlsoApplied,
     columnSetModel,
+    columnsPanelProps,
+    filterColumns,
     displaySettings,
     filterCount,
     menuBuilder,

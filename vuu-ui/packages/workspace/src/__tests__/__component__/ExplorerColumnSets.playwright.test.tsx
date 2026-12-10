@@ -25,13 +25,36 @@ const openTable = async (page: Page, name: string, panelCount: number) => {
   ).toBeVisible();
 };
 
+const columnsPanel = (page: Page) =>
+  page.getByRole("complementary", { name: "Columns" });
+
+const quickFilterFields = (page: Page, panel: number) =>
+  panels(page)
+    .nth(panel)
+    .locator(".vuuQuickFilters-filter[data-field]")
+    .evaluateAll((filters) =>
+      filters.map((filter) => (filter as HTMLElement).dataset.field),
+    );
+
+/** Adds a quick filter field from the Quick filters tab of the Columns panel. */
+const addQuickFilterField = async (page: Page, name: string) => {
+  const panel = columnsPanel(page);
+  await panel.getByRole("tab", { name: "Quick filters" }).click();
+  const field = panel.locator(
+    `.vuuItemPicker-availableList .vuuItemPickerListItem[data-name="${name}"]`,
+  );
+  await field.hover();
+  await field.locator(".vuuItemPickerListItem-action").click();
+  await panel.getByRole("tab", { exact: true, name: "Columns" }).click();
+};
+
 /** Saves the columns in view in a panel as a new set, from the Columns panel. */
 const saveColumnSet = async (page: Page, panel: number, name: string) => {
   await panels(page)
     .nth(panel)
     .getByRole("button", { exact: true, name: "Columns" })
     .click();
-  const settings = page.getByRole("complementary", { name: "Table settings" });
+  const settings = columnsPanel(page);
   await settings.getByRole("button", { name: "Save as…" }).click();
   await settings.getByPlaceholder("Column set name").fill(name);
   await settings.getByRole("button", { exact: true, name: "Save" }).click();
@@ -79,5 +102,29 @@ test.describe("Vuu Explorer column sets", () => {
       .click();
     await expect(columnSetTabs(page, 0)).toHaveCount(0);
     await expect(columnSetTabs(page, 1)).toHaveCount(0);
+  });
+
+  test("each column set keeps its own quick filter fields", async ({
+    mount,
+    page,
+  }) => {
+    await mount(example);
+    await openTable(page, "SIMUL.instruments", 1);
+    await saveColumnSet(page, 0, "Reference");
+    await addQuickFilterField(page, "currency");
+    await expect.poll(() => quickFilterFields(page, 0)).toEqual(["currency"]);
+
+    await saveColumnSet(page, 0, "Trading");
+    await addQuickFilterField(page, "exchange");
+    await expect
+      .poll(() => quickFilterFields(page, 0))
+      .toEqual(["currency", "exchange"]);
+
+    await columnSetTabs(page, 0).filter({ hasText: "Reference" }).click();
+    await expect.poll(() => quickFilterFields(page, 0)).toEqual(["currency"]);
+    await columnSetTabs(page, 0).filter({ hasText: "Trading" }).click();
+    await expect
+      .poll(() => quickFilterFields(page, 0))
+      .toEqual(["currency", "exchange"]);
   });
 });
