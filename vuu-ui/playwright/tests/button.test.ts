@@ -10,7 +10,7 @@ test("test", async ({ page }) => {
       for (let k = 0; k < densities.length; k++) {
         const queryString = `&theme=${themes[i]}#themeMode=${themeModes[j]},density=${densities[k]}`;
         await page.goto(
-          `http://localhost:4173/salt/Button/ButtonVariations?standalone${queryString}`
+          `http://localhost:4173/Salt/Button/ButtonVariations?standalone${queryString}`
         );
         await expect(page).toHaveScreenshot(
           `ButtonVariations-${themes[i]}-${themeModes[j]}-${densities[k]}-density.png`
