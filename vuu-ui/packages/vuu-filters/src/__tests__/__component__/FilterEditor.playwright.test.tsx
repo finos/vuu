@@ -726,6 +726,30 @@ test.describe("FilterEditor", () => {
       await expect(page.locator(".vuuFilterClauseCombinator")).toHaveCount(2);
     });
 
+    test("the menu opens below the Save button, aligned to its left edge", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Filtering/FilterBar/FilterEditor/EditMultiClauseAndFilter");
+      await expect(page.getByRole("combobox").first()).toBeFocused();
+      const save = page.getByRole("button", { name: "Save" });
+      await save.focus();
+      await save.press("ArrowDown");
+      const menu = page.getByRole("menu");
+      await expect(menu).toBeVisible();
+
+      // The page may scroll as the menu opens, so measure until both settle.
+      await expect(async () => {
+        const splitButton = await page.locator(".vuuSplitButton").boundingBox();
+        const menuBox = await menu.boundingBox();
+        if (!splitButton || !menuBox) {
+          throw new Error("Save button or menu has no bounding box");
+        }
+        expect(menuBox.x).toBeCloseTo(splitButton.x, 0);
+        expect(menuBox.y).toBeCloseTo(splitButton.y + splitButton.height, 0);
+      }).toPass({ timeout: 2000 });
+    });
+
     test("editing an OR filter does not offer AND", async ({ mount, page }) => {
       await mount("Filtering/FilterBar/FilterEditor/EditMultiClauseOrFilter");
       await expect(page.getByRole("combobox").first()).toBeFocused();

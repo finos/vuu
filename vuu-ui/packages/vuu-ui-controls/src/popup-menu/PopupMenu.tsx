@@ -89,10 +89,21 @@ export const PopupMenu = ({
     [onMenuClose, onMenuOpen],
   );
 
-  const getAnchorElement = useMemo(
-    () => (anchorElement ? () => anchorElement.current : undefined),
-    [anchorElement],
-  );
+  // Salt Menu calls getVirtualElement once, in a layout effect when it mounts.
+  // The anchor is usually an ancestor, whose ref is not yet attached then, so
+  // the virtual element reads the ref each time the menu is positioned.
+  const getAnchorElement = useMemo(() => {
+    if (anchorElement) {
+      const virtualElement = {
+        getBoundingClientRect: () =>
+          anchorElement.current?.getBoundingClientRect() ?? new DOMRect(),
+        get contextElement() {
+          return anchorElement.current ?? undefined;
+        },
+      };
+      return () => virtualElement;
+    }
+  }, [anchorElement]);
 
   const menuItems = useMemo(
     () => (open ? buildMenuItems(menuLocation, menuOptions) : undefined),
