@@ -5,11 +5,11 @@ import type {
   EditSessionMode,
   SchemaColumn,
   SessionType,
+  EditValue,
 } from "@vuu-ui/vuu-data-types";
 import type {
   DeselectRowRequest,
   RpcResult,
-  VuuEditValue,
   VuuRowDataItemType,
 } from "@vuu-ui/vuu-protocol-types";
 import {
@@ -26,11 +26,11 @@ import type {
 
 export type EditState = "clean" | "dirty" | "invalid" | "stale";
 export type EditActionType = "deleteRow" | "addRow" | "editCell";
-export type EditSessionValue = VuuEditValue | object;
+export type EditSessionValue = EditValue | object;
 const isEditObject = (value: EditSessionValue): value is object =>
   typeof value === "object" && value !== null;
 export type EditCommitOptions = {
-  dataSourceValue?: VuuEditValue;
+  dataSourceValue?: EditValue;
   /**
    * Record the commit as a change, that undoLastChange can revert.
    * @default true
@@ -1161,7 +1161,7 @@ export class EditSession
   async cancel(
     key: string,
     columnName: string,
-    restoredValue: VuuEditValue,
+    restoredValue: EditValue,
   ): Promise<RpcResult> {
     const cellEdits = this.#rowEdits.get(key)?.cellEdits;
     const cellEdit = cellEdits?.get(columnName);
@@ -1228,7 +1228,7 @@ export class EditSession
         const response = await this.dataSource.editCell(
           key,
           columnName,
-          valueForDataSource as VuuEditValue,
+          valueForDataSource as EditValue,
         );
         if (!this.inEditMode) {
           // Edit session ended in the meantime; exit gracefully.
@@ -1261,7 +1261,7 @@ export class EditSession
                     key,
                     column: columnName,
                     previous: originalValue,
-                    value: valueForDataSource as VuuEditValue,
+                    value: valueForDataSource as EditValue,
                   },
                 ],
               ]),

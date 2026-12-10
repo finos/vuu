@@ -582,7 +582,7 @@ export declare type VuuRpcResponse = VuuRpcServiceResponse | VuuRpcMenuResponse;
 export declare type VuuRpcServiceRequest<T extends RpcContext = RpcContext> = {
   context: T;
   type: "RPC_REQUEST";
-  params: Record<string, VuuEditValue> | AddRowParams;
+  params: Record<string, VuuRowDataItemType> | AddRowParams;
   rpcName: TypeAheadMethod | string;
 };
 
@@ -600,7 +600,7 @@ export declare type AddRowRpcServiceRequest = {
 
 export declare type EditCellParams = {
   column: string;
-  data: VuuEditValue;
+  data: VuuRowDataItemType;
   key: string;
 };
 export declare type EditCellRpcServiceRequest = {
@@ -679,7 +679,7 @@ export declare type CreateSessionTableRpcServiceRequest = {
 export declare type AddRowRpcRequest = {
   context: ViewportRpcContext;
   type: "RPC_REQUEST";
-  params: Record<string, VuuEditValue> | AddRowParams;
+  params: Record<string, VuuRowDataItemType> | AddRowParams;
   rpcName: TypeAheadMethod | string;
 };
 
@@ -833,12 +833,6 @@ export interface VuuMenu {
 }
 
 export declare type VuuRowDataItemType = string | number | boolean;
-
-/**
- * A value set by an edit. null clears the cell, which is allowed only in a
- * column that is not required.
- */
-export declare type VuuEditValue = VuuRowDataItemType | null;
 
 export declare type VuuGroupDepth = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export declare type VuuGroupExpanded = true | false;

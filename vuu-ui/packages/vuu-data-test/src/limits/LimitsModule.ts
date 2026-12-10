@@ -307,7 +307,10 @@ const entityRows = (): TableRow[] =>
     entity_type,
   ]);
 
-/** Effective values are blank until resolved. */
+/**
+ * A blank value is an empty string, as the Vuu server sends it. Effective
+ * values are blank until resolved.
+ */
 const entityLimitRows = (): TableRow[] =>
   LIMIT_ENTITIES.map(({ entity_id, entity_type, name, parent_id }) => [
     entity_id,
@@ -315,8 +318,8 @@ const entityLimitRows = (): TableRow[] =>
     name,
     entity_type,
     ...ENTITY_LIMIT_METRICS.flatMap(({ column }) => [
-      (INITIAL_ENTITY_LIMITS[entity_id]?.[column] ?? null) as number,
-      null as unknown as number,
+      INITIAL_ENTITY_LIMITS[entity_id]?.[column] ?? "",
+      "",
     ]),
   ]);
 
