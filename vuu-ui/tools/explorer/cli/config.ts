@@ -39,7 +39,7 @@ export const DEFAULT_CONFIG: ExplorerServerConfig = {
   authUrl: "https://localhost:8443/api/authn",
   host: "localhost",
   insecure: false,
-  port: 8080,
+  port: 5190,
   websocketUrl: "wss://localhost:8090/websocket",
 };
 

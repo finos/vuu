@@ -9,12 +9,17 @@ import {
   DEFAULT_CONFIG_FILE,
   ENV_VARS,
   type ExplorerConfigSource,
+  type ExplorerServerConfig,
   configFromEnv,
   configFromFile,
   parseAuth,
   resolveConfig,
 } from "./config.ts";
 import { exportApp } from "./export.ts";
+import {
+  checkKeycloakClient,
+  describeKeycloakCheck,
+} from "./keycloak-check.ts";
 import { createExplorerServer } from "./server.ts";
 
 // This file (cli/main.ts) and its build (bin/vuu-explorer.js in the
@@ -44,7 +49,8 @@ Options:
   --host <name>          Host to listen on        (default ${DEFAULT_CONFIG.host})
   --cert <file>          Certificate (PEM), to serve HTTPS; needs --key
   --key <file>           Private key (PEM) for --cert
-  --insecure             Accept an untrusted (e.g. self-signed) Vuu server certificate
+  --insecure             Accept an untrusted (e.g. self-signed) Vuu server
+                         or Keycloak certificate
   --config <file>        Config file              (default ./${DEFAULT_CONFIG_FILE}, if present)
   -h, --help             Show this help
   -v, --version          Show the version
@@ -225,6 +231,49 @@ const main = () => {
       console.log(`  sign-in   → ${config.authUrl}`);
     }
     console.log(`  websocket → ${config.websocketUrl}`);
+    if (config.auth === "keycloak" && config.keycloakUrl) {
+      warnOfKeycloakRefusal(
+        config,
+        config.keycloakUrl,
+        `${protocol}://${config.host}:${port}/`,
+      );
+    }
+  });
+};
+
+const WILDCARD_HOSTS = new Set(["0.0.0.0", "::", "[::]"]);
+
+/**
+ * Says at startup when Keycloak won't accept sign-in from the address
+ * printed above. Listening on every interface, there is no one address to
+ * check; the app checks its own when it starts sign-in.
+ */
+const warnOfKeycloakRefusal = (
+  config: ExplorerServerConfig,
+  keycloakUrl: string,
+  redirectUri: string,
+) => {
+  if (WILDCARD_HOSTS.has(config.host)) {
+    return;
+  }
+  const options = {
+    clientId: config.keycloakClientId,
+    insecure: config.insecure,
+    keycloakUrl,
+    realm: config.keycloakRealm,
+    redirectUri,
+  };
+  checkKeycloakClient(options).then((result) => {
+    const problem = describeKeycloakCheck(result, options);
+    if (problem) {
+      console.error(`vuu-explorer: ${problem}.`);
+    }
+    if (result.status === "redirect-uri-rejected") {
+      const { origin } = new URL(redirectUri);
+      console.error(
+        `  Sign-in will fail. Ask the Keycloak administrator to add ${origin}/* as a valid redirect URI and ${origin} as a web origin on that client, or start Explorer on a port the client already allows (--port).`,
+      );
+    }
   });
 };
 

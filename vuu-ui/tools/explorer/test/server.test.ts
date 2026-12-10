@@ -239,3 +239,85 @@ describe("the websocket proxy", () => {
     expect(errors).toHaveLength(1);
   });
 });
+
+/**
+ * A stand-in for Keycloak's authorization endpoint, answering as Keycloak
+ * does: 404 for an unknown realm, 400 for an unknown client or a redirect
+ * uri the client doesn't allow, otherwise a redirect.
+ */
+const startKeycloak = () =>
+  listen(
+    http.createServer((req, res) => {
+      const url = new URL(req.url ?? "/", "http://keycloak");
+      if (!url.pathname.startsWith("/realms/vuu/")) {
+        res.writeHead(404).end();
+      } else if (url.searchParams.get("client_id") !== "vuu-portal") {
+        res.writeHead(400).end("<p>Client not found.</p>");
+      } else if (
+        url.searchParams.get("redirect_uri") !== "http://localhost:5190/"
+      ) {
+        res.writeHead(400).end("<p>Invalid parameter: redirect_uri</p>");
+      } else {
+        res.writeHead(302, { location: "http://localhost:5190/" }).end();
+      }
+    }),
+  );
+
+describe("the Keycloak sign-in check", () => {
+  const check = async (
+    host: string,
+    redirectUri: string,
+  ): Promise<{ status: string }> =>
+    (
+      await fetch(
+        `http://${host}/api/keycloak-check?redirect_uri=${encodeURIComponent(redirectUri)}`,
+      )
+    ).json();
+
+  it("reports whether Keycloak accepts the client, realm and redirect uri", async () => {
+    const keycloak = await startKeycloak();
+    const errors: string[] = [];
+    const explorer = (keycloakRealm?: string, keycloakClientId?: string) =>
+      startExplorer(undefined, undefined, errors, {
+        auth: "keycloak",
+        keycloakClientId,
+        keycloakRealm,
+        keycloakUrl: `http://${keycloak}/`,
+      });
+
+    const host = await explorer();
+    expect(await check(host, "http://localhost:5190/")).toEqual({
+      status: "ok",
+    });
+    expect(await check(host, "http://localhost:5191/")).toEqual({
+      status: "redirect-uri-rejected",
+    });
+    expect(errors).toEqual([
+      "Keycloak client vuu-portal (realm vuu) doesn't allow http://localhost:5191/ as a redirect uri",
+    ]);
+
+    expect(
+      await check(await explorer("vuu", "other"), "http://localhost:5190/"),
+    ).toEqual({ status: "client-not-found" });
+    expect(
+      await check(await explorer("other"), "http://localhost:5190/"),
+    ).toEqual({ status: "realm-not-found" });
+  });
+
+  it("answers unknown when Keycloak can't be reached", async () => {
+    const host = await startExplorer(undefined, undefined, [], {
+      auth: "keycloak",
+      keycloakUrl: "http://127.0.0.1:1",
+    });
+    const result = await check(host, "http://localhost:5190/");
+    expect(result.status).toBe("unknown");
+  });
+
+  it("is not served for username and password sign-in", async () => {
+    const host = await startExplorer();
+    const res = await fetch(
+      `http://${host}/api/keycloak-check?redirect_uri=http://localhost:5190/`,
+    );
+    expect(res.status).toBe(404);
+  });
+});

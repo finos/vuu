@@ -18,7 +18,7 @@ the [README](./README.md).
 ```mermaid
 flowchart LR
   browser["Browser<br/>(the app)"]
-  explorer["vuu-explorer<br/>localhost:8080"]
+  explorer["vuu-explorer<br/>localhost:5190"]
   auth["Vuu auth<br/>authUrl"]
   ws["Vuu websocket<br/>websocketUrl"]
   browser -- "GET / , /assets/* , /config.json" --> explorer
@@ -40,6 +40,7 @@ certificate.
 | `/api/authn`, any method | Forwarded to `authUrl` (see below) |
 | `/websocket` with `Upgrade` | Forwarded to `websocketUrl` (see below) |
 | `GET /config.json` | The app's `config.json`, plus `vuuWebsocketUrl` (see below) |
+| `GET /api/keycloak-check?redirect_uri=…` | With `keycloak` auth, whether Keycloak accepts the sign-in request (see below); otherwise `404` |
 | `GET` / `HEAD` of a file in the app | The file. Files under `/assets/` have a content hash in their name and are cached for a year; everything else is `no-cache` |
 | `GET` / `HEAD` of a path with no extension | `index.html` |
 | Any other path with an extension | `404` |
@@ -115,18 +116,27 @@ With `vuu-login`:
 
 With `keycloak`, there is no login form:
 
-1. The app sends the browser to Keycloak (authorization code flow with
+1. The app asks `vuu-explorer` (`/api/keycloak-check`) whether Keycloak
+   accepts the client, realm and the page's address as the redirect uri.
+   `vuu-explorer` requests the client's authorization endpoint with that
+   redirect uri, as the browser would, and reads Keycloak's answer: a
+   redirect means yes; a `400` naming `redirect_uri` or "Client not found",
+   or a `404` for the realm, means no, and the app says what to change
+   instead of sending the browser to Keycloak's error page.
+   `vuu-explorer` makes the same check at startup, for the address it
+   prints. When Keycloak can't be asked, sign-in carries on.
+2. The app sends the browser to Keycloak (authorization code flow with
    PKCE). Keycloak sends it back to the page's own address, with the result
    in the url's fragment, which the browser keeps to itself: `vuu-explorer`
    only serves `index.html` for it. The page must be secure (HTTPS, or
    `localhost`) for the browser's crypto API that PKCE needs.
-2. The app posts the Keycloak token to `authUrl` as
+3. The app posts the Keycloak token to `authUrl` as
    `Authorization: Bearer <token>`. The Vuu server answers with JSON
    `{ "token": "…" }`.
-3. The app connects with that token, as above.
+4. The app connects with that token, as above.
 
 A failure at any step shows its reason, with a button to try again: Keycloak
-unreachable, the token refused (`401`), the user not allowed (`403`), the
+refusing the client, realm or redirect uri, Keycloak unreachable, the token refused (`401`), the user not allowed (`403`), the
 auth service unavailable (`503`), or the connection refused. Log out
 disconnects and signs out of Keycloak, which sends the browser back to the
 app, and so to Keycloak's sign-in.

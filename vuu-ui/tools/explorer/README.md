@@ -13,7 +13,7 @@ npx @vuu-ui/explorer --auth-url https://vuu.example.com:8443/api/authn \
   --websocket-url wss://vuu.example.com:8090/websocket
 ```
 
-Then open http://localhost:8080/ and sign in with your Vuu username and
+Then open http://localhost:5190/ and sign in with your Vuu username and
 password.
 
 `vuu-explorer` serves the app, and passes its sign-in requests and websocket
@@ -39,7 +39,7 @@ vuu-explorer --help
 | `--keycloak-realm` | `keycloakRealm` | `VUU_KEYCLOAK_REALM` | `vuu` |
 | `--keycloak-client-id` | `keycloakClientId` | `VUU_KEYCLOAK_CLIENT_ID` | `vuu-portal` |
 | `--websocket-url` | `websocketUrl` | `VUU_WEBSOCKET_URL` | `wss://localhost:8090/websocket` |
-| `--port` | `port` | `VUU_EXPLORER_PORT` | `8080` |
+| `--port` | `port` | `VUU_EXPLORER_PORT` | `5190` |
 | `--host` | `host` | `VUU_EXPLORER_HOST` | `localhost` |
 | `--cert` | `cert` | `VUU_EXPLORER_CERT` | |
 | `--key` | `key` | `VUU_EXPLORER_KEY` | |
@@ -67,9 +67,9 @@ Paths to `cert` and `key` in the file are relative to the file.
 - **HTTPS**: give `cert` and `key` (PEM files) to serve over HTTPS.
 - **`host`**: `localhost` accepts connections from this machine only. Use
   `0.0.0.0` to accept them from other machines.
-- **`insecure`**: accept a Vuu server certificate that isn't trusted, such as
-  the self-signed certificate of a development server. Leave it off for
-  servers with a trusted certificate.
+- **`insecure`**: accept a Vuu server or Keycloak certificate that isn't
+  trusted, such as the self-signed certificate of a development server.
+  Leave it off for servers with a trusted certificate.
 - **`auth`**: `vuu-login` shows a login form, whose username and password
   the Vuu server checks at `authUrl`. `keycloak` signs users in through
   Keycloak instead: see below.
@@ -87,9 +87,14 @@ with that.
 
 - **Keycloak client**: on the client (`vuu-portal` in realm `vuu`, unless
   you set `keycloakClientId` and `keycloakRealm`), add Explorer's address as
-  a valid redirect URI, for example `https://explorer.example.com:8080/*`,
-  and its origin, `https://explorer.example.com:8080`, as a web origin. The
+  a valid redirect URI, for example `https://explorer.example.com:5190/*`,
+  and its origin, `https://explorer.example.com:5190`, as a web origin. The
   client must be public, with the standard (authorization code) flow.
+  `vuu-explorer` checks this when it starts, and the app checks it again
+  before sending the browser to Keycloak: if Keycloak would refuse the
+  address, or doesn't know the client or realm, Explorer says what to change
+  instead of leaving the browser on Keycloak's error page. Keycloak's
+  certificate must be trusted for the check, or `insecure` set.
 - **HTTPS**: Keycloak's sign-in needs a secure page. Serve Explorer over
   HTTPS (`cert` and `key`) unless the browser opens it at `localhost`.
 - **The Vuu server** must check the Keycloak token at its auth endpoint and

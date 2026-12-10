@@ -27,6 +27,19 @@ test.describe("Vuu Explorer: Keycloak sign-in", () => {
       "not-connected",
       "Unable to connect to wss://vuu:8090/websocket: rejected",
     ],
+    [
+      "redirect-uri-rejected",
+      "Keycloak won't send you back to http://localhost:5190/: it isn't a valid redirect URI of client vuu-portal in realm vuu. Ask your Keycloak administrator to add http://localhost:5190/* as a valid redirect URI and http://localhost:5190 as a web origin on that client",
+    ],
+    [
+      "client-not-found",
+      "Keycloak at https://keycloak:8443 has no client vuu-portal in realm vuu.",
+    ],
+    ["realm-not-found", "Keycloak at https://keycloak:8443 has no realm vuu."],
+    [
+      "rejected",
+      "Keycloak at https://keycloak:8443 refused the sign-in request (400).",
+    ],
   ]) {
     test(`says why sign-in failed: ${failure}`, async ({ mount, page }) => {
       await mount(example, { failures: [failure] });
