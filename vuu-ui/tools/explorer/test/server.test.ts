@@ -503,11 +503,13 @@ describe("HTTP logging", () => {
       socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
     });
     const vuuHost = await listen(vuu);
+    // The fake Vuu server is plain HTTP, so the proxy's target is plain ws.
+    // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
+    const vuuWebsocketUrl = `ws://${vuuHost}/websocket`;
     const log: string[] = [];
     const host = await startExplorer(
       undefined,
-      // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
-      `ws://${vuuHost}/websocket`,
+      vuuWebsocketUrl,
       [],
       { auth: "vuu-login" },
       log,
@@ -518,10 +520,10 @@ describe("HTTP logging", () => {
     expect(response).toMatch(/^HTTP\/1.1 403 /);
     expect(log[0]).toBe("GET /servers/0/websocket (upgrade)");
     expect(log[1]).toMatch(
-      new RegExp(`^proxy → GET ws://${vuuHost}/websocket \\(upgrade\\)\n`),
+      new RegExp(`^proxy → GET ${vuuWebsocketUrl} \\(upgrade\\)\n`),
     );
     expect(log[2]).toBe(
-      `proxy ← HTTP/1.1 403 Forbidden ws://${vuuHost}/websocket (upgrade)`,
+      `proxy ← HTTP/1.1 403 Forbidden ${vuuWebsocketUrl} (upgrade)`,
     );
   });
 
