@@ -1,0 +1,88 @@
+/* Column set tabs in a table footer: text tabs, the selected one on the
+   grid's surface, so it reads as part of the table above. */
+.salt-theme.vuu-theme {
+  /* The footer's top border runs along the footer and round the selected
+     tab, which shares the footer's background. */
+  .vuuTableFooter:has(.vuuColumnSetTabs) {
+    --vuuTableFooter-background: var(--salt-container-primary-background);
+    --vuuTableFooter-borderTop: 1px solid var(--salt-separable-primary-borderColor);
+    --vuuTableFooter-height: 22px;
+    color: var(--salt-content-secondary-foreground);
+    font-size: var(--salt-text-label-fontSize);
+    /* the row keeps to the footer's height, its buttons sized to fit */
+    grid-template-rows: minmax(0, 1fr);
+    white-space: nowrap;
+
+    .vuuTableFooterTray .saltButton {
+      --saltButton-height: 18px;
+      --saltButton-minWidth: 18px;
+      min-height: 18px;
+      padding-inline: var(--salt-spacing-75);
+    }
+  }
+
+  .vuuTableFooter .vuuColumnSetTabs {
+    align-items: stretch;
+    display: flex;
+    font-size: var(--salt-text-label-fontSize);
+    min-width: 0;
+  }
+
+  /* Reaches up over the footer's top border, so the selected tab, moved up
+     onto it, is not clipped by this scroller. */
+  .vuuTableFooter .vuuColumnSetTabs-list {
+    align-items: stretch;
+    display: flex;
+    gap: var(--salt-spacing-50);
+    margin-top: -1px;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 1px var(--salt-spacing-50) 0;
+    scrollbar-width: none;
+  }
+
+  .vuuTableFooter .vuuColumnSetTabs-tab {
+    background: transparent;
+    border: 0;
+    color: var(--salt-content-secondary-foreground);
+    cursor: pointer;
+    font: inherit;
+    padding: 0 var(--salt-spacing-100);
+    position: relative;
+  }
+
+  .vuuTableFooter .vuuColumnSetTabs-tab:hover {
+    color: var(--salt-content-primary-foreground);
+  }
+
+  .vuuTableFooter .vuuColumnSetTabs-tab::after {
+    background: transparent;
+    border-radius: 1px 1px 0 0;
+    content: "";
+    height: 2px;
+    inset: auto var(--salt-spacing-100) 0;
+    position: absolute;
+  }
+
+  /* The selected tab needs no indicator: its surface and borders mark it. */
+  .vuuTableFooter .vuuColumnSetTabs-tab:not(.vuuColumnSetTabs-tab-selected):hover::after {
+    background: var(--salt-navigable-indicator-hover);
+  }
+
+  /* The grid's surface, moved up over the footer's top border, with that
+     border down its sides and along its bottom. */
+  .vuuTableFooter .vuuColumnSetTabs-tab-selected {
+    background: var(--salt-container-primary-background);
+    border: 1px solid var(--salt-separable-primary-borderColor);
+    border-top: 0;
+    color: var(--salt-content-primary-foreground);
+    font-weight: var(--salt-text-fontWeight-strong);
+    transform: translateY(-1px);
+    z-index: 1;
+  }
+
+  .vuuTableFooter .vuuColumnSetTabs-tab:focus-visible {
+    outline: var(--salt-focused-outline);
+    outline-offset: -2px;
+  }
+}
