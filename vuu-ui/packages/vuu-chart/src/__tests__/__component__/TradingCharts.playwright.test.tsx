@@ -40,7 +40,7 @@ test.describe("Trading chart examples", () => {
       page,
     }) => {
       const errors = collectErrors(page);
-      await mount(`Chart/${file}/${example}`);
+      await mount(`Charts/${file}/${example}`);
 
       const chart = page.locator(`.vuuChart-${chartType}`).first();
       await expect(chart).toBeVisible();
@@ -55,7 +55,7 @@ test.describe("Trading chart examples", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/DepthChart/MarketDepth");
+    await mount("Charts/DepthChart/MarketDepth");
     const canvas = page.locator(".vuuChart-depth canvas").first();
     await expect(canvas).toBeVisible();
     await page.waitForTimeout(300);
@@ -68,7 +68,7 @@ test.describe("Trading chart examples", () => {
   });
 
   test("treemap click resolves grouped rows", async ({ mount, page }) => {
-    await mount("Chart/HierarchyChart/ExposureTreemap");
+    await mount("Charts/HierarchyChart/ExposureTreemap");
     const canvas = page.locator(".vuuChart-treemap canvas").first();
     await expect(canvas).toBeVisible();
     const box = await canvas.boundingBox();

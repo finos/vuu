@@ -6,7 +6,7 @@ test.describe("Chart examples", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/SimpleLineChart");
+    await mount("Charts/LineChart/SimpleLineChart");
 
     const chartElement = page.locator(".vuuChart");
     await expect(chartElement).toBeVisible();
@@ -17,7 +17,7 @@ test.describe("Chart examples", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/DataExclusions");
+    await mount("Charts/LineChart/DataExclusions");
 
     const chartElement = page.locator(".vuuChart");
     await expect(chartElement).toBeVisible();
@@ -28,7 +28,7 @@ test.describe("Chart examples", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/EditableChart");
+    await mount("Charts/LineChart/EditableChart");
 
     const chartElement = page.locator(".vuuChart");
     await expect(chartElement.locator("svg")).toBeVisible();
@@ -57,7 +57,7 @@ test.describe("Chart examples", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/SimpleLineChart");
+    await mount("Charts/LineChart/SimpleLineChart");
     const chart = new PwChart(page);
     const tooltip = page.locator(".vuuChartTooltip");
     const hoveredEntry = tooltip.locator(".vuuChart-tooltip-entry-hovered");

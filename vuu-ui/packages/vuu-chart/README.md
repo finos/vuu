@@ -17,7 +17,7 @@ as rows are inserted, updated or removed.
 | `TreemapChart`, `SunburstChart`, `PieChart` | breakdowns grouped hierarchically by columns                           |
 | `Chart`                                     | the original line/scatter chart (unchanged API)                        |
 
-Showcase examples for every chart type are in `showcase/src/examples/Chart`.
+Showcase examples for every chart type are in `showcase/src/examples/Charts`.
 
 ## Common props
 
