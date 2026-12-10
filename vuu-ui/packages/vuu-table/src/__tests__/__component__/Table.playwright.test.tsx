@@ -87,7 +87,7 @@ test("PwTable cell locates by column name and aria row index", async ({
 
 test.describe("WHEN it initially renders", () => {
   test("THEN expected className is present", async ({ mount, page }) => {
-    await mount("Table/Data/Modules/SIMUL/Instruments", {
+    await mount("DataSources/TestModules/SIMUL/Instruments", {
       "data-testid": "table",
       height: 625,
       renderBufferSize: 5,

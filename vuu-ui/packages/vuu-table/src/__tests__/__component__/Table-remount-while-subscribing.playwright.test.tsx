@@ -9,7 +9,7 @@ test.describe("Table remounted while its dataSource is subscribing", () => {
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
 
-    await mount("Table/Data/DataLoading/RemountWhileSubscribing");
+    await mount("DataSources/DataLoading/RemountWhileSubscribing");
 
     const completeSubscription = page.getByTestId("complete-subscription");
     await expect(completeSubscription).toBeEnabled();

@@ -1,4 +1,4 @@
-import { Instruments } from "../Data/Modules/SIMUL.examples";
+import { Instruments } from "../../DataSources/TestModules/SIMUL.examples";
 
 export const DefaultColumnLayout = () => <Instruments />;
 

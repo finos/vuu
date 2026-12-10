@@ -7,7 +7,7 @@ test.describe("Table maxScrollEnd", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Data/Modules/TEST/MaxScrollEndTable");
+    await mount("DataSources/TestModules/TEST/MaxScrollEndTable");
 
     const table = new PwTable(page);
 

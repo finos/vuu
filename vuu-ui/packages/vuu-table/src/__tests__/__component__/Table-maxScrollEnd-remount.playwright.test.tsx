@@ -7,7 +7,7 @@ test.describe("Table maxScrollEnd after remount", () => {
     mount,
     page,
   }) => {
-    await mount("Table/Data/Modules/TEST/MaxScrollEndTableRemount");
+    await mount("DataSources/TestModules/TEST/MaxScrollEndTableRemount");
 
     const table = new PwTable(page);
     await expect(table.locateCell(2, 1)).toBeVisible();

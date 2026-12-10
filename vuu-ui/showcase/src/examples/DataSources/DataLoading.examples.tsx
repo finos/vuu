@@ -12,7 +12,7 @@ import { TableConfig } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useState } from "react";
-import { withRemoteSubscribe } from "../remoteSubscribeDataSource";
+import { withRemoteSubscribe } from "../Table/remoteSubscribeDataSource";
 
 const schema: TableSchema = {
   columns: [
