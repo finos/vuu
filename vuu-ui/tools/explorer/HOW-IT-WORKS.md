@@ -179,8 +179,8 @@ or the default. The [README](./README.md#settings) lists them. Bad values stop
 
 ## Where state is kept
 
-Everything is in the browser's local storage, so it is per browser and per
-origin (the host and port the app is served from):
+Everything but the sign-in is in the browser's local storage, so it is per
+browser and per origin (the host and port the app is served from):
 
 - Workspaces and each panel's settings (columns, sort, filters, quick
   filter values, filter bar and footer shown), for each Vuu server (its
@@ -195,6 +195,14 @@ origin (the host and port the app is served from):
 - The colour mode chosen in the user menu (Light, Dark or System), for
   every user of the browser: `vuu-explorer:colour-mode`. With none, the
   app follows the system.
+
+A username and password sign-in is kept in a cookie for each Vuu server,
+`vuu-explorer-login-<server>`: the user name and the Vuu token the server
+issued, never the password. It expires with the token, and after a day at
+most. On load, Explorer connects with the token; if the server refuses it,
+the cookie is dropped and the login form shows. Log out deletes it. The
+cookie is `SameSite=Strict`, and `Secure` when the app is served over HTTPS.
+Keycloak keeps its own sign-in.
 
 `vuu-explorer` stores nothing.
 

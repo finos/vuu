@@ -182,6 +182,7 @@ describe("the sign-in proxy", () => {
     let received: {
       authorization?: string;
       body: string;
+      cookie?: string;
       host?: string;
       method?: string;
       origin?: string;
@@ -195,6 +196,7 @@ describe("the sign-in proxy", () => {
         received = {
           authorization: req.headers.authorization,
           body,
+          cookie: req.headers.cookie,
           host: req.headers.host,
           method: req.method,
           origin: req.headers.origin,
@@ -210,6 +212,7 @@ describe("the sign-in proxy", () => {
     const res = await fetch(`http://${host}/servers/0/restful`, {
       body: JSON.stringify({ password: "pw", username: "user" }),
       headers: {
+        Cookie: "session=abc; vuu-explorer-login-wss%3A%2F%2Fa=x; theme=dark",
         Origin: "http://localhost:5190",
         Referer: "http://localhost:5190/layouts/prices",
       },
@@ -221,6 +224,7 @@ describe("the sign-in proxy", () => {
     expect(received).toEqual({
       authorization: undefined,
       body: '{"password":"pw","username":"user"}',
+      cookie: "session=abc; theme=dark",
       host: authHost,
       method: "POST",
       origin: `http://${authHost}`,
@@ -288,10 +292,16 @@ const upgrade = (host: string, pathname: string, extraHeaders = "") =>
 
 describe("the websocket proxy", () => {
   it("forwards the upgrade to the websocket url, then relays both ways", async () => {
-    let upgradeRequest: { host?: string; origin?: string; url?: string } = {};
+    let upgradeRequest: {
+      cookie?: string;
+      host?: string;
+      origin?: string;
+      url?: string;
+    } = {};
     const vuu = http.createServer();
     vuu.on("upgrade", (req, socket) => {
       upgradeRequest = {
+        cookie: req.headers.cookie,
         host: req.headers.host,
         origin: req.headers.origin,
         url: req.url,
@@ -310,10 +320,11 @@ describe("the websocket proxy", () => {
     const { response, socket } = await upgrade(
       host,
       "/servers/0/websocket",
-      "Origin: http://localhost:5190\r\n",
+      "Origin: http://localhost:5190\r\nCookie: vuu-explorer-login-wss%3A%2F%2Fa=x\r\n",
     );
     expect(response).toMatch(/^HTTP\/1.1 101 /);
     expect(upgradeRequest).toEqual({
+      cookie: undefined,
       host: vuuHost,
       origin: `http://${vuuHost}`,
       url: "/websocket",

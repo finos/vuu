@@ -35,8 +35,10 @@ export const LoginPanel = ({ onLogin, serverField }: LoginPanelProps) => {
 
   return (
     <form className="vuuExplorerLogin" onSubmit={handleSubmit}>
-      <StackLayout gap={2}>
-        <Text styleAs="h2">Vuu Explorer</Text>
+      <StackLayout gap={3}>
+        <Text className="vuuExplorerLogin-title" styleAs="h1">
+          Vuu Explorer
+        </Text>
         {serverField}
         <FormField>
           <FormFieldLabel>Username</FormFieldLabel>

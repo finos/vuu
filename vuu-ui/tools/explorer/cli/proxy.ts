@@ -67,12 +67,31 @@ const httpOrigin = (target: URL) =>
   `${target.protocol.replace(/^ws/, "http")}//${target.host}`;
 
 /**
- * The value a header forwarded to `target` carries. Host, Origin and Referer
- * name the target, not this server: a server that checks where a request
- * comes from (CORS, CSRF) refuses one from another origin. Other headers
+ * The app keeps each Vuu server's sign-in in a cookie named with this prefix
+ * (src/loginCookie.ts). They are for the app alone, never sent to a server.
+ */
+const LOGIN_COOKIE_PREFIX = "vuu-explorer-login-";
+
+/** A Cookie header without the app's login cookies, if any are left. */
+const withoutLoginCookies = (cookie: string) => {
+  const kept = cookie
+    .split(/;\s*/)
+    .filter((pair) => pair !== "" && !pair.startsWith(LOGIN_COOKIE_PREFIX));
+  return kept.length > 0 ? kept.join("; ") : undefined;
+};
+
+/**
+ * The value a header forwarded to `target` carries, or undefined for one not
+ * forwarded. Host, Origin and Referer name the target, not this server: a
+ * server that checks where a request comes from (CORS, CSRF) refuses one
+ * from another origin. Cookie loses the app's login cookies. Other headers
  * pass as sent.
  */
-const forwardedValue = <T>(name: string, value: T, target: URL) => {
+const forwardedValue = <T>(
+  name: string,
+  value: T,
+  target: URL,
+): T | string | undefined => {
   switch (name.toLowerCase()) {
     case "host":
       return target.host;
@@ -80,9 +99,24 @@ const forwardedValue = <T>(name: string, value: T, target: URL) => {
       return httpOrigin(target);
     case "referer":
       return `${httpOrigin(target)}/`;
+    case "cookie":
+      return typeof value === "string" ? withoutLoginCookies(value) : value;
     default:
       return value;
   }
+};
+
+/** Raw headers ([name, value, name, value, …]) as forwarded to `target`. */
+const forwardedRawHeaders = (rawHeaders: string[], target: URL) => {
+  const forwarded: string[] = [];
+  for (let i = 0; i < rawHeaders.length; i += 2) {
+    const name = rawHeaders[i];
+    const value = forwardedValue(name, rawHeaders[i + 1], target);
+    if (value !== undefined) {
+      forwarded.push(name, value);
+    }
+  }
+  return forwarded;
 };
 
 /** Forwards an HTTP request to `target`, and its response back. */
@@ -93,11 +127,7 @@ export const proxyRequest = (
   { insecure, logHttp, onError }: ProxyOptions,
 ) => {
   const client = target.protocol === "https:" ? https : http;
-  const rawHeaders: string[] = [];
-  for (let i = 0; i < req.rawHeaders.length; i += 2) {
-    const name = req.rawHeaders[i];
-    rawHeaders.push(name, forwardedValue(name, req.rawHeaders[i + 1], target));
-  }
+  const rawHeaders = forwardedRawHeaders(req.rawHeaders, target);
   logHttp?.(
     `proxy → ${req.method} ${target.href}\n${formatHeaders(rawHeaders)}`,
   );
@@ -105,10 +135,9 @@ export const proxyRequest = (
     target,
     {
       headers: Object.fromEntries(
-        Object.entries(req.headers).map(([name, value]) => [
-          name,
-          forwardedValue(name, value, target),
-        ]),
+        Object.entries(req.headers)
+          .map(([name, value]) => [name, forwardedValue(name, value, target)])
+          .filter(([, value]) => value !== undefined),
       ),
       method: req.method,
       rejectUnauthorized: !insecure,
@@ -150,14 +179,7 @@ export const proxyUpgrade = (
 
   const forward = () => {
     connected = true;
-    const rawHeaders: string[] = [];
-    for (let i = 0; i < req.rawHeaders.length; i += 2) {
-      const name = req.rawHeaders[i];
-      rawHeaders.push(
-        name,
-        forwardedValue(name, req.rawHeaders[i + 1], target),
-      );
-    }
+    const rawHeaders = forwardedRawHeaders(req.rawHeaders, target);
     const lines = [`${req.method} ${target.pathname}${target.search} HTTP/1.1`];
     for (let i = 0; i < rawHeaders.length; i += 2) {
       lines.push(`${rawHeaders[i]}: ${rawHeaders[i + 1]}`);

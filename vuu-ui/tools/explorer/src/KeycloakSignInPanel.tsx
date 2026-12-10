@@ -91,8 +91,10 @@ export const KeycloakSignInPanel = ({
 
   return (
     <div className="vuuExplorerLogin">
-      <StackLayout gap={2}>
-        <Text styleAs="h2">Vuu Explorer</Text>
+      <StackLayout gap={3}>
+        <Text className="vuuExplorerLogin-title" styleAs="h1">
+          Vuu Explorer
+        </Text>
         {serverField}
         {state === "idle" ? (
           <Button appearance="solid" onClick={attempt} sentiment="accented">
