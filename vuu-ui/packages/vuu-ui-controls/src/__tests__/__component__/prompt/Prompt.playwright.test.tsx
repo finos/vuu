@@ -2,7 +2,7 @@ import { expect, test } from "../../../../../../playwright/fixtures";
 
 test.describe("WHEN rendered with open true", () => {
   test("THEN Prompt renders in portal", async ({ mount, page }) => {
-    await mount("UiControls/Prompt/BareBonesPrompt");
+    await mount("MenusAndNotifications/Prompts/Prompt/BareBonesPrompt");
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -15,7 +15,7 @@ test.describe("WHEN configured to show confirm button only, with custom label", 
     mount,
     page,
   }) => {
-    await mount("UiControls/Prompt/ConfirmOnly");
+    await mount("MenusAndNotifications/Prompts/Prompt/ConfirmOnly");
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -34,7 +34,7 @@ test.describe("WHEN configured to show confirm button only, with custom label", 
 
 test.describe("WHEN configured to focus on confirm", () => {
   test("THEN Prompt renders in portal", async ({ mount, page }) => {
-    await mount("UiControls/Prompt/FocusOnConfirm");
+    await mount("MenusAndNotifications/Prompts/Prompt/FocusOnConfirm");
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();

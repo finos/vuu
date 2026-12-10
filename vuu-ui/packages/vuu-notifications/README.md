@@ -149,7 +149,7 @@ Two client changes remain:
 
 ## Examples and tests
 
-- **Examples:** the showcase has examples under `Notifications/Toast`, `Notifications/NotificationOrigins` and `Notifications/ServerNotifications`.
+- **Examples:** the showcase has examples under `MenusAndNotifications/Notifications/Toast`, `MenusAndNotifications/Notifications/NotificationOrigins` and `MenusAndNotifications/Notifications/ServerNotifications`.
 - **Component tests:** in `src/__tests__/__component__`, run with:
 
   ```sh

@@ -5,7 +5,7 @@ test.describe("NotificationsProvider", () => {
     mount,
   }) => {
     const component = await mount(
-      "Notifications/NotificationOrigins/NestedProviders",
+      "MenusAndNotifications/Notifications/NotificationOrigins/NestedProviders",
     );
     await component.getByRole("button", { name: "Raise" }).click();
 
@@ -20,7 +20,7 @@ test.describe("NotificationsProvider", () => {
     mount,
   }) => {
     const component = await mount(
-      "Notifications/NotificationOrigins/CallerOutsideProvider",
+      "MenusAndNotifications/Notifications/NotificationOrigins/CallerOutsideProvider",
     );
     await component.getByRole("button", { name: "Raise" }).click();
     await expect(component.page().locator(".vuuToastNotification")).toHaveCount(
@@ -32,7 +32,7 @@ test.describe("NotificationsProvider", () => {
     mount,
   }) => {
     const component = await mount(
-      "Notifications/NotificationOrigins/SuppressedNotifications",
+      "MenusAndNotifications/Notifications/NotificationOrigins/SuppressedNotifications",
     );
     await component.getByRole("button", { name: "Raise" }).click();
 
@@ -47,7 +47,7 @@ test.describe("NotificationsProvider", () => {
     mount,
   }) => {
     const component = await mount(
-      "Notifications/NotificationOrigins/NotificationOrigins",
+      "MenusAndNotifications/Notifications/NotificationOrigins/NotificationOrigins",
     );
     for (const name of ["Host", "Viewer", "Explicit", "No origin"]) {
       await component.getByRole("button", { name }).click();

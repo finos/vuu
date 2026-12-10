@@ -4,7 +4,7 @@ import { test, expect } from "../../../../../../playwright/fixtures";
 test.describe("Given a (non segmented) SplitButton", () => {
   test("should have correct tabindex", async ({ mount }) => {
     const component = await mount(
-      "UiControls/SplitButton/DefaultSplitButtonWithClickRecorder",
+      "MenusAndNotifications/Menus/SplitButton/DefaultSplitButtonWithClickRecorder",
     );
 
     const splitButton = component.getByTestId("split-button");
@@ -20,7 +20,7 @@ test.describe("Given a (non segmented) SplitButton", () => {
   test.describe("WHEN main button clicked", () => {
     test("THEN main button action is invoked", async ({ mount }) => {
       const component = await mount(
-        "UiControls/SplitButton/DefaultSplitButtonWithClickRecorder",
+        "MenusAndNotifications/Menus/SplitButton/DefaultSplitButtonWithClickRecorder",
       );
       const buttons = component.getByRole("button");
       const mainButton = buttons.nth(0);
@@ -35,7 +35,7 @@ test.describe("Given a (non segmented) SplitButton", () => {
   test.describe("WHEN secondary button clicked", () => {
     test("THEN popup is displayed", async ({ mount, page }) => {
       const component = await mount(
-        "UiControls/SplitButton/DefaultSplitButtonWithClickRecorder",
+        "MenusAndNotifications/Menus/SplitButton/DefaultSplitButtonWithClickRecorder",
       );
       const buttons = component.getByRole("button");
       const secondaryButton = buttons.nth(1);
@@ -59,7 +59,7 @@ test.describe("Given a (non segmented) SplitButton", () => {
         );
 
         const component = await mount(
-          "UiControls/SplitButton/DefaultSplitButtonWithClickRecorder",
+          "MenusAndNotifications/Menus/SplitButton/DefaultSplitButtonWithClickRecorder",
         );
         const input = component.getByTestId("input");
 
@@ -75,7 +75,7 @@ test.describe("Given a (non segmented) SplitButton", () => {
     test.describe("AND WHEN ENTER is pressed", () => {
       test("THEN main button is activated", async ({ mount }) => {
         const component = await mount(
-          "UiControls/SplitButton/DefaultSplitButtonWithClickRecorder",
+          "MenusAndNotifications/Menus/SplitButton/DefaultSplitButtonWithClickRecorder",
         );
         const input = component.getByTestId("input");
         const buttons = component.getByRole("button");
@@ -96,7 +96,7 @@ test.describe("Given a (non segmented) SplitButton", () => {
     test.describe("OR WHEN Space is pressed", () => {
       test("THEN main button is activated", async ({ mount }) => {
         const component = await mount(
-          "UiControls/SplitButton/DefaultSplitButtonWithClickRecorder",
+          "MenusAndNotifications/Menus/SplitButton/DefaultSplitButtonWithClickRecorder",
         );
         const input = component.getByTestId("input");
         const buttons = component.getByRole("button");
@@ -117,7 +117,7 @@ test.describe("Given a (non segmented) SplitButton", () => {
     test.describe("AND WHEN ArrowDown is pressed", () => {
       test("THEN menu is opened", async ({ mount, page }) => {
         const component = await mount(
-          "UiControls/SplitButton/DefaultSplitButtonWithClickRecorder",
+          "MenusAndNotifications/Menus/SplitButton/DefaultSplitButtonWithClickRecorder",
         );
         const input = component.getByTestId("input");
         const buttons = component.getByRole("button");
