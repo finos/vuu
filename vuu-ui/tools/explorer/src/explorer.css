@@ -121,14 +121,6 @@
   width: 48px;
 }
 
-.vuuExplorerNav-logo {
-  flex: none;
-}
-
-.vuuExplorerNav-rail .vuuExplorerNav-logo {
-  margin-bottom: var(--salt-spacing-100);
-}
-
 .vuuExplorerNav-brand {
   align-items: center;
   display: flex;

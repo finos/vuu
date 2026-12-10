@@ -1,5 +1,4 @@
 import { Text, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
-import { VuuLogo } from "@vuu-ui/vuu-icons";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import { type ReactNode, type SyntheticEvent, useState } from "react";
 import { TablesPanel } from "./TablesPanel";
@@ -30,7 +29,6 @@ export const ExplorerNav = ({ footer, railFooter }: ExplorerNavProps) => {
   if (collapsed) {
     return (
       <nav aria-label="Explorer" className="vuuExplorerNav-rail">
-        <VuuLogo className="vuuExplorerNav-logo" size={24} />
         <IconButton
           appearance="transparent"
           aria-label="Expand side panel"
@@ -60,7 +58,6 @@ export const ExplorerNav = ({ footer, railFooter }: ExplorerNavProps) => {
   return (
     <nav aria-label="Explorer" className="vuuExplorerNav">
       <div className="vuuExplorerNav-brand">
-        <VuuLogo className="vuuExplorerNav-logo" size={24} />
         <Text className="vuuExplorerNav-title">Vuu Explorer</Text>
         <IconButton
           appearance="transparent"
