@@ -282,7 +282,7 @@ export const resolveEntityLimits = (
     for (const [key, row] of rowsByKey) {
       const value = effectiveValue(key);
       if (ownValue(row[map[effectiveColumn]]) !== value) {
-        table.update(key, effectiveColumn, value as VuuRowDataItemType);
+        table.update(key, effectiveColumn, value ?? "");
       }
     }
   }

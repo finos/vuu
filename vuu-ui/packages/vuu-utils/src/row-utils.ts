@@ -5,7 +5,7 @@ import type {
 } from "@vuu-ui/vuu-data-types";
 import { ColumnMap, metadataKeys } from "./column-utils";
 import { IKeySet } from "./keyset";
-import type { VuuRow, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
+import type { VuuRow } from "@vuu-ui/vuu-protocol-types";
 import { RefObject } from "react";
 import { DataRow } from "@vuu-ui/vuu-table-types";
 
@@ -88,8 +88,7 @@ export const vuuRowToDataSourceRow = (
   { rowIndex, rowKey, sel: isSelected = 0, ts, data }: VuuRow,
   keys: IKeySet,
 ) => {
-  return (
-    [
+  return [
     rowIndex,
     keys.keyFor(rowIndex),
     true,
@@ -100,6 +99,5 @@ export const vuuRowToDataSourceRow = (
     isSelected,
     ts,
     false, // IsNew
-  ] as VuuRowDataItemType[]
-  ).concat(data) as DataSourceRow;
+  ].concat(data) as DataSourceRow;
 };

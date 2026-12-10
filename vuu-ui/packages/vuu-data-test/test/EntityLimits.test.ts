@@ -53,7 +53,7 @@ const setup = () => {
 
 describe("validateEntityLimitValue", () => {
   it("accepts blank, or a number greater than zero, for a metric", () => {
-    expect(validateEntityLimitValue("var", null as never)).toBeUndefined();
+    expect(validateEntityLimitValue("var", "")).toBeUndefined();
     expect(validateEntityLimitValue("var", "")).toBeUndefined();
     expect(validateEntityLimitValue("var", 10)).toBeUndefined();
     expect(validateEntityLimitValue("var", 0)).toBe(
@@ -78,7 +78,7 @@ describe("LimitsModule entityLimits", () => {
     const { row } = setup();
     // override: the nearest own value applies, higher or lower
     expect(row("LE-UK")).toMatchObject({
-      max_order_qty: null,
+      max_order_qty: "",
       max_order_qty_eff: 1_000_000,
     });
     expect(row("BOOK-EQD-01").max_order_qty_eff).toBe(250_000);
@@ -105,7 +105,7 @@ describe("LimitsModule entityLimits", () => {
     expect(row("BOOK-RATES-01").max_order_qty_eff).toBe(2_000_000);
     expect(row("BOOK-EQD-01").max_order_qty_eff).toBe(250_000);
 
-    entityLimits.update("DESK-EQD", "max_order_qty", null);
+    entityLimits.update("DESK-EQD", "max_order_qty", "");
     await resolved();
     expect(row("BOOK-EQD-01").max_order_qty_eff).toBe(2_000_000);
     expect(row("BOOK-EQD-02").max_order_qty_eff).toBe(50_000);
@@ -121,7 +121,7 @@ describe("LimitsModule entityLimits", () => {
         deskUpdates.push(row[map.max_order_qty_eff] as number);
       }
     });
-    entityLimits.update("DESK-EQD", "max_order_qty", null);
+    entityLimits.update("DESK-EQD", "max_order_qty", "");
     await resolved();
     expect(deskUpdates.at(-1)).toBe(1_000_000);
   });
@@ -150,7 +150,7 @@ describe("LimitsModule entityLimits", () => {
     await expect(session.endEditSession(true)).rejects.toThrow(
       "nothing saved: VaR 6000000 is above 4000000, the limit of LE-US",
     );
-    expect(row("LE-UK").max_order_qty).toBe(null);
+    expect(row("LE-UK").max_order_qty).toBe("");
 
     // raising the parent's cap fixes it
     await session.editCell("LE-US", "var", 8_000_000);

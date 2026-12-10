@@ -14,6 +14,7 @@ import type {
   EditSessionMode,
   SessionDataSourceOverrides,
   SessionType,
+  EditValue,
 } from "@vuu-ui/vuu-data-types";
 import type {
   LinkDescriptorWithLabel,
@@ -23,7 +24,6 @@ import type {
   VuuCreateVisualLink,
   VuuMenu,
   VuuRemoveVisualLink,
-  VuuEditValue,
   VuuRowDataItemType,
   VuuRpcMenuRequest,
   VuuRpcMenuResponse,
@@ -255,13 +255,17 @@ export class TickingArrayDataSource extends ArrayDataSource {
     }
   }
 
-  async editCell(key: string, column: string, data: VuuEditValue) {
+  /**
+   * Like the Vuu server, a local module has no null: a null edit, which
+   * clears a cell, is sent as an empty string.
+   */
+  async editCell(key: string, column: string, data: EditValue) {
     return this.rpcRequest({
       type: "RPC_REQUEST",
       rpcName: "editCell",
       params: {
         column,
-        data,
+        data: data ?? "",
         key,
       },
     });

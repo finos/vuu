@@ -18,6 +18,7 @@ import type {
   TableSchema,
   WithBaseFilter,
   WithFullConfig,
+  EditValue,
 } from "@vuu-ui/vuu-data-types";
 import type { MenuRpcResponse } from "@vuu-ui/vuu-data-types";
 import type {
@@ -30,7 +31,6 @@ import type {
   VuuGroupBy,
   VuuMenu,
   VuuRange,
-  VuuEditValue,
   VuuRowDataItemType,
   VuuRpcMenuRequest,
   VuuRpcResponse,
@@ -816,7 +816,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
    * The Vuu server does not handle null cell values, so a null edit, which
    * clears a cell, is sent as an empty string.
    */
-  async editCell(key: string, column: string, data: VuuEditValue) {
+  async editCell(key: string, column: string, data: EditValue) {
     return this.rpcRequest?.({
       type: "RPC_REQUEST",
       rpcName: "editCell",

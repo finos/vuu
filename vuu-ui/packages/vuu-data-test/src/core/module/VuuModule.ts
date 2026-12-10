@@ -13,7 +13,6 @@ import type {
 } from "@vuu-ui/vuu-data-types";
 import type {
   VuuMenu,
-  VuuEditValue,
   VuuRowDataItemType,
   VuuLink,
   LinkDescriptorWithLabel,
@@ -49,7 +48,7 @@ import { sessionTableRow, sessionTableSchema } from "../../session-table-utils";
 const assertUpdateIsValid = (
   schema: TableSchema,
   column: string,
-  _data: VuuEditValue,
+  _data: VuuRowDataItemType,
 ) => {
   const col = schema.columns.find((col) => col.name === column);
   if (col) {
@@ -237,7 +236,7 @@ export abstract class VuuModule<T extends string = string>
   protected validateEdit(
     _tableName: T,
     _column: string,
-    _value: VuuEditValue,
+    _value: VuuRowDataItemType,
   ): string | undefined {
     return undefined;
   }

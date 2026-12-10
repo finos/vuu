@@ -4,13 +4,13 @@ import type {
   DataValueTypeSimple,
   DataValueValidationChecker,
   EditValidationRule,
+  EditValue,
 } from "@vuu-ui/vuu-data-types";
 import type { Filter } from "@vuu-ui/vuu-filter-types";
 import type {
   RpcResult,
   SelectRequest,
   VuuAggType,
-  VuuEditValue,
   VuuRowDataItemType,
   VuuSortType,
   VuuTable,
@@ -82,8 +82,8 @@ export interface EditEventState {
   dataRow?: DataRow;
   editType?: EditType;
   isValid?: boolean;
-  previousValue?: VuuEditValue;
-  value: VuuEditValue;
+  previousValue?: EditValue;
+  value: EditValue;
 }
 
 export interface TableCellProps {
