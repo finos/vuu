@@ -1,11 +1,16 @@
 import { exchangeVuuToken, KeycloakAuthHandler } from "@vuu-ui/core";
 import { ConnectionManager } from "@vuu-ui/vuu-data-remote";
 import type { ExplorerConfig } from "./config";
+import { checkKeycloakClient } from "./keycloakClientCheck";
+
+const DEFAULT_CLIENT_ID = "vuu-portal";
+const DEFAULT_REALM = "vuu";
 
 /**
- * Signs in through Keycloak, which redirects the browser to Keycloak and
- * back the first time; exchanges the Keycloak token for a Vuu token at
- * authUrl; and connects to the Vuu server with it.
+ * Checks that Keycloak accepts the client, realm and this page as the
+ * redirect uri; signs in through Keycloak, which redirects the browser to
+ * Keycloak and back the first time; exchanges the Keycloak token for a Vuu
+ * token at authUrl; and connects to the Vuu server with it.
  */
 export const createKeycloakSignIn = ({
   authUrl,
@@ -26,9 +31,16 @@ export const createKeycloakSignIn = ({
 
   /** Resolves to the Vuu user name once connected. */
   const signIn = async () => {
-    if (!authHandler) {
+    if (!authHandler || !keycloakUrl) {
       throw Error("config.json: keycloak auth needs keycloakUrl");
     }
+    await checkKeycloakClient({
+      clientId: keycloakClientId ?? DEFAULT_CLIENT_ID,
+      keycloakUrl,
+      realm: keycloakRealm ?? DEFAULT_REALM,
+      // Where KeycloakAuthHandler asks Keycloak to send the browser back to.
+      redirectUri: location.origin + location.pathname,
+    });
     await authHandler.authenticate();
     const { token, user } = await exchangeVuuToken(
       await authHandler.getIdentityToken(),

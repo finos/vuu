@@ -98,8 +98,10 @@ describe("keycloak auth", () => {
     expect(() => configFromEnv({ VUU_EXPLORER_AUTH: "oauth" })).toThrow(
       'VUU_EXPLORER_AUTH: auth must be vuu-login or keycloak, not "oauth"',
     );
-    expect(() => configFromFile({ auth: 1 }, "/x/config.json")).toThrow(
-      "/x/config.json: auth must be vuu-login or keycloak, not 1",
+    expect(() =>
+      configFromFile({ "vuu-servers": [{ auth: 1 }] }, "/x/config.json"),
+    ).toThrow(
+      "/x/config.json: vuu-servers[0]: auth must be vuu-login or keycloak, not 1",
     );
   });
 
@@ -144,26 +146,88 @@ describe("configFromEnv", () => {
 describe("configFromFile", () => {
   const file = path.resolve("/etc/vuu/vuu-explorer.config.json");
 
+  it("reads the explorer block and the one Vuu server", () => {
+    expect(
+      configFromFile(
+        {
+          explorer: { port: 5191 },
+          "vuu-servers": [
+            {
+              auth: "keycloak",
+              authUrl: "https://vuu:8544/api/authn",
+              insecure: true,
+              keycloakClientId: "vuu-portal",
+              keycloakRealm: "vuu",
+              keycloakUrl: "https://keycloak:8180",
+              label: "Trading",
+              websocketUrl: "wss://vuu:8192/websocket-trading",
+            },
+          ],
+        },
+        file,
+      ),
+    ).toEqual({
+      auth: "keycloak",
+      authUrl: "https://vuu:8544/api/authn",
+      insecure: true,
+      keycloakClientId: "vuu-portal",
+      keycloakRealm: "vuu",
+      keycloakUrl: "https://keycloak:8180",
+      label: "Trading",
+      port: 5191,
+      websocketUrl: "wss://vuu:8192/websocket-trading",
+    });
+  });
+
   it("resolves cert and key against the file's directory", () => {
     expect(
       configFromFile(
-        { cert: "tls/cert.pem", key: "/keys/key.pem", port: 443 },
+        { cert: "tls/cert.pem", host: "0.0.0.0", key: "/keys/key.pem" },
         file,
       ),
     ).toEqual({
       cert: path.resolve("/etc/vuu/tls/cert.pem"),
+      host: "0.0.0.0",
       key: path.resolve("/keys/key.pem"),
-      port: 443,
     });
   });
 
+  it("lists exactly one Vuu server", () => {
+    expect(() => configFromFile({ "vuu-servers": [] }, file)).toThrow(
+      "vuu-servers must list one Vuu server",
+    );
+    expect(() => configFromFile({ "vuu-servers": [{}, {}] }, file)).toThrow(
+      "more than one isn't supported yet",
+    );
+    expect(() => configFromFile({ "vuu-servers": {} }, file)).toThrow(
+      "vuu-servers must be an array",
+    );
+  });
+
+  it("says where settings of the flat format now belong", () => {
+    expect(() =>
+      configFromFile({ authUrl: "https://vuu/api/authn", port: 1 }, file),
+    ).toThrow(
+      'authUrl, port belong in "explorer" (port) or in the Vuu server\'s entry of "vuu-servers"',
+    );
+  });
+
   it("rejects unknown settings and wrong types", () => {
-    expect(() => configFromFile({ authURL: "x" }, file)).toThrow(
-      "unknown setting authURL",
+    expect(() => configFromFile({ servers: [] }, file)).toThrow(
+      "unknown setting servers",
     );
-    expect(() => configFromFile({ insecure: "yes" }, file)).toThrow(
-      "insecure must be true or false",
+    expect(() => configFromFile({ explorer: { host: "x" } }, file)).toThrow(
+      "explorer: unknown setting host; settings are port",
     );
+    expect(() =>
+      configFromFile({ "vuu-servers": [{ authURL: "x" }] }, file),
+    ).toThrow("vuu-servers[0]: unknown setting authURL");
+    expect(() =>
+      configFromFile({ "vuu-servers": [{ insecure: "yes" }] }, file),
+    ).toThrow("insecure must be true or false");
+    expect(() =>
+      configFromFile({ "vuu-servers": [{ label: 1 }] }, file),
+    ).toThrow("label must be a string");
     expect(() => configFromFile([], file)).toThrow("expected a JSON object");
   });
 });

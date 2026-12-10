@@ -61,6 +61,8 @@ export interface ExplorerShellProps {
   onColourModeChange?: (mode: ColourMode) => void;
   /** Adds Log out to the user menu. */
   onLogout?: () => void;
+  /** The Vuu server's name, beside the connection state. Default its host. */
+  serverLabel?: string;
   username: string;
   /**
    * The Vuu server's websocket url. With it, the side panel shows the state
@@ -78,6 +80,7 @@ export const ExplorerShell = ({
   colourMode,
   onColourModeChange,
   onLogout,
+  serverLabel,
   username,
   websocketUrl,
 }: ExplorerShellProps) => {
@@ -142,7 +145,10 @@ export const ExplorerShell = ({
                     footer={
                       <>
                         {websocketUrl ? (
-                          <ConnectionStatusPill url={websocketUrl} />
+                          <ConnectionStatusPill
+                            label={serverLabel}
+                            url={websocketUrl}
+                          />
                         ) : null}
                         <ExplorerUserMenu {...userMenuProps} />
                       </>
@@ -150,7 +156,11 @@ export const ExplorerShell = ({
                     railFooter={
                       <>
                         {websocketUrl ? (
-                          <ConnectionStatusPill compact url={websocketUrl} />
+                          <ConnectionStatusPill
+                            compact
+                            label={serverLabel}
+                            url={websocketUrl}
+                          />
                         ) : null}
                         <ExplorerUserMenu {...userMenuProps} compact />
                       </>

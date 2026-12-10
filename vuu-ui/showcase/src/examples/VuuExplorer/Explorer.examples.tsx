@@ -4,7 +4,12 @@ import {
   VuuTokenExchangeError,
   type VuuTokenExchangeFailure,
 } from "@vuu-ui/core";
-import { ExplorerShell, KeycloakSignInPanel } from "@vuu-ui/explorer";
+import {
+  ExplorerShell,
+  KeycloakClientError,
+  type KeycloakClientFailure,
+  KeycloakSignInPanel,
+} from "@vuu-ui/explorer";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import { useMemo, useState } from "react";
 
@@ -24,6 +29,7 @@ export const VuuExplorer = () => (
 );
 
 type SignInFailure =
+  | KeycloakClientFailure
   | "identity-provider-unavailable"
   | "not-connected"
   | VuuTokenExchangeFailure;
@@ -34,6 +40,18 @@ const signInError = (failure: SignInFailure) => {
       return new IdentityProviderUnavailableError("https://keycloak:8443");
     case "not-connected":
       return Error("Unable to connect to wss://vuu:8090/websocket: rejected");
+    case "redirect-uri-rejected":
+    case "web-origin-rejected":
+    case "client-not-found":
+    case "realm-not-found":
+    case "rejected":
+      return new KeycloakClientError(failure, {
+        clientId: "vuu-portal",
+        httpStatus: failure === "rejected" ? 400 : undefined,
+        keycloakUrl: "https://keycloak:8443",
+        realm: "vuu",
+        redirectUri: "http://localhost:5190/",
+      });
     default:
       return new VuuTokenExchangeError(
         "Token exchange failed",

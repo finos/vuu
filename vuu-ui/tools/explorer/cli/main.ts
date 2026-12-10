@@ -9,12 +9,18 @@ import {
   DEFAULT_CONFIG_FILE,
   ENV_VARS,
   type ExplorerConfigSource,
+  type ExplorerServerConfig,
   configFromEnv,
   configFromFile,
   parseAuth,
   resolveConfig,
+  serverLabel,
 } from "./config.ts";
 import { exportApp } from "./export.ts";
+import {
+  checkKeycloakClient,
+  describeKeycloakCheck,
+} from "./keycloak-check.ts";
 import { createExplorerServer } from "./server.ts";
 
 // This file (cli/main.ts) and its build (bin/vuu-explorer.js in the
@@ -33,6 +39,7 @@ const HELP = `Usage: vuu-explorer [options]
 Serves Vuu Explorer, and proxies its sign-in and websocket to a Vuu server.
 
 Options:
+  --label <text>         The Vuu server's name in the app (default its host)
   --auth <mode>          How users sign in: vuu-login (username and password)
                          or keycloak              (default ${DEFAULT_CONFIG.auth})
   --auth-url <url>       Vuu authentication url   (default ${DEFAULT_CONFIG.authUrl})
@@ -44,15 +51,31 @@ Options:
   --host <name>          Host to listen on        (default ${DEFAULT_CONFIG.host})
   --cert <file>          Certificate (PEM), to serve HTTPS; needs --key
   --key <file>           Private key (PEM) for --cert
-  --insecure             Accept an untrusted (e.g. self-signed) Vuu server certificate
+  --insecure             Accept an untrusted (e.g. self-signed) Vuu server
+                         or Keycloak certificate
   --config <file>        Config file              (default ./${DEFAULT_CONFIG_FILE}, if present)
   -h, --help             Show this help
   -v, --version          Show the version
 
-Each option can also be set in the config file (auth, authUrl, keycloakUrl,
-keycloakRealm, keycloakClientId, websocketUrl, port, host, cert, key,
-insecure) or the environment (${Object.values(ENV_VARS).join(", ")};
-config file: ${CONFIG_FILE_ENV_VAR}). Options take precedence over the
+Each option can also be set in the environment (${Object.values(ENV_VARS).join(", ")})
+or the config file (named by ${CONFIG_FILE_ENV_VAR}, or the default):
+
+  {
+    "explorer": { "port": 5190 },
+    "vuu-servers": [
+      {
+        "label": "Vuu",
+        "auth": "vuu-login",
+        "authUrl": "https://localhost:8443/api/authn",
+        "websocketUrl": "wss://localhost:8090/websocket",
+        "insecure": false
+      }
+    ]
+  }
+
+A vuu-servers entry also takes keycloakUrl, keycloakRealm and
+keycloakClientId; the file also takes host, cert and key at the top level.
+vuu-servers lists one server for now. Options take precedence over the
 environment, and the environment over the config file.
 
 export writes the app to <directory>, for hosting on another web server.
@@ -155,6 +178,7 @@ const main = () => {
       "keycloak-client-id": { type: "string" },
       "keycloak-realm": { type: "string" },
       "keycloak-url": { type: "string" },
+      label: { type: "string" },
       port: { type: "string" },
       version: { short: "v", type: "boolean" },
       "websocket-url": { type: "string" },
@@ -183,6 +207,7 @@ const main = () => {
     [ENV_VARS.keycloakClientId]: flags["keycloak-client-id"],
     [ENV_VARS.keycloakRealm]: flags["keycloak-realm"],
     [ENV_VARS.keycloakUrl]: flags["keycloak-url"],
+    [ENV_VARS.label]: flags.label,
     [ENV_VARS.port]: flags.port,
     [ENV_VARS.websocketUrl]: flags["websocket-url"],
   });
@@ -218,6 +243,7 @@ const main = () => {
       typeof address === "object" && address ? address.port : config.port;
     const protocol = certificate ? "https" : "http";
     console.log(`Vuu Explorer: ${protocol}://${config.host}:${port}/`);
+    console.log(`  Vuu server: ${serverLabel(config)}`);
     if (config.auth === "keycloak") {
       console.log(`  sign-in   → Keycloak at ${config.keycloakUrl}`);
       console.log(`  token     → ${config.authUrl}`);
@@ -225,6 +251,54 @@ const main = () => {
       console.log(`  sign-in   → ${config.authUrl}`);
     }
     console.log(`  websocket → ${config.websocketUrl}`);
+    if (config.auth === "keycloak" && config.keycloakUrl) {
+      warnOfKeycloakRefusal(
+        config,
+        config.keycloakUrl,
+        `${protocol}://${config.host}:${port}/`,
+      );
+    }
+  });
+};
+
+const WILDCARD_HOSTS = new Set(["0.0.0.0", "::", "[::]"]);
+
+/**
+ * Says at startup when Keycloak won't accept sign-in from the address
+ * printed above. Listening on every interface, there is no one address to
+ * check; the app checks its own when it starts sign-in.
+ */
+const warnOfKeycloakRefusal = (
+  config: ExplorerServerConfig,
+  keycloakUrl: string,
+  redirectUri: string,
+) => {
+  if (WILDCARD_HOSTS.has(config.host)) {
+    return;
+  }
+  const options = {
+    clientId: config.keycloakClientId,
+    insecure: config.insecure,
+    keycloakUrl,
+    realm: config.keycloakRealm,
+    redirectUri,
+  };
+  checkKeycloakClient(options).then((result) => {
+    const problem = describeKeycloakCheck(result, options);
+    if (problem) {
+      console.error(`vuu-explorer: ${problem}.`);
+    }
+    if (result.status === "redirect-uri-rejected") {
+      const { origin } = new URL(redirectUri);
+      console.error(
+        `  Sign-in will fail. Ask the Keycloak administrator to add ${origin}/* as a valid redirect URI and ${origin} as a web origin on that client, or start Explorer on a port the client already allows (--port).`,
+      );
+    } else if (result.status === "web-origin-rejected") {
+      const { origin } = new URL(redirectUri);
+      console.error(
+        `  Sign-in will fail when Keycloak sends the browser back: the browser blocks the token. Ask the Keycloak administrator to add ${origin} as a web origin on that client (or + for the origins of its redirect URIs).`,
+      );
+    }
   });
 };
 

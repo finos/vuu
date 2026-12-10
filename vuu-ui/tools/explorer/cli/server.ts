@@ -7,11 +7,17 @@ import {
   type AppAuthConfig,
   appAuthConfig,
   type ExplorerServerConfig,
+  serverLabel,
 } from "./config.ts";
+import {
+  checkKeycloakClient,
+  describeKeycloakCheck,
+} from "./keycloak-check.ts";
 import { type ProxyErrorHandler, proxyRequest, proxyUpgrade } from "./proxy.ts";
 
 const AUTH_PATH = "/api/authn";
 const CONFIG_PATH = "/config.json";
+const KEYCLOAK_CHECK_PATH = "/api/keycloak-check";
 const WEBSOCKET_PATH = "/websocket";
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -35,7 +41,10 @@ export interface ExplorerServerOptions {
   /** Certificate and key contents, for HTTPS. */
   certificate?: { cert: Buffer; key: Buffer };
   config: AppAuthConfig &
-    Pick<ExplorerServerConfig, "authUrl" | "insecure" | "websocketUrl">;
+    Pick<
+      ExplorerServerConfig,
+      "authUrl" | "insecure" | "label" | "websocketUrl"
+    >;
   onError: ProxyErrorHandler;
 }
 
@@ -89,9 +98,9 @@ const serveApp = async (
 };
 
 /**
- * The app's config.json, with how users sign in, and the Vuu websocket the
- * proxy connects to, for the app to show: the app itself connects to this
- * server's /websocket.
+ * The app's config.json, with how users sign in, and the Vuu server's label
+ * and the websocket the proxy connects to, for the app to show: the app
+ * itself connects to this server's /websocket.
  */
 const serveConfig = async (
   req: IncomingMessage,
@@ -112,14 +121,57 @@ const serveConfig = async (
       : JSON.stringify({
           ...appConfig,
           ...appAuthConfig(config),
+          vuuServerLabel: serverLabel(config),
           vuuWebsocketUrl: config.websocketUrl,
         }),
   );
 };
 
 /**
+ * Answers whether Keycloak accepts the app's sign-in request, for the
+ * redirect uri the app names, so the app can explain a refusal before the
+ * browser goes to Keycloak. 404 unless users sign in with Keycloak.
+ */
+const serveKeycloakCheck = async (
+  res: ServerResponse,
+  searchParams: URLSearchParams,
+  config: ExplorerServerOptions["config"],
+  onError: ProxyErrorHandler,
+) => {
+  const redirectUri = searchParams.get("redirect_uri");
+  if (config.auth !== "keycloak" || !config.keycloakUrl) {
+    res.writeHead(404).end();
+    return;
+  }
+  if (!redirectUri) {
+    res.writeHead(400, { "content-type": "text/plain; charset=utf-8" });
+    res.end("redirect_uri is required");
+    return;
+  }
+  const options = {
+    clientId: config.keycloakClientId,
+    insecure: config.insecure,
+    keycloakUrl: config.keycloakUrl,
+    realm: config.keycloakRealm,
+    redirectUri,
+  };
+  const result = await checkKeycloakClient(options);
+  const problem = describeKeycloakCheck(result, options);
+  if (problem) {
+    onError(problem);
+  }
+  res.writeHead(200, {
+    "cache-control": "no-store",
+    "content-type": CONTENT_TYPES[".json"],
+  });
+  res.end(JSON.stringify(result));
+};
+
+/**
  * Serves the built Explorer, and proxies /api/authn and /websocket to the
- * Vuu server, so the browser only talks to this server. Not yet listening.
+ * Vuu server, so the browser only talks to this server. For Keycloak
+ * sign-in, /api/keycloak-check asks Keycloak whether it accepts the app's
+ * sign-in request. Not yet listening.
  */
 export const createExplorerServer = ({
   appDir,
@@ -133,15 +185,20 @@ export const createExplorerServer = ({
   const proxyOptions = { insecure: config.insecure, onError };
 
   const handleRequest = (req: IncomingMessage, res: ServerResponse) => {
-    const { pathname } = new URL(req.url ?? "/", "http://localhost");
+    const { pathname, searchParams } = new URL(
+      req.url ?? "/",
+      "http://localhost",
+    );
     if (pathname === AUTH_PATH) {
       proxyRequest(req, res, authUrl, proxyOptions);
     } else {
+      const isGet = req.method === "GET" || req.method === "HEAD";
       const serve =
-        pathname === CONFIG_PATH &&
-        (req.method === "GET" || req.method === "HEAD")
+        pathname === CONFIG_PATH && isGet
           ? serveConfig(req, res, root, config)
-          : serveApp(req, res, root, pathname);
+          : pathname === KEYCLOAK_CHECK_PATH && req.method === "GET"
+            ? serveKeycloakCheck(res, searchParams, config, onError)
+            : serveApp(req, res, root, pathname);
       serve.catch((error: Error) => {
         onError(error.message);
         if (!res.headersSent) res.writeHead(500);

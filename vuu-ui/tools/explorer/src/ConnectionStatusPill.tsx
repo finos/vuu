@@ -31,14 +31,17 @@ const hostOf = (url: string) => {
 };
 
 /**
- * The state of the connection to the Vuu server and the server's host; the
- * full websocket url is in the tooltip. Compact shows the status dot alone.
+ * The state of the connection to the Vuu server and the server's label, or
+ * its host; the full websocket url is in the tooltip. Compact shows the
+ * status dot alone.
  */
 export const ConnectionStatusPill = ({
   compact = false,
+  label: serverLabel,
   url,
 }: {
   compact?: boolean;
+  label?: string;
   url: string;
 }) => {
   const [connectionStatus, setConnectionStatus] = useState(
@@ -58,7 +61,7 @@ export const ConnectionStatusPill = ({
   const { label, status } = describe(connectionStatus);
   return (
     <span
-      aria-label={`Server connection: ${label}, ${url}`}
+      aria-label={`Server connection: ${label}, ${serverLabel ?? url}`}
       className="vuuExplorerConnection"
       data-status={status}
       role="status"
@@ -75,7 +78,7 @@ export const ConnectionStatusPill = ({
             color="secondary"
             styleAs="label"
           >
-            {hostOf(url)}
+            {serverLabel ?? hostOf(url)}
           </Text>
         </>
       )}

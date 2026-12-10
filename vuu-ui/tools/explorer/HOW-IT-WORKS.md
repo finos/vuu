@@ -18,7 +18,7 @@ the [README](./README.md).
 ```mermaid
 flowchart LR
   browser["Browser<br/>(the app)"]
-  explorer["vuu-explorer<br/>localhost:8080"]
+  explorer["vuu-explorer<br/>localhost:5190"]
   auth["Vuu auth<br/>authUrl"]
   ws["Vuu websocket<br/>websocketUrl"]
   browser -- "GET / , /assets/* , /config.json" --> explorer
@@ -39,7 +39,8 @@ certificate.
 | --- | --- |
 | `/api/authn`, any method | Forwarded to `authUrl` (see below) |
 | `/websocket` with `Upgrade` | Forwarded to `websocketUrl` (see below) |
-| `GET /config.json` | The app's `config.json`, plus `vuuWebsocketUrl` (see below) |
+| `GET /config.json` | The app's `config.json`, plus `vuuServerLabel` and `vuuWebsocketUrl` (see below) |
+| `GET /api/keycloak-check?redirect_uri=…` | With `keycloak` auth, whether Keycloak accepts the sign-in request (see below); otherwise `404` |
 | `GET` / `HEAD` of a file in the app | The file. Files under `/assets/` have a content hash in their name and are cached for a year; everything else is `no-cache` |
 | `GET` / `HEAD` of a path with no extension | `index.html` |
 | Any other path with an extension | `404` |
@@ -87,16 +88,18 @@ On start the app fetches `config.json` from its own location:
 | `keycloakUrl`, `keycloakRealm`, `keycloakClientId` | The Keycloak server, realm and client, for `keycloak` | Realm `vuu`, client `vuu-portal`; no url is an error the app shows |
 | `websocketUrl` | The websocket the app connects to | `ws(s)://<app host>/websocket` |
 | `vuuWebsocketUrl` | Shown with the connection state at the foot of the side panel: its host, and the full url in a tooltip | `websocketUrl` is shown |
+| `vuuServerLabel` | Shown in place of the host, with the connection state | The host is shown |
 
 The `config.json` built into the app is empty, so a served app uses its own
 host for both. `vuu-explorer` adds `auth`, the Keycloak settings for
-`keycloak`, and `vuuWebsocketUrl` (its `websocketUrl` setting) when it
-serves the file, so the side panel names the Vuu server rather
-than `vuu-explorer`'s own `/websocket`.
+`keycloak`, `vuuServerLabel` (the server's `label`, or the host of its
+`websocketUrl`) and `vuuWebsocketUrl` (its `websocketUrl` setting) when it
+serves the file, so the side panel names the Vuu server rather than
+`vuu-explorer`'s own `/websocket`.
 
 `vuu-explorer export` copies the app and writes `config.json` with the urls
 given to it, and `auth` and the Keycloak settings if given. It never writes
-`vuuWebsocketUrl`. An exported app with
+`vuuServerLabel` or `vuuWebsocketUrl`. An exported app with
 an empty `config.json` needs a web server that forwards `/api/authn` and
 `/websocket` the way `vuu-explorer` does. If its urls point straight at the
 Vuu server, the browser calls them itself, so the Vuu server must allow the
@@ -115,18 +118,32 @@ With `vuu-login`:
 
 With `keycloak`, there is no login form:
 
-1. The app sends the browser to Keycloak (authorization code flow with
+1. The app asks `vuu-explorer` (`/api/keycloak-check`) whether Keycloak
+   accepts the client, realm and the page's address as the redirect uri.
+   `vuu-explorer` requests the client's authorization endpoint with that
+   redirect uri, as the browser would, and reads Keycloak's answer: a
+   redirect means yes; a `400` naming `redirect_uri` or "Client not found",
+   or a `404` for the realm, means no. When the redirect is allowed, it
+   then posts a made-up code to the token endpoint with the page's origin:
+   Keycloak refuses the code, but answers with
+   `Access-Control-Allow-Origin` only if that origin is a web origin of the
+   client. Without it the browser would block the real token request after
+   sign-in. On any of these the app says what to change instead of sending
+   the browser to Keycloak.
+   `vuu-explorer` makes the same check at startup, for the address it
+   prints. When Keycloak can't be asked, sign-in carries on.
+2. The app sends the browser to Keycloak (authorization code flow with
    PKCE). Keycloak sends it back to the page's own address, with the result
    in the url's fragment, which the browser keeps to itself: `vuu-explorer`
    only serves `index.html` for it. The page must be secure (HTTPS, or
    `localhost`) for the browser's crypto API that PKCE needs.
-2. The app posts the Keycloak token to `authUrl` as
+3. The app posts the Keycloak token to `authUrl` as
    `Authorization: Bearer <token>`. The Vuu server answers with JSON
    `{ "token": "…" }`.
-3. The app connects with that token, as above.
+4. The app connects with that token, as above.
 
 A failure at any step shows its reason, with a button to try again: Keycloak
-unreachable, the token refused (`401`), the user not allowed (`403`), the
+refusing the client, realm, redirect uri or web origin, Keycloak unreachable, the token refused (`401`), the user not allowed (`403`), the
 auth service unavailable (`503`), or the connection refused. Log out
 disconnects and signs out of Keycloak, which sends the browser back to the
 app, and so to Keycloak's sign-in.
@@ -180,7 +197,8 @@ resets it.
 `npm run dev` runs the app from source with Vite. Vite's dev server does the
 same forwarding of `/api/authn` and `/websocket`, to `VUU_AUTH_URL` and
 `VUU_WEBSOCKET_URL` (or the same defaults), and serves `config.json` with
-`vuuWebsocketUrl`. Unlike `vuu-explorer`, it accepts any Vuu certificate.
+`vuuServerLabel` (`VUU_SERVER_LABEL`) and `vuuWebsocketUrl`. Unlike
+`vuu-explorer`, it accepts any Vuu certificate.
 
 ## The published package
 
