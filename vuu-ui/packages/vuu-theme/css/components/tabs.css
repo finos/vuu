@@ -21,6 +21,22 @@
       min-height: 18px;
       padding-inline: var(--salt-spacing-75);
     }
+
+    /* Icon buttons are square, sized to their icon, which keeps its size
+       and centres over the button's border. Down 1px, to centre below the
+       footer's top line. */
+    .vuuTableFooterTray .vuuIconButton {
+      --saltButton-height: 20px;
+      --saltButton-minWidth: 20px;
+      --saltButton-width: 20px;
+      min-height: 20px;
+      padding: 0;
+      transform: translateY(1px);
+
+      .vuuIcon {
+        flex: none;
+      }
+    }
   }
 
   .vuuTableFooter .vuuColumnSetTabs {
@@ -36,6 +52,7 @@
     align-items: stretch;
     display: flex;
     gap: var(--salt-spacing-50);
+    margin-top: 0;
     min-width: 0;
     overflow-x: auto;
     padding: 1px var(--salt-spacing-50) 0;
