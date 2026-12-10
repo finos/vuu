@@ -1,6 +1,6 @@
 import { ListBox, ListBoxProps, StackLayout, Text } from "@salt-ds/core";
 import { useCallback, type ReactElement } from "react";
-import { shortColorWithHex, usStateExampleData } from "../../salt/exampleData";
+import { shortColorWithHex, usStateExampleData } from "../../Salt/exampleData";
 import { SortableList, SortableOption } from "@vuu-ui/vuu-ui-controls";
 
 import "./List.examples.css";
