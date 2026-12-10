@@ -68,7 +68,9 @@ test.describe("TimeInput", () => {
       test("renders as expected, placeholder shows, value is empty", async ({
         mount,
       }) => {
-        const component = await mount("UiControls/TimeInput/TestTimeInput");
+        const component = await mount(
+          "Controls/Inputs/TimeInput/TestTimeInput",
+        );
         const timeinput = component.locator(".vuuTimeInput");
         await expect(timeinput).toHaveValue("");
       });
@@ -78,9 +80,12 @@ test.describe("TimeInput", () => {
       test("renders as expected, value is visible, value is as expected", async ({
         mount,
       }) => {
-        const component = await mount("UiControls/TimeInput/TestTimeInput", {
-          defaultValue: "00:00:00",
-        });
+        const component = await mount(
+          "Controls/Inputs/TimeInput/TestTimeInput",
+          {
+            defaultValue: "00:00:00",
+          },
+        );
         const timeinput = component.locator(".vuuTimeInput");
         await expect(timeinput).toHaveValue("00:00:00");
       });
@@ -92,9 +97,12 @@ test.describe("TimeInput", () => {
       test(`empty ${milliseconds ? "millisecond" : "second"} input initializes with hours selected on focus`, async ({
         mount,
       }) => {
-        const component = await mount("UiControls/TimeInput/TestTimeInput", {
-          milliseconds,
-        });
+        const component = await mount(
+          "Controls/Inputs/TimeInput/TestTimeInput",
+          {
+            milliseconds,
+          },
+        );
         const input = component.locator(".vuuTimeInput");
         await input.click();
         await expect(input).toBeFocused();
@@ -113,9 +121,12 @@ test.describe("TimeInput", () => {
       test("THEN control is focused and hours are selected", async ({
         mount,
       }) => {
-        const component = await mount("UiControls/TimeInput/TestTimeInput", {
-          defaultValue: "00:00:00",
-        });
+        const component = await mount(
+          "Controls/Inputs/TimeInput/TestTimeInput",
+          {
+            defaultValue: "00:00:00",
+          },
+        );
 
         const preTimeinput = component.getByTestId("pre-timeinput");
         const preInput = preTimeinput.locator("input");
@@ -132,9 +143,12 @@ test.describe("TimeInput", () => {
           mount,
           browserName,
         }) => {
-          const component = await mount("UiControls/TimeInput/TestTimeInput", {
-            defaultValue: "00:00:00",
-          });
+          const component = await mount(
+            "Controls/Inputs/TimeInput/TestTimeInput",
+            {
+              defaultValue: "00:00:00",
+            },
+          );
 
           const preTimeinput = component.getByTestId("pre-timeinput");
           const preInput = preTimeinput.locator("input");
@@ -160,9 +174,12 @@ test.describe("TimeInput", () => {
           mount,
           browserName,
         }) => {
-          const component = await mount("UiControls/TimeInput/TestTimeInput", {
-            defaultValue: "00:00:00",
-          });
+          const component = await mount(
+            "Controls/Inputs/TimeInput/TestTimeInput",
+            {
+              defaultValue: "00:00:00",
+            },
+          );
 
           const preTimeinput = component.getByTestId("pre-timeinput");
           const preInput = preTimeinput.locator("input");
@@ -200,7 +217,7 @@ test.describe("TimeInput", () => {
       mount,
       page,
     }) => {
-      const component = await mount("UiControls/TimeInput/TestTimeInput", {
+      const component = await mount("Controls/Inputs/TimeInput/TestTimeInput", {
         defaultValue: "00:00:00",
       });
 
@@ -250,7 +267,7 @@ test.describe("TimeInput", () => {
       props: Record<string, unknown> = { defaultValue: "00:00:00" },
     ) => {
       const component = await mount(
-        "UiControls/TimeInput/TestTimeInput",
+        "Controls/Inputs/TimeInput/TestTimeInput",
         props,
       );
       const preInput = component.getByTestId("pre-timeinput").locator("input");
@@ -330,7 +347,7 @@ test.describe("TimeInput", () => {
     test("Enter commits the zero time initialized on focus", async ({
       mount,
     }) => {
-      const component = await mount("UiControls/TimeInput/TestTimeInput");
+      const component = await mount("Controls/Inputs/TimeInput/TestTimeInput");
       const timeinput = component.locator(".vuuTimeInput");
       await timeinput.focus();
       await expect(timeinput).toHaveValue("00:00:00");
@@ -341,7 +358,7 @@ test.describe("TimeInput", () => {
     });
 
     test("focus via Shift+Tab selects hours", async ({ mount }) => {
-      const component = await mount("UiControls/TimeInput/TestTimeInput", {
+      const component = await mount("Controls/Inputs/TimeInput/TestTimeInput", {
         defaultValue: "12:34:56",
       });
       const postInput = component
@@ -377,7 +394,7 @@ test.describe("TimeInput", () => {
         browserName === "firefox",
         "Firefox ignores clipboardData passed to ClipboardEvent constructor",
       );
-      const component = await mount("UiControls/TimeInput/TestTimeInput", {
+      const component = await mount("Controls/Inputs/TimeInput/TestTimeInput", {
         defaultValue: "00:00:00",
       });
       const timeinput = component.locator(".vuuTimeInput");
@@ -394,7 +411,7 @@ test.describe("TimeInput", () => {
 
   test.describe("mouse", () => {
     test("click selects the unit under the pointer", async ({ mount }) => {
-      const component = await mount("UiControls/TimeInput/TestTimeInput", {
+      const component = await mount("Controls/Inputs/TimeInput/TestTimeInput", {
         defaultValue: "12:34:56",
       });
       const timeinput = component.locator(".vuuTimeInput");
@@ -421,7 +438,7 @@ test.describe("TimeInput", () => {
 
   test.describe("WHEN controlled", () => {
     test("THEN typing updates value via owner", async ({ mount }) => {
-      const component = await mount("UiControls/TimeInput/TestTimeInput", {
+      const component = await mount("Controls/Inputs/TimeInput/TestTimeInput", {
         value: "09:00:00",
       });
       const timeinput = component.locator(".vuuTimeInput");
@@ -447,7 +464,7 @@ test.describe("TimeInput", () => {
     });
 
     test("THEN rejected changes are not displayed", async ({ mount }) => {
-      const component = await mount("UiControls/TimeInput/TestTimeInput", {
+      const component = await mount("Controls/Inputs/TimeInput/TestTimeInput", {
         rejectChanges: true,
         value: "09:00:00",
       });
@@ -513,7 +530,7 @@ test.describe("TimeInput", () => {
         mount,
       }) => {
         const component = await mount(
-          "UiControls/TimeInput/TestTimeInput",
+          "Controls/Inputs/TimeInput/TestTimeInput",
           props,
         );
         const timeinput = component.locator(".vuuTimeInput");
@@ -538,9 +555,12 @@ test.describe("TimeInput", () => {
       test(`--vuuTimeInput-width overrides content width (${width}px)`, async ({
         mount,
       }) => {
-        const component = await mount("UiControls/TimeInput/TestTimeInput", {
-          defaultValue: "23:59:59",
-        });
+        const component = await mount(
+          "Controls/Inputs/TimeInput/TestTimeInput",
+          {
+            defaultValue: "23:59:59",
+          },
+        );
         const timeinput = component.locator(".vuuTimeInput");
         await timeinput.evaluate((el, width) => {
           (el.parentElement as HTMLElement).style.setProperty(
@@ -559,10 +579,13 @@ test.describe("TimeInput", () => {
       test(`width fits content when font is not the theme font (${fontFamily})`, async ({
         mount,
       }) => {
-        const component = await mount("UiControls/TimeInput/TestTimeInput", {
-          defaultValue: "23:59:59.888",
-          milliseconds: true,
-        });
+        const component = await mount(
+          "Controls/Inputs/TimeInput/TestTimeInput",
+          {
+            defaultValue: "23:59:59.888",
+            milliseconds: true,
+          },
+        );
         const timeinput = component.locator(".vuuTimeInput");
         await timeinput.evaluate((el, fontFamily) => {
           (el.parentElement as HTMLElement).style.fontFamily = fontFamily;
@@ -584,7 +607,7 @@ test.describe("TimeInput", () => {
       },
     ) => {
       const component = await mount(
-        "UiControls/TimeInput/TestTimeInput",
+        "Controls/Inputs/TimeInput/TestTimeInput",
         props,
       );
       const preInput = component.getByTestId("pre-timeinput").locator("input");
@@ -599,7 +622,7 @@ test.describe("TimeInput", () => {
     test("renders placeholder and empty value when no defaultValue", async ({
       mount,
     }) => {
-      const component = await mount("UiControls/TimeInput/TestTimeInput", {
+      const component = await mount("Controls/Inputs/TimeInput/TestTimeInput", {
         milliseconds: true,
       });
       const timeinput = component.locator(".vuuTimeInput");
@@ -611,7 +634,7 @@ test.describe("TimeInput", () => {
     test("defaultValue without milliseconds is displayed with milliseconds", async ({
       mount,
     }) => {
-      const component = await mount("UiControls/TimeInput/TestTimeInput", {
+      const component = await mount("Controls/Inputs/TimeInput/TestTimeInput", {
         defaultValue: "12:34:56",
         milliseconds: true,
       });

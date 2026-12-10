@@ -6,7 +6,7 @@ test.describe("WHEN it initially renders, with enough space for all items", () =
     mount,
   }) => {
     const component = await mount(
-      "UiControls/OverflowContainer/TestFixtureSimpleOverflowContainer",
+      "Controls/Containers/OverflowContainer/TestFixtureSimpleOverflowContainer",
       { width: 700 },
     );
 
@@ -23,7 +23,7 @@ test.describe("WHEN it initially renders, with space for all but one items", () 
     mount,
   }) => {
     const component = await mount(
-      "UiControls/OverflowContainer/TestFixtureSimpleOverflowContainer",
+      "Controls/Containers/OverflowContainer/TestFixtureSimpleOverflowContainer",
       { width: 600 },
     );
 

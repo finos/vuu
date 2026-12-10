@@ -4,7 +4,7 @@ test.describe("Given a HoverOverlay (openOn hover)", () => {
   test.describe("WHEN pointer hovers over trigger", () => {
     test("THEN overlay opens after a short delay", async ({ mount, page }) => {
       const component = await mount(
-        "UiControls/HoverOverlay/DefaultHoverOverlay",
+        "Controls/HoverOverlay/DefaultHoverOverlay",
       );
       await component.getByTestId("hover-overlay-trigger").hover();
       await expect(page.getByTestId("hover-overlay-content")).toBeVisible();
@@ -16,7 +16,7 @@ test.describe("Given a HoverOverlay (openOn hover)", () => {
       page,
     }) => {
       const component = await mount(
-        "UiControls/HoverOverlay/DefaultHoverOverlay",
+        "Controls/HoverOverlay/DefaultHoverOverlay",
       );
       await component.getByTestId("hover-overlay-trigger").hover();
       await expect(page.getByTestId("hover-overlay-content")).toBeVisible();
@@ -36,7 +36,7 @@ test.describe("Given a HoverOverlay (openOn hover)", () => {
       page,
     }) => {
       const component = await mount(
-        "UiControls/HoverOverlay/DefaultHoverOverlay",
+        "Controls/HoverOverlay/DefaultHoverOverlay",
       );
       await component.getByTestId("hover-overlay-trigger").hover();
       await expect(page.getByTestId("hover-overlay-content")).toBeVisible();
@@ -58,7 +58,7 @@ test.describe("Given a HoverOverlay (openOn hover)", () => {
   test.describe("WHEN pointer moves from trigger into overlay", () => {
     test("THEN overlay stays open", async ({ mount, page }) => {
       const component = await mount(
-        "UiControls/HoverOverlay/DefaultHoverOverlay",
+        "Controls/HoverOverlay/DefaultHoverOverlay",
       );
       await component.getByTestId("hover-overlay-trigger").hover();
       const content = page.getByTestId("hover-overlay-content");
@@ -79,7 +79,7 @@ test.describe("Given a HoverOverlay (openOn hover)", () => {
   test.describe("WHEN pointer moves away from trigger and overlay", () => {
     test("THEN overlay closes", async ({ mount, page }) => {
       const component = await mount(
-        "UiControls/HoverOverlay/DefaultHoverOverlay",
+        "Controls/HoverOverlay/DefaultHoverOverlay",
       );
       await component.getByTestId("hover-overlay-trigger").hover();
       const content = page.getByTestId("hover-overlay-content");
@@ -97,7 +97,7 @@ test.describe("Given a HoverOverlay (openOn hover)", () => {
   test.describe("WHEN pointer leaves trigger before open delay", () => {
     test("THEN overlay does not open", async ({ mount, page }) => {
       const component = await mount(
-        "UiControls/HoverOverlay/DefaultHoverOverlay",
+        "Controls/HoverOverlay/DefaultHoverOverlay",
       );
       await component.getByTestId("hover-overlay-trigger").hover();
       await page.mouse.move(2, 2);
@@ -112,7 +112,7 @@ test.describe("Given a HoverOverlay (openOn hover)", () => {
 test.describe("Given a HoverOverlay with openOn click", () => {
   test.describe("WHEN pointer hovers over trigger", () => {
     test("THEN overlay does not open", async ({ mount, page }) => {
-      const component = await mount("UiControls/HoverOverlay/ClickOverlay");
+      const component = await mount("Controls/HoverOverlay/ClickOverlay");
       await component.getByTestId("hover-overlay-trigger").hover();
       await page.waitForTimeout(800);
 
@@ -123,7 +123,7 @@ test.describe("Given a HoverOverlay with openOn click", () => {
 
   test.describe("WHEN trigger is clicked", () => {
     test("THEN overlay opens and stays open", async ({ mount, page }) => {
-      const component = await mount("UiControls/HoverOverlay/ClickOverlay");
+      const component = await mount("Controls/HoverOverlay/ClickOverlay");
       await component.getByTestId("hover-overlay-trigger").click();
       const content = page.getByTestId("hover-overlay-content");
       await expect(content).toBeVisible();
@@ -136,7 +136,7 @@ test.describe("Given a HoverOverlay with openOn click", () => {
     });
 
     test("THEN Escape closes the overlay", async ({ mount, page }) => {
-      const component = await mount("UiControls/HoverOverlay/ClickOverlay");
+      const component = await mount("Controls/HoverOverlay/ClickOverlay");
       await component.getByTestId("hover-overlay-trigger").click();
       const content = page.getByTestId("hover-overlay-content");
       await expect(content).toBeVisible();
@@ -153,7 +153,7 @@ test.describe("Given a HoverOverlay with openOn click", () => {
       mount,
       page,
     }) => {
-      const component = await mount("UiControls/HoverOverlay/ClickOverlay");
+      const component = await mount("Controls/HoverOverlay/ClickOverlay");
       await component.getByTestId("hover-overlay-trigger").click();
       const content = page.getByTestId("hover-overlay-content");
       await expect(content).toBeVisible();

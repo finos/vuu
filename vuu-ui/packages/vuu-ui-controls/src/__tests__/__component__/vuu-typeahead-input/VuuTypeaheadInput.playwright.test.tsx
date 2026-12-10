@@ -14,7 +14,7 @@ test.describe("VuuTypeaheadInput", () => {
         test.skip(browserName === "webkit");
 
         await mount(
-          "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
+          "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
         );
 
         const combobox = page.getByRole("combobox");
@@ -54,7 +54,7 @@ test.describe("VuuTypeaheadInput", () => {
         page,
       }) => {
         await mount(
-          "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
+          "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
         );
 
         const combobox = page.getByRole("combobox");
@@ -89,7 +89,7 @@ test.describe("VuuTypeaheadInput", () => {
         test.skip(browserName === "webkit");
 
         const component = await mount(
-          "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
+          "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
         );
 
         const combobox = page.getByRole("combobox");
@@ -131,7 +131,7 @@ test.describe("VuuTypeaheadInput", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
+          "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
         );
 
         const combobox = page.getByRole("combobox");
@@ -167,7 +167,7 @@ test.describe("VuuTypeaheadInput", () => {
         browserName,
       }) => {
         await mount(
-          "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
+          "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
         );
 
         const combobox = page.getByRole("combobox");
@@ -197,7 +197,7 @@ test.describe("VuuTypeaheadInput", () => {
         browserName,
       }) => {
         await mount(
-          "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
+          "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadAllowFreeText",
         );
 
         const combobox = page.getByRole("combobox");
@@ -232,7 +232,7 @@ test.describe("VuuTypeaheadInput", () => {
         page,
       }) => {
         await mount(
-          "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadNoHighlight",
+          "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadNoHighlight",
         );
 
         const combobox = page.getByRole("combobox");
@@ -261,7 +261,7 @@ test.describe("VuuTypeaheadInput", () => {
       browserName,
     }) => {
       await mount(
-        "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadDisallowFreeText",
+        "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadDisallowFreeText",
       );
 
       const combobox = page.getByRole("combobox");
@@ -298,7 +298,7 @@ test.describe("VuuTypeaheadInput", () => {
       page,
     }) => {
       await mount(
-        "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadDisallowFreeText",
+        "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadDisallowFreeText",
       );
 
       const combobox = page.getByRole("combobox");
@@ -316,7 +316,7 @@ test.describe("VuuTypeaheadInput", () => {
       page,
     }) => {
       await mount(
-        "UiControls/VuuTypeaheadInput/CurrencyWithTypeaheadDisallowFreeText",
+        "Controls/Inputs/VuuTypeaheadInput/CurrencyWithTypeaheadDisallowFreeText",
       );
 
       const combobox = page.getByRole("combobox");
@@ -343,7 +343,7 @@ test.describe("VuuTypeaheadInput", () => {
       page,
     }) => {
       await mount(
-        "UiControls/VuuTypeaheadInput/ShowsSuggestionsNoTextRequired",
+        "Controls/Inputs/VuuTypeaheadInput/ShowsSuggestionsNoTextRequired",
       );
 
       const combobox = page.getByRole("combobox");
@@ -358,7 +358,7 @@ test.describe("VuuTypeaheadInput", () => {
       page,
     }) => {
       await mount(
-        "UiControls/VuuTypeaheadInput/ShowsSuggestionsNoTextRequired",
+        "Controls/Inputs/VuuTypeaheadInput/ShowsSuggestionsNoTextRequired",
       );
 
       const triggerButton = page.getByRole("button", { name: "Show options" });
