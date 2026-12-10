@@ -25,7 +25,36 @@ const openTable = async (page: Page, name: string, panelCount: number) => {
   ).toBeVisible();
 };
 
+/** Saves the columns in view in a panel as a new set, from the Columns panel. */
+const saveColumnSet = async (page: Page, panel: number, name: string) => {
+  await panels(page)
+    .nth(panel)
+    .getByRole("button", { exact: true, name: "Columns" })
+    .click();
+  const settings = page.getByRole("complementary", { name: "Table settings" });
+  await settings.getByRole("button", { name: "Save as…" }).click();
+  await settings.getByPlaceholder("Column set name").fill(name);
+  await settings.getByRole("button", { exact: true, name: "Save" }).click();
+  return settings;
+};
+
 test.describe("Vuu Explorer column sets", () => {
+  test("Save as in the Columns panel makes a set, shown as a tab", async ({
+    mount,
+    page,
+  }) => {
+    await mount(example);
+    await openTable(page, "SIMUL.instruments", 1);
+    const settings = await saveColumnSet(page, 0, "Reference");
+
+    await expect(settings).toContainText("Reference");
+    await expect(columnSetTabs(page, 0)).toHaveText(["Reference"]);
+    await expect(columnSetTabs(page, 0).first()).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+
   test("a table's column sets are shared by its panels, each showing its own", async ({
     mount,
     page,
@@ -33,20 +62,9 @@ test.describe("Vuu Explorer column sets", () => {
     await mount(example);
     await openTable(page, "SIMUL.instruments", 1);
     await openTable(page, "SIMUL.instruments", 2);
-
-    await panels(page)
-      .nth(0)
-      .getByRole("button", { name: "New column set" })
-      .click();
-    const dialog = page.getByRole("dialog", { name: "New column set" });
-    await dialog.getByRole("textbox").fill("Reference");
-    await dialog.getByRole("button", { name: "Create" }).click();
+    await saveColumnSet(page, 0, "Reference");
 
     await expect(columnSetTabs(page, 0)).toHaveText(["Reference"]);
-    await expect(columnSetTabs(page, 0).first()).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
     await expect(columnSetTabs(page, 1)).toHaveText(["Reference"]);
     await expect(columnSetTabs(page, 1).first()).toHaveAttribute(
       "aria-selected",
@@ -61,21 +79,5 @@ test.describe("Vuu Explorer column sets", () => {
       .click();
     await expect(columnSetTabs(page, 0)).toHaveCount(0);
     await expect(columnSetTabs(page, 1)).toHaveCount(0);
-  });
-
-  test("the Columns panel shows the set in view", async ({ mount, page }) => {
-    await mount(example);
-    await openTable(page, "SIMUL.instruments", 1);
-    await panels(page).getByRole("button", { name: "New column set" }).click();
-    const dialog = page.getByRole("dialog", { name: "New column set" });
-    await dialog.getByRole("textbox").fill("Reference");
-    await dialog.getByRole("button", { name: "Create" }).click();
-
-    await panels(page)
-      .getByRole("button", { exact: true, name: "Columns" })
-      .click();
-    await expect(
-      page.getByRole("complementary", { name: "Table settings" }),
-    ).toContainText("Reference");
   });
 });

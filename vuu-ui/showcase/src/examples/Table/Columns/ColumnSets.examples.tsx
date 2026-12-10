@@ -185,9 +185,9 @@ export const TableWithColumnSets = () => (
 );
 
 /**
- * The column sets as tabs in the footer. A tab shows its set; + saves the
- * columns in view as a new set; a tab's menu (right-click or Shift+F10)
- * renames, duplicates or deletes its set.
+ * The column sets as tabs in the footer. A tab shows its set; a tab's menu
+ * (right-click or Shift+F10) renames, duplicates or deletes its set. The
+ * column picker, opened from the footer, saves new sets.
  */
 export const TableWithColumnSetTabs = () => (
   <DemoTableContainer>

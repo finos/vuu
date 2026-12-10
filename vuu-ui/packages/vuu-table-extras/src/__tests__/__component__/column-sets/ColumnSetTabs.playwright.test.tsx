@@ -66,31 +66,6 @@ test.describe("ColumnSetTabs", () => {
     await table.assertColumns(WATCHLIST);
   });
 
-  test("New column set saves the columns in view as a set", async ({
-    mount,
-    page,
-  }) => {
-    const table = await mountTable(mount, page);
-    await page.getByRole("button", { name: "New column set" }).click();
-    const dialog = page.getByRole("dialog", { name: "New column set" });
-    const name = dialog.getByRole("textbox");
-
-    await name.fill("watchlist");
-    await expect(dialog).toContainText(
-      "A column set with this name already exists",
-    );
-    await expect(dialog.getByRole("button", { name: "Create" })).toBeDisabled();
-
-    await name.fill("Trading");
-    await name.press("Enter");
-    await expect(dialog).toBeHidden();
-    await expect(tab(page, "Trading")).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await table.assertColumns(WATCHLIST);
-  });
-
   test("a tab's menu duplicates, renames and deletes its set", async ({
     mount,
     page,

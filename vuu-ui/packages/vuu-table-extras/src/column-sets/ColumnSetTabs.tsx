@@ -9,7 +9,7 @@ import {
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import { Icon, Prompt } from "@vuu-ui/vuu-ui-controls";
+import { Prompt } from "@vuu-ui/vuu-ui-controls";
 import cx from "clsx";
 import {
   type HTMLAttributes,
@@ -100,8 +100,7 @@ export interface ColumnSetTabsProps extends HTMLAttributes<HTMLDivElement> {
 
 /**
  * The column sets of a grid as tabs, for a footer below the grid. Selecting
- * a tab shows its set. New column set (+) saves the columns in view as a
- * set. A tab's menu, on right-click or Shift+F10, renames, duplicates or
+ * a tab shows its set. A tab's menu, on right-click or Shift+F10, renames, duplicates or
  * deletes its set. Arrow keys move between tabs, showing each set.
  *
  * Styled with:
@@ -122,7 +121,6 @@ export const ColumnSetTabs = ({
   });
 
   const { activeColumnSet, columnSets } = useColumnSetsState(columnSetModel);
-  const [naming, setNaming] = useState(false);
   const [menu, setMenu] = useState<TabMenu>();
   const [renaming, setRenaming] = useState<string>();
   const [deleting, setDeleting] = useState<string>();
@@ -195,15 +193,6 @@ export const ColumnSetTabs = ({
           })}
         </div>
       ) : null}
-      <button
-        aria-label="New column set"
-        className={`${classBase}-new`}
-        onClick={() => setNaming(true)}
-        title="Save the columns in view as a new column set"
-        type="button"
-      >
-        <Icon aria-hidden name="add" />
-      </button>
       <Menu
         getVirtualElement={() => menu?.element ?? null}
         onOpenChange={(open) => {
@@ -228,17 +217,6 @@ export const ColumnSetTabs = ({
           ) : null}
         </MenuPanel>
       </Menu>
-      {naming ? (
-        <NamePrompt
-          confirmLabel="Create"
-          onClose={() => setNaming(false)}
-          onConfirm={(name) => columnSetModel.saveAs(name)}
-          title="New column set"
-          validate={(name) =>
-            getColumnSetNameError(name, columnSetModel.columnSets)
-          }
-        />
-      ) : null}
       {renaming ? (
         <NamePrompt
           confirmLabel="Rename"

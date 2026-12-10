@@ -15,7 +15,9 @@ npx @vuu-ui/explorer --restful-url https://vuu.example.com:8443/api/authn \
 ```
 
 Then open http://localhost:5190/ and sign in with your Vuu username and
-password.
+password. Explorer keeps the sign-in for a day, or until the Vuu server's
+token expires, so a reload reconnects without asking again. Log out, in the
+user menu, ends it.
 
 `vuu-explorer` serves the app, and passes its sign-in requests and websocket
 on to the Vuu server, so the browser only talks to `vuu-explorer`. The Vuu
@@ -181,13 +183,14 @@ workspace; select it in the side panel to open it again.
 
 ## Column sets
 
-A column set is a named choice of columns, in order, for a table. The tabs
-at the foot of a table panel switch between its table's sets, and **+** saves
-the columns in view as a new set. A tab's menu (right-click, or Shift+F10)
-renames, duplicates or deletes the set. Changing the columns of a panel
-changes the set it shows. A table's sets are shared by every panel showing
-the table, and each panel keeps the set it shows. **Columns** opens the
-column picker, which also saves and renames sets.
+A column set is a named choice of columns, in order, for a table.
+**Columns**, at the foot of a table panel, opens the column picker: **Save
+as…** saves the columns in view as a new set, and the set's menu renames,
+reverts or deletes it. The tabs at the foot of the panel switch between the
+table's sets, and a tab's menu (right-click, or Shift+F10) renames,
+duplicates or deletes its set. Changing the columns of a panel changes the
+set it shows. A table's sets are shared by every panel showing the table,
+and each panel keeps the set it shows.
 
 Workspaces and column sets are saved in the browser's local storage, per Vuu
 user. They stay on that browser, and are separate for each
