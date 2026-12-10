@@ -7,7 +7,8 @@ import {
 } from "@vuu-ui/vuu-table";
 
 /**
- * A named list of columns, in display order.
+ * A named list of columns, in display order, and the quick filters shown
+ * with them.
  */
 export interface ColumnSet {
   /** Unique within a ColumnSetModel, the name identifies the set. */
@@ -16,6 +17,12 @@ export interface ColumnSet {
   columns: string[];
   /** Column names, in order, at the last explicit save. Revert to saved restores these. */
   savedColumns: string[];
+  /**
+   * The fields with quick filters, in order, saved as they are edited. A
+   * field need not be one of the columns. Undefined in a set saved without
+   * them: the host shows its own.
+   */
+  quickFilterColumns?: string[];
 }
 
 /**
@@ -33,7 +40,10 @@ export type ColumnSetsChangeReason =
   | "deleted"
   | "edited"
   | "renamed"
-  | "reverted";
+  | "reverted"
+  | "saved"
+  /** Set with setColumnSets, as changed elsewhere, e.g. by another grid. */
+  | "updated";
 
 export type ColumnSetsChangeHandler = (
   state: ColumnSetsState,
@@ -90,13 +100,37 @@ export const getColumnSetNameError = (
 };
 
 /**
+ * A name for a copy of the column set `name` that no set in `columnSets` has:
+ * "Pricing copy", then "Pricing copy 2", "Pricing copy 3" and so on.
+ */
+export const getColumnSetCopyName = (
+  name: string,
+  columnSets: readonly ColumnSet[],
+) => {
+  let copyName = `${name} copy`;
+  for (
+    let suffix = 2;
+    getColumnSetNameError(copyName, columnSets) !== undefined;
+    suffix += 1
+  ) {
+    copyName = `${name} copy ${suffix}`;
+  }
+  return copyName;
+};
+
+const sameColumnSets = (a: readonly ColumnSet[], b: readonly ColumnSet[]) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+/**
  * Manages the column sets of a grid, wired to the grid's ColumnModel.
  *
  * - Showing a column set replaces the selected columns in the ColumnModel.
  * - Any change to the selected columns (add, remove, reorder) is saved to the
  *   active column set.
- * - Filters belong to the grid, not the column set, so are unaffected by a
- *   change of column set.
+ * - Each set has its own quick filter fields: the host shows those of the
+ *   active set, and passes edits to them to setQuickFilterColumns.
+ * - Filter values belong to the grid, not the column set, so are unaffected
+ *   by a change of column set.
  *
  * The model holds no storage. The host provides the initial state and
  * persists the state passed to change listeners.
@@ -104,6 +138,8 @@ export const getColumnSetNameError = (
 export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   #columnModel: ColumnModel;
   #connected = false;
+  /** The quick filter fields in view while no set is active. */
+  #quickFilterColumns: string[] | undefined;
   #state: ColumnSetsState;
 
   constructor(
@@ -135,6 +171,34 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   get activeColumnSet(): ColumnSet | undefined {
     const { activeColumnSet, columnSets } = this.#state;
     return columnSets.find(({ name }) => name === activeColumnSet);
+  }
+
+  /**
+   * The quick filter fields of the active set or, with no set active, those
+   * in view. Undefined when neither has any: the host shows its own.
+   */
+  get quickFilterColumns(): string[] | undefined {
+    const columnSet = this.activeColumnSet;
+    return columnSet ? columnSet.quickFilterColumns : this.#quickFilterColumns;
+  }
+
+  /**
+   * Edit the quick filter fields in view: those of the active set, or, with
+   * no set active, those a new set saves.
+   */
+  setQuickFilterColumns(columns: string[]) {
+    const columnSet = this.activeColumnSet;
+    if (columnSet === undefined) {
+      this.#quickFilterColumns = columns;
+    } else if (
+      columnSet.quickFilterColumns === undefined ||
+      itemsOrOrderChanged(columnSet.quickFilterColumns, columns)
+    ) {
+      this.updateColumnSet(
+        { ...columnSet, quickFilterColumns: columns },
+        "edited",
+      );
+    }
   }
 
   /**
@@ -181,8 +245,8 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   }
 
   /**
-   * Save the columns in view, in order, as a new column set and make it the
-   * active set.
+   * Save the columns in view, in order, and the quick filter fields in view,
+   * as a new column set and make it the active set.
    */
   saveAs(name: string) {
     const error = getColumnSetNameError(name, this.#state.columnSets);
@@ -190,10 +254,12 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
       throw Error(`[ColumnSetModel] saveAs '${name}', ${error}`);
     }
     const columns = columnNames(this.#columnModel.selectedColumns);
+    const { quickFilterColumns } = this;
     const columnSet: ColumnSet = {
       name: name.trim(),
       columns,
       savedColumns: columns,
+      ...(quickFilterColumns ? { quickFilterColumns } : {}),
     };
     this.setState(
       {
@@ -202,6 +268,64 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
       },
       "created",
     );
+  }
+
+  /**
+   * Save the columns of the named column set as a new set, named by
+   * getColumnSetCopyName, and show it. Returns the new set's name.
+   */
+  duplicate(name: string) {
+    const columnSet = this.#state.columnSets.find((set) => set.name === name);
+    if (columnSet === undefined) {
+      throw Error(`[ColumnSetModel] no column set named '${name}'`);
+    }
+    const copy: ColumnSet = {
+      name: getColumnSetCopyName(name, this.#state.columnSets),
+      columns: columnSet.columns,
+      savedColumns: columnSet.columns,
+      ...(columnSet.quickFilterColumns
+        ? { quickFilterColumns: columnSet.quickFilterColumns }
+        : {}),
+    };
+    this.setState(
+      {
+        columnSets: this.#state.columnSets.concat(copy),
+        activeColumnSet: copy.name,
+      },
+      "created",
+    );
+    this.#columnModel.replaceSelectedColumns(
+      copy.columns,
+      ColumnChangeSource.ColumnSet,
+    );
+    return copy.name;
+  }
+
+  /**
+   * Replace the column sets with those changed elsewhere, e.g. by another
+   * grid showing the same sets. The active set stays active if it is still
+   * there, and the columns in view follow any change to it. Does nothing if
+   * the sets are unchanged.
+   */
+  setColumnSets(columnSets: ColumnSet[]) {
+    if (sameColumnSets(columnSets, this.#state.columnSets)) {
+      return;
+    }
+    const { activeColumnSet } = this.#state;
+    const active = columnSets.find(({ name }) => name === activeColumnSet);
+    this.setState({ columnSets, activeColumnSet: active?.name }, "updated");
+    if (
+      active &&
+      itemsOrOrderChanged(
+        active.columns,
+        columnNames(this.#columnModel.selectedColumns),
+      )
+    ) {
+      this.#columnModel.replaceSelectedColumns(
+        active.columns,
+        ColumnChangeSource.ColumnSet,
+      );
+    }
   }
 
   rename(name: string, newName: string) {
@@ -226,6 +350,20 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   }
 
   /**
+   * Save the columns of the active column set, so Revert to saved restores
+   * these.
+   */
+  save() {
+    const columnSet = this.activeColumnSet;
+    if (columnSet && this.isModified) {
+      this.updateColumnSet(
+        { ...columnSet, savedColumns: columnSet.columns },
+        "saved",
+      );
+    }
+  }
+
+  /**
    * Restore the columns of the active column set to those last saved.
    */
   revertToSaved() {
@@ -243,12 +381,16 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   }
 
   /**
-   * Delete the named column set. If it is the active set, the columns in view
-   * are unchanged and no set is active.
+   * Delete the named column set. If it is the active set, the columns and
+   * quick filter fields in view are unchanged and no set is active.
    */
   delete(name: string) {
     const { activeColumnSet, columnSets } = this.#state;
     if (columnSets.some((set) => set.name === name)) {
+      if (name === activeColumnSet) {
+        this.#quickFilterColumns =
+          this.activeColumnSet?.quickFilterColumns ?? this.#quickFilterColumns;
+      }
       this.setState(
         {
           columnSets: columnSets.filter((set) => set.name !== name),

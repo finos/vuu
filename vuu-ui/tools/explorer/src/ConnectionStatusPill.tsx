@@ -59,6 +59,7 @@ export const ConnectionStatusPill = ({
   }, []);
 
   const { label, status } = describe(connectionStatus);
+  const dot = <span aria-hidden className="vuuExplorerConnection-dot" />;
   return (
     <span
       aria-label={`Server connection: ${label}, ${serverLabel ?? url}`}
@@ -67,10 +68,13 @@ export const ConnectionStatusPill = ({
       role="status"
       title={url}
     >
-      <span aria-hidden className="vuuExplorerConnection-dot" />
-      {compact ? null : (
+      {compact ? (
+        dot
+      ) : (
         <>
-          <Text styleAs="label">
+          {/* The dot is in the text, centred on its lowercase letters. */}
+          <Text className="vuuExplorerConnection-state" styleAs="label">
+            {dot}
             <strong>{label}</strong>
           </Text>
           <Text

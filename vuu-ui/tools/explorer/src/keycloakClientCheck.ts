@@ -18,7 +18,7 @@ export class KeycloakClientError extends Error {
     readonly details: {
       clientId: string;
       httpStatus?: number;
-      keycloakUrl: string;
+      authUrl: string;
       realm: string;
       redirectUri: string;
     },
@@ -39,22 +39,29 @@ const isFailure = (status: unknown): status is KeycloakClientFailure =>
   typeof status === "string" && FAILURES.has(status);
 
 /**
- * Asks the vuu-explorer server whether Keycloak accepts sign-in back to
- * this page, and throws KeycloakClientError when it doesn't. Carries on
- * when there's no answer: an exported app has no such server.
+ * Asks the vuu-explorer server whether Keycloak accepts sign-in to the Vuu
+ * server `serverId` back to this page, and throws KeycloakClientError when
+ * it doesn't. Carries on when there's no answer: an exported app has no
+ * such server.
  */
-export const checkKeycloakClient = async (details: {
-  clientId: string;
-  keycloakUrl: string;
-  realm: string;
-  redirectUri: string;
-}) => {
+export const checkKeycloakClient = async (
+  serverId: string,
+  details: {
+    clientId: string;
+    authUrl: string;
+    realm: string;
+    redirectUri: string;
+  },
+) => {
   let result: unknown;
   try {
-    const response = await fetch(
-      `api/keycloak-check?redirect_uri=${encodeURIComponent(details.redirectUri)}`,
-      { cache: "no-store" },
-    );
+    const query = new URLSearchParams({
+      redirect_uri: details.redirectUri,
+      server: serverId,
+    });
+    const response = await fetch(`api/keycloak-check?${query}`, {
+      cache: "no-store",
+    });
     if (!response.ok) {
       return;
     }

@@ -5,6 +5,7 @@ import {
   appAuthConfig,
   ConfigError,
   DEFAULT_CONFIG,
+  DEFAULT_SERVER,
   configFromEnv,
   configFromFile,
   resolveConfig,
@@ -21,22 +22,73 @@ describe("resolveConfig", () => {
     const file = {
       port: 3,
       host: "example",
-      authUrl: "http://vuu:8080/api/authn",
+      restfulUrl: "http://vuu:8080/api/authn",
     };
     expect(resolveConfig(flags, env, file)).toEqual({
       ...DEFAULT_CONFIG,
-      authUrl: "http://vuu:8080/api/authn",
       host: "0.0.0.0",
       port: 1,
+      servers: [{ ...DEFAULT_SERVER, restfulUrl: "http://vuu:8080/api/authn" }],
     });
+  });
+
+  it("uses the file's Vuu servers, in order, over the defaults", () => {
+    const file = {
+      port: 3,
+      servers: [
+        { label: "One", websocketUrl: "wss://one/websocket" },
+        { restfulUrl: "https://two/api/authn", label: "Two" },
+      ],
+    };
+    expect(resolveConfig({}, {}, file)).toEqual({
+      ...DEFAULT_CONFIG,
+      port: 3,
+      servers: [
+        {
+          ...DEFAULT_SERVER,
+          label: "One",
+          websocketUrl: "wss://one/websocket",
+        },
+        {
+          ...DEFAULT_SERVER,
+          restfulUrl: "https://two/api/authn",
+          label: "Two",
+        },
+      ],
+    });
+  });
+
+  it("lets Vuu server options replace the file's servers with one", () => {
+    const file = { servers: [{ label: "One" }, { label: "Two" }] };
+    expect(
+      resolveConfig({ websocketUrl: "wss://flag/websocket" }, {}, file).servers,
+    ).toEqual([{ ...DEFAULT_SERVER, websocketUrl: "wss://flag/websocket" }]);
+  });
+
+  it("names the file's server whose settings are wrong", () => {
+    expect(() =>
+      resolveConfig({}, {}, { servers: [{}, { auth: "keycloak" }] }),
+    ).toThrow("vuu-servers[1]: keycloak auth needs authUrl");
   });
 
   it("rejects urls with the wrong protocol", () => {
     expect(() =>
       resolveConfig({ websocketUrl: "https://vuu/websocket" }),
     ).toThrow("websocketUrl must use the ws or wss protocol");
-    expect(() => resolveConfig({ authUrl: "vuu/api/authn" })).toThrow(
-      'authUrl is not a url: "vuu/api/authn"',
+    expect(() => resolveConfig({ restfulUrl: "vuu/api/authn" })).toThrow(
+      'restfulUrl is not a url: "vuu/api/authn"',
+    );
+  });
+
+  it("refuses authUrl, the Keycloak server, without keycloak auth", () => {
+    expect(() =>
+      resolveConfig(
+        {},
+        {},
+        { servers: [{ authUrl: "https://vuu/api/login" }] },
+      ),
+    ).toThrow(
+      "vuu-servers[0]: authUrl is the Keycloak server, for keycloak auth; the Vuu server's login url is restfulUrl",
     );
   });
 
@@ -49,49 +101,72 @@ describe("resolveConfig", () => {
 
 describe("keycloak auth", () => {
   it("is vuu-login unless set", () => {
-    expect(resolveConfig().auth).toBe("vuu-login");
+    expect(resolveConfig().servers[0].auth).toBe("vuu-login");
   });
 
   it("needs a Keycloak url, http or https", () => {
     expect(() => resolveConfig({ auth: "keycloak" })).toThrow(
-      "keycloak auth needs keycloakUrl",
+      "keycloak auth needs authUrl",
     );
     expect(() =>
-      resolveConfig({ auth: "keycloak", keycloakUrl: "wss://keycloak" }),
-    ).toThrow("keycloakUrl must use the http or https protocol");
+      resolveConfig({ auth: "keycloak", authUrl: "wss://keycloak" }),
+    ).toThrow("authUrl must use the http or https protocol");
   });
 
   it("takes each Keycloak setting from flags over environment over file", () => {
-    const flags = { keycloakRealm: "flags-realm" };
-    const env = { keycloakClientId: "env-client", keycloakRealm: "env-realm" };
+    const flags = { authRealm: "flags-realm" };
+    const env = { authClientId: "env-client", authRealm: "env-realm" };
     const file = {
       auth: "keycloak" as const,
-      keycloakClientId: "file-client",
-      keycloakUrl: "https://keycloak:8443",
+      authClientId: "file-client",
+      authUrl: "https://keycloak:8443",
     };
-    expect(resolveConfig(flags, env, file)).toEqual({
-      ...DEFAULT_CONFIG,
-      auth: "keycloak",
-      keycloakClientId: "env-client",
-      keycloakRealm: "flags-realm",
-      keycloakUrl: "https://keycloak:8443",
-    });
+    expect(resolveConfig(flags, env, file).servers).toEqual([
+      {
+        ...DEFAULT_SERVER,
+        auth: "keycloak",
+        authClientId: "env-client",
+        authRealm: "flags-realm",
+        authUrl: "https://keycloak:8443",
+      },
+    ]);
   });
 
   it("reads the Keycloak settings from the environment", () => {
     expect(
       configFromEnv({
         VUU_EXPLORER_AUTH: "keycloak",
-        VUU_KEYCLOAK_CLIENT_ID: "explorer",
-        VUU_KEYCLOAK_REALM: "trading",
-        VUU_KEYCLOAK_URL: "https://keycloak:8443",
+        VUU_AUTH_CLIENT_ID: "explorer",
+        VUU_AUTH_REALM: "trading",
+        VUU_AUTH_URL: "https://keycloak:8443",
       }),
     ).toEqual({
       auth: "keycloak",
-      keycloakClientId: "explorer",
-      keycloakRealm: "trading",
-      keycloakUrl: "https://keycloak:8443",
+      authClientId: "explorer",
+      authRealm: "trading",
+      authUrl: "https://keycloak:8443",
     });
+  });
+
+  it("reads restfulMethod, GET or POST, from flags, environment or file", () => {
+    expect(configFromEnv({ VUU_RESTFUL_METHOD: "post" })).toEqual({
+      restfulMethod: "POST",
+    });
+    expect(
+      configFromFile(
+        { "vuu-servers": [{ restfulMethod: "GET" }] },
+        "/x/config.json",
+      ).servers,
+    ).toEqual([{ restfulMethod: "GET" }]);
+    expect(() => configFromEnv({ VUU_RESTFUL_METHOD: "PUT" })).toThrow(
+      'VUU_RESTFUL_METHOD: restfulMethod must be GET or POST, not "PUT"',
+    );
+  });
+
+  it("refuses restfulMethod without keycloak auth", () => {
+    expect(() => resolveConfig({ restfulMethod: "GET" })).toThrow(
+      "restfulMethod is for keycloak auth",
+    );
   });
 
   it("rejects an unknown auth mode", () => {
@@ -107,11 +182,11 @@ describe("keycloak auth", () => {
 
   it("gives the app Keycloak settings only for keycloak auth", () => {
     expect(
-      appAuthConfig({ auth: "vuu-login", keycloakUrl: "https://keycloak" }),
+      appAuthConfig({ auth: "vuu-login", authUrl: "https://keycloak" }),
     ).toEqual({ auth: "vuu-login" });
     expect(
-      appAuthConfig({ auth: "keycloak", keycloakUrl: "https://keycloak" }),
-    ).toEqual({ auth: "keycloak", keycloakUrl: "https://keycloak" });
+      appAuthConfig({ auth: "keycloak", authUrl: "https://keycloak" }),
+    ).toEqual({ auth: "keycloak", authUrl: "https://keycloak" });
   });
 });
 
@@ -119,15 +194,17 @@ describe("configFromEnv", () => {
   it("reads each setting from its variable, skipping empty ones", () => {
     expect(
       configFromEnv({
-        VUU_AUTH_URL: "http://vuu/api/authn",
+        VUU_RESTFUL_URL: "http://vuu/api/authn",
         VUU_EXPLORER_HOST: "",
         VUU_EXPLORER_INSECURE: "true",
+        VUU_EXPLORER_LOG_HTTP: "yes",
         VUU_EXPLORER_PORT: "9000",
         VUU_WEBSOCKET_URL: "wss://vuu/websocket",
       }),
     ).toEqual({
-      authUrl: "http://vuu/api/authn",
+      restfulUrl: "http://vuu/api/authn",
       insecure: true,
+      logHttp: true,
       port: 9000,
       websocketUrl: "wss://vuu/websocket",
     });
@@ -146,36 +223,43 @@ describe("configFromEnv", () => {
 describe("configFromFile", () => {
   const file = path.resolve("/etc/vuu/vuu-explorer.config.json");
 
-  it("reads the explorer block and the one Vuu server", () => {
+  it("reads the explorer block and the Vuu servers", () => {
     expect(
       configFromFile(
         {
-          explorer: { port: 5191 },
+          explorer: { logHttp: true, port: 5191 },
           "vuu-servers": [
             {
               auth: "keycloak",
-              authUrl: "https://vuu:8544/api/authn",
+              restfulUrl: "https://vuu:8544/api/authn",
               insecure: true,
-              keycloakClientId: "vuu-portal",
-              keycloakRealm: "vuu",
-              keycloakUrl: "https://keycloak:8180",
+              authClientId: "vuu-portal",
+              authRealm: "vuu",
+              authUrl: "https://keycloak:8180",
               label: "Trading",
               websocketUrl: "wss://vuu:8192/websocket-trading",
             },
+            { label: "Local" },
           ],
         },
         file,
       ),
     ).toEqual({
-      auth: "keycloak",
-      authUrl: "https://vuu:8544/api/authn",
-      insecure: true,
-      keycloakClientId: "vuu-portal",
-      keycloakRealm: "vuu",
-      keycloakUrl: "https://keycloak:8180",
-      label: "Trading",
+      logHttp: true,
       port: 5191,
-      websocketUrl: "wss://vuu:8192/websocket-trading",
+      servers: [
+        {
+          auth: "keycloak",
+          restfulUrl: "https://vuu:8544/api/authn",
+          insecure: true,
+          authClientId: "vuu-portal",
+          authRealm: "vuu",
+          authUrl: "https://keycloak:8180",
+          label: "Trading",
+          websocketUrl: "wss://vuu:8192/websocket-trading",
+        },
+        { label: "Local" },
+      ],
     });
   });
 
@@ -192,12 +276,9 @@ describe("configFromFile", () => {
     });
   });
 
-  it("lists exactly one Vuu server", () => {
+  it("lists at least one Vuu server", () => {
     expect(() => configFromFile({ "vuu-servers": [] }, file)).toThrow(
-      "vuu-servers must list one Vuu server",
-    );
-    expect(() => configFromFile({ "vuu-servers": [{}, {}] }, file)).toThrow(
-      "more than one isn't supported yet",
+      "vuu-servers must list a Vuu server",
     );
     expect(() => configFromFile({ "vuu-servers": {} }, file)).toThrow(
       "vuu-servers must be an array",
@@ -206,9 +287,20 @@ describe("configFromFile", () => {
 
   it("says where settings of the flat format now belong", () => {
     expect(() =>
-      configFromFile({ authUrl: "https://vuu/api/authn", port: 1 }, file),
+      configFromFile({ restfulUrl: "https://vuu/api/authn", port: 1 }, file),
     ).toThrow(
-      'authUrl, port belong in "explorer" (port) or in the Vuu server\'s entry of "vuu-servers"',
+      'restfulUrl, port belong in "explorer" (port, logHttp) or in the Vuu server\'s entry of "vuu-servers"',
+    );
+  });
+
+  it("says what renamed settings are now called", () => {
+    expect(() =>
+      configFromFile(
+        { "vuu-servers": [{ keycloakRealm: "vuu", keycloakUrl: "https://k" }] },
+        file,
+      ),
+    ).toThrow(
+      "vuu-servers[0]: keycloakRealm is now authRealm, keycloakUrl is now authUrl",
     );
   });
 
@@ -226,8 +318,11 @@ describe("configFromFile", () => {
       configFromFile({ "vuu-servers": [{ insecure: "yes" }] }, file),
     ).toThrow("insecure must be true or false");
     expect(() =>
-      configFromFile({ "vuu-servers": [{ label: 1 }] }, file),
-    ).toThrow("label must be a string");
+      configFromFile({ explorer: { logHttp: "yes" } }, file),
+    ).toThrow("explorer: logHttp must be true or false");
+    expect(() =>
+      configFromFile({ "vuu-servers": [{}, { label: 1 }] }, file),
+    ).toThrow("vuu-servers[1]: label must be a string");
     expect(() => configFromFile([], file)).toThrow("expected a JSON object");
   });
 });

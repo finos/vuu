@@ -44,12 +44,12 @@ describe("exportApp", () => {
     const outDir = path.join(tmp, "out");
     exportApp({
       appDir,
-      authUrl: "/vuu/api/authn",
+      restfulUrl: "/vuu/api/authn",
       outDir,
       websocketUrl: "wss://vuu.example.com/websocket",
     });
     expect(readConfig(outDir)).toEqual({
-      authUrl: "/vuu/api/authn",
+      restfulUrl: "/vuu/api/authn",
       websocketUrl: "wss://vuu.example.com/websocket",
     });
   });
@@ -57,8 +57,8 @@ describe("exportApp", () => {
   it("rejects urls the browser can't use", () => {
     const outDir = path.join(tmp, "out");
     expect(() =>
-      exportApp({ appDir, authUrl: "vuu/api/authn", outDir }),
-    ).toThrow("authUrl must be an http:// or https:// url, or a path");
+      exportApp({ appDir, restfulUrl: "vuu/api/authn", outDir }),
+    ).toThrow("restfulUrl must be an http:// or https:// url, or a path");
     expect(() =>
       exportApp({ appDir, outDir, websocketUrl: "/websocket" }),
     ).toThrow("websocketUrl must use the ws or wss protocol");
@@ -81,19 +81,42 @@ describe("exportApp", () => {
     exportApp({
       appDir,
       auth: "keycloak",
-      keycloakUrl: "https://keycloak:8443",
+      authUrl: "https://keycloak:8443",
       outDir,
     });
     expect(readConfig(outDir)).toEqual({
       auth: "keycloak",
-      keycloakUrl: "https://keycloak:8443",
+      authUrl: "https://keycloak:8443",
     });
+  });
+
+  it("writes restfulMethod for keycloak auth, and refuses it otherwise", () => {
+    const outDir = path.join(tmp, "out");
+    exportApp({
+      appDir,
+      auth: "keycloak",
+      authUrl: "https://keycloak:8443",
+      outDir,
+      restfulMethod: "POST",
+    });
+    expect(readConfig(outDir)).toEqual({
+      auth: "keycloak",
+      authUrl: "https://keycloak:8443",
+      restfulMethod: "POST",
+    });
+    expect(() =>
+      exportApp({
+        appDir,
+        outDir: path.join(tmp, "other"),
+        restfulMethod: "GET",
+      }),
+    ).toThrow("restfulMethod is for keycloak auth");
   });
 
   it("needs a Keycloak url for keycloak auth", () => {
     const outDir = path.join(tmp, "out");
     expect(() => exportApp({ appDir, auth: "keycloak", outDir })).toThrow(
-      "keycloak auth needs keycloakUrl",
+      "keycloak auth needs authUrl",
     );
   });
 });

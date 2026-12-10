@@ -25,6 +25,7 @@ import {
 import { useOptionalWorkspacePersistenceService } from "./WorkspacePersistenceContext";
 import type { WorkspacePersistenceService } from "./WorkspacePersistenceService";
 import { WorkspaceController } from "./WorkspaceController";
+import { nextUntitledName } from "./workspace-names";
 import {
   EMPTY_WORKSPACE_GRID,
   insertIntoGrid,
@@ -122,17 +123,23 @@ export interface WorkspaceContextValue {
   readonly closeWorkspace: (instanceId: string) => Promise<void>;
   readonly componentRenderers?: GridComponentRendererRegistry;
   readonly controllers: readonly WorkspaceController[];
-  readonly createWorkspaceFromSnapshot: (
-    snapshot: WorkspaceSnapshotV1,
-    title?: string,
-  ) => Promise<string>;
   /**
    * Creates, persists, opens and activates a new named workspace, empty
-   * unless a snapshot is given. Resolves to its id.
+   * unless a snapshot is given. Without a name it is Untitled, or Untitled 2
+   * and so on when that name is taken. Resolves to its id.
    */
   readonly createWorkspace: (
     name?: string,
     snapshot?: WorkspaceSnapshotV1,
+  ) => Promise<string>;
+  /**
+   * Creates, persists, opens and activates a copy of a named workspace, as it
+   * is now, including unsaved edits to an open instance. Resolves to the
+   * copy's id.
+   */
+  readonly duplicateNamedWorkspace: (
+    definitionId: string,
+    name: string,
   ) => Promise<string>;
   /** Deletes a named workspace and closes any open instance of it. System workspaces cannot be deleted. */
   readonly deleteNamedWorkspace: (definitionId: string) => Promise<void>;
@@ -195,12 +202,10 @@ const NO_WORKSPACE_PROVIDER: WorkspaceContextValue = {
     throw new Error("WorkspaceProvider is not mounted");
   },
   closeWorkspace: missing,
-  createWorkspaceFromSnapshot: async () => {
-    throw new Error("WorkspaceProvider is not mounted");
-  },
   controllers: [],
   createWorkspace: missing,
   deleteNamedWorkspace: missing,
+  duplicateNamedWorkspace: missing,
   getApplicationSetting: () => undefined,
   getApplicationSettings: () => undefined,
   namedWorkspaces: [],
@@ -551,11 +556,39 @@ export const WorkspaceProvider = ({
       const restored: WorkspaceController[] = [];
       try {
         assertScope(guard);
-        const [loadedSession, metadata] = await Promise.all([
+        const [loadedSession, listedMetadata] = await Promise.all([
           guard.service.loadApplicationSession(),
           guard.service.listNamedWorkspaceMetadata(),
         ]);
+        let metadata = listedMetadata;
         assertScope(guard);
+
+        // Every workspace is saved as a named workspace, so edits to it are
+        // kept. This saves one for a workspace that has none: the first-run
+        // default, or a workspace opened before every workspace was saved.
+        const saveDefinition = async (
+          name: string,
+          snapshot: WorkspaceSnapshotV1,
+        ) => {
+          const now = new Date().toISOString();
+          const definition: NamedWorkspaceDefinitionV1 = {
+            createdAt: now,
+            id: createInstanceId(),
+            name,
+            snapshot,
+            updatedAt: now,
+            version: NAMED_WORKSPACE_DEFINITION_VERSION,
+          };
+          await guard.service.saveNamedWorkspaceDefinition(definition);
+          assertScope(guard);
+          metadata = [...metadata, workspaceMetadata(definition)];
+          return definition.id;
+        };
+        const savedDescriptors = new Map<
+          string,
+          ApplicationSessionV1["openWorkspaces"][number]
+        >();
+
         if (loadedSession) {
           const descriptors = new Map(
             loadedSession.openWorkspaces.map((entry) => [
@@ -564,7 +597,7 @@ export const WorkspaceProvider = ({
             ]),
           );
           for (const instanceId of loadedSession.workspaceOrder) {
-            const descriptor = descriptors.get(instanceId);
+            let descriptor = descriptors.get(instanceId);
             if (!descriptor) {
               throw new Error(
                 `Session references missing workspace "${instanceId}"`,
@@ -580,24 +613,26 @@ export const WorkspaceProvider = ({
                 `Snapshot for workspace "${instanceId}" was not found`,
               );
             }
+            const definitionId =
+              descriptor.definitionId ??
+              (await saveDefinition(
+                descriptor.title ?? "Untitled",
+                record.snapshot,
+              ));
+            if (descriptor.definitionId === undefined) {
+              descriptor = { ...descriptor, definitionId };
+              savedDescriptors.set(instanceId, descriptor);
+            }
+            const { title } = descriptor;
             const definitionMetadata = metadata.find(
-              ({ id }) => id === descriptor.definitionId,
+              ({ id }) => id === definitionId,
             );
             restored.push(
               new WorkspaceController({
-                definitionId: descriptor.definitionId,
+                definitionId,
                 instanceId,
-                name:
-                  descriptor.title ?? definitionMetadata?.name ?? instanceId,
-                onEdit:
-                  descriptor.definitionId === undefined
-                    ? undefined
-                    : (edited) =>
-                        syncDefinition(
-                          guard,
-                          descriptor.definitionId as string,
-                          edited,
-                        ),
+                name: title ?? definitionMetadata?.name ?? instanceId,
+                onEdit: (edited) => syncDefinition(guard, definitionId, edited),
                 onError: (error) => {
                   try {
                     assertScope(guard);
@@ -632,6 +667,16 @@ export const WorkspaceProvider = ({
           version: APPLICATION_SESSION_VERSION,
           workspaceOrder: [],
         };
+        if (savedDescriptors.size > 0) {
+          resolvedSession = {
+            ...resolvedSession,
+            openWorkspaces: resolvedSession.openWorkspaces.map(
+              (entry) => savedDescriptors.get(entry.instanceId) ?? entry,
+            ),
+          };
+          await guard.service.saveApplicationSession(resolvedSession);
+          assertScope(guard);
+        }
         if (!loadedSession && defaultWorkspace) {
           if (!componentRenderers || !settingsCodecs) {
             throw new Error(
@@ -640,9 +685,15 @@ export const WorkspaceProvider = ({
           }
           const instanceId = createInstanceId();
           const initialSnapshot = remapSnapshot(defaultWorkspace, instanceId);
+          const definitionId = await saveDefinition(
+            "Workspace",
+            initialSnapshot,
+          );
           const controller = new WorkspaceController({
+            definitionId,
             instanceId,
             name: "Workspace",
+            onEdit: (edited) => syncDefinition(guard, definitionId, edited),
             onError: (error) => {
               try {
                 assertScope(guard);
@@ -663,7 +714,12 @@ export const WorkspaceProvider = ({
           resolvedSession = {
             activeWorkspaceInstanceId: instanceId,
             openWorkspaces: [
-              { instanceId, snapshotId: instanceId, title: "Workspace" },
+              {
+                definitionId,
+                instanceId,
+                snapshotId: instanceId,
+                title: "Workspace",
+              },
             ],
             settings: {},
             version: APPLICATION_SESSION_VERSION,
@@ -889,23 +945,6 @@ export const WorkspaceProvider = ({
       );
     },
     [addDefinition, captureScope, resolveSystemDefinition],
-  );
-
-  const createWorkspaceFromSnapshot = useCallback(
-    async (
-      snapshot: WorkspaceSnapshotV1,
-      title = "Untitled",
-    ): Promise<string> => {
-      try {
-        return await addWorkspace(snapshot, title);
-      } catch (cause: unknown) {
-        if (!(cause instanceof StaleWorkspaceScopeError)) {
-          notifyError("Failed to Create Workspace", cause);
-        }
-        throw cause;
-      }
-    },
-    [addWorkspace, notifyError],
   );
 
   const openNamedWorkspace = useCallback(
@@ -1138,7 +1177,9 @@ export const WorkspaceProvider = ({
 
   const createWorkspace = useCallback(
     async (
-      name = "Untitled",
+      name = nextUntitledName(
+        definitionMetadataRef.current.map((workspace) => workspace.name),
+      ),
       snapshot: WorkspaceSnapshotV1 = emptyWorkspaceSnapshot,
     ): Promise<string> => {
       const trimmedName = name.trim();
@@ -1155,12 +1196,19 @@ export const WorkspaceProvider = ({
         updatedAt: now,
         version: NAMED_WORKSPACE_DEFINITION_VERSION,
       };
-      await enqueueDefinitionTask(guard, async () => {
-        await guard.service.saveNamedWorkspaceDefinition(definition);
-        assertScope(guard);
-        upsertDefinitionMetadata(definition);
-      });
-      await addDefinition(definition, guard);
+      try {
+        await enqueueDefinitionTask(guard, async () => {
+          await guard.service.saveNamedWorkspaceDefinition(definition);
+          assertScope(guard);
+          upsertDefinitionMetadata(definition);
+        });
+        await addDefinition(definition, guard);
+      } catch (cause: unknown) {
+        if (!(cause instanceof StaleWorkspaceScopeError)) {
+          notifyError("Failed to Create Workspace", cause);
+        }
+        throw cause;
+      }
       return definition.id;
     },
     [
@@ -1168,8 +1216,29 @@ export const WorkspaceProvider = ({
       assertScope,
       captureScope,
       enqueueDefinitionTask,
+      notifyError,
       upsertDefinitionMetadata,
     ],
+  );
+
+  const duplicateNamedWorkspace = useCallback(
+    async (definitionId: string, name: string) => {
+      const open = controllersRef.current.find(
+        (candidate) => candidate.definitionId === definitionId,
+      );
+      const snapshot =
+        open?.snapshot ??
+        (
+          await captureScope().service.loadNamedWorkspaceDefinition(
+            definitionId,
+          )
+        )?.snapshot;
+      if (!snapshot) {
+        throw new Error(`Workspace definition "${definitionId}" was not found`);
+      }
+      return createWorkspace(name, snapshot);
+    },
+    [captureScope, createWorkspace],
   );
 
   const renameNamedWorkspace = useCallback(
@@ -1542,8 +1611,8 @@ export const WorkspaceProvider = ({
       componentRenderers,
       controllers: visibleControllers,
       createWorkspace,
-      createWorkspaceFromSnapshot,
       deleteNamedWorkspace,
+      duplicateNamedWorkspace,
       error: loadError,
       getApplicationSetting: (key) => settings[key],
       getApplicationSettings: (key) =>
@@ -1574,8 +1643,8 @@ export const WorkspaceProvider = ({
     componentRenderers,
     controllers,
     createWorkspace,
-    createWorkspaceFromSnapshot,
     deleteNamedWorkspace,
+    duplicateNamedWorkspace,
     loadError,
     namedWorkspaces,
     openNamedWorkspace,

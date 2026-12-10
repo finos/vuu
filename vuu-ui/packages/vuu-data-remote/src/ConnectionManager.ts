@@ -139,7 +139,9 @@ class ConnectionManager extends EventEmitter<ConnectionEvents> {
       const viewport = this.#viewports.get(message.clientViewportId);
       if (viewport) {
         viewport.postMessageToClientDataSource(message);
-      } else {
+      } else if (message.type !== "viewport-clear") {
+        // Not viewport-clear: the worker sends it after disconnect too, for
+        // viewports already forgotten.
         console.error(
           `[ConnectionManager] ${message.type} message received, viewport not found`,
         );
@@ -250,10 +252,20 @@ class ConnectionManager extends EventEmitter<ConnectionEvents> {
     });
   };
 
+  /**
+   * Closes the connection to the Vuu server and forgets its viewports and
+   * pending requests, which are rejected. connect can then open a
+   * connection to any server, the same or another.
+   */
   async disconnect() {
     try {
       this.#worker.send({ type: "disconnect" });
       this.#deferredServerAPI = new DeferredPromise<ServerAPI>();
+      this.#viewports.clear();
+      for (const { reject } of this.#pendingRequests.values()) {
+        reject(Error("Disconnected from the Vuu server"));
+      }
+      this.#pendingRequests.clear();
       return "disconnected";
     } catch (err: unknown) {
       return "rejected";

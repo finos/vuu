@@ -121,14 +121,6 @@
   width: 48px;
 }
 
-.vuuExplorerNav-logo {
-  flex: none;
-}
-
-.vuuExplorerNav-rail .vuuExplorerNav-logo {
-  margin-bottom: var(--salt-spacing-100);
-}
-
 .vuuExplorerNav-brand {
   align-items: center;
   display: flex;
@@ -166,6 +158,12 @@
   padding: var(--salt-spacing-200) var(--salt-spacing-300);
 }
 
+/* As much space above the version as the footer has below it. */
+.vuuExplorerNav-version {
+  border-top: var(--salt-size-border) solid var(--vuuExplorer-dividerColor);
+  padding: var(--salt-spacing-200) var(--salt-spacing-50) 0;
+}
+
 .vuuExplorerNav-railFooter {
   align-items: center;
   margin-top: auto;
@@ -186,6 +184,16 @@
   width: 8px;
 }
 
+.vuuExplorerConnection-state {
+  white-space: nowrap;
+}
+
+.vuuExplorerConnection-state .vuuExplorerConnection-dot {
+  display: inline-block;
+  margin-right: var(--salt-spacing-100);
+  vertical-align: middle;
+}
+
 .vuuExplorerConnection[data-status="success"] .vuuExplorerConnection-dot {
   background: var(--salt-status-success-foreground-decorative);
 }
@@ -194,55 +202,127 @@
   background: var(--salt-status-warning-foreground-decorative);
 }
 
+/* In the side panel's footer, the dot is centred under the user's avatar
+   and the text starts where the user's name does. The avatar is 1.5 times
+   the base size, with the user button's padding before it and its gap
+   after. */
+.vuuExplorerNav-footer {
+  --vuuExplorerNav-avatarSize: calc(var(--salt-size-base) * 1.5);
+}
+
+.vuuExplorerNav-footer .vuuExplorerConnection .vuuExplorerConnection-dot {
+  --vuuExplorerNav-dotInset: calc((var(--vuuExplorerNav-avatarSize) - 8px) / 2);
+  margin-left: calc(var(--salt-spacing-50) + var(--vuuExplorerNav-dotInset));
+  margin-right: calc(var(--vuuExplorerNav-dotInset) + var(--salt-spacing-150));
+}
+
 .vuuExplorerConnection-url {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.vuuExplorerUser {
+.vuuExplorerUser-trigger {
   align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--salt-palette-corner-weak, 4px);
+  color: inherit;
+  cursor: pointer;
   display: flex;
+  flex: 1;
   gap: var(--salt-spacing-100);
+  min-width: 0;
+  padding: var(--salt-spacing-50);
+  text-align: start;
+}
+
+.vuuExplorerUser-trigger:hover {
+  background: var(--salt-actionable-subtle-background-hover);
+}
+
+.vuuExplorerUser-trigger:focus-visible {
+  outline: var(--salt-focused-outline);
+}
+
+.vuuExplorerUser-trigger:not(.vuuExplorerUser-trigger-compact) {
+  gap: var(--salt-spacing-150);
+  padding-block: var(--salt-spacing-150);
+}
+
+.vuuExplorerUser-trigger-compact {
+  flex: none;
+  border-radius: 50%;
+}
+
+.vuuExplorerUser-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .vuuExplorerUser-name {
-  flex: 1;
   font-weight: var(--salt-text-fontWeight-strong);
-  min-width: 0;
+}
+
+.vuuExplorerUser-name,
+.vuuExplorerUser-detail {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.vuuExplorerUser-avatar {
-  background: var(--salt-accent-background);
-  border-radius: 50%;
-  color: var(--salt-content-primary-foreground-accent, #fff);
-  display: grid;
-  flex: none;
-  font-size: 11px;
-  font-weight: var(--salt-text-fontWeight-strong);
-  height: 28px;
-  place-items: center;
-  width: 28px;
+/* Menu items and choices read as sentences, not the theme's capitals. */
+.vuuExplorerUser-panel {
+  --salt-text-action-textTransform: none;
+  min-width: 260px;
 }
 
-.vuuExplorerUser-avatarButton {
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  padding: 0;
+.vuuExplorerUser-header {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-150);
+  padding-bottom: var(--salt-spacing-150);
 }
 
-.vuuExplorerUser-avatarButton:focus-visible {
-  outline: var(--salt-focused-outline);
+.vuuExplorerUser-section {
+  border-top: var(--salt-size-border) var(--salt-separable-borderStyle) var(--salt-separable-secondary-borderColor);
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-50);
+  padding: var(--salt-spacing-100) 0;
 }
 
-.vuuExplorerUser-check {
+.vuuExplorerUser-section:last-child {
+  padding-bottom: 0;
+}
+
+.vuuExplorerUser-modes {
+  width: 100%;
+}
+
+.vuuExplorerUser-modes > * {
+  flex: 1;
+}
+
+.vuuExplorerUser-item {
+  gap: var(--salt-spacing-100);
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.vuuExplorerUser-itemIcon {
   display: inline-flex;
+  flex: none;
   width: 16px;
+}
+
+.vuuExplorerUser-itemLabel {
+  flex: 1;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The workspaces */
@@ -286,8 +366,7 @@
 }
 
 .vuuExplorerStart-heading,
-.vuuExplorerTables-module,
-.vuuExplorerLayouts-group {
+.vuuExplorerTables-module {
   color: var(--salt-content-secondary-foreground);
   font-weight: var(--salt-text-fontWeight-strong);
   letter-spacing: 0.06em;
@@ -321,11 +400,6 @@
   padding: var(--salt-spacing-150) var(--salt-spacing-300) var(--salt-spacing-50);
 }
 
-.vuuExplorerLayouts-group {
-  display: block;
-  padding: var(--salt-spacing-100) var(--salt-spacing-100) var(--salt-spacing-50);
-}
-
 .vuuExplorerTables-list ul {
   list-style: none;
   margin: 0;
@@ -346,58 +420,60 @@
   text-transform: none;
 }
 
-.vuuExplorerLayouts {
+.vuuExplorerWorkspaces {
   display: flex;
   flex-direction: column;
-  gap: var(--salt-spacing-50);
-  padding: var(--salt-spacing-100);
-}
-
-.vuuExplorerLayouts-tileRow {
-  align-items: center;
-  display: flex;
-  gap: var(--salt-spacing-50);
-  margin-bottom: var(--salt-spacing-50);
-}
-
-.vuuExplorerLayouts-tile {
-  align-items: center;
-  display: flex;
-  flex: 1;
   gap: var(--salt-spacing-100);
-  min-width: 0;
-  padding: var(--salt-spacing-100);
+  padding: var(--salt-spacing-150) 0;
 }
 
-.vuuExplorerLayouts-tileText {
+.vuuExplorerWorkspaces .vuuExplorerWorkspaces-new {
+  gap: var(--salt-spacing-100);
+  margin: 0 var(--salt-spacing-300);
+  text-transform: none;
+}
+
+.vuuExplorerWorkspaces-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vuuExplorerWorkspaces-item {
+  align-items: center;
   display: flex;
-  flex-direction: column;
+  padding: 0 var(--salt-spacing-150);
 }
 
-.vuuExplorerLayoutThumbnail {
-  background: var(--salt-container-tertiary-background);
-  border: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
-  border-radius: 4px;
-  box-sizing: border-box;
-  display: grid;
-  flex: none;
-  gap: 2px;
-  height: 44px;
-  padding: 3px;
-  width: 64px;
+.vuuExplorerWorkspaces-item .vuuExplorerWorkspaces-open {
+  flex: 1;
+  font-weight: var(--salt-text-fontWeight);
+  gap: var(--salt-spacing-100);
+  justify-content: flex-start;
+  min-width: 0;
+  text-transform: none;
 }
 
-[role="img"] > .vuuExplorerLayoutThumbnail {
-  font-size: 11px;
-  height: 120px;
-  width: 100%;
-}
-
-.vuuExplorerLayoutThumbnail-panel {
-  background: var(--salt-container-primary-background);
-  border-radius: 1px;
+.vuuExplorerWorkspaces-open .saltText {
   overflow: hidden;
-  padding: 2px 4px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vuuExplorerWorkspaces-item .vuuExplorerWorkspaces-open[aria-current="true"] {
+  background: var(--salt-selectable-background-selected);
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+/* The row menu shows on hover or focus, and while open. */
+.vuuExplorerWorkspaces-menu {
+  opacity: 0;
+}
+
+.vuuExplorerWorkspaces-item:hover .vuuExplorerWorkspaces-menu,
+.vuuExplorerWorkspaces-item:focus-within .vuuExplorerWorkspaces-menu,
+.vuuExplorerWorkspaces-menu[aria-expanded="true"] {
+  opacity: 1;
 }
 
 .vuuExplorerContextPanel {
@@ -434,10 +510,4 @@
 
 .vuuExplorerPanel-message {
   padding: var(--salt-spacing-200);
-}
-
-.vuuExplorerStart-card .vuuExplorerLayoutThumbnail {
-  height: 72px;
-  margin-bottom: var(--salt-spacing-50);
-  width: 100%;
 }

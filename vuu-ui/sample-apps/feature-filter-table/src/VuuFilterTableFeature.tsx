@@ -1,22 +1,53 @@
+import { Button } from "@salt-ds/core";
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
-import { FilterTable } from "@vuu-ui/vuu-datatable";
+import { FilterBar } from "@vuu-ui/vuu-filters";
+import { Table } from "@vuu-ui/vuu-table";
 import {
+  ColumnSetTabs,
   DataSourceStats,
-  TableColumnsAction,
   TableFooter,
   TableFooterTray,
 } from "@vuu-ui/vuu-table-extras";
+import { ContextPanelProvider, useContextPanel } from "@vuu-ui/vuu-ui-controls";
+import { DataSourceProvider } from "@vuu-ui/vuu-utils";
+import type { CSSProperties } from "react";
+import { AlsoApplied } from "./AlsoApplied";
+import { ColumnsPanel, type ColumnsPanelProps } from "./ColumnsPanel";
+import { PanelSettingsMenu } from "./PanelSettingsMenu";
 import {
   useFilterTableFeature,
   type VuuFilterTableFeatureProps,
 } from "./useFilterTableFeature";
 
-import { PanelSettingsMenu } from "./PanelSettingsMenu";
-
 import "./VuuFilterTableFeature.css";
-import { ContextPanelProvider } from "@vuu-ui/vuu-ui-controls";
 
 const classBase = "vuuFilterTableFeature";
+
+// Inline, as the filter bar and table read them as they first render: the
+// filter bar keeps its height and the table takes the rest.
+const layoutStyle = {
+  "--vuuFilterBar-flex": "0 0 auto",
+  "--vuuMeasuredContainer-flex": "1 1 auto",
+  display: "flex",
+  flexDirection: "column",
+  height: "100%",
+} as CSSProperties;
+
+/** Opens the columns and quick filters of the panel in the context panel. */
+const ColumnsAction = (props: ColumnsPanelProps) => {
+  const showContextPanel = useContextPanel();
+  return (
+    <Button
+      appearance="transparent"
+      data-action="table-columns"
+      data-embedded
+      onClick={() => showContextPanel(<ColumnsPanel {...props} />, "Columns")}
+      sentiment="neutral"
+    >
+      Columns
+    </Button>
+  );
+};
 
 const VuuFilterTableFeature = ({
   componentId,
@@ -24,13 +55,16 @@ const VuuFilterTableFeature = ({
   title,
 }: VuuFilterTableFeatureProps) => {
   const {
-    columnModel,
+    alsoApplied,
+    clearAlsoApplied,
+    columnSetModel,
+    columnsPanelProps,
     displaySettings: { setSetting, settings },
-    filterCount,
-    menuBuilder,
     filterBarProps,
+    filterColumns,
+    filterCount,
     menuActionHandler,
-    onTableDisplayAttributeChange,
+    menuBuilder,
     tableProps,
   } = useFilterTableFeature({ componentId, tableSchema, title });
   return (
@@ -44,36 +78,35 @@ const VuuFilterTableFeature = ({
           onChange={setSetting}
           settings={settings}
         />
-        <div
-          className={classBase}
-          style={{ display: "flex", flexDirection: "column", height: "100%" }}
-        >
-          <FilterTable
-            FilterBarProps={
-              settings.showFilterBar
-                ? filterBarProps
-                : // Hidden, not unmounted, so the filters keep their values.
-                  { ...filterBarProps, style: { display: "none" } }
-            }
-            TableProps={tableProps}
-            style={{ flex: "1 1 auto" }}
-          />
-          {settings.showFooter ? (
-            <TableFooter>
-              <DataSourceStats dataSource={tableProps.dataSource} />
-              <TableFooterTray>
-                <TableColumnsAction
-                  allowCreateCalculatedColumn
-                  columnModel={columnModel}
-                  config={tableProps.config}
-                  data-embedded
-                  onDisplayAttributeChange={onTableDisplayAttributeChange}
-                  vuuTable={tableSchema.table}
+        <DataSourceProvider dataSource={tableProps.dataSource}>
+          <div className={classBase} style={layoutStyle}>
+            <FilterBar
+              {...filterBarProps}
+              // Hidden, not unmounted, so the filters keep their values.
+              style={settings.showFilterBar ? undefined : { display: "none" }}
+            />
+            {settings.showFilterBar && alsoApplied.length > 0 ? (
+              <AlsoApplied
+                columns={filterColumns}
+                onClear={clearAlsoApplied}
+                values={alsoApplied}
+              />
+            ) : null}
+            <Table {...tableProps} height="auto" width="auto" />
+            {settings.showFooter ? (
+              <TableFooter className={`${classBase}-footer`}>
+                <ColumnSetTabs
+                  className={`${classBase}-columnSets`}
+                  columnSetModel={columnSetModel}
                 />
-              </TableFooterTray>
-            </TableFooter>
-          ) : null}
-        </div>
+                <TableFooterTray>
+                  <DataSourceStats dataSource={tableProps.dataSource} />
+                  <ColumnsAction {...columnsPanelProps} />
+                </TableFooterTray>
+              </TableFooter>
+            ) : null}
+          </div>
+        </DataSourceProvider>
       </ContextPanelProvider>
     </ContextMenuProvider>
   );

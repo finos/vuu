@@ -1,5 +1,6 @@
 import {
   Button,
+  Dropdown,
   FormField,
   FormFieldHelperText,
   FormFieldLabel,
@@ -8,6 +9,7 @@ import {
   MenuItem,
   MenuPanel,
   MenuTrigger,
+  Option,
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
@@ -34,9 +36,11 @@ export interface ColumnSetHeaderProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Shown at the top of the ColumnPicker. Names the column set in view, with
- * 'Save as…' to save the columns in view as a new set and a menu to rename,
- * revert or delete the active set.
+ * Shown at the top of the ColumnPicker. Names the column set in view, in a
+ * dropdown that switches to another of the grid's sets. The set is marked
+ * Edited when its columns differ from those last saved, with Save while they
+ * do, 'Save as…' to save the columns in view as a new set and a menu to
+ * rename, revert or delete the active set.
  */
 export const ColumnSetHeader = ({
   className,
@@ -161,20 +165,27 @@ export const ColumnSetHeader = ({
     <div {...htmlAttributes} className={cx(classBase, className)}>
       <span className={`${classBase}-label`}>Column set</span>
       <div className={`${classBase}-line`}>
-        <span
-          className={cx(`${classBase}-name`, {
-            [`${classBase}-unnamed`]: activeColumnSet === undefined,
-          })}
-        >
-          {activeColumnSet?.name ?? "Unnamed"}
-        </span>
-        <Button
-          appearance="bordered"
-          onClick={() => beginEdit("save-as")}
-          sentiment="neutral"
-        >
-          Save as…
-        </Button>
+        {columnSets.length > 0 ? (
+          <Dropdown<string>
+            aria-label="Column set"
+            bordered
+            className={`${classBase}-name`}
+            onSelectionChange={(_evt, [name]) => {
+              if (name) columnSetModel.setActiveColumnSet(name);
+            }}
+            placeholder="Unnamed"
+            selected={activeName ? [activeName] : []}
+            value={activeName ?? ""}
+          >
+            {columnSets.map(({ name }) => (
+              <Option key={name} value={name} />
+            ))}
+          </Dropdown>
+        ) : (
+          <span className={cx(`${classBase}-name`, `${classBase}-unnamed`)}>
+            Unnamed
+          </span>
+        )}
         {activeColumnSet ? (
           <Menu placement="bottom-end">
             <MenuTrigger>
@@ -202,6 +213,27 @@ export const ColumnSetHeader = ({
             </MenuPanel>
           </Menu>
         ) : null}
+      </div>
+      <div className={`${classBase}-actions`}>
+        {columnSetModel.isModified ? (
+          <>
+            <span className={`${classBase}-edited`}>Edited</span>
+            <Button
+              appearance="solid"
+              onClick={() => columnSetModel.save()}
+              sentiment="accented"
+            >
+              Save
+            </Button>
+          </>
+        ) : null}
+        <Button
+          appearance="bordered"
+          onClick={() => beginEdit("save-as")}
+          sentiment="neutral"
+        >
+          Save as…
+        </Button>
       </div>
     </div>
   );

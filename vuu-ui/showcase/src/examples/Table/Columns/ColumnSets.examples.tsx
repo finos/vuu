@@ -7,6 +7,7 @@ import {
   ColumnPicker,
   ColumnPickerAction,
   ColumnSetSwitcher,
+  ColumnSetTabs,
   type ColumnSetsChangeHandler,
   type ColumnSetsState,
   DataSourceStats,
@@ -64,9 +65,12 @@ const priceFilterState: FilterState = {
 const ColumnSetsTemplate = ({
   defaultColumnSets,
   filterState: defaultFilterState = priceFilterState,
+  footerTabs = false,
 }: {
   defaultColumnSets: ColumnSetsState;
   filterState?: FilterState;
+  /** Column set tabs in the footer, in place of the toolbar switcher. */
+  footerTabs?: boolean;
 }) => {
   const { VuuDataSource } = useData();
 
@@ -132,7 +136,9 @@ const ColumnSetsTemplate = ({
           padding: "0 8px",
         }}
       >
-        <ColumnSetSwitcher columnSetModel={columnSetModel} />
+        {footerTabs ? null : (
+          <ColumnSetSwitcher columnSetModel={columnSetModel} />
+        )}
       </div>
       <FilterBar
         columnDescriptors={schema.columns}
@@ -150,7 +156,11 @@ const ColumnSetsTemplate = ({
         />
       </div>
       <TableFooter>
-        <DataSourceStats dataSource={dataSource} />
+        {footerTabs ? (
+          <ColumnSetTabs columnSetModel={columnSetModel} />
+        ) : (
+          <DataSourceStats dataSource={dataSource} />
+        )}
         <TableFooterTray>
           <ColumnPickerAction
             columnModel={columnModel}
@@ -175,6 +185,17 @@ export const TableWithColumnSets = () => (
 );
 
 /**
+ * The column sets as tabs in the footer. A tab shows its set; a tab's menu
+ * (right-click or Shift+F10) renames, duplicates or deletes its set. The
+ * column picker, opened from the footer, saves new sets.
+ */
+export const TableWithColumnSetTabs = () => (
+  <DemoTableContainer>
+    <ColumnSetsTemplate defaultColumnSets={twoColumnSets} footerTabs />
+  </DemoTableContainer>
+);
+
+/**
  * More column sets than fit as segments, the switcher is a dropdown.
  */
 export const TableWithManyColumnSets = () => (
@@ -194,7 +215,9 @@ export const TableWithNoColumnSets = () => (
 );
 
 /**
- * A ColumnPicker with column sets, outside a context panel.
+ * A ColumnPicker with column sets, outside a context panel. The dropdown in
+ * its header switches the set in view; an edited set is marked Edited, with
+ * Save to keep the change.
  */
 export const ColumnPickerWithColumnSets = () => {
   const columnModel = useMemo(

@@ -3,22 +3,28 @@ import { readFile, stat } from "node:fs/promises";
 import http, { type IncomingMessage, type ServerResponse } from "node:http";
 import https from "node:https";
 import path from "node:path";
-import {
-  type AppAuthConfig,
-  appAuthConfig,
-  type ExplorerServerConfig,
-  serverLabel,
-} from "./config.ts";
+import { appAuthConfig, serverLabel, type VuuServerConfig } from "./config.ts";
 import {
   checkKeycloakClient,
   describeKeycloakCheck,
 } from "./keycloak-check.ts";
-import { type ProxyErrorHandler, proxyRequest, proxyUpgrade } from "./proxy.ts";
+import {
+  type HttpLogger,
+  type ProxyErrorHandler,
+  proxyRequest,
+  proxyUpgrade,
+} from "./proxy.ts";
 
-const AUTH_PATH = "/api/authn";
 const CONFIG_PATH = "/config.json";
 const KEYCLOAK_CHECK_PATH = "/api/keycloak-check";
-const WEBSOCKET_PATH = "/websocket";
+/** Each Vuu server's sign-in and websocket: /servers/<index>/restful, …/websocket. */
+const SERVER_PATH = /^\/servers\/(\d+)(\/restful|\/websocket)$/;
+
+/** The path the app signs in to the Vuu server at `index` through. */
+export const serverRestfulPath = (index: number) => `/servers/${index}/restful`;
+/** The path the app opens the websocket to the Vuu server at `index` on. */
+export const serverWebsocketPath = (index: number) =>
+  `/servers/${index}/websocket`;
 
 const CONTENT_TYPES: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
@@ -40,12 +46,14 @@ export interface ExplorerServerOptions {
   appDir: string;
   /** Certificate and key contents, for HTTPS. */
   certificate?: { cert: Buffer; key: Buffer };
-  config: AppAuthConfig &
-    Pick<
-      ExplorerServerConfig,
-      "authUrl" | "insecure" | "label" | "websocketUrl"
-    >;
+  /** The Vuu servers offered, in the order the app lists them. */
+  servers: VuuServerConfig[];
   onError: ProxyErrorHandler;
+  /**
+   * Logs each request served, and each request the proxy forwards with its
+   * headers and the status returned. No logging without it.
+   */
+  logHttp?: HttpLogger;
 }
 
 const isFile = async (filePath: string) =>
@@ -98,15 +106,15 @@ const serveApp = async (
 };
 
 /**
- * The app's config.json, with how users sign in, and the Vuu server's label
- * and the websocket the proxy connects to, for the app to show: the app
- * itself connects to this server's /websocket.
+ * The app's config.json, listing the Vuu servers: for each, its label, how
+ * users sign in, the paths of this server that lead to it, and its own
+ * websocket url, for the app to show.
  */
 const serveConfig = async (
   req: IncomingMessage,
   res: ServerResponse,
   appDir: string,
-  config: ExplorerServerOptions["config"],
+  servers: VuuServerConfig[],
 ) => {
   const appConfig = JSON.parse(
     await readFile(path.join(appDir, "config.json"), "utf8").catch(() => "{}"),
@@ -120,26 +128,33 @@ const serveConfig = async (
       ? undefined
       : JSON.stringify({
           ...appConfig,
-          ...appAuthConfig(config),
-          vuuServerLabel: serverLabel(config),
-          vuuWebsocketUrl: config.websocketUrl,
+          vuuServers: servers.map((server, index) => ({
+            id: String(index),
+            label: serverLabel(server),
+            ...appAuthConfig(server),
+            restfulUrl: serverRestfulPath(index),
+            websocketUrl: serverWebsocketPath(index),
+            vuuWebsocketUrl: server.websocketUrl,
+          })),
         }),
   );
 };
 
 /**
- * Answers whether Keycloak accepts the app's sign-in request, for the
- * redirect uri the app names, so the app can explain a refusal before the
- * browser goes to Keycloak. 404 unless users sign in with Keycloak.
+ * Answers whether Keycloak accepts the app's sign-in request to a Vuu
+ * server (`server`, its index), for the redirect uri the app names, so the
+ * app can explain a refusal before the browser goes to Keycloak. 404 unless
+ * users sign in to that server with Keycloak.
  */
 const serveKeycloakCheck = async (
   res: ServerResponse,
   searchParams: URLSearchParams,
-  config: ExplorerServerOptions["config"],
+  servers: VuuServerConfig[],
   onError: ProxyErrorHandler,
 ) => {
   const redirectUri = searchParams.get("redirect_uri");
-  if (config.auth !== "keycloak" || !config.keycloakUrl) {
+  const config = servers[Number(searchParams.get("server") ?? "0")];
+  if (config?.auth !== "keycloak" || !config.authUrl) {
     res.writeHead(404).end();
     return;
   }
@@ -149,10 +164,10 @@ const serveKeycloakCheck = async (
     return;
   }
   const options = {
-    clientId: config.keycloakClientId,
+    clientId: config.authClientId,
     insecure: config.insecure,
-    keycloakUrl: config.keycloakUrl,
-    realm: config.keycloakRealm,
+    authUrl: config.authUrl,
+    realm: config.authRealm,
     redirectUri,
   };
   const result = await checkKeycloakClient(options);
@@ -168,36 +183,59 @@ const serveKeycloakCheck = async (
 };
 
 /**
- * Serves the built Explorer, and proxies /api/authn and /websocket to the
- * Vuu server, so the browser only talks to this server. For Keycloak
- * sign-in, /api/keycloak-check asks Keycloak whether it accepts the app's
- * sign-in request. Not yet listening.
+ * Serves the built Explorer, and proxies each Vuu server's sign-in and
+ * websocket (/servers/<index>/restful and /servers/<index>/websocket), so
+ * the browser only talks to this server. For Keycloak sign-in,
+ * /api/keycloak-check asks Keycloak whether it accepts the app's sign-in
+ * request. Not yet listening.
  */
 export const createExplorerServer = ({
   appDir,
   certificate,
-  config,
+  logHttp,
   onError,
+  servers,
 }: ExplorerServerOptions) => {
   const root = path.resolve(appDir);
-  const authUrl = new URL(config.authUrl);
-  const websocketUrl = new URL(config.websocketUrl);
-  const proxyOptions = { insecure: config.insecure, onError };
+  const targets = servers.map((server) => ({
+    restfulUrl: new URL(server.restfulUrl),
+    proxyOptions: { insecure: server.insecure, logHttp, onError },
+    websocketUrl: new URL(server.websocketUrl),
+  }));
+
+  /** The Vuu server a /servers/<index>/… path leads to, and which of its paths. */
+  const route = (pathname: string) => {
+    const match = SERVER_PATH.exec(pathname);
+    const target = match ? targets[Number(match[1])] : undefined;
+    return target && match
+      ? { target, websocket: match[2] === "/websocket" }
+      : undefined;
+  };
 
   const handleRequest = (req: IncomingMessage, res: ServerResponse) => {
+    if (logHttp) {
+      const start = performance.now();
+      res.on("finish", () =>
+        logHttp(
+          `${req.method} ${req.url} ${res.statusCode} ${Math.round(performance.now() - start)}ms`,
+        ),
+      );
+    }
     const { pathname, searchParams } = new URL(
       req.url ?? "/",
       "http://localhost",
     );
-    if (pathname === AUTH_PATH) {
-      proxyRequest(req, res, authUrl, proxyOptions);
+    const serverRoute = route(pathname);
+    if (serverRoute && !serverRoute.websocket) {
+      const { restfulUrl, proxyOptions } = serverRoute.target;
+      proxyRequest(req, res, restfulUrl, proxyOptions);
     } else {
       const isGet = req.method === "GET" || req.method === "HEAD";
       const serve =
         pathname === CONFIG_PATH && isGet
-          ? serveConfig(req, res, root, config)
+          ? serveConfig(req, res, root, servers)
           : pathname === KEYCLOAK_CHECK_PATH && req.method === "GET"
-            ? serveKeycloakCheck(res, searchParams, config, onError)
+            ? serveKeycloakCheck(res, searchParams, servers, onError)
             : serveApp(req, res, root, pathname);
       serve.catch((error: Error) => {
         onError(error.message);
@@ -212,8 +250,11 @@ export const createExplorerServer = ({
     : http.createServer(handleRequest);
 
   server.on("upgrade", (req, socket, head) => {
+    logHttp?.(`${req.method} ${req.url} (upgrade)`);
     const { pathname } = new URL(req.url ?? "/", "http://localhost");
-    if (pathname === WEBSOCKET_PATH) {
+    const serverRoute = route(pathname);
+    if (serverRoute?.websocket) {
+      const { proxyOptions, websocketUrl } = serverRoute.target;
       proxyUpgrade(req, socket, head, websocketUrl, proxyOptions);
     } else {
       socket.end("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");

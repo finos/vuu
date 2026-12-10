@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo } from "react";
 
 /**
  * Lists the user's saved workspaces in the Saved state dialog, so they can
- * be cleared there: saved layouts, which clearing deletes, and personal
+ * be cleared there: workspaces, which clearing deletes, and personal
  * copies of the default workspace, which clearing resets. Renders nothing.
  */
 export const SavedStateWorkspaces = () => {

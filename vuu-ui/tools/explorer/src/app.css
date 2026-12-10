@@ -5,7 +5,29 @@ body,
   margin: 0;
 }
 
+/* Sign-in: a card centred on the page. */
+.vuuExplorerSignIn {
+  align-items: flex-start;
+  background: var(--salt-container-secondary-background);
+  box-sizing: border-box;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  padding-top: 15vh;
+}
+
 .vuuExplorerLogin {
-  margin: 15vh auto 0;
-  width: 320px;
+  /* The theme's buttons are taller than its inputs at this density. */
+  --saltButton-height: var(--salt-size-base);
+  background: var(--salt-container-primary-background);
+  border: var(--salt-size-border) solid var(--salt-separable-tertiary-borderColor);
+  border-radius: 16px;
+  box-shadow: 0 24px 44px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+  padding: 40px;
+  width: 420px;
+}
+
+.vuuExplorerLogin-title {
+  text-align: center;
 }

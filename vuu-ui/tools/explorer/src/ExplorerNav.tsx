@@ -1,11 +1,10 @@
 import { Text, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
-import { VuuLogo } from "@vuu-ui/vuu-icons";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import { type ReactNode, type SyntheticEvent, useState } from "react";
-import { LayoutsPanel } from "./LayoutsPanel";
 import { TablesPanel } from "./TablesPanel";
+import { WorkspacesPanel } from "./WorkspacesPanel";
 
-type NavView = "tables" | "layouts";
+type NavView = "tables" | "workspaces";
 
 export interface ExplorerNavProps {
   /** The foot of the panel, e.g. the connection and the user. */
@@ -15,7 +14,7 @@ export interface ExplorerNavProps {
 }
 
 /**
- * The side panel: the brand, Tables or Layouts, and a footer. It collapses
+ * The side panel: the brand, Tables or Workspaces, and a footer. It collapses
  * to a rail of icon buttons.
  */
 export const ExplorerNav = ({ footer, railFooter }: ExplorerNavProps) => {
@@ -30,7 +29,6 @@ export const ExplorerNav = ({ footer, railFooter }: ExplorerNavProps) => {
   if (collapsed) {
     return (
       <nav aria-label="Explorer" className="vuuExplorerNav-rail">
-        <VuuLogo className="vuuExplorerNav-logo" size={24} />
         <IconButton
           appearance="transparent"
           aria-label="Expand side panel"
@@ -47,9 +45,9 @@ export const ExplorerNav = ({ footer, railFooter }: ExplorerNavProps) => {
         />
         <IconButton
           appearance="transparent"
-          aria-label="Layouts"
+          aria-label="Workspaces"
           icon="tabs"
-          onClick={() => expandTo("layouts")}
+          onClick={() => expandTo("workspaces")}
           sentiment="neutral"
         />
         <div className="vuuExplorerNav-railFooter">{railFooter}</div>
@@ -60,7 +58,6 @@ export const ExplorerNav = ({ footer, railFooter }: ExplorerNavProps) => {
   return (
     <nav aria-label="Explorer" className="vuuExplorerNav">
       <div className="vuuExplorerNav-brand">
-        <VuuLogo className="vuuExplorerNav-logo" size={24} />
         <Text className="vuuExplorerNav-title">Vuu Explorer</Text>
         <IconButton
           appearance="transparent"
@@ -79,10 +76,10 @@ export const ExplorerNav = ({ footer, railFooter }: ExplorerNavProps) => {
         value={view}
       >
         <ToggleButton value="tables">Tables</ToggleButton>
-        <ToggleButton value="layouts">Layouts</ToggleButton>
+        <ToggleButton value="workspaces">Workspaces</ToggleButton>
       </ToggleButtonGroup>
       <div className="vuuExplorerNav-panel">
-        {view === "tables" ? <TablesPanel /> : <LayoutsPanel />}
+        {view === "tables" ? <TablesPanel /> : <WorkspacesPanel />}
       </div>
       {footer ? <div className="vuuExplorerNav-footer">{footer}</div> : null}
     </nav>

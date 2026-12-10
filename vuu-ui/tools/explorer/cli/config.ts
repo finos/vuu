@@ -9,57 +9,108 @@ export type ExplorerAuth = "vuu-login" | "keycloak";
 
 export const AUTH_MODES: ExplorerAuth[] = ["vuu-login", "keycloak"];
 
-/** How the Explorer server runs, after flags, environment and file are merged. */
-export interface ExplorerServerConfig {
+/** The HTTP method of the Keycloak token exchange at restfulUrl. */
+export type RestfulMethod = "GET" | "POST";
+
+export const RESTFUL_METHODS: RestfulMethod[] = ["GET", "POST"];
+
+/** A Vuu server Explorer offers, after flags, environment and file are merged. */
+export interface VuuServerConfig {
   auth: ExplorerAuth;
-  /** Where the server sends POST /api/authn. */
-  authUrl: string;
-  /** Certificate file (PEM). With `key`, the server uses HTTPS. */
-  cert?: string;
-  host: string;
-  /** Accept a Vuu server certificate that isn't trusted, e.g. self-signed. */
+  /**
+   * The Vuu server's login url, the whole url, e.g.
+   * https://vuu:8443/api/login. Sign-in requests are sent there unchanged.
+   */
+  restfulUrl: string;
+  /**
+   * For keycloak auth: the HTTP method that sends the Keycloak token to
+   * restfulUrl. Default GET.
+   */
+  restfulMethod?: RestfulMethod;
+  /** Accept a Vuu server or Keycloak certificate that isn't trusted. */
   insecure: boolean;
-  /** Private key file (PEM) for `cert`. */
-  key?: string;
+  /** The Keycloak client Explorer signs in with. Default vuu-portal. */
+  authClientId?: string;
+  /** The Keycloak realm. Default vuu. */
+  authRealm?: string;
+  /** The Keycloak server, e.g. https://keycloak:8443. Needed for keycloak auth. */
+  authUrl?: string;
   /** The Vuu server's name in the app. Default the websocket's host. */
   label?: string;
-  /** The Keycloak client Explorer signs in with. Default vuu-portal. */
-  keycloakClientId?: string;
-  /** The Keycloak realm. Default vuu. */
-  keycloakRealm?: string;
-  /** The Keycloak server, e.g. https://keycloak:8443. Needed for keycloak auth. */
-  keycloakUrl?: string;
-  port: number;
-  /** Where the server sends the /websocket connection. */
+  /** Where the server's websocket connections are sent. */
   websocketUrl: string;
 }
 
-export type ExplorerConfigSource = Partial<ExplorerServerConfig>;
+/** The settings of Explorer itself. */
+export interface ExplorerSettings {
+  /** Certificate file (PEM). With `key`, the server uses HTTPS. */
+  cert?: string;
+  host: string;
+  /** Private key file (PEM) for `cert`. */
+  key?: string;
+  /**
+   * Log each request Explorer serves, and each request its proxy forwards to
+   * a Vuu server or Keycloak, with headers and the status returned.
+   */
+  logHttp?: boolean;
+  port: number;
+}
 
-export const DEFAULT_CONFIG: ExplorerServerConfig = {
+/** How the Explorer server runs: its own settings, and the Vuu servers it offers. */
+export interface ExplorerServerConfig extends ExplorerSettings {
+  servers: VuuServerConfig[];
+}
+
+/**
+ * Settings from one source. Options and environment variables give one
+ * server's settings at the top level; a config file gives `servers`.
+ */
+export type ExplorerConfigSource = Partial<
+  ExplorerSettings & VuuServerConfig
+> & {
+  servers?: Partial<VuuServerConfig>[];
+};
+
+export const DEFAULT_SERVER: VuuServerConfig = {
   auth: "vuu-login",
-  authUrl: "https://localhost:8443/api/authn",
-  host: "localhost",
+  restfulUrl: "https://localhost:8443/api/authn",
   insecure: false,
-  port: 5190,
   websocketUrl: "wss://localhost:8090/websocket",
 };
 
+export const DEFAULT_CONFIG: ExplorerServerConfig = {
+  host: "localhost",
+  port: 5190,
+  servers: [DEFAULT_SERVER],
+};
+
+type Setting = keyof ExplorerSettings | keyof VuuServerConfig;
+
 /** The environment variable for each setting. */
-export const ENV_VARS: Record<keyof ExplorerServerConfig, string> = {
+export const ENV_VARS: Record<Setting, string> = {
   auth: "VUU_EXPLORER_AUTH",
-  authUrl: "VUU_AUTH_URL",
+  restfulUrl: "VUU_RESTFUL_URL",
+  restfulMethod: "VUU_RESTFUL_METHOD",
   cert: "VUU_EXPLORER_CERT",
   host: "VUU_EXPLORER_HOST",
   insecure: "VUU_EXPLORER_INSECURE",
   key: "VUU_EXPLORER_KEY",
+  logHttp: "VUU_EXPLORER_LOG_HTTP",
   label: "VUU_SERVER_LABEL",
-  keycloakClientId: "VUU_KEYCLOAK_CLIENT_ID",
-  keycloakRealm: "VUU_KEYCLOAK_REALM",
-  keycloakUrl: "VUU_KEYCLOAK_URL",
+  authClientId: "VUU_AUTH_CLIENT_ID",
+  authRealm: "VUU_AUTH_REALM",
+  authUrl: "VUU_AUTH_URL",
   port: "VUU_EXPLORER_PORT",
   websocketUrl: "VUU_WEBSOCKET_URL",
 };
+
+const EXPLORER_SETTINGS: (keyof ExplorerSettings)[] = [
+  "cert",
+  "host",
+  "key",
+  "logHttp",
+  "port",
+];
 
 /** The environment variable naming the config file. */
 export const CONFIG_FILE_ENV_VAR = "VUU_EXPLORER_CONFIG";
@@ -70,7 +121,7 @@ export class ConfigError extends Error {
   override name = "ConfigError";
 }
 
-const SETTINGS = Object.keys(ENV_VARS) as (keyof ExplorerServerConfig)[];
+const SETTINGS = Object.keys(ENV_VARS) as Setting[];
 
 const parsePort = (value: unknown, source: string) => {
   const port = typeof value === "string" ? Number(value) : value;
@@ -96,6 +147,19 @@ export const parseAuth = (value: unknown, source: string): ExplorerAuth => {
   return value as ExplorerAuth;
 };
 
+export const parseRestfulMethod = (
+  value: unknown,
+  source: string,
+): RestfulMethod => {
+  const method = typeof value === "string" ? value.toUpperCase() : value;
+  if (!RESTFUL_METHODS.includes(method as RestfulMethod)) {
+    throw new ConfigError(
+      `${source}: restfulMethod must be ${RESTFUL_METHODS.join(" or ")}, not ${JSON.stringify(value)}`,
+    );
+  }
+  return method as RestfulMethod;
+};
+
 const parseBoolean = (value: string, source: string) => {
   if (/^(1|true|yes)$/i.test(value)) return true;
   if (/^(0|false|no|)$/i.test(value)) return false;
@@ -113,8 +177,10 @@ export const configFromEnv = (
     if (value === undefined || value === "") continue;
     if (setting === "port") config.port = parsePort(value, name);
     else if (setting === "auth") config.auth = parseAuth(value, name);
-    else if (setting === "insecure")
-      config.insecure = parseBoolean(value, name);
+    else if (setting === "restfulMethod")
+      config.restfulMethod = parseRestfulMethod(value, name);
+    else if (setting === "insecure" || setting === "logHttp")
+      config[setting] = parseBoolean(value, name);
     else config[setting] = value;
   }
   return config;
@@ -123,16 +189,17 @@ export const configFromEnv = (
 /** The top-level keys of a config file. */
 const FILE_KEYS = ["explorer", "vuu-servers", "host", "cert", "key"];
 /** The settings of the Explorer server, in the file's `explorer` block. */
-const EXPLORER_KEYS = ["port"] as const;
+const EXPLORER_KEYS = ["port", "logHttp"] as const;
 /** The settings of each entry of the file's `vuu-servers`. */
 const SERVER_KEYS = [
   "label",
   "auth",
-  "authUrl",
+  "restfulUrl",
+  "restfulMethod",
   "websocketUrl",
-  "keycloakUrl",
-  "keycloakRealm",
-  "keycloakClientId",
+  "authUrl",
+  "authRealm",
+  "authClientId",
   "insecure",
 ] as const;
 
@@ -159,29 +226,34 @@ const stringSetting = (value: unknown, setting: string, source: string) => {
   return value;
 };
 
-/** The settings of the one Vuu server in `vuu-servers`. */
+/** The settings of one entry of `vuu-servers`. */
+/** Settings of a Vuu server that were renamed, and their new names. */
+const RENAMED_KEYS: Record<string, string> = {
+  keycloakClientId: "authClientId",
+  keycloakRealm: "authRealm",
+  keycloakUrl: "authUrl",
+};
+
 const serverFromFile = (
-  servers: unknown,
-  filePath: string,
-): ExplorerConfigSource => {
-  if (!Array.isArray(servers)) {
-    throw new ConfigError(`${filePath}: vuu-servers must be an array`);
-  }
-  if (servers.length !== 1) {
-    throw new ConfigError(
-      `${filePath}: vuu-servers must list one Vuu server; more than one isn't supported yet`,
-    );
-  }
-  const [server] = servers;
-  const source = `${filePath}: vuu-servers[0]`;
+  server: unknown,
+  source: string,
+): Partial<VuuServerConfig> => {
   if (!isObject(server)) {
     throw new ConfigError(`${source}: expected a JSON object`);
   }
+  const renamed = Object.keys(server).filter((key) => key in RENAMED_KEYS);
+  if (renamed.length > 0) {
+    throw new ConfigError(
+      `${source}: ${renamed.map((key) => `${key} is now ${RENAMED_KEYS[key]}`).join(", ")}`,
+    );
+  }
   checkKeys(server, SERVER_KEYS, source);
-  const config: ExplorerConfigSource = {};
+  const config: Partial<VuuServerConfig> = {};
   for (const [setting, value] of Object.entries(server)) {
     if (setting === "auth") {
       config.auth = parseAuth(value, source);
+    } else if (setting === "restfulMethod") {
+      config.restfulMethod = parseRestfulMethod(value, source);
     } else if (setting === "insecure") {
       if (typeof value !== "boolean") {
         throw new ConfigError(`${source}: insecure must be true or false`);
@@ -189,11 +261,27 @@ const serverFromFile = (
       config.insecure = value;
     } else {
       config[
-        setting as Exclude<(typeof SERVER_KEYS)[number], "auth" | "insecure">
+        setting as Exclude<
+          (typeof SERVER_KEYS)[number],
+          "auth" | "insecure" | "restfulMethod"
+        >
       ] = stringSetting(value, setting, source);
     }
   }
   return config;
+};
+
+/** The Vuu servers of `vuu-servers`, in the order the app lists them. */
+const serversFromFile = (servers: unknown, filePath: string) => {
+  if (!Array.isArray(servers)) {
+    throw new ConfigError(`${filePath}: vuu-servers must be an array`);
+  }
+  if (servers.length === 0) {
+    throw new ConfigError(`${filePath}: vuu-servers must list a Vuu server`);
+  }
+  return servers.map((server, index) =>
+    serverFromFile(server, `${filePath}: vuu-servers[${index}]`),
+  );
 };
 
 /**
@@ -201,7 +289,10 @@ const serverFromFile = (
  *
  *   {
  *     "explorer": { "port": 5190 },
- *     "vuu-servers": [{ "label": "…", "authUrl": "…", "websocketUrl": "…" }]
+ *     "vuu-servers": [
+ *       { "label": "…", "restfulUrl": "…", "websocketUrl": "…" },
+ *       …
+ *     ]
  *   }
  *
  * plus `host`, and `cert` and `key`, whose paths are relative to the file's
@@ -244,9 +335,17 @@ export const configFromFile = (
     if ("port" in explorer) {
       config.port = parsePort(explorer.port, `${filePath}: explorer`);
     }
+    if ("logHttp" in explorer) {
+      if (typeof explorer.logHttp !== "boolean") {
+        throw new ConfigError(
+          `${filePath}: explorer: logHttp must be true or false`,
+        );
+      }
+      config.logHttp = explorer.logHttp;
+    }
   }
   if ("vuu-servers" in json) {
-    Object.assign(config, serverFromFile(json["vuu-servers"], filePath));
+    config.servers = serversFromFile(json["vuu-servers"], filePath);
   }
   return config;
 };
@@ -255,7 +354,7 @@ export const configFromFile = (
 export const serverLabel = ({
   label,
   websocketUrl,
-}: Pick<ExplorerServerConfig, "label" | "websocketUrl">) =>
+}: Pick<VuuServerConfig, "label" | "websocketUrl">) =>
   label ?? new URL(websocketUrl).host;
 
 export const checkUrl = (
@@ -278,48 +377,97 @@ export const checkUrl = (
 
 /** The sign-in settings the app reads from config.json. */
 export type AppAuthConfig = Pick<
-  ExplorerServerConfig,
-  "auth" | "keycloakClientId" | "keycloakRealm" | "keycloakUrl"
+  VuuServerConfig,
+  "auth" | "authClientId" | "authRealm" | "authUrl" | "restfulMethod"
 >;
 
 /** The sign-in settings for config.json; Keycloak's only for keycloak auth. */
 export const appAuthConfig = ({
   auth,
-  keycloakClientId,
-  keycloakRealm,
-  keycloakUrl,
+  authClientId,
+  authRealm,
+  authUrl,
+  restfulMethod,
 }: AppAuthConfig): AppAuthConfig =>
   auth === "keycloak"
     ? JSON.parse(
-        JSON.stringify({ auth, keycloakClientId, keycloakRealm, keycloakUrl }),
+        JSON.stringify({
+          auth,
+          authClientId,
+          authRealm,
+          authUrl,
+          restfulMethod,
+        }),
       )
     : { auth };
 
+const defined = <T extends object>(object: T): Partial<T> =>
+  Object.fromEntries(
+    Object.entries(object).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+
+const checkServer = (server: VuuServerConfig, source: string) => {
+  const prefix = source ? `${source}: ` : "";
+  checkUrl(server.restfulUrl, `${prefix}restfulUrl`, ["http:", "https:"]);
+  checkUrl(server.websocketUrl, `${prefix}websocketUrl`, ["ws:", "wss:"]);
+  if (server.auth === "keycloak") {
+    if (!server.authUrl) {
+      throw new ConfigError(`${prefix}keycloak auth needs authUrl`);
+    }
+    checkUrl(server.authUrl, `${prefix}authUrl`, ["http:", "https:"]);
+  } else if (server.restfulMethod) {
+    throw new ConfigError(
+      `${prefix}restfulMethod is for keycloak auth; vuu-login always POSTs the username and password`,
+    );
+  } else if (server.authUrl) {
+    // authUrl named the Vuu server's login url before it was restfulUrl.
+    throw new ConfigError(
+      `${prefix}authUrl is the Keycloak server, for keycloak auth; the Vuu server's login url is restfulUrl`,
+    );
+  }
+};
+
 /**
  * Merges config sources, the first taking precedence (flags, environment,
- * file), over the defaults, and checks the result.
+ * file), over the defaults, and checks the result. Explorer's settings
+ * merge setting by setting. Vuu server settings given as options or
+ * environment variables describe one server, which replaces the file's
+ * `vuu-servers`; without them, the file's servers are used.
  */
 export const resolveConfig = (
   ...sources: ExplorerConfigSource[]
 ): ExplorerServerConfig => {
-  const config: ExplorerServerConfig = { ...DEFAULT_CONFIG };
+  const explorer: ExplorerSettings = {
+    host: DEFAULT_CONFIG.host,
+    port: DEFAULT_CONFIG.port,
+  };
+  const server: Partial<VuuServerConfig> = {};
+  const servers: VuuServerConfig[] = [];
   for (const source of [...sources].reverse()) {
     for (const [key, value] of Object.entries(source)) {
-      if (value !== undefined) {
-        Object.assign(config, { [key]: value });
-      }
+      if (value === undefined || key === "servers") continue;
+      Object.assign(
+        EXPLORER_SETTINGS.includes(key as keyof ExplorerSettings)
+          ? explorer
+          : server,
+        { [key]: value },
+      );
     }
   }
-  checkUrl(config.authUrl, "authUrl", ["http:", "https:"]);
-  checkUrl(config.websocketUrl, "websocketUrl", ["ws:", "wss:"]);
-  if (config.auth === "keycloak") {
-    if (!config.keycloakUrl) {
-      throw new ConfigError("keycloak auth needs keycloakUrl");
+  const fileServers = sources.find(({ servers }) => servers)?.servers;
+  if (Object.keys(server).length > 0 || !fileServers) {
+    const resolved = { ...DEFAULT_SERVER, ...server };
+    checkServer(resolved, "");
+    servers.push(resolved);
+  } else {
+    for (const [index, fileServer] of fileServers.entries()) {
+      const resolved = { ...DEFAULT_SERVER, ...defined(fileServer) };
+      checkServer(resolved, `vuu-servers[${index}]`);
+      servers.push(resolved);
     }
-    checkUrl(config.keycloakUrl, "keycloakUrl", ["http:", "https:"]);
   }
-  if (Boolean(config.cert) !== Boolean(config.key)) {
+  if (Boolean(explorer.cert) !== Boolean(explorer.key)) {
     throw new ConfigError("cert and key must be given together");
   }
-  return config;
+  return { ...explorer, servers };
 };
