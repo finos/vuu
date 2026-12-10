@@ -2,7 +2,7 @@
 
 Status as of `main` @ `386889465` plus B6/B7 (December 2026).
 
-`vuu-popups` has been removed. `vuu-data-react` and `vuu-layout` are due to be removed. The
+`vuu-data-react` and `vuu-layout` are due to be removed. The
 plan assumes they go, and lists where the code that survives them can go without creating
 new cycles.
 
@@ -11,7 +11,6 @@ new cycles.
 | Step | Status |
 |---|---|
 | Phase 0: cycle checker in CI | **Done.** `npm run check:cycles` |
-| B1 `popups → ui-controls` | **Done.** `vuu-popups` removed (#2777, #2781). `PopupMenu` lives in `vuu-ui-controls`, built on Salt `Menu` and `vuu-context-menu`. |
 | B4 `table → table-extras` | **Done.** `TableProvider`, `ColumnMenu`, `useColumnActions` and `ColumnModel` moved into `vuu-table`; `vuu-table-extras` re-exports them. |
 | B6, B7 `layout → data-react`, `layout → datatable` | **Done.** `vuu-datatable` and `vuu-data-react` no longer import `vuu-layout`, so these edges close no cycle. `LinkedTableView` deleted; `usePersistFilterState` and `useVisualLinks` moved into `feature-filter-table`, their only user. |
 | B2, B3, B5, `utils → filter-parser` | Open. 4 runtime edges in the allow-list. |
@@ -171,7 +170,7 @@ Still to do: report imports that don't match `package.json` declared deps (see P
 
 ### Phase 1: remove `vuu-layout` and `vuu-data-react`
 
-`vuu-popups` is done. For the other two, use the destinations in the table above. Separately
+Use the destinations in the table above. Separately
 from the removal itself, this step:
 
 - does B5 (validation code into `vuu-data-editing`)
@@ -227,14 +226,13 @@ Extend the Phase 0 script so declared deps must match imports. Then
 ## Suggested PR sequence
 
 1. ~~Phase 0 checker + allow-list~~ (done)
-2. ~~Remove `vuu-popups`~~ (done)
-3. ~~B4 (column menu/provider into `vuu-table`)~~ (done)
-4. ~~Saved state (`usePersistedState`) in `@vuu-ui/core`~~ (done)
-5. ~~`vuu-datatable` and `vuu-data-react` off `vuu-layout`: delete `LinkedTableView`, move
+2. ~~B4 (column menu/provider into `vuu-table`)~~ (done)
+3. ~~Saved state (`usePersistedState`) in `@vuu-ui/core`~~ (done)
+4. ~~`vuu-datatable` and `vuu-data-react` off `vuu-layout`: delete `LinkedTableView`, move
    `usePersistFilterState` and `useVisualLinks` into `feature-filter-table` (B6, B7)~~ (done)
-6. Remove `vuu-layout`, including B2; sample apps rewritten on `grid-layout` with
+5. Remove `vuu-layout`, including B2; sample apps rewritten on `grid-layout` with
    `usePersistedState`
-7. Remove `vuu-data-react`, including B5
-8. B3 (`applyHighlighting`, table-based pickers). Ship with a breaking release.
-9. Phase 3 (filter-parser)
-10. Phase 4 + Phase 5, and switch the checker from allow-list to "no cycles"
+6. Remove `vuu-data-react`, including B5
+7. B3 (`applyHighlighting`, table-based pickers). Ship with a breaking release.
+8. Phase 3 (filter-parser)
+9. Phase 4 + Phase 5, and switch the checker from allow-list to "no cycles"
