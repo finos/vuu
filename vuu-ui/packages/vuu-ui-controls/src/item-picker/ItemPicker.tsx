@@ -234,10 +234,19 @@ export const ItemPicker = forwardRef(function ItemPicker(
     window: targetWindow,
   });
 
+  /**
+   * Focuses the search input shortly after mount, unless focus has moved in
+   * the meantime: a control the user has already clicked keeps focus.
+   */
   const searchCallbackRef = useCallback<RefCallback<HTMLElement>>((el) => {
-    setTimeout(() => {
-      el?.querySelector("input")?.focus();
-    }, 100);
+    if (el) {
+      const focusAtMount = el.ownerDocument.activeElement;
+      setTimeout(() => {
+        if (el.ownerDocument.activeElement === focusAtMount) {
+          el.querySelector("input")?.focus();
+        }
+      }, 100);
+    }
   }, []);
 
   const {

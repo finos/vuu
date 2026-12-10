@@ -22,6 +22,28 @@ const removeColumn = async (page: Page, name: string) => {
 };
 
 test.describe("ColumnSetHeader", () => {
+  test("the search input takes focus after mount when nothing else has", async ({
+    mount,
+    page,
+  }) => {
+    await page.clock.install();
+    await mount(STORY);
+    await page.clock.runFor(200);
+    await expect(page.getByPlaceholder("Find column")).toBeFocused();
+  });
+
+  test("a control focused right after mount keeps focus", async ({
+    mount,
+    page,
+  }) => {
+    await page.clock.install();
+    await mount(STORY);
+    const dropdown = header(page).getByRole("combobox", { name: "Column set" });
+    await dropdown.focus();
+    await page.clock.runFor(200);
+    await expect(dropdown).toBeFocused();
+  });
+
   test("the dropdown switches the column set in view", async ({
     mount,
     page,
