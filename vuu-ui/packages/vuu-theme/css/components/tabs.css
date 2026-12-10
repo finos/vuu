@@ -1,12 +1,14 @@
 /* Column set tabs in a table footer: text tabs, the selected one on the
    grid's surface, so it reads as part of the table above. */
 .salt-theme.vuu-theme {
-  /* The footer's top border runs along the footer and round the selected
-     tab, which shares the footer's background. */
+  /* A 2px band of the footer's background separates the table's last row
+     from the footer's top line, which runs along the footer and round the
+     selected tab. The line is an inset shadow, just below the band. */
   .vuuTableFooter:has(.vuuColumnSetTabs) {
     --vuuTableFooter-background: var(--salt-container-primary-background);
-    --vuuTableFooter-borderTop: 1px solid var(--salt-separable-primary-borderColor);
-    --vuuTableFooter-height: 22px;
+    --vuuTableFooter-borderTop: 2px solid var(--salt-container-primary-background);
+    --vuuTableFooter-height: 24px;
+    box-shadow: inset 0 1px 0 var(--salt-separable-primary-borderColor);
     color: var(--salt-content-secondary-foreground);
     font-size: var(--salt-text-label-fontSize);
     /* the row keeps to the footer's height, its buttons sized to fit */
@@ -28,13 +30,12 @@
     min-width: 0;
   }
 
-  /* Reaches up over the footer's top border, so the selected tab, moved up
-     onto it, is not clipped by this scroller. */
+  /* Its top padding leaves room for the selected tab, moved up onto the
+     footer's top line, inside this scroller. */
   .vuuTableFooter .vuuColumnSetTabs-list {
     align-items: stretch;
     display: flex;
     gap: var(--salt-spacing-50);
-    margin-top: -1px;
     min-width: 0;
     overflow-x: auto;
     padding: 1px var(--salt-spacing-50) 0;
@@ -69,8 +70,8 @@
     background: var(--salt-navigable-indicator-hover);
   }
 
-  /* The grid's surface, moved up over the footer's top border, with that
-     border down its sides and along its bottom. */
+  /* The grid's surface, moved up over the footer's top line, with that
+     line down its sides and along its bottom. */
   .vuuTableFooter .vuuColumnSetTabs-tab-selected {
     background: var(--salt-container-primary-background);
     border: 1px solid var(--salt-separable-primary-borderColor);
