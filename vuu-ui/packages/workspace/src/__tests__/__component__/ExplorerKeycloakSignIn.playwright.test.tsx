@@ -32,6 +32,10 @@ test.describe("Vuu Explorer: Keycloak sign-in", () => {
       "Keycloak won't send you back to http://localhost:5190/: it isn't a valid redirect URI of client vuu-portal in realm vuu. Ask your Keycloak administrator to add http://localhost:5190/* as a valid redirect URI and http://localhost:5190 as a web origin on that client",
     ],
     [
+      "web-origin-rejected",
+      "http://localhost:5190 isn't a web origin of client vuu-portal in realm vuu, so the browser blocks the token Keycloak sends. Ask your Keycloak administrator to add http://localhost:5190 as a web origin on that client.",
+    ],
+    [
       "client-not-found",
       "Keycloak at https://keycloak:8443 has no client vuu-portal in realm vuu.",
     ],

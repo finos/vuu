@@ -72,6 +72,7 @@ describe("serving the app", () => {
     expect(config.headers.get("cache-control")).toBe("no-cache");
     expect(await config.json()).toEqual({
       auth: "vuu-login",
+      vuuServerLabel: "127.0.0.1:1",
       vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
     });
   });
@@ -86,6 +87,7 @@ describe("serving the app", () => {
       auth: "keycloak",
       keycloakRealm: "vuu",
       keycloakUrl: "https://keycloak:8443",
+      vuuServerLabel: "127.0.0.1:1",
       vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
     });
   });
@@ -241,9 +243,12 @@ describe("the websocket proxy", () => {
 });
 
 /**
- * A stand-in for Keycloak's authorization endpoint, answering as Keycloak
- * does: 404 for an unknown realm, 400 for an unknown client or a redirect
- * uri the client doesn't allow, otherwise a redirect.
+ * A stand-in for Keycloak, answering as Keycloak does. Its client vuu-portal
+ * allows redirects to localhost:5190 and :5192, and only :5190 as a web
+ * origin. The authorization endpoint answers 404 for an unknown realm, 400
+ * for an unknown client or a redirect uri the client doesn't allow,
+ * otherwise a redirect. The token endpoint refuses any code, with the CORS
+ * header only for an allowed origin.
  */
 const startKeycloak = () =>
   listen(
@@ -251,10 +256,22 @@ const startKeycloak = () =>
       const url = new URL(req.url ?? "/", "http://keycloak");
       if (!url.pathname.startsWith("/realms/vuu/")) {
         res.writeHead(404).end();
+      } else if (url.pathname.endsWith("/token")) {
+        const allowed = req.headers.origin === "http://localhost:5190";
+        res
+          .writeHead(400, {
+            ...(allowed
+              ? { "access-control-allow-origin": req.headers.origin }
+              : {}),
+            "content-type": "application/json",
+          })
+          .end('{"error":"invalid_grant"}');
       } else if (url.searchParams.get("client_id") !== "vuu-portal") {
         res.writeHead(400).end("<p>Client not found.</p>");
       } else if (
-        url.searchParams.get("redirect_uri") !== "http://localhost:5190/"
+        !["http://localhost:5190/", "http://localhost:5192/"].includes(
+          url.searchParams.get("redirect_uri") ?? "",
+        )
       ) {
         res.writeHead(400).end("<p>Invalid parameter: redirect_uri</p>");
       } else {
@@ -274,7 +291,7 @@ describe("the Keycloak sign-in check", () => {
       )
     ).json();
 
-  it("reports whether Keycloak accepts the client, realm and redirect uri", async () => {
+  it("reports whether Keycloak accepts the client, realm, redirect uri and web origin", async () => {
     const keycloak = await startKeycloak();
     const errors: string[] = [];
     const explorer = (keycloakRealm?: string, keycloakClientId?: string) =>
@@ -292,8 +309,12 @@ describe("the Keycloak sign-in check", () => {
     expect(await check(host, "http://localhost:5191/")).toEqual({
       status: "redirect-uri-rejected",
     });
+    expect(await check(host, "http://localhost:5192/")).toEqual({
+      status: "web-origin-rejected",
+    });
     expect(errors).toEqual([
       "Keycloak client vuu-portal (realm vuu) doesn't allow http://localhost:5191/ as a redirect uri",
+      "Keycloak client vuu-portal (realm vuu) doesn't allow http://localhost:5192 as a web origin",
     ]);
 
     expect(

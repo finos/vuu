@@ -19,6 +19,10 @@ const describeClientError = ({ details, failure }: KeycloakClientError) => {
       const { origin } = new URL(redirectUri);
       return `Keycloak won't send you back to ${redirectUri}: it isn't a valid redirect URI of client ${clientId} in realm ${realm}. Ask your Keycloak administrator to add ${origin}/* as a valid redirect URI and ${origin} as a web origin on that client, or start Explorer on a port the client already allows.`;
     }
+    case "web-origin-rejected": {
+      const { origin } = new URL(redirectUri);
+      return `Keycloak won't let this page collect your sign-in: ${origin} isn't a web origin of client ${clientId} in realm ${realm}, so the browser blocks the token Keycloak sends. Ask your Keycloak administrator to add ${origin} as a web origin on that client.`;
+    }
     case "client-not-found":
       return `Keycloak at ${keycloakUrl} has no client ${clientId} in realm ${realm}. Check Explorer's keycloakClientId setting.`;
     case "realm-not-found":

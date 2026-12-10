@@ -44,7 +44,8 @@ const useColourMode = () => {
 };
 
 const Explorer = (config: ExplorerConfig) => {
-  const { auth, authUrl, vuuWebsocketUrl, websocketUrl } = config;
+  const { auth, authUrl, vuuServerLabel, vuuWebsocketUrl, websocketUrl } =
+    config;
   const { changeColourMode, colourMode, mode } = useColourMode();
   const [username, setUsername] = useState<string>();
   const keycloak = useMemo(
@@ -92,6 +93,7 @@ const Explorer = (config: ExplorerConfig) => {
             colourMode={colourMode}
             onColourModeChange={changeColourMode}
             onLogout={logout}
+            serverLabel={vuuServerLabel}
             username={username}
             websocketUrl={vuuWebsocketUrl ?? websocketUrl}
           />

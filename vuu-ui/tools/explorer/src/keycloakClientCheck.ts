@@ -1,6 +1,7 @@
 /** Why Keycloak would refuse the app's sign-in request. */
 export type KeycloakClientFailure =
   | "redirect-uri-rejected"
+  | "web-origin-rejected"
   | "client-not-found"
   | "realm-not-found"
   | "rejected";
@@ -28,6 +29,7 @@ export class KeycloakClientError extends Error {
 
 const FAILURES = new Set<string>([
   "redirect-uri-rejected",
+  "web-origin-rejected",
   "client-not-found",
   "realm-not-found",
   "rejected",

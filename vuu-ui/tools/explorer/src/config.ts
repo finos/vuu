@@ -23,6 +23,8 @@ export interface ExplorerConfig {
    * to the config.json it serves.
    */
   vuuWebsocketUrl?: string;
+  /** The Vuu server's name, to show. vuu-explorer adds it to config.json. */
+  vuuServerLabel?: string;
 }
 
 const sameOriginWebsocketUrl = () =>
@@ -45,6 +47,7 @@ export const loadConfig = async (): Promise<ExplorerConfig> => {
     keycloakRealm: config.keycloakRealm,
     keycloakUrl: config.keycloakUrl,
     websocketUrl: config.websocketUrl ?? sameOriginWebsocketUrl(),
+    vuuServerLabel: config.vuuServerLabel,
     vuuWebsocketUrl: config.vuuWebsocketUrl,
   };
 };

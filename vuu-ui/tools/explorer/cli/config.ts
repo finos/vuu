@@ -21,6 +21,8 @@ export interface ExplorerServerConfig {
   insecure: boolean;
   /** Private key file (PEM) for `cert`. */
   key?: string;
+  /** The Vuu server's name in the app. Default the websocket's host. */
+  label?: string;
   /** The Keycloak client Explorer signs in with. Default vuu-portal. */
   keycloakClientId?: string;
   /** The Keycloak realm. Default vuu. */
@@ -51,6 +53,7 @@ export const ENV_VARS: Record<keyof ExplorerServerConfig, string> = {
   host: "VUU_EXPLORER_HOST",
   insecure: "VUU_EXPLORER_INSECURE",
   key: "VUU_EXPLORER_KEY",
+  label: "VUU_SERVER_LABEL",
   keycloakClientId: "VUU_KEYCLOAK_CLIENT_ID",
   keycloakRealm: "VUU_KEYCLOAK_REALM",
   keycloakUrl: "VUU_KEYCLOAK_URL",
@@ -117,48 +120,143 @@ export const configFromEnv = (
   return config;
 };
 
+/** The top-level keys of a config file. */
+const FILE_KEYS = ["explorer", "vuu-servers", "host", "cert", "key"];
+/** The settings of the Explorer server, in the file's `explorer` block. */
+const EXPLORER_KEYS = ["port"] as const;
+/** The settings of each entry of the file's `vuu-servers`. */
+const SERVER_KEYS = [
+  "label",
+  "auth",
+  "authUrl",
+  "websocketUrl",
+  "keycloakUrl",
+  "keycloakRealm",
+  "keycloakClientId",
+  "insecure",
+] as const;
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const checkKeys = (
+  object: Record<string, unknown>,
+  allowed: readonly string[],
+  source: string,
+) => {
+  const unknown = Object.keys(object).filter((key) => !allowed.includes(key));
+  if (unknown.length > 0) {
+    throw new ConfigError(
+      `${source}: unknown setting ${unknown.join(", ")}; settings are ${allowed.join(", ")}`,
+    );
+  }
+};
+
+const stringSetting = (value: unknown, setting: string, source: string) => {
+  if (typeof value !== "string") {
+    throw new ConfigError(`${source}: ${setting} must be a string`);
+  }
+  return value;
+};
+
+/** The settings of the one Vuu server in `vuu-servers`. */
+const serverFromFile = (
+  servers: unknown,
+  filePath: string,
+): ExplorerConfigSource => {
+  if (!Array.isArray(servers)) {
+    throw new ConfigError(`${filePath}: vuu-servers must be an array`);
+  }
+  if (servers.length !== 1) {
+    throw new ConfigError(
+      `${filePath}: vuu-servers must list one Vuu server; more than one isn't supported yet`,
+    );
+  }
+  const [server] = servers;
+  const source = `${filePath}: vuu-servers[0]`;
+  if (!isObject(server)) {
+    throw new ConfigError(`${source}: expected a JSON object`);
+  }
+  checkKeys(server, SERVER_KEYS, source);
+  const config: ExplorerConfigSource = {};
+  for (const [setting, value] of Object.entries(server)) {
+    if (setting === "auth") {
+      config.auth = parseAuth(value, source);
+    } else if (setting === "insecure") {
+      if (typeof value !== "boolean") {
+        throw new ConfigError(`${source}: insecure must be true or false`);
+      }
+      config.insecure = value;
+    } else {
+      config[
+        setting as Exclude<(typeof SERVER_KEYS)[number], "auth" | "insecure">
+      ] = stringSetting(value, setting, source);
+    }
+  }
+  return config;
+};
+
 /**
- * Settings from the parsed contents of a config file. Certificate and key
- * paths are relative to the file's directory.
+ * Settings from the parsed contents of a config file:
+ *
+ *   {
+ *     "explorer": { "port": 5190 },
+ *     "vuu-servers": [{ "label": "…", "authUrl": "…", "websocketUrl": "…" }]
+ *   }
+ *
+ * plus `host`, and `cert` and `key`, whose paths are relative to the file's
+ * directory.
  */
 export const configFromFile = (
   json: unknown,
   filePath: string,
 ): ExplorerConfigSource => {
-  if (typeof json !== "object" || json === null || Array.isArray(json)) {
+  if (!isObject(json)) {
     throw new ConfigError(`${filePath}: expected a JSON object`);
   }
-  const unknown = Object.keys(json).filter(
-    (key) => !SETTINGS.includes(key as keyof ExplorerServerConfig),
+  const moved = Object.keys(json).filter(
+    (key) =>
+      (EXPLORER_KEYS as readonly string[]).includes(key) ||
+      (SERVER_KEYS as readonly string[]).includes(key),
   );
-  if (unknown.length > 0) {
+  if (moved.length > 0) {
     throw new ConfigError(
-      `${filePath}: unknown setting ${unknown.join(", ")}; settings are ${SETTINGS.join(", ")}`,
+      `${filePath}: ${moved.join(", ")} belong in "explorer" (${EXPLORER_KEYS.join(", ")}) or in the Vuu server's entry of "vuu-servers" (${SERVER_KEYS.join(", ")})`,
     );
   }
+  checkKeys(json, FILE_KEYS, filePath);
   const config: ExplorerConfigSource = {};
-  for (const [key, value] of Object.entries(json)) {
-    const setting = key as keyof ExplorerServerConfig;
-    if (setting === "port") {
-      config.port = parsePort(value, filePath);
-    } else if (setting === "auth") {
-      config.auth = parseAuth(value, filePath);
-    } else if (setting === "insecure") {
-      if (typeof value !== "boolean") {
-        throw new ConfigError(`${filePath}: insecure must be true or false`);
-      }
-      config.insecure = value;
-    } else if (typeof value !== "string") {
-      throw new ConfigError(`${filePath}: ${setting} must be a string`);
-    } else {
+  for (const setting of ["host", "cert", "key"] as const) {
+    if (setting in json) {
+      const value = stringSetting(json[setting], setting, filePath);
       config[setting] =
-        setting === "cert" || setting === "key"
-          ? path.resolve(path.dirname(filePath), value)
-          : value;
+        setting === "host"
+          ? value
+          : path.resolve(path.dirname(filePath), value);
     }
+  }
+  if ("explorer" in json) {
+    const { explorer } = json;
+    if (!isObject(explorer)) {
+      throw new ConfigError(`${filePath}: explorer must be a JSON object`);
+    }
+    checkKeys(explorer, EXPLORER_KEYS, `${filePath}: explorer`);
+    if ("port" in explorer) {
+      config.port = parsePort(explorer.port, `${filePath}: explorer`);
+    }
+  }
+  if ("vuu-servers" in json) {
+    Object.assign(config, serverFromFile(json["vuu-servers"], filePath));
   }
   return config;
 };
+
+/** The Vuu server's name in the app: its label, or its websocket's host. */
+export const serverLabel = ({
+  label,
+  websocketUrl,
+}: Pick<ExplorerServerConfig, "label" | "websocketUrl">) =>
+  label ?? new URL(websocketUrl).host;
 
 export const checkUrl = (
   value: string,

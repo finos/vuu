@@ -41,6 +41,7 @@ const signInError = (failure: SignInFailure) => {
     case "not-connected":
       return Error("Unable to connect to wss://vuu:8090/websocket: rejected");
     case "redirect-uri-rejected":
+    case "web-origin-rejected":
     case "client-not-found":
     case "realm-not-found":
     case "rejected":

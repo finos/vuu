@@ -7,6 +7,7 @@ import {
   type AppAuthConfig,
   appAuthConfig,
   type ExplorerServerConfig,
+  serverLabel,
 } from "./config.ts";
 import {
   checkKeycloakClient,
@@ -40,7 +41,10 @@ export interface ExplorerServerOptions {
   /** Certificate and key contents, for HTTPS. */
   certificate?: { cert: Buffer; key: Buffer };
   config: AppAuthConfig &
-    Pick<ExplorerServerConfig, "authUrl" | "insecure" | "websocketUrl">;
+    Pick<
+      ExplorerServerConfig,
+      "authUrl" | "insecure" | "label" | "websocketUrl"
+    >;
   onError: ProxyErrorHandler;
 }
 
@@ -94,9 +98,9 @@ const serveApp = async (
 };
 
 /**
- * The app's config.json, with how users sign in, and the Vuu websocket the
- * proxy connects to, for the app to show: the app itself connects to this
- * server's /websocket.
+ * The app's config.json, with how users sign in, and the Vuu server's label
+ * and the websocket the proxy connects to, for the app to show: the app
+ * itself connects to this server's /websocket.
  */
 const serveConfig = async (
   req: IncomingMessage,
@@ -117,6 +121,7 @@ const serveConfig = async (
       : JSON.stringify({
           ...appConfig,
           ...appAuthConfig(config),
+          vuuServerLabel: serverLabel(config),
           vuuWebsocketUrl: config.websocketUrl,
         }),
   );
