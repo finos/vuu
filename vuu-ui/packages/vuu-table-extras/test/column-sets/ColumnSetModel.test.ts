@@ -9,6 +9,7 @@ import {
   ColumnSetModel,
   type ColumnSetsState,
   getActiveColumnSetColumns,
+  getColumnSetCopyName,
   getColumnSetNameError,
 } from "../../src/column-sets/ColumnSetModel";
 
@@ -329,5 +330,62 @@ describe("ColumnModel.replaceSelectedColumns", () => {
     columnModel.on("change", onChange);
     columnModel.replaceSelectedColumns(["ric"], ColumnChangeSource.ColumnSet);
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  describe("duplicate", () => {
+    it("saves a copy of a set and shows it", () => {
+      const { columnModel, columnSetModel, onChange } = createModels(twoSets);
+      expect(columnSetModel.duplicate("Screening")).toBe("Screening copy");
+      expect(columnSetModel.state.activeColumnSet).toBe("Screening copy");
+      expect(columnSetModel.activeColumnSet?.columns).toEqual(
+        twoSets.columnSets[1].columns,
+      );
+      expect(names(columnModel.selectedColumns)).toEqual(
+        twoSets.columnSets[1].columns,
+      );
+      expect(onChange).toHaveBeenCalledWith(columnSetModel.state, "created");
+    });
+
+    it("names a copy so it is unique", () => {
+      const { columnSetModel } = createModels(twoSets);
+      columnSetModel.duplicate("Watchlist");
+      expect(columnSetModel.duplicate("Watchlist")).toBe("Watchlist copy 2");
+      expect(getColumnSetCopyName("Watchlist", columnSetModel.columnSets)).toBe(
+        "Watchlist copy 3",
+      );
+    });
+  });
+
+  describe("setColumnSets", () => {
+    it("takes sets changed elsewhere, and the columns of the active set", () => {
+      const { columnModel, columnSetModel, onChange } = createModels(twoSets);
+      const edited = [
+        { ...twoSets.columnSets[0], columns: ["ric", "last"] },
+        twoSets.columnSets[1],
+      ];
+      columnSetModel.setColumnSets(edited);
+      expect(columnSetModel.columnSets).toEqual(edited);
+      expect(columnSetModel.state.activeColumnSet).toBe("Watchlist");
+      expect(names(columnModel.selectedColumns)).toEqual(["ric", "last"]);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(columnSetModel.state, "updated");
+    });
+
+    it("leaves no set active when the active set was deleted elsewhere", () => {
+      const { columnModel, columnSetModel } = createModels(twoSets);
+      columnSetModel.setColumnSets([twoSets.columnSets[1]]);
+      expect(columnSetModel.state.activeColumnSet).toBeUndefined();
+      expect(names(columnModel.selectedColumns)).toEqual(
+        twoSets.columnSets[0].columns,
+      );
+    });
+
+    it("does nothing when the sets are unchanged", () => {
+      const { columnSetModel, onChange } = createModels(twoSets);
+      columnSetModel.setColumnSets(
+        JSON.parse(JSON.stringify(twoSets.columnSets)),
+      );
+      expect(onChange).not.toHaveBeenCalled();
+    });
   });
 });

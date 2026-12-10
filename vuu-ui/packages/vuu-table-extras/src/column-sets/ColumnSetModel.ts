@@ -33,7 +33,9 @@ export type ColumnSetsChangeReason =
   | "deleted"
   | "edited"
   | "renamed"
-  | "reverted";
+  | "reverted"
+  /** Set with setColumnSets, as changed elsewhere, e.g. by another grid. */
+  | "updated";
 
 export type ColumnSetsChangeHandler = (
   state: ColumnSetsState,
@@ -88,6 +90,28 @@ export const getColumnSetNameError = (
     return "A column set with this name already exists";
   }
 };
+
+/**
+ * A name for a copy of the column set `name` that no set in `columnSets` has:
+ * "Pricing copy", then "Pricing copy 2", "Pricing copy 3" and so on.
+ */
+export const getColumnSetCopyName = (
+  name: string,
+  columnSets: readonly ColumnSet[],
+) => {
+  let copyName = `${name} copy`;
+  for (
+    let suffix = 2;
+    getColumnSetNameError(copyName, columnSets) !== undefined;
+    suffix += 1
+  ) {
+    copyName = `${name} copy ${suffix}`;
+  }
+  return copyName;
+};
+
+const sameColumnSets = (a: readonly ColumnSet[], b: readonly ColumnSet[]) =>
+  JSON.stringify(a) === JSON.stringify(b);
 
 /**
  * Manages the column sets of a grid, wired to the grid's ColumnModel.
@@ -202,6 +226,61 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
       },
       "created",
     );
+  }
+
+  /**
+   * Save the columns of the named column set as a new set, named by
+   * getColumnSetCopyName, and show it. Returns the new set's name.
+   */
+  duplicate(name: string) {
+    const columnSet = this.#state.columnSets.find((set) => set.name === name);
+    if (columnSet === undefined) {
+      throw Error(`[ColumnSetModel] no column set named '${name}'`);
+    }
+    const copy: ColumnSet = {
+      name: getColumnSetCopyName(name, this.#state.columnSets),
+      columns: columnSet.columns,
+      savedColumns: columnSet.columns,
+    };
+    this.setState(
+      {
+        columnSets: this.#state.columnSets.concat(copy),
+        activeColumnSet: copy.name,
+      },
+      "created",
+    );
+    this.#columnModel.replaceSelectedColumns(
+      copy.columns,
+      ColumnChangeSource.ColumnSet,
+    );
+    return copy.name;
+  }
+
+  /**
+   * Replace the column sets with those changed elsewhere, e.g. by another
+   * grid showing the same sets. The active set stays active if it is still
+   * there, and the columns in view follow any change to it. Does nothing if
+   * the sets are unchanged.
+   */
+  setColumnSets(columnSets: ColumnSet[]) {
+    if (sameColumnSets(columnSets, this.#state.columnSets)) {
+      return;
+    }
+    const { activeColumnSet } = this.#state;
+    const active = columnSets.find(({ name }) => name === activeColumnSet);
+    this.setState({ columnSets, activeColumnSet: active?.name }, "updated");
+    if (
+      active &&
+      itemsOrOrderChanged(
+        active.columns,
+        columnNames(this.#columnModel.selectedColumns),
+      )
+    ) {
+      this.#columnModel.replaceSelectedColumns(
+        active.columns,
+        ColumnChangeSource.ColumnSet,
+      );
+    }
   }
 
   rename(name: string, newName: string) {

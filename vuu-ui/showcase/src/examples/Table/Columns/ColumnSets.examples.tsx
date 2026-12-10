@@ -7,6 +7,7 @@ import {
   ColumnPicker,
   ColumnPickerAction,
   ColumnSetSwitcher,
+  ColumnSetTabs,
   type ColumnSetsChangeHandler,
   type ColumnSetsState,
   DataSourceStats,
@@ -64,9 +65,12 @@ const priceFilterState: FilterState = {
 const ColumnSetsTemplate = ({
   defaultColumnSets,
   filterState: defaultFilterState = priceFilterState,
+  footerTabs = false,
 }: {
   defaultColumnSets: ColumnSetsState;
   filterState?: FilterState;
+  /** Column set tabs in the footer, in place of the toolbar switcher. */
+  footerTabs?: boolean;
 }) => {
   const { VuuDataSource } = useData();
 
@@ -132,7 +136,9 @@ const ColumnSetsTemplate = ({
           padding: "0 8px",
         }}
       >
-        <ColumnSetSwitcher columnSetModel={columnSetModel} />
+        {footerTabs ? null : (
+          <ColumnSetSwitcher columnSetModel={columnSetModel} />
+        )}
       </div>
       <FilterBar
         columnDescriptors={schema.columns}
@@ -150,7 +156,11 @@ const ColumnSetsTemplate = ({
         />
       </div>
       <TableFooter>
-        <DataSourceStats dataSource={dataSource} />
+        {footerTabs ? (
+          <ColumnSetTabs columnSetModel={columnSetModel} />
+        ) : (
+          <DataSourceStats dataSource={dataSource} />
+        )}
         <TableFooterTray>
           <ColumnPickerAction
             columnModel={columnModel}
@@ -171,6 +181,17 @@ const ColumnSetsTemplate = ({
 export const TableWithColumnSets = () => (
   <DemoTableContainer>
     <ColumnSetsTemplate defaultColumnSets={twoColumnSets} />
+  </DemoTableContainer>
+);
+
+/**
+ * The column sets as tabs in the footer. A tab shows its set; + saves the
+ * columns in view as a new set; a tab's menu (right-click or Shift+F10)
+ * renames, duplicates or deletes its set.
+ */
+export const TableWithColumnSetTabs = () => (
+  <DemoTableContainer>
+    <ColumnSetsTemplate defaultColumnSets={twoColumnSets} footerTabs />
   </DemoTableContainer>
 );
 

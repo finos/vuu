@@ -18,3 +18,19 @@
 .vuuFilterTablePanelSettings-filterCount {
   gap: var(--salt-spacing-50);
 }
+
+/* The column set tabs take the room the row count and Columns leave. */
+.vuuFilterTableFeature .vuuTableFooter {
+  grid-template-areas: "panel-start panel-end";
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.vuuFilterTableFeature .vuuFilterTableFeature-columnSets {
+  grid-area: panel-start;
+}
+
+/* Beside Columns, the row count is a line of text, as wide as its text. */
+.vuuFilterTableFeature .vuuTableFooterTray .vuuDatasourceStats {
+  display: flex;
+  padding: 0;
+}

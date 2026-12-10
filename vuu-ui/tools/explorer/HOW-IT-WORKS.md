@@ -186,8 +186,9 @@ origin (the host and port the app is served from):
   filter values, filter bar and footer shown), for each Vuu server (its
   `vuuWebsocketUrl`):
   keys starting `vuu-workspace:vuu-explorer%3A<server>:vuu-explorer:<user>`.
-- Application settings, for each Vuu server: keys starting
-  `vuu-portal:vuu-explorer%3A<server>:state:<user>`.
+- Application settings and each table's column sets, for each Vuu server:
+  keys starting `vuu-portal:vuu-explorer%3A<server>:state:<user>`. The
+  column set a panel shows is saved with the panel, in its workspace.
 - The Vuu server last signed in to, chosen first on the sign-in page:
   `vuu-explorer:last-server`. The server signed in to in a tab is in session
   storage, `vuu-explorer:server`.

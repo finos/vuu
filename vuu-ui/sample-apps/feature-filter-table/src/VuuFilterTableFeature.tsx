@@ -1,6 +1,7 @@
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 import { FilterTable } from "@vuu-ui/vuu-datatable";
 import {
+  ColumnSetTabs,
   DataSourceStats,
   TableColumnsAction,
   TableFooter,
@@ -25,6 +26,7 @@ const VuuFilterTableFeature = ({
 }: VuuFilterTableFeatureProps) => {
   const {
     columnModel,
+    columnSetModel,
     displaySettings: { setSetting, settings },
     filterCount,
     menuBuilder,
@@ -60,11 +62,16 @@ const VuuFilterTableFeature = ({
           />
           {settings.showFooter ? (
             <TableFooter>
-              <DataSourceStats dataSource={tableProps.dataSource} />
+              <ColumnSetTabs
+                className={`${classBase}-columnSets`}
+                columnSetModel={columnSetModel}
+              />
               <TableFooterTray>
+                <DataSourceStats dataSource={tableProps.dataSource} />
                 <TableColumnsAction
                   allowCreateCalculatedColumn
                   columnModel={columnModel}
+                  columnSetModel={columnSetModel}
                   config={tableProps.config}
                   data-embedded
                   onDisplayAttributeChange={onTableDisplayAttributeChange}

@@ -32,6 +32,7 @@ import {
   appliedFilterCount,
   usePanelDisplaySettings,
 } from "./usePanelDisplaySettings";
+import { useColumnSets } from "./useColumnSets";
 import { usePanelState } from "./usePanelState";
 import { usePersistFilterState } from "./usePersistFilterState";
 import { useSavedFiltersStore } from "./useSavedFiltersStore";
@@ -215,6 +216,12 @@ export const useFilterTableFeature = ({
       onTableConfigChange: handleTableConfigChange,
     });
 
+  const columnSetModel = useColumnSets({
+    columnModel,
+    panelState,
+    tableSchema,
+  });
+
   const filterBarProps: Omit<
     FilterBarProps,
     "onApplyFilter" | "onClearFilter"
@@ -275,6 +282,7 @@ export const useFilterTableFeature = ({
 
   return {
     columnModel,
+    columnSetModel,
     displaySettings,
     filterCount,
     menuBuilder,

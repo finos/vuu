@@ -11,7 +11,7 @@ import {
 
 export interface TabbedTableConfigPanelHookProps
   extends
-    Pick<ColumnPickerProps, "columnModel">,
+    Pick<ColumnPickerProps, "columnModel" | "columnSetModel">,
     Pick<TableSettingsPanelProps, "onDisplayAttributeChange">,
     Pick<TableProps, "config"> {
   /**
@@ -26,6 +26,7 @@ export interface TabbedTableConfigPanelHookProps
 export const useTabbedTableConfigPanel = ({
   allowCreateCalculatedColumn,
   columnModel,
+  columnSetModel,
   config,
   onDisplayAttributeChange,
   selectedTab,
@@ -42,6 +43,7 @@ export const useTabbedTableConfigPanel = ({
         <TabbedTableConfigPanel
           allowCreateCalculatedColumn={allowCreateCalculatedColumn}
           columnModel={columnModel}
+          columnSetModel={columnSetModel}
           config={config}
           onDisplayAttributeChange={onDisplayAttributeChange}
           selectedTab={selectedTab}
@@ -53,6 +55,7 @@ export const useTabbedTableConfigPanel = ({
     [
       allowCreateCalculatedColumn,
       columnModel,
+      columnSetModel,
       config,
       onDisplayAttributeChange,
       selectedTab,

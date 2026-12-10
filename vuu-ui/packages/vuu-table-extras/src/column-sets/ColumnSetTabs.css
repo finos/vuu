@@ -1,0 +1,68 @@
+.vuuColumnSetTabs {
+  align-items: stretch;
+  display: flex;
+  font-size: var(--salt-text-label-fontSize);
+  min-width: 0;
+}
+
+.vuuColumnSetTabs-list {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.vuuColumnSetTabs-tab,
+.vuuColumnSetTabs-new {
+  background: transparent;
+  border: 0;
+  color: var(--salt-content-secondary-foreground);
+  cursor: pointer;
+  font: inherit;
+  position: relative;
+  white-space: nowrap;
+}
+
+.vuuColumnSetTabs-tab {
+  padding: 0 var(--salt-spacing-150);
+}
+
+.vuuColumnSetTabs-tab:hover,
+.vuuColumnSetTabs-new:hover {
+  color: var(--salt-content-primary-foreground);
+}
+
+.vuuColumnSetTabs-tab:not(.vuuColumnSetTabs-tab-selected):hover::after {
+  background: var(--salt-navigable-indicator-hover);
+  border-radius: 1px 1px 0 0;
+  bottom: 0;
+  content: "";
+  height: 2px;
+  left: var(--salt-spacing-150);
+  position: absolute;
+  right: var(--salt-spacing-150);
+}
+
+/* The selected set reads as part of the grid above: its surface, bordered
+   down its sides and along its bottom. */
+.vuuColumnSetTabs-tab-selected {
+  background: var(--vuuColumnSetTabs-selected-background, var(--salt-container-primary-background));
+  border: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
+  border-top: 0;
+  color: var(--salt-content-primary-foreground);
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+.vuuColumnSetTabs-new {
+  align-items: center;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 28px;
+}
+
+.vuuColumnSetTabs-tab:focus-visible,
+.vuuColumnSetTabs-new:focus-visible {
+  outline: var(--salt-focused-outline);
+  outline-offset: -2px;
+}

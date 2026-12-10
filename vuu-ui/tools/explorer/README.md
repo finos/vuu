@@ -179,7 +179,18 @@ settings. The Workspaces side panel lists them: New workspace starts one, and
 each has Rename, Duplicate and Delete. Closing a workspace's tab keeps the
 workspace; select it in the side panel to open it again.
 
-Workspaces are saved in the browser's local storage, per Vuu user. They stay on that browser, and are separate for each
+## Column sets
+
+A column set is a named choice of columns, in order, for a table. The tabs
+at the foot of a table panel switch between its table's sets, and **+** saves
+the columns in view as a new set. A tab's menu (right-click, or Shift+F10)
+renames, duplicates or deletes the set. Changing the columns of a panel
+changes the set it shows. A table's sets are shared by every panel showing
+the table, and each panel keeps the set it shows. **Columns** opens the
+column picker, which also saves and renames sets.
+
+Workspaces and column sets are saved in the browser's local storage, per Vuu
+user. They stay on that browser, and are separate for each
 host and port the app is served from.
 
 ## License

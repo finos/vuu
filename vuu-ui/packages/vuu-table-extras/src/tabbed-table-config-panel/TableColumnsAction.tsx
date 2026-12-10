@@ -13,13 +13,15 @@ export interface TableColumnsActionProps
 
 /**
  * A labelled button, Columns by default, that opens the table settings in
- * the context panel at the Table columns tab.
+ * the context panel at the Table columns tab. With a columnSetModel, the
+ * column picker there saves, renames and deletes column sets.
  */
 export const TableColumnsAction = ({
   allowCreateCalculatedColumn,
   appearance = "transparent",
   children = "Columns",
   columnModel,
+  columnSetModel,
   config,
   onDisplayAttributeChange,
   sentiment = "neutral",
@@ -29,6 +31,7 @@ export const TableColumnsAction = ({
   const { showTabbedTableConfigPanel } = useTabbedTableConfigPanel({
     allowCreateCalculatedColumn,
     columnModel,
+    columnSetModel,
     config,
     onDisplayAttributeChange,
     selectedTab: "table-columns",
