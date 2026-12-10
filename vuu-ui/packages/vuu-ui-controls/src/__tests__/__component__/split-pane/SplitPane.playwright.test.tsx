@@ -15,7 +15,9 @@ test.describe("Given a SplitPane", () => {
   test("THEN a splitter is rendered between the two panes", async ({
     mount,
   }) => {
-    const component = await mount("UiControls/SplitPane/DefaultSplitPane");
+    const component = await mount(
+      "Controls/Containers/SplitPane/DefaultSplitPane",
+    );
     const splitPane = component.getByTestId("split-pane");
     const splitter = splitPane.getByRole("separator");
     await expect(splitter).toHaveCount(1);
@@ -33,7 +35,9 @@ test.describe("Given a SplitPane", () => {
       mount,
       page,
     }) => {
-      const component = await mount("UiControls/SplitPane/DefaultSplitPane");
+      const component = await mount(
+        "Controls/Containers/SplitPane/DefaultSplitPane",
+      );
       const pane1 = component.getByTestId("pane-1");
       const pane2 = component.getByTestId("pane-2");
       const splitter = component.getByRole("separator");
@@ -62,7 +66,9 @@ test.describe("Given a SplitPane", () => {
 
   test.describe("WHEN splitter is focused and arrow keys pressed", () => {
     test("THEN panes are resized", async ({ mount, page }) => {
-      const component = await mount("UiControls/SplitPane/DefaultSplitPane");
+      const component = await mount(
+        "Controls/Containers/SplitPane/DefaultSplitPane",
+      );
       const pane1 = component.getByTestId("pane-1");
       const pane2 = component.getByTestId("pane-2");
       const splitter = component.getByRole("separator");
@@ -79,7 +85,9 @@ test.describe("Given a SplitPane", () => {
 
   test.describe("WHEN direction is column", () => {
     test("THEN splitter resizes panes vertically", async ({ mount, page }) => {
-      const component = await mount("UiControls/SplitPane/ColumnSplitPane");
+      const component = await mount(
+        "Controls/Containers/SplitPane/ColumnSplitPane",
+      );
       const pane1 = component.getByTestId("pane-1");
       const pane2 = component.getByTestId("pane-2");
       const splitter = component.getByRole("separator");
@@ -97,7 +105,7 @@ test.describe("Given a SplitPane", () => {
   test.describe("WHEN panes have min and max sizes", () => {
     test("THEN splitter movement respects them", async ({ mount, page }) => {
       const component = await mount(
-        "UiControls/SplitPane/SplitPaneMinMaxSizes",
+        "Controls/Containers/SplitPane/SplitPaneMinMaxSizes",
       );
       const pane1 = component.getByTestId("pane-1");
       const pane2 = component.getByTestId("pane-2");
@@ -117,7 +125,7 @@ test.describe("Given a SplitPane", () => {
   test.describe("WHEN only a single child is rendered", () => {
     test("THEN no splitter is rendered", async ({ mount }) => {
       const component = await mount(
-        "UiControls/SplitPane/SplitPaneSingleChild",
+        "Controls/Containers/SplitPane/SplitPaneSingleChild",
       );
       await expect(component.getByRole("separator")).toHaveCount(1);
       await component.getByRole("button").click();

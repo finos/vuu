@@ -17,7 +17,7 @@ test.describe("ItemPicker", () => {
         mount,
         page,
       }) => {
-        const component = await mount("UiControls/ItemPicker/EmptyItemPicker");
+        const component = await mount("Controls/Pickers/ItemPicker/EmptyItemPicker");
 
         await expectSearchControlWithPlaceholderText(component, "Find pay day");
         await expectListHeadings(
@@ -37,7 +37,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/DefaultItemPicker",
+          "Controls/Pickers/ItemPicker/DefaultItemPicker",
         );
 
         await expectListHeadings(
@@ -65,7 +65,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/LabelsDifferFromNames",
+          "Controls/Pickers/ItemPicker/LabelsDifferFromNames",
         );
 
         await expectListHeadings(
@@ -90,7 +90,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/DefaultItemPicker",
+          "Controls/Pickers/ItemPicker/DefaultItemPicker",
         );
 
         await dragAndDropSelectedItemAboveAnother(
@@ -131,7 +131,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/DefaultItemPicker",
+          "Controls/Pickers/ItemPicker/DefaultItemPicker",
         );
 
         await typeSearchText(component, "QTY");
@@ -176,7 +176,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/DefaultItemPicker",
+          "Controls/Pickers/ItemPicker/DefaultItemPicker",
         );
 
         await typeSearchText(component, "Average p");
@@ -197,7 +197,7 @@ test.describe("ItemPicker", () => {
         mount,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/AvailableFirstItemPicker",
+          "Controls/Pickers/ItemPicker/AvailableFirstItemPicker",
         );
 
         const headings = component.locator(".vuuItemPicker-sectionHeader");
@@ -223,7 +223,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/DefaultItemPicker",
+          "Controls/Pickers/ItemPicker/DefaultItemPicker",
         );
 
         await expectSearchControlWithPlaceholderText(component, "Find column");
@@ -273,7 +273,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/DefaultItemPicker",
+          "Controls/Pickers/ItemPicker/DefaultItemPicker",
         );
 
         await addAvailableItem(component, 1, "price");
@@ -325,7 +325,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/DefaultItemPicker",
+          "Controls/Pickers/ItemPicker/DefaultItemPicker",
         );
 
         await removeSelectedItem(component, 8, "id");
@@ -379,7 +379,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/SpecialItemsWithMaxSelection",
+          "Controls/Pickers/ItemPicker/SpecialItemsWithMaxSelection",
         );
 
         await expectSearchControlWithPlaceholderText(
@@ -414,7 +414,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/SpecialItemsWithMaxSelection",
+          "Controls/Pickers/ItemPicker/SpecialItemsWithMaxSelection",
         );
 
         await expectListHeadings(
@@ -452,7 +452,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/SpecialItemsWithMaxSelection",
+          "Controls/Pickers/ItemPicker/SpecialItemsWithMaxSelection",
         );
 
         await expectListHeadings(
@@ -491,7 +491,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/CalculatedColumnPicker",
+          "Controls/Pickers/ItemPicker/CalculatedColumnPicker",
         );
 
         await expectSearchControlWithPlaceholderText(component, "Find column");
@@ -540,7 +540,7 @@ test.describe("ItemPicker", () => {
         page,
       }) => {
         const component = await mount(
-          "UiControls/ItemPicker/CalculatedColumnPicker",
+          "Controls/Pickers/ItemPicker/CalculatedColumnPicker",
         );
 
         await addAvailableItem(component, 1, "Calculated column 1");

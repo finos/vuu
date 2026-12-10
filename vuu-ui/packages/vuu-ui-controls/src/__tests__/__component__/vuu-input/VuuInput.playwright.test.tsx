@@ -4,7 +4,7 @@ import { test, expect } from "../../../../../../playwright/fixtures";
 test.describe("VuuInput", () => {
   test.describe("Given a default VuuInput", () => {
     test("Then basic smoke-test passes", async ({ mount }) => {
-      const component = await mount("UiControls/VuuInput/DefaultVuuInput");
+      const component = await mount("Controls/Inputs/VuuInput/DefaultVuuInput");
 
       const vuuInput = component.getByTestId("vuu-input");
       await expect(vuuInput).toContainClass("vuuInput");
@@ -21,7 +21,7 @@ test.describe("Given a VuuInput box with input validation", () => {
       page,
     }) => {
       const component = await mount(
-        "UiControls/VuuInput/VuuInputWithValidation",
+        "Controls/Inputs/VuuInput/VuuInputWithValidation",
       );
 
       const vuuInput = component.getByTestId("vuu-input");
@@ -42,7 +42,7 @@ test.describe("Given a VuuInput box with input validation", () => {
   test.describe("WHEN valid input is provided", () => {
     test("Then no error icon will be displayed", async ({ mount }) => {
       const component = await mount(
-        "UiControls/VuuInput/VuuInputWithValidation",
+        "Controls/Inputs/VuuInput/VuuInputWithValidation",
       );
 
       const vuuInput = component.getByTestId("vuu-input");
@@ -58,7 +58,7 @@ test.describe("Given a VuuInput box with input validation", () => {
   test.describe("WHEN no input is provided", () => {
     test("Then the box will not change", async ({ mount }) => {
       const component = await mount(
-        "UiControls/VuuInput/VuuInputWithValidation",
+        "Controls/Inputs/VuuInput/VuuInputWithValidation",
       );
 
       const vuuInput = component.getByTestId("vuu-input");
@@ -72,7 +72,7 @@ test.describe("Given a VuuInput box with input validation", () => {
   test.describe("WHEN input provided overflows", () => {
     test("Then box will store the complete value", async ({ mount }) => {
       const component = await mount(
-        "UiControls/VuuInput/VuuInputWithValidation",
+        "Controls/Inputs/VuuInput/VuuInputWithValidation",
       );
 
       const longValue =
