@@ -8,12 +8,12 @@ import {
 
 /**
  * Where the dev server sends authentication and websocket traffic: the
- * vuu-explorer defaults, or VUU_AUTH_URL and VUU_WEBSOCKET_URL. The app
- * itself uses same-origin /api/authn and /websocket, so the browser never
+ * vuu-explorer defaults, or VUU_RESTFUL_URL and VUU_WEBSOCKET_URL. The app
+ * itself uses same-origin /restful and /websocket, so the browser never
  * needs to trust the Vuu server's certificate or allow cross-origin calls.
  */
 const [serverConfig] = resolveConfig(configFromEnv(process.env)).servers;
-const authUrl = new URL(serverConfig.authUrl);
+const restfulUrl = new URL(serverConfig.restfulUrl);
 const websocketUrl = new URL(serverConfig.websocketUrl);
 
 /**
@@ -49,7 +49,7 @@ const configJson = (): Plugin => ({
               id: "0",
               label: serverLabel(serverConfig),
               ...appAuthConfig(serverConfig),
-              authUrl: "/api/authn",
+              restfulUrl: "/restful",
               websocketUrl: "/websocket",
               vuuWebsocketUrl: serverConfig.websocketUrl,
             },
@@ -68,11 +68,11 @@ export default defineConfig({
   plugins: [cssInline(), configJson()],
   server: {
     proxy: {
-      "/api/authn": {
+      "/restful": {
         changeOrigin: true,
-        rewrite: () => authUrl.pathname,
+        rewrite: () => restfulUrl.pathname,
         secure: false,
-        target: authUrl.origin,
+        target: restfulUrl.origin,
       },
       "/websocket": {
         changeOrigin: true,

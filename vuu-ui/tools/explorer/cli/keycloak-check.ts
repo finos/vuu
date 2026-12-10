@@ -27,7 +27,7 @@ export type KeycloakCheckResult =
 export interface KeycloakCheckOptions {
   clientId?: string;
   insecure: boolean;
-  keycloakUrl: string;
+  authUrl: string;
   realm?: string;
   redirectUri: string;
   /** How long to wait for Keycloak. Default 5s. */
@@ -41,11 +41,11 @@ interface KeycloakResponse {
 }
 
 const endpoint = (
-  { keycloakUrl, realm = DEFAULT_KEYCLOAK_REALM }: KeycloakCheckOptions,
+  { authUrl, realm = DEFAULT_KEYCLOAK_REALM }: KeycloakCheckOptions,
   name: "auth" | "token",
 ) =>
   new URL(
-    `${keycloakUrl.replace(/\/+$/, "")}/realms/${encodeURIComponent(realm)}/protocol/openid-connect/${name}`,
+    `${authUrl.replace(/\/+$/, "")}/realms/${encodeURIComponent(realm)}/protocol/openid-connect/${name}`,
   );
 
 const send = (

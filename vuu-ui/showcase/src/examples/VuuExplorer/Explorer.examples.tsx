@@ -51,7 +51,7 @@ const signInError = (failure: SignInFailure) => {
       return new KeycloakClientError(failure, {
         clientId: "vuu-portal",
         httpStatus: failure === "rejected" ? 400 : undefined,
-        keycloakUrl: "https://keycloak:8443",
+        authUrl: "https://keycloak:8443",
         realm: "vuu",
         redirectUri: "http://localhost:5190/",
       });
@@ -101,15 +101,15 @@ export const KeycloakSignIn = ({
 const showcaseServers: ExplorerServer[] = [
   {
     auth: "keycloak",
-    authUrl: "/servers/0/api/authn",
+    restfulUrl: "/servers/0/restful",
     id: "0",
-    keycloakUrl: "https://keycloak:8443",
+    authUrl: "https://keycloak:8443",
     label: "Trading",
     websocketUrl: "ws://localhost/servers/0/websocket",
   },
   {
     auth: "vuu-login",
-    authUrl: "/servers/1/api/authn",
+    restfulUrl: "/servers/1/restful",
     id: "1",
     label: "Reference data",
     websocketUrl: "ws://localhost/servers/1/websocket",

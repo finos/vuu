@@ -84,8 +84,8 @@ const Explorer = ({ servers }: ExplorerConfig) => {
 
   const login = useCallback(
     async (user: string, password: string) => {
-      const { authUrl, websocketUrl } = server;
-      const { token } = await authenticate(user, password, authUrl);
+      const { restfulUrl, websocketUrl } = server;
+      const { token } = await authenticate(user, password, restfulUrl);
       const status = await ConnectionManager.connect(
         { token, url: websocketUrl },
         true,

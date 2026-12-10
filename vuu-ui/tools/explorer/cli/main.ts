@@ -45,10 +45,11 @@ Options:
   --label <text>         The Vuu server's name in the app (default its host)
   --auth <mode>          How users sign in: vuu-login (username and password)
                          or keycloak              (default ${DEFAULT_SERVER.auth})
-  --auth-url <url>       Vuu authentication url   (default ${DEFAULT_SERVER.authUrl})
-  --keycloak-url <url>   Keycloak server, for --auth keycloak
-  --keycloak-realm <name>      Keycloak realm     (default vuu)
-  --keycloak-client-id <id>    Keycloak client    (default vuu-portal)
+  --restful-url <url>    The Vuu server's login url, used as given
+                                                  (default ${DEFAULT_SERVER.restfulUrl})
+  --auth-url <url>       Keycloak server, for --auth keycloak
+  --auth-realm <name>    Keycloak realm           (default vuu)
+  --auth-client-id <id>  Keycloak client          (default vuu-portal)
   --websocket-url <url>  Vuu websocket url        (default ${DEFAULT_SERVER.websocketUrl})
   --port <number>        Port to listen on        (default ${DEFAULT_CONFIG.port})
   --host <name>          Host to listen on        (default ${DEFAULT_CONFIG.host})
@@ -69,15 +70,15 @@ or the config file (named by ${CONFIG_FILE_ENV_VAR}, or the default):
       {
         "label": "Vuu",
         "auth": "vuu-login",
-        "authUrl": "https://localhost:8443/api/authn",
+        "restfulUrl": "https://localhost:8443/api/authn",
         "websocketUrl": "wss://localhost:8090/websocket",
         "insecure": false
       }
     ]
   }
 
-A vuu-servers entry also takes keycloakUrl, keycloakRealm and
-keycloakClientId; the file also takes host, cert and key at the top level.
+A vuu-servers entry also takes authUrl, authRealm and
+authClientId; the file also takes host, cert and key at the top level.
 vuu-servers lists one server for now. Options take precedence over the
 environment, and the environment over the config file.
 
@@ -87,9 +88,9 @@ its own host: the web server must proxy them to Vuu.
 
 Export options:
   --auth <mode>          vuu-login or keycloak
-  --auth-url <url>       Where the browser signs in (url, or path such as /vuu/api/authn)
-  --keycloak-url <url>   Keycloak server, for --auth keycloak
-  --keycloak-realm <name>, --keycloak-client-id <id>
+  --restful-url <url>    Where the browser signs in (url, or path such as /vuu/api/login)
+  --auth-url <url>       Keycloak server, for --auth keycloak
+  --auth-realm <name>, --auth-client-id <id>
   --websocket-url <url>  Vuu websocket url the browser connects to
   --force                Write into a directory that isn't empty
 `;
@@ -130,11 +131,11 @@ const runExport = (args: string[]) => {
     args,
     options: {
       auth: { type: "string" },
-      "auth-url": { type: "string" },
+      "restful-url": { type: "string" },
       force: { type: "boolean" },
-      "keycloak-client-id": { type: "string" },
-      "keycloak-realm": { type: "string" },
-      "keycloak-url": { type: "string" },
+      "auth-client-id": { type: "string" },
+      "auth-realm": { type: "string" },
+      "auth-url": { type: "string" },
       "websocket-url": { type: "string" },
     },
     strict: true,
@@ -150,11 +151,11 @@ const runExport = (args: string[]) => {
     appDir,
     auth:
       values.auth === undefined ? undefined : parseAuth(values.auth, "--auth"),
-    authUrl: values["auth-url"],
+    restfulUrl: values["restful-url"],
     force: values.force,
-    keycloakClientId: values["keycloak-client-id"],
-    keycloakRealm: values["keycloak-realm"],
-    keycloakUrl: values["keycloak-url"],
+    authClientId: values["auth-client-id"],
+    authRealm: values["auth-realm"],
+    authUrl: values["auth-url"],
     outDir,
     websocketUrl: values["websocket-url"],
   });
@@ -171,16 +172,16 @@ const main = () => {
     args,
     options: {
       auth: { type: "string" },
-      "auth-url": { type: "string" },
+      "restful-url": { type: "string" },
       cert: { type: "string" },
       config: { type: "string" },
       help: { short: "h", type: "boolean" },
       host: { type: "string" },
       insecure: { type: "boolean" },
       key: { type: "string" },
-      "keycloak-client-id": { type: "string" },
-      "keycloak-realm": { type: "string" },
-      "keycloak-url": { type: "string" },
+      "auth-client-id": { type: "string" },
+      "auth-realm": { type: "string" },
+      "auth-url": { type: "string" },
       label: { type: "string" },
       port: { type: "string" },
       version: { short: "v", type: "boolean" },
@@ -202,14 +203,14 @@ const main = () => {
 
   const fromFlags = configFromEnv({
     [ENV_VARS.auth]: flags.auth,
-    [ENV_VARS.authUrl]: flags["auth-url"],
+    [ENV_VARS.restfulUrl]: flags["restful-url"],
     [ENV_VARS.cert]: flags.cert,
     [ENV_VARS.host]: flags.host,
     [ENV_VARS.insecure]: flags.insecure ? "true" : undefined,
     [ENV_VARS.key]: flags.key,
-    [ENV_VARS.keycloakClientId]: flags["keycloak-client-id"],
-    [ENV_VARS.keycloakRealm]: flags["keycloak-realm"],
-    [ENV_VARS.keycloakUrl]: flags["keycloak-url"],
+    [ENV_VARS.authClientId]: flags["auth-client-id"],
+    [ENV_VARS.authRealm]: flags["auth-realm"],
+    [ENV_VARS.authUrl]: flags["auth-url"],
     [ENV_VARS.label]: flags.label,
     [ENV_VARS.port]: flags.port,
     [ENV_VARS.websocketUrl]: flags["websocket-url"],
@@ -250,10 +251,10 @@ const main = () => {
     for (const vuuServer of config.servers) {
       console.log(`  Vuu server: ${serverLabel(vuuServer)}`);
       if (vuuServer.auth === "keycloak") {
-        console.log(`    sign-in   → Keycloak at ${vuuServer.keycloakUrl}`);
-        console.log(`    token     → ${vuuServer.authUrl}`);
+        console.log(`    sign-in   → Keycloak at ${vuuServer.authUrl}`);
+        console.log(`    token     → ${vuuServer.restfulUrl}`);
       } else {
-        console.log(`    sign-in   → ${vuuServer.authUrl}`);
+        console.log(`    sign-in   → ${vuuServer.restfulUrl}`);
       }
       console.log(`    websocket → ${vuuServer.websocketUrl}`);
     }
@@ -276,14 +277,14 @@ const warnOfKeycloakRefusal = (
   vuuServer: VuuServerConfig,
   redirectUri: string,
 ) => {
-  if (vuuServer.auth !== "keycloak" || !vuuServer.keycloakUrl) {
+  if (vuuServer.auth !== "keycloak" || !vuuServer.authUrl) {
     return;
   }
   const options = {
-    clientId: vuuServer.keycloakClientId,
+    clientId: vuuServer.authClientId,
     insecure: vuuServer.insecure,
-    keycloakUrl: vuuServer.keycloakUrl,
-    realm: vuuServer.keycloakRealm,
+    authUrl: vuuServer.authUrl,
+    realm: vuuServer.authRealm,
     redirectUri,
   };
   checkKeycloakClient(options).then((result) => {

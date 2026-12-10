@@ -18,7 +18,7 @@ const listen = async (server: Server) => {
 };
 
 const startExplorer = (
-  authUrl = "http://127.0.0.1:1/api/authn",
+  restfulUrl = "http://127.0.0.1:1/api/authn",
   websocketUrl = "ws://127.0.0.1:1/websocket",
   errors: string[] = [],
   authConfig: AppAuthConfig = { auth: "vuu-login" },
@@ -26,7 +26,7 @@ const startExplorer = (
   listen(
     createExplorerServer({
       appDir,
-      servers: [{ ...authConfig, authUrl, insecure: false, websocketUrl }],
+      servers: [{ ...authConfig, restfulUrl, insecure: false, websocketUrl }],
       onError: (message) => errors.push(message),
     }),
   );
@@ -74,7 +74,7 @@ describe("serving the app", () => {
       vuuServers: [
         {
           auth: "vuu-login",
-          authUrl: "/servers/0/api/authn",
+          restfulUrl: "/servers/0/restful",
           id: "0",
           label: "127.0.0.1:1",
           vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
@@ -87,17 +87,17 @@ describe("serving the app", () => {
   it("serves the Keycloak settings in config.json for keycloak auth", async () => {
     const host = await startExplorer(undefined, undefined, [], {
       auth: "keycloak",
-      keycloakRealm: "vuu",
-      keycloakUrl: "https://keycloak:8443",
+      authRealm: "vuu",
+      authUrl: "https://keycloak:8443",
     });
     expect(await (await fetch(`http://${host}/config.json`)).json()).toEqual({
       vuuServers: [
         {
           auth: "keycloak",
-          authUrl: "/servers/0/api/authn",
+          restfulUrl: "/servers/0/restful",
           id: "0",
-          keycloakRealm: "vuu",
-          keycloakUrl: "https://keycloak:8443",
+          authRealm: "vuu",
+          authUrl: "https://keycloak:8443",
           label: "127.0.0.1:1",
           vuuWebsocketUrl: "ws://127.0.0.1:1/websocket",
           websocketUrl: "/servers/0/websocket",
@@ -109,7 +109,7 @@ describe("serving the app", () => {
   it("lists every Vuu server in config.json, each under its own paths", async () => {
     const server = (label: string, port: number): VuuServerConfig => ({
       auth: "vuu-login",
-      authUrl: `http://127.0.0.1:${port}/api/authn`,
+      restfulUrl: `http://127.0.0.1:${port}/api/authn`,
       insecure: false,
       label,
       websocketUrl: `ws://127.0.0.1:${port}/websocket`,
@@ -126,8 +126,8 @@ describe("serving the app", () => {
     ).json();
     expect(
       vuuServers.map(
-        ({ authUrl, id, label, websocketUrl }: Record<string, string>) => ({
-          authUrl,
+        ({ restfulUrl, id, label, websocketUrl }: Record<string, string>) => ({
+          restfulUrl,
           id,
           label,
           websocketUrl,
@@ -135,13 +135,13 @@ describe("serving the app", () => {
       ),
     ).toEqual([
       {
-        authUrl: "/servers/0/api/authn",
+        restfulUrl: "/servers/0/restful",
         id: "0",
         label: "One",
         websocketUrl: "/servers/0/websocket",
       },
       {
-        authUrl: "/servers/1/api/authn",
+        restfulUrl: "/servers/1/restful",
         id: "1",
         label: "Two",
         websocketUrl: "/servers/1/websocket",
@@ -174,7 +174,7 @@ describe("serving the app", () => {
 });
 
 describe("the sign-in proxy", () => {
-  it("forwards /servers/0/api/authn to the auth url and returns its response", async () => {
+  it("forwards /servers/0/restful to the auth url and returns its response", async () => {
     let received: {
       authorization?: string;
       body: string;
@@ -199,7 +199,7 @@ describe("the sign-in proxy", () => {
     const authHost = await listen(auth);
     const host = await startExplorer(`http://${authHost}/auth/login`);
 
-    const res = await fetch(`http://${host}/servers/0/api/authn`, {
+    const res = await fetch(`http://${host}/servers/0/restful`, {
       body: JSON.stringify({ password: "pw", username: "user" }),
       method: "POST",
     });
@@ -224,7 +224,7 @@ describe("the sign-in proxy", () => {
     });
     const host = await startExplorer(`http://${await listen(auth)}/api/authn`);
 
-    const res = await fetch(`http://${host}/servers/0/api/authn`, {
+    const res = await fetch(`http://${host}/servers/0/restful`, {
       headers: { Authorization: "Bearer keycloak-token" },
       method: "POST",
     });
@@ -236,7 +236,7 @@ describe("the sign-in proxy", () => {
   it("answers 502 when the auth server can't be reached", async () => {
     const errors: string[] = [];
     const host = await startExplorer(undefined, undefined, errors);
-    const res = await fetch(`http://${host}/servers/0/api/authn`, {
+    const res = await fetch(`http://${host}/servers/0/restful`, {
       method: "POST",
     });
     expect(res.status).toBe(502);
@@ -250,7 +250,7 @@ describe("the sign-in proxy", () => {
       undefined,
       errors,
     );
-    await fetch(`http://${host}/servers/0/api/authn`, { method: "POST" });
+    await fetch(`http://${host}/servers/0/restful`, { method: "POST" });
     expect(errors).toHaveLength(1);
     expect(errors[0]).toMatch(
       /^http:\/\/localhost:1\/api\/authn: .*ECONNREFUSED/,
@@ -367,12 +367,12 @@ describe("the Keycloak sign-in check", () => {
   it("reports whether Keycloak accepts the client, realm, redirect uri and web origin", async () => {
     const keycloak = await startKeycloak();
     const errors: string[] = [];
-    const explorer = (keycloakRealm?: string, keycloakClientId?: string) =>
+    const explorer = (authRealm?: string, authClientId?: string) =>
       startExplorer(undefined, undefined, errors, {
         auth: "keycloak",
-        keycloakClientId,
-        keycloakRealm,
-        keycloakUrl: `http://${keycloak}/`,
+        authClientId,
+        authRealm,
+        authUrl: `http://${keycloak}/`,
       });
 
     const host = await explorer();
@@ -401,7 +401,7 @@ describe("the Keycloak sign-in check", () => {
   it("answers unknown when Keycloak can't be reached", async () => {
     const host = await startExplorer(undefined, undefined, [], {
       auth: "keycloak",
-      keycloakUrl: "http://127.0.0.1:1",
+      authUrl: "http://127.0.0.1:1",
     });
     const result = await check(host, "http://localhost:5190/");
     expect(result.status).toBe("unknown");

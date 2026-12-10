@@ -12,16 +12,19 @@ export const AUTH_MODES: ExplorerAuth[] = ["vuu-login", "keycloak"];
 /** A Vuu server Explorer offers, after flags, environment and file are merged. */
 export interface VuuServerConfig {
   auth: ExplorerAuth;
-  /** Where the server's sign-in requests are sent. */
-  authUrl: string;
+  /**
+   * The Vuu server's login url, the whole url, e.g.
+   * https://vuu:8443/api/login. Sign-in requests are sent there unchanged.
+   */
+  restfulUrl: string;
   /** Accept a Vuu server or Keycloak certificate that isn't trusted. */
   insecure: boolean;
   /** The Keycloak client Explorer signs in with. Default vuu-portal. */
-  keycloakClientId?: string;
+  authClientId?: string;
   /** The Keycloak realm. Default vuu. */
-  keycloakRealm?: string;
+  authRealm?: string;
   /** The Keycloak server, e.g. https://keycloak:8443. Needed for keycloak auth. */
-  keycloakUrl?: string;
+  authUrl?: string;
   /** The Vuu server's name in the app. Default the websocket's host. */
   label?: string;
   /** Where the server's websocket connections are sent. */
@@ -55,7 +58,7 @@ export type ExplorerConfigSource = Partial<
 
 export const DEFAULT_SERVER: VuuServerConfig = {
   auth: "vuu-login",
-  authUrl: "https://localhost:8443/api/authn",
+  restfulUrl: "https://localhost:8443/api/authn",
   insecure: false,
   websocketUrl: "wss://localhost:8090/websocket",
 };
@@ -71,15 +74,15 @@ type Setting = keyof ExplorerSettings | keyof VuuServerConfig;
 /** The environment variable for each setting. */
 export const ENV_VARS: Record<Setting, string> = {
   auth: "VUU_EXPLORER_AUTH",
-  authUrl: "VUU_AUTH_URL",
+  restfulUrl: "VUU_RESTFUL_URL",
   cert: "VUU_EXPLORER_CERT",
   host: "VUU_EXPLORER_HOST",
   insecure: "VUU_EXPLORER_INSECURE",
   key: "VUU_EXPLORER_KEY",
   label: "VUU_SERVER_LABEL",
-  keycloakClientId: "VUU_KEYCLOAK_CLIENT_ID",
-  keycloakRealm: "VUU_KEYCLOAK_REALM",
-  keycloakUrl: "VUU_KEYCLOAK_URL",
+  authClientId: "VUU_AUTH_CLIENT_ID",
+  authRealm: "VUU_AUTH_REALM",
+  authUrl: "VUU_AUTH_URL",
   port: "VUU_EXPLORER_PORT",
   websocketUrl: "VUU_WEBSOCKET_URL",
 };
@@ -158,11 +161,11 @@ const EXPLORER_KEYS = ["port"] as const;
 const SERVER_KEYS = [
   "label",
   "auth",
-  "authUrl",
+  "restfulUrl",
   "websocketUrl",
-  "keycloakUrl",
-  "keycloakRealm",
-  "keycloakClientId",
+  "authUrl",
+  "authRealm",
+  "authClientId",
   "insecure",
 ] as const;
 
@@ -190,12 +193,25 @@ const stringSetting = (value: unknown, setting: string, source: string) => {
 };
 
 /** The settings of one entry of `vuu-servers`. */
+/** Settings of a Vuu server that were renamed, and their new names. */
+const RENAMED_KEYS: Record<string, string> = {
+  keycloakClientId: "authClientId",
+  keycloakRealm: "authRealm",
+  keycloakUrl: "authUrl",
+};
+
 const serverFromFile = (
   server: unknown,
   source: string,
 ): Partial<VuuServerConfig> => {
   if (!isObject(server)) {
     throw new ConfigError(`${source}: expected a JSON object`);
+  }
+  const renamed = Object.keys(server).filter((key) => key in RENAMED_KEYS);
+  if (renamed.length > 0) {
+    throw new ConfigError(
+      `${source}: ${renamed.map((key) => `${key} is now ${RENAMED_KEYS[key]}`).join(", ")}`,
+    );
   }
   checkKeys(server, SERVER_KEYS, source);
   const config: Partial<VuuServerConfig> = {};
@@ -235,7 +251,7 @@ const serversFromFile = (servers: unknown, filePath: string) => {
  *   {
  *     "explorer": { "port": 5190 },
  *     "vuu-servers": [
- *       { "label": "…", "authUrl": "…", "websocketUrl": "…" },
+ *       { "label": "…", "restfulUrl": "…", "websocketUrl": "…" },
  *       …
  *     ]
  *   }
@@ -315,20 +331,18 @@ export const checkUrl = (
 /** The sign-in settings the app reads from config.json. */
 export type AppAuthConfig = Pick<
   VuuServerConfig,
-  "auth" | "keycloakClientId" | "keycloakRealm" | "keycloakUrl"
+  "auth" | "authClientId" | "authRealm" | "authUrl"
 >;
 
 /** The sign-in settings for config.json; Keycloak's only for keycloak auth. */
 export const appAuthConfig = ({
   auth,
-  keycloakClientId,
-  keycloakRealm,
-  keycloakUrl,
+  authClientId,
+  authRealm,
+  authUrl,
 }: AppAuthConfig): AppAuthConfig =>
   auth === "keycloak"
-    ? JSON.parse(
-        JSON.stringify({ auth, keycloakClientId, keycloakRealm, keycloakUrl }),
-      )
+    ? JSON.parse(JSON.stringify({ auth, authClientId, authRealm, authUrl }))
     : { auth };
 
 const defined = <T extends object>(object: T): Partial<T> =>
@@ -338,13 +352,18 @@ const defined = <T extends object>(object: T): Partial<T> =>
 
 const checkServer = (server: VuuServerConfig, source: string) => {
   const prefix = source ? `${source}: ` : "";
-  checkUrl(server.authUrl, `${prefix}authUrl`, ["http:", "https:"]);
+  checkUrl(server.restfulUrl, `${prefix}restfulUrl`, ["http:", "https:"]);
   checkUrl(server.websocketUrl, `${prefix}websocketUrl`, ["ws:", "wss:"]);
   if (server.auth === "keycloak") {
-    if (!server.keycloakUrl) {
-      throw new ConfigError(`${prefix}keycloak auth needs keycloakUrl`);
+    if (!server.authUrl) {
+      throw new ConfigError(`${prefix}keycloak auth needs authUrl`);
     }
-    checkUrl(server.keycloakUrl, `${prefix}keycloakUrl`, ["http:", "https:"]);
+    checkUrl(server.authUrl, `${prefix}authUrl`, ["http:", "https:"]);
+  } else if (server.authUrl) {
+    // authUrl named the Vuu server's login url before it was restfulUrl.
+    throw new ConfigError(
+      `${prefix}authUrl is the Keycloak server, for keycloak auth; the Vuu server's login url is restfulUrl`,
+    );
   }
 };
 

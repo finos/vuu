@@ -20,7 +20,7 @@ export interface KeycloakSignInPanelProps {
 }
 
 const describeClientError = ({ details, failure }: KeycloakClientError) => {
-  const { clientId, httpStatus, keycloakUrl, realm, redirectUri } = details;
+  const { clientId, httpStatus, authUrl, realm, redirectUri } = details;
   switch (failure) {
     case "redirect-uri-rejected": {
       const { origin } = new URL(redirectUri);
@@ -31,11 +31,11 @@ const describeClientError = ({ details, failure }: KeycloakClientError) => {
       return `Keycloak won't let this page collect your sign-in: ${origin} isn't a web origin of client ${clientId} in realm ${realm}, so the browser blocks the token Keycloak sends. Ask your Keycloak administrator to add ${origin} as a web origin on that client.`;
     }
     case "client-not-found":
-      return `Keycloak at ${keycloakUrl} has no client ${clientId} in realm ${realm}. Check Explorer's keycloakClientId setting.`;
+      return `Keycloak at ${authUrl} has no client ${clientId} in realm ${realm}. Check Explorer's authClientId setting.`;
     case "realm-not-found":
-      return `Keycloak at ${keycloakUrl} has no realm ${realm}. Check Explorer's keycloakRealm and keycloakUrl settings.`;
+      return `Keycloak at ${authUrl} has no realm ${realm}. Check Explorer's authRealm and authUrl settings.`;
     default:
-      return `Keycloak at ${keycloakUrl} refused the sign-in request${httpStatus ? ` (${httpStatus})` : ""}.`;
+      return `Keycloak at ${authUrl} refused the sign-in request${httpStatus ? ` (${httpStatus})` : ""}.`;
   }
 };
 

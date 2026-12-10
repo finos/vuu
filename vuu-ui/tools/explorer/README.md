@@ -9,7 +9,7 @@ them in workspaces, filter and sort them, and save the layouts you build.
 You need Node.js 22.12 or later, and a running Vuu server.
 
 ```sh
-npx @vuu-ui/explorer --auth-url https://vuu.example.com:8443/api/authn \
+npx @vuu-ui/explorer --restful-url https://vuu.example.com:8443/api/authn \
   --websocket-url wss://vuu.example.com:8090/websocket
 ```
 
@@ -39,12 +39,17 @@ vuu-explorer --help
 | `--key` | `key` | `VUU_EXPLORER_KEY` | |
 | `--label` | `vuu-servers[].label` | `VUU_SERVER_LABEL` | the websocket's host |
 | `--auth` | `vuu-servers[].auth` | `VUU_EXPLORER_AUTH` | `vuu-login` |
-| `--auth-url` | `vuu-servers[].authUrl` | `VUU_AUTH_URL` | `https://localhost:8443/api/authn` |
+| `--restful-url` | `vuu-servers[].restfulUrl` | `VUU_RESTFUL_URL` | `https://localhost:8443/api/authn` |
 | `--websocket-url` | `vuu-servers[].websocketUrl` | `VUU_WEBSOCKET_URL` | `wss://localhost:8090/websocket` |
-| `--keycloak-url` | `vuu-servers[].keycloakUrl` | `VUU_KEYCLOAK_URL` | |
-| `--keycloak-realm` | `vuu-servers[].keycloakRealm` | `VUU_KEYCLOAK_REALM` | `vuu` |
-| `--keycloak-client-id` | `vuu-servers[].keycloakClientId` | `VUU_KEYCLOAK_CLIENT_ID` | `vuu-portal` |
+| `--auth-url` | `vuu-servers[].authUrl` | `VUU_AUTH_URL` | |
+| `--auth-realm` | `vuu-servers[].authRealm` | `VUU_AUTH_REALM` | `vuu` |
+| `--auth-client-id` | `vuu-servers[].authClientId` | `VUU_AUTH_CLIENT_ID` | `vuu-portal` |
 | `--insecure` | `vuu-servers[].insecure` | `VUU_EXPLORER_INSECURE` | `false` |
+
+`restfulUrl` is the Vuu server's login url, used exactly as given: give the
+whole url, path included, such as `https://vuu.example.com:8443/api/login`.
+`authUrl`, `authRealm` and `authClientId` are the Keycloak server, realm and
+client, for `keycloak` auth.
 
 Options take precedence over environment variables, and environment variables
 over the config file. The Vuu server options and environment variables
@@ -64,13 +69,13 @@ there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
     {
       "label": "Trading",
       "auth": "keycloak",
-      "keycloakUrl": "https://keycloak.example.com",
-      "authUrl": "https://vuu.example.com:8443/api/authn",
+      "authUrl": "https://keycloak.example.com",
+      "restfulUrl": "https://vuu.example.com:8443/api/login",
       "websocketUrl": "wss://vuu.example.com:8090/websocket"
     },
     {
       "label": "Reference data",
-      "authUrl": "https://refdata.example.com:8443/api/authn",
+      "restfulUrl": "https://refdata.example.com:8443/api/authn",
       "websocketUrl": "wss://refdata.example.com:8090/websocket"
     }
   ]
@@ -92,22 +97,22 @@ there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
   trusted, such as the self-signed certificate of a development server.
   Leave it off for servers with a trusted certificate.
 - **`auth`**: `vuu-login` shows a login form, whose username and password
-  the Vuu server checks at `authUrl`. `keycloak` signs users in through
+  the Vuu server checks at `restfulUrl`. `keycloak` signs users in through
   Keycloak instead: see below.
 
 ## Sign in with Keycloak
 
 ```sh
-npx @vuu-ui/explorer --auth keycloak --keycloak-url https://keycloak.example.com
+npx @vuu-ui/explorer --auth keycloak --auth-url https://keycloak.example.com
 ```
 
 Explorer sends the browser to Keycloak to sign in, and Keycloak sends it back
 to Explorer. Explorer then posts the Keycloak token to the Vuu server's
-`authUrl`, as `Authorization: Bearer <token>`, for a Vuu token, and connects
+`restfulUrl`, as `Authorization: Bearer <token>`, for a Vuu token, and connects
 with that.
 
 - **Keycloak client**: on the client (`vuu-portal` in realm `vuu`, unless
-  you set `keycloakClientId` and `keycloakRealm`), add Explorer's address as
+  you set `authClientId` and `authRealm`), add Explorer's address as
   a valid redirect URI, for example `https://explorer.example.com:5190/*`,
   and its origin, `https://explorer.example.com:5190`, as a web origin. The
   client must be public, with the standard (authorization code) flow.
@@ -141,12 +146,12 @@ server. To point the app somewhere else, give the urls when you export:
 
 ```sh
 npx @vuu-ui/explorer export ./explorer \
-  --auth-url /vuu/api/authn \
+  --restful-url /vuu/api/authn \
   --websocket-url wss://vuu.example.com/websocket
 ```
 
-For Keycloak sign-in, add `--auth keycloak --keycloak-url <url>` (and
-`--keycloak-realm`, `--keycloak-client-id` if they aren't the defaults).
+For Keycloak sign-in, add `--auth keycloak --auth-url <url>` (and
+`--auth-realm`, `--auth-client-id` if they aren't the defaults).
 
 They are written to `config.json` in the exported directory, which you can
 also edit. The browser calls these urls itself, so a Vuu server on another

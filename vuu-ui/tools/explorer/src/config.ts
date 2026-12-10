@@ -9,15 +9,15 @@ export interface ExplorerServer {
    * Where a username and password, or a Keycloak token, are exchanged for a
    * Vuu auth token.
    */
-  authUrl: string;
+  restfulUrl: string;
   /** Identifies the server among those listed; vuu-explorer uses its index. */
   id: string;
   /** For keycloak auth: the Keycloak client. Default vuu-portal. */
-  keycloakClientId?: string;
+  authClientId?: string;
   /** For keycloak auth: the Keycloak realm. Default vuu. */
-  keycloakRealm?: string;
+  authRealm?: string;
   /** For keycloak auth: the Keycloak server. */
-  keycloakUrl?: string;
+  authUrl?: string;
   /** The Vuu server's name, to show. */
   label?: string;
   /** The Vuu server's websocket. */
@@ -48,11 +48,11 @@ const toServer = (
   id: string,
 ): ExplorerServer => ({
   auth: value.auth === "keycloak" ? "keycloak" : "vuu-login",
-  authUrl: asString(value.authUrl) ?? "/api/authn",
+  restfulUrl: asString(value.restfulUrl) ?? "/api/authn",
   id,
-  keycloakClientId: asString(value.keycloakClientId),
-  keycloakRealm: asString(value.keycloakRealm),
-  keycloakUrl: asString(value.keycloakUrl),
+  authClientId: asString(value.authClientId),
+  authRealm: asString(value.authRealm),
+  authUrl: asString(value.authUrl),
   label: asString(value.label),
   websocketUrl: toWebsocketUrl(asString(value.websocketUrl) ?? "/websocket"),
   vuuWebsocketUrl: asString(value.vuuWebsocketUrl),

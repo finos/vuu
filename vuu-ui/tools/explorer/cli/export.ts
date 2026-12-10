@@ -20,7 +20,7 @@ export interface ExportOptions extends Partial<AppAuthConfig> {
    * Where the browser signs in: an http(s) url, or a path on the host
    * serving the app. Default /api/authn.
    */
-  authUrl?: string;
+  restfulUrl?: string;
   /** Write into an existing directory that isn't empty, replacing files. */
   force?: boolean;
   outDir: string;
@@ -29,19 +29,19 @@ export interface ExportOptions extends Partial<AppAuthConfig> {
 }
 
 const checkExportUrls = ({
-  authUrl,
+  restfulUrl,
   websocketUrl,
-}: Pick<ExportOptions, "authUrl" | "websocketUrl">) => {
-  if (authUrl !== undefined && !authUrl.startsWith("/")) {
+}: Pick<ExportOptions, "restfulUrl" | "websocketUrl">) => {
+  if (restfulUrl !== undefined && !restfulUrl.startsWith("/")) {
     let protocol: string | undefined;
     try {
-      protocol = new URL(authUrl).protocol;
+      protocol = new URL(restfulUrl).protocol;
     } catch {
       // reported below
     }
     if (protocol !== "http:" && protocol !== "https:") {
       throw new ConfigError(
-        `authUrl must be an http:// or https:// url, or a path starting with /: "${authUrl}"`,
+        `restfulUrl must be an http:// or https:// url, or a path starting with /: "${restfulUrl}"`,
       );
     }
   }
@@ -68,20 +68,20 @@ const checkExportUrls = ({
 export const exportApp = ({
   appDir,
   auth,
-  authUrl,
+  restfulUrl,
   force = false,
-  keycloakClientId,
-  keycloakRealm,
-  keycloakUrl,
+  authClientId,
+  authRealm,
+  authUrl,
   outDir,
   websocketUrl,
 }: ExportOptions) => {
-  checkExportUrls({ authUrl, websocketUrl });
+  checkExportUrls({ restfulUrl, websocketUrl });
   if (auth === "keycloak") {
-    if (!keycloakUrl) {
-      throw new ConfigError("keycloak auth needs keycloakUrl");
+    if (!authUrl) {
+      throw new ConfigError("keycloak auth needs authUrl");
     }
-    checkUrl(keycloakUrl, "keycloakUrl", ["http:", "https:"]);
+    checkUrl(authUrl, "authUrl", ["http:", "https:"]);
   }
   if (existsSync(outDir) && readdirSync(outDir).length > 0 && !force) {
     throw new ConfigError(
@@ -93,8 +93,8 @@ export const exportApp = ({
   const config = {
     ...(auth === undefined
       ? {}
-      : appAuthConfig({ auth, keycloakClientId, keycloakRealm, keycloakUrl })),
-    ...(authUrl === undefined ? {} : { authUrl }),
+      : appAuthConfig({ auth, authClientId, authRealm, authUrl })),
+    ...(restfulUrl === undefined ? {} : { restfulUrl }),
     ...(websocketUrl === undefined ? {} : { websocketUrl }),
   };
   writeFileSync(

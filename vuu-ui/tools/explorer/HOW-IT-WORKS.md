@@ -12,7 +12,7 @@ the [README](./README.md).
   from `cli/`) that serves the app and forwards two kinds of request to
   each Vuu server. It uses only Node's built-in modules.
 - **The Vuu servers**: one or more, listed in the config file's
-  `vuu-servers`. Each has an authentication endpoint (`authUrl`, by default
+  `vuu-servers`. Each has an authentication endpoint (`restfulUrl`, by default
   `https://localhost:8443/api/authn`) and a websocket (`websocketUrl`, by
   default `wss://localhost:8090/websocket`). The user chooses one on the
   sign-in page.
@@ -21,10 +21,10 @@ the [README](./README.md).
 flowchart LR
   browser["Browser<br/>(the app)"]
   explorer["vuu-explorer<br/>localhost:5190"]
-  auth["Vuu auth<br/>authUrl"]
+  auth["Vuu auth<br/>restfulUrl"]
   ws["Vuu websocket<br/>websocketUrl"]
   browser -- "GET / , /assets/* , /config.json" --> explorer
-  browser -- "POST /servers/n/api/authn" --> explorer
+  browser -- "POST /servers/n/restful" --> explorer
   browser -- "/servers/n/websocket (upgrade)" --> explorer
   explorer -- "POST" --> auth
   explorer -- "websocket" --> ws
@@ -39,7 +39,7 @@ certificate.
 
 | Request | What happens |
 | --- | --- |
-| `/servers/<n>/api/authn`, any method | Forwarded to the `authUrl` of server `n`, its index in `vuu-servers` (see below) |
+| `/servers/<n>/restful`, any method | Forwarded to the `restfulUrl` of server `n`, its index in `vuu-servers` (see below) |
 | `/servers/<n>/websocket` with `Upgrade` | Forwarded to the `websocketUrl` of server `n` (see below) |
 | `GET /config.json` | The app's `config.json`, plus `vuuServers` (see below) |
 | `GET /api/keycloak-check?server=<n>&redirect_uri=…` | When server `n` (default 0) uses `keycloak` auth, whether Keycloak accepts the sign-in request (see below); otherwise `404` |
@@ -52,13 +52,14 @@ certificate.
 Paths are resolved inside the app directory only; a path that leads outside
 it (`..`) is a `404`.
 
-### Sign-in: `/servers/<n>/api/authn`
+### Sign-in: `/servers/<n>/restful`
 
 For a username and password, or a Keycloak token to exchange (in the
-`Authorization` header), the request is sent on to `authUrl` with the same
+`Authorization` header), the request is sent on to `restfulUrl` with the same
 method, headers and body,
-except that `Host` is set to the auth server's host. The path is replaced by
-`authUrl`'s path. The response comes back unchanged: status, headers
+except that `Host` is set to the auth server's host. The request goes to
+`restfulUrl` exactly as configured, whatever its path (`/api/authn`,
+`/api/login`, …). The response comes back unchanged: status, headers
 (including `vuu-auth-token` and any cookies) and body.
 
 If the auth server can't be reached, or its certificate is refused, the
@@ -89,8 +90,8 @@ serves it with `vuuServers`, a list with an entry for each Vuu server:
 | `id` | Which server: its index in `vuu-servers` | Its position in the list |
 | `label` | The server's name, on the sign-in page and with the connection state | The host of `vuuWebsocketUrl` or `websocketUrl` |
 | `auth` | `vuu-login` or `keycloak`: how users sign in | `vuu-login` |
-| `authUrl` | Where the login form posts the username and password, or the Keycloak token is exchanged: `/servers/<n>/api/authn` | `/api/authn` on the app's host |
-| `keycloakUrl`, `keycloakRealm`, `keycloakClientId` | The Keycloak server, realm and client, for `keycloak` | Realm `vuu`, client `vuu-portal`; no url is an error the app shows |
+| `restfulUrl` | Where the login form posts the username and password, or the Keycloak token is exchanged: `/servers/<n>/restful` | `/api/authn` on the app's host |
+| `authUrl`, `authRealm`, `authClientId` | The Keycloak server, realm and client, for `keycloak` | Realm `vuu`, client `vuu-portal`; no url is an error the app shows |
 | `websocketUrl` | The websocket the app connects to: `/servers/<n>/websocket` on the app's host | `ws(s)://<app host>/websocket` |
 | `vuuWebsocketUrl` | The server's own websocket: shown with the connection state at the foot of the side panel (its host, and the full url in a tooltip), and the key saved state is kept under | `websocketUrl` |
 
@@ -113,7 +114,7 @@ and the browser must trust its certificate.
 
 With `vuu-login`:
 
-1. The login form posts `{ "username", "password" }` as JSON to `authUrl`.
+1. The login form posts `{ "username", "password" }` as JSON to `restfulUrl`.
 2. The Vuu auth endpoint answers with the token in the `vuu-auth-token`
    response header.
 3. The app opens the websocket (from a web worker) and sends a `LOGIN`
@@ -143,7 +144,7 @@ pressed, or straight away when Keycloak sends the browser back:
    in the url's fragment, which the browser keeps to itself: `vuu-explorer`
    only serves `index.html` for it. The page must be secure (HTTPS, or
    `localhost`) for the browser's crypto API that PKCE needs.
-3. The app posts the Keycloak token to `authUrl` as
+3. The app posts the Keycloak token to `restfulUrl` as
    `Authorization: Bearer <token>`. The Vuu server answers with JSON
    `{ "token": "…" }`.
 4. The app connects with that token, as above.
@@ -164,7 +165,7 @@ There are two separate connections, each with its own setting:
 
 - **Browser to `vuu-explorer`**: plain HTTP, unless `cert` and `key` are
   given; then HTTPS (and `wss:` for the websocket).
-- **`vuu-explorer` to Vuu**: whatever `authUrl` and `websocketUrl` say.
+- **`vuu-explorer` to Vuu**: whatever `restfulUrl` and `websocketUrl` say.
   Certificates are checked against Node's trusted roots, unless `insecure`
   is set.
 
@@ -205,8 +206,8 @@ resets it.
 ## Development
 
 `npm run dev` runs the app from source with Vite. Vite's dev server does the
-forwarding of `/api/authn` and `/websocket` to one Vuu server, at
-`VUU_AUTH_URL` and `VUU_WEBSOCKET_URL` (or the same defaults), and serves
+forwarding of `/restful` and `/websocket` to one Vuu server, at
+`VUU_RESTFUL_URL` and `VUU_WEBSOCKET_URL` (or the same defaults), and serves
 `config.json` listing that server, with its `label` (`VUU_SERVER_LABEL`) and
 `vuuWebsocketUrl`. Unlike
 `vuu-explorer`, it accepts any Vuu certificate.

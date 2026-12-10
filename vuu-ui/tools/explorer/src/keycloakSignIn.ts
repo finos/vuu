@@ -10,42 +10,42 @@ const DEFAULT_REALM = "vuu";
  * Checks that Keycloak accepts the client, realm and this page as the
  * redirect uri; signs in through Keycloak, which redirects the browser to
  * Keycloak and back the first time; exchanges the Keycloak token for a Vuu
- * token at authUrl; and connects to the Vuu server with it.
+ * token at restfulUrl; and connects to the Vuu server with it.
  */
 export const createKeycloakSignIn = ({
-  authUrl,
+  restfulUrl,
   id,
-  keycloakClientId,
-  keycloakRealm,
-  keycloakUrl,
+  authClientId,
+  authRealm,
+  authUrl,
   websocketUrl,
 }: ExplorerServer) => {
-  const authHandler = keycloakUrl
+  const authHandler = authUrl
     ? new KeycloakAuthHandler({
-        authUrl: keycloakUrl,
-        clientId: keycloakClientId,
-        realm: keycloakRealm,
-        restUrl: authUrl,
+        authUrl,
+        clientId: authClientId,
+        realm: authRealm,
+        restUrl: restfulUrl,
         websocketUrl,
       })
     : undefined;
 
   /** Resolves to the Vuu user name once connected. */
   const signIn = async () => {
-    if (!authHandler || !keycloakUrl) {
-      throw Error("config.json: keycloak auth needs keycloakUrl");
+    if (!authHandler || !authUrl) {
+      throw Error("config.json: keycloak auth needs authUrl");
     }
     await checkKeycloakClient(id, {
-      clientId: keycloakClientId ?? DEFAULT_CLIENT_ID,
-      keycloakUrl,
-      realm: keycloakRealm ?? DEFAULT_REALM,
+      clientId: authClientId ?? DEFAULT_CLIENT_ID,
+      authUrl,
+      realm: authRealm ?? DEFAULT_REALM,
       // Where KeycloakAuthHandler asks Keycloak to send the browser back to.
       redirectUri: location.origin + location.pathname,
     });
     await authHandler.authenticate();
     const { token, user } = await exchangeVuuToken(
       await authHandler.getIdentityToken(),
-      { connectionId: "vuu", restUrl: authUrl, websocketUrl },
+      { connectionId: "vuu", restUrl: restfulUrl, websocketUrl },
     );
     const status = await ConnectionManager.connect(
       { token, url: websocketUrl },

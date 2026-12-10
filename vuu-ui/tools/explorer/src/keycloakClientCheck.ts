@@ -18,7 +18,7 @@ export class KeycloakClientError extends Error {
     readonly details: {
       clientId: string;
       httpStatus?: number;
-      keycloakUrl: string;
+      authUrl: string;
       realm: string;
       redirectUri: string;
     },
@@ -48,7 +48,7 @@ export const checkKeycloakClient = async (
   serverId: string,
   details: {
     clientId: string;
-    keycloakUrl: string;
+    authUrl: string;
     realm: string;
     redirectUri: string;
   },

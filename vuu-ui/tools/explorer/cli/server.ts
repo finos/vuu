@@ -12,11 +12,11 @@ import { type ProxyErrorHandler, proxyRequest, proxyUpgrade } from "./proxy.ts";
 
 const CONFIG_PATH = "/config.json";
 const KEYCLOAK_CHECK_PATH = "/api/keycloak-check";
-/** Each Vuu server's sign-in and websocket: /servers/<index>/api/authn, …/websocket. */
-const SERVER_PATH = /^\/servers\/(\d+)(\/api\/authn|\/websocket)$/;
+/** Each Vuu server's sign-in and websocket: /servers/<index>/restful, …/websocket. */
+const SERVER_PATH = /^\/servers\/(\d+)(\/restful|\/websocket)$/;
 
 /** The path the app signs in to the Vuu server at `index` through. */
-export const serverAuthPath = (index: number) => `/servers/${index}/api/authn`;
+export const serverRestfulPath = (index: number) => `/servers/${index}/restful`;
 /** The path the app opens the websocket to the Vuu server at `index` on. */
 export const serverWebsocketPath = (index: number) =>
   `/servers/${index}/websocket`;
@@ -122,7 +122,7 @@ const serveConfig = async (
             id: String(index),
             label: serverLabel(server),
             ...appAuthConfig(server),
-            authUrl: serverAuthPath(index),
+            restfulUrl: serverRestfulPath(index),
             websocketUrl: serverWebsocketPath(index),
             vuuWebsocketUrl: server.websocketUrl,
           })),
@@ -144,7 +144,7 @@ const serveKeycloakCheck = async (
 ) => {
   const redirectUri = searchParams.get("redirect_uri");
   const config = servers[Number(searchParams.get("server") ?? "0")];
-  if (config?.auth !== "keycloak" || !config.keycloakUrl) {
+  if (config?.auth !== "keycloak" || !config.authUrl) {
     res.writeHead(404).end();
     return;
   }
@@ -154,10 +154,10 @@ const serveKeycloakCheck = async (
     return;
   }
   const options = {
-    clientId: config.keycloakClientId,
+    clientId: config.authClientId,
     insecure: config.insecure,
-    keycloakUrl: config.keycloakUrl,
-    realm: config.keycloakRealm,
+    authUrl: config.authUrl,
+    realm: config.authRealm,
     redirectUri,
   };
   const result = await checkKeycloakClient(options);
@@ -174,7 +174,7 @@ const serveKeycloakCheck = async (
 
 /**
  * Serves the built Explorer, and proxies each Vuu server's sign-in and
- * websocket (/servers/<index>/api/authn and /servers/<index>/websocket), so
+ * websocket (/servers/<index>/restful and /servers/<index>/websocket), so
  * the browser only talks to this server. For Keycloak sign-in,
  * /api/keycloak-check asks Keycloak whether it accepts the app's sign-in
  * request. Not yet listening.
@@ -187,7 +187,7 @@ export const createExplorerServer = ({
 }: ExplorerServerOptions) => {
   const root = path.resolve(appDir);
   const targets = servers.map((server) => ({
-    authUrl: new URL(server.authUrl),
+    restfulUrl: new URL(server.restfulUrl),
     proxyOptions: { insecure: server.insecure, onError },
     websocketUrl: new URL(server.websocketUrl),
   }));
@@ -208,8 +208,8 @@ export const createExplorerServer = ({
     );
     const serverRoute = route(pathname);
     if (serverRoute && !serverRoute.websocket) {
-      const { authUrl, proxyOptions } = serverRoute.target;
-      proxyRequest(req, res, authUrl, proxyOptions);
+      const { restfulUrl, proxyOptions } = serverRoute.target;
+      proxyRequest(req, res, restfulUrl, proxyOptions);
     } else {
       const isGet = req.method === "GET" || req.method === "HEAD";
       const serve =
