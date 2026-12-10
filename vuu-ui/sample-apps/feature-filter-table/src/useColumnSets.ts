@@ -1,5 +1,3 @@
-import { type JsonValue, usePersistedState } from "@vuu-ui/core";
-import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import {
   type ColumnModel,
   type ColumnSet,
@@ -11,12 +9,10 @@ import { itemsOrOrderChanged } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo } from "react";
 import type { PanelState } from "./usePanelState";
 
-/** Saved state key of the column sets of every table, by module:table. */
+/** Panel state key of the panel's column sets. */
 const COLUMN_SETS_KEY = "column-sets";
 /** Panel state key of the name of the column set the panel shows. */
 const ACTIVE_COLUMN_SET_KEY = "column-set";
-
-type ColumnSetsByTable = Record<string, ColumnSet[]>;
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -28,60 +24,36 @@ const isColumnSet = (value: unknown): value is ColumnSet =>
   isStringArray((value as ColumnSet).columns) &&
   isStringArray((value as ColumnSet).savedColumns);
 
-const loadAll = (value: JsonValue | undefined): ColumnSetsByTable =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as unknown as ColumnSetsByTable)
-    : {};
-
 export interface ColumnSetsHookProps {
   columnModel: ColumnModel;
   panelState: PanelState;
-  tableSchema: TableSchema;
 }
 
 /**
- * The column sets of the panel's table. The sets belong to the table, so
- * every panel showing it has them, and an edit to a set in one panel shows
- * in the others. Each panel keeps which set it shows.
+ * The panel's column sets, and which one it shows, kept with the panel.
  */
 export const useColumnSets = ({
   columnModel,
   panelState: { load, save },
-  tableSchema,
 }: ColumnSetsHookProps) => {
-  const persistedState = usePersistedState();
-  const { module, table } = tableSchema.table;
-  const tableKey = `${module}:${table}`;
-
-  const loadColumnSets = useCallback(() => {
-    const columnSets = loadAll(persistedState.load(COLUMN_SETS_KEY))[tableKey];
-    return Array.isArray(columnSets) ? columnSets.filter(isColumnSet) : [];
-  }, [persistedState, tableKey]);
-
   const defaultColumnSets = useMemo(() => {
     const activeColumnSet = load?.(ACTIVE_COLUMN_SET_KEY);
+    const columnSets = load?.(COLUMN_SETS_KEY);
     return {
       activeColumnSet:
         typeof activeColumnSet === "string" ? activeColumnSet : undefined,
-      columnSets: loadColumnSets(),
+      columnSets: Array.isArray(columnSets)
+        ? columnSets.filter(isColumnSet)
+        : [],
     };
-  }, [load, loadColumnSets]);
+  }, [load]);
 
   const handleChange = useCallback<ColumnSetsChangeHandler>(
-    ({ activeColumnSet, columnSets }, reason) => {
+    ({ activeColumnSet, columnSets }) => {
       save?.(activeColumnSet, ACTIVE_COLUMN_SET_KEY);
-      // Sets "updated" came from the saved state; don't write them back.
-      if (reason !== "updated") {
-        persistedState.save(
-          {
-            ...loadAll(persistedState.load(COLUMN_SETS_KEY)),
-            [tableKey]: columnSets,
-          } as unknown as JsonValue,
-          COLUMN_SETS_KEY,
-        );
-      }
+      save?.(columnSets, COLUMN_SETS_KEY);
     },
-    [persistedState, save, tableKey],
+    [save],
   );
 
   const columnSetModel = useColumnSetModel({
@@ -90,8 +62,7 @@ export const useColumnSets = ({
     onChange: handleChange,
   });
 
-  // The set shown may have been edited in another panel since this one last
-  // showed it.
+  // The columns in view are those of the set shown.
   useEffect(() => {
     const active = columnSetModel.activeColumnSet;
     if (
@@ -107,14 +78,6 @@ export const useColumnSets = ({
       );
     }
   }, [columnModel, columnSetModel]);
-
-  useEffect(
-    () =>
-      persistedState.subscribe(COLUMN_SETS_KEY, () =>
-        columnSetModel.setColumnSets(loadColumnSets()),
-      ),
-    [columnSetModel, loadColumnSets, persistedState],
-  );
 
   return columnSetModel;
 };

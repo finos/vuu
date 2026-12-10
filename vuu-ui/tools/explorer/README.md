@@ -183,8 +183,8 @@ workspace; select it in the side panel to open it again.
 
 ## Column sets
 
-A column set is a named choice of columns, in order, for a table, with the
-fields shown as quick filters in the filter bar. **Columns**, at the foot of a
+A column set is a named choice of columns, in order, for a table panel, with
+the fields shown as quick filters in the filter bar. **Columns**, at the foot of a
 table panel, opens the Columns panel. Its **Columns** tab picks the columns
 in view; its **Quick filters** tab picks the quick filter fields, which need
 not be columns. At the top of the panel the dropdown switches between the
@@ -197,8 +197,8 @@ set. Changing the columns or quick filter fields of a panel changes the set
 it shows, which is marked **Edited** until **Save** keeps the change;
 **Revert** goes back to the last save. A quick filter value on a field the
 set in view does not show still applies, and is listed under the filter bar
-as **Also applied**, with a button to clear it. A table's sets are shared by
-every panel showing the table, and each panel keeps the set it shows.
+as **Also applied**, with a button to clear it. Each panel has its own sets,
+even of the same table, and they are saved with the panel, in its workspace.
 
 Workspaces and column sets are saved in the browser's local storage, per Vuu
 user. They stay on that browser, and are separate for each

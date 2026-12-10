@@ -126,18 +126,11 @@ export interface PersistedStateAPI {
    * asynchronous, and does not cause a render.
    */
   save: (state: JsonValue, key: string, metadata?: EntryMetadata) => void;
-  /**
-   * Calls `listener` when the value saved under `key` changes, by a save from
-   * anywhere in the page, by clearing saved state or from another tab.
-   * Returns a function that stops the calls.
-   */
-  subscribe: (key: string, listener: () => void) => () => void;
 }
 
 const NO_PERSISTED_STATE: PersistedStateAPI = {
   load: (() => undefined) as PersistedStateAPI["load"],
   save: () => undefined,
-  subscribe: () => () => undefined,
 };
 
 const createPersistedStateAPI = (
@@ -150,12 +143,6 @@ const createPersistedStateAPI = (
     return store.keys().length > 0 ? store.getAll() : undefined;
   }) as PersistedStateAPI["load"],
   save: (state, key, metadata) => store.set(key, state, metadata),
-  subscribe: (key, listener) =>
-    store.subscribe(({ keys }) => {
-      if (keys.includes(key)) {
-        listener();
-      }
-    }),
 });
 
 /**

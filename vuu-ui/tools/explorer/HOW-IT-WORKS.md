@@ -183,12 +183,12 @@ Everything but the sign-in is in the browser's local storage, so it is per
 browser and per origin (the host and port the app is served from):
 
 - Workspaces and each panel's settings (columns, sort, filters, quick
-  filter values, filter bar and footer shown), for each Vuu server (its
+  filter values, filter bar and footer shown, column sets and the set
+  shown), for each Vuu server (its
   `vuuWebsocketUrl`):
   keys starting `vuu-workspace:vuu-explorer%3A<server>:vuu-explorer:<user>`.
-- Application settings and each table's column sets, for each Vuu server:
-  keys starting `vuu-portal:vuu-explorer%3A<server>:state:<user>`. The
-  column set a panel shows is saved with the panel, in its workspace.
+- Application settings, for each Vuu server: keys starting
+  `vuu-portal:vuu-explorer%3A<server>:state:<user>`.
 - The Vuu server last signed in to, chosen first on the sign-in page:
   `vuu-explorer:last-server`. The server signed in to in a tab is in session
   storage, `vuu-explorer:server`.

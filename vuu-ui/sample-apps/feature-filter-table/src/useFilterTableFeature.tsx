@@ -196,16 +196,31 @@ export const useFilterTableFeature = ({
 
   const { getDefaultColumnConfig, handleRpcResponse } = useShellContext();
 
-  const initialTableConfig = useMemo(
-    () => ({
+  // Without a saved table config, the table shows the columns the data
+  // source subscribes to, so the two agree.
+  const initialTableConfig = useMemo(() => {
+    const defaultColumns = applyDefaultColumnConfig(
+      tableSchema,
+      getDefaultColumnConfig,
+    );
+    const subscribedColumns = datasourceConfigFromState?.columns;
+    return {
       ...defaultTableConfig,
       ...tableConfigFromState,
       columns:
         tableConfigFromState?.columns ||
-        applyDefaultColumnConfig(tableSchema, getDefaultColumnConfig),
-    }),
-    [getDefaultColumnConfig, tableConfigFromState, tableSchema],
-  );
+        (subscribedColumns
+          ? subscribedColumns.flatMap((name) =>
+              defaultColumns.filter((column) => column.name === name),
+            )
+          : defaultColumns),
+    };
+  }, [
+    datasourceConfigFromState,
+    getDefaultColumnConfig,
+    tableConfigFromState,
+    tableSchema,
+  ]);
 
   const { tableConfig, columnModel, onTableDisplayAttributeChange } =
     useTableConfig({
@@ -216,11 +231,7 @@ export const useFilterTableFeature = ({
       onTableConfigChange: handleTableConfigChange,
     });
 
-  const columnSetModel = useColumnSets({
-    columnModel,
-    panelState,
-    tableSchema,
-  });
+  const columnSetModel = useColumnSets({ columnModel, panelState });
   // Re-render as the column set in view, and its quick filters, change.
   useColumnSetsState(columnSetModel);
 

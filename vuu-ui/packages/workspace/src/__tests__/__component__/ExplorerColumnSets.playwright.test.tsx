@@ -78,7 +78,7 @@ test.describe("Vuu Explorer column sets", () => {
     );
   });
 
-  test("a table's column sets are shared by its panels, each showing its own", async ({
+  test("each panel has its own column sets, even of the same table", async ({
     mount,
     page,
   }) => {
@@ -88,20 +88,20 @@ test.describe("Vuu Explorer column sets", () => {
     await saveColumnSet(page, 0, "Reference");
 
     await expect(columnSetTabs(page, 0)).toHaveText(["Reference"]);
-    await expect(columnSetTabs(page, 1)).toHaveText(["Reference"]);
-    await expect(columnSetTabs(page, 1).first()).toHaveAttribute(
-      "aria-selected",
-      "false",
-    );
+    await expect(columnSetTabs(page, 1)).toHaveCount(0);
+
+    await saveColumnSet(page, 1, "Trading");
+    await expect(columnSetTabs(page, 1)).toHaveText(["Trading"]);
+    await expect(columnSetTabs(page, 0)).toHaveText(["Reference"]);
 
     await columnSetTabs(page, 1).first().click({ button: "right" });
     await page.getByRole("menuitem", { name: "Delete…" }).click();
     await page
-      .getByRole("dialog", { name: "Delete Reference?" })
+      .getByRole("dialog", { name: "Delete Trading?" })
       .getByRole("button", { name: "Delete" })
       .click();
-    await expect(columnSetTabs(page, 0)).toHaveCount(0);
     await expect(columnSetTabs(page, 1)).toHaveCount(0);
+    await expect(columnSetTabs(page, 0)).toHaveText(["Reference"]);
   });
 
   test("each column set keeps its own quick filter fields", async ({
