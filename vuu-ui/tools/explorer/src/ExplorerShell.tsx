@@ -1,3 +1,4 @@
+import { Text } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import {
@@ -75,6 +76,8 @@ export interface ExplorerShellProps {
    */
   storageScope?: string;
   username: string;
+  /** The app's version, shown under the user menu in the side panel. */
+  version?: string;
   /**
    * The Vuu server's websocket url. With it, the side panel shows the state
    * of the connection.
@@ -99,6 +102,7 @@ export const ExplorerShell = ({
   servers,
   storageScope,
   username,
+  version,
   websocketUrl,
 }: ExplorerShellProps) => {
   const storageNamespace = storageScope
@@ -186,6 +190,15 @@ export const ExplorerShell = ({
                           />
                         ) : null}
                         <ExplorerUserMenu {...userMenuProps} />
+                        {version ? (
+                          <Text
+                            className="vuuExplorerNav-version"
+                            color="secondary"
+                            styleAs="label"
+                          >
+                            Version {version}
+                          </Text>
+                        ) : null}
                       </>
                     }
                     railFooter={

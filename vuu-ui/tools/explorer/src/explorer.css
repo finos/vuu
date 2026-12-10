@@ -158,6 +158,12 @@
   padding: var(--salt-spacing-200) var(--salt-spacing-300);
 }
 
+/* As much space above the version as the footer has below it. */
+.vuuExplorerNav-version {
+  border-top: var(--salt-size-border) solid var(--vuuExplorer-dividerColor);
+  padding: var(--salt-spacing-200) var(--salt-spacing-50) 0;
+}
+
 .vuuExplorerNav-railFooter {
   align-items: center;
   margin-top: auto;
@@ -178,12 +184,36 @@
   width: 8px;
 }
 
+.vuuExplorerConnection-state {
+  white-space: nowrap;
+}
+
+.vuuExplorerConnection-state .vuuExplorerConnection-dot {
+  display: inline-block;
+  margin-right: var(--salt-spacing-100);
+  vertical-align: middle;
+}
+
 .vuuExplorerConnection[data-status="success"] .vuuExplorerConnection-dot {
   background: var(--salt-status-success-foreground-decorative);
 }
 
 .vuuExplorerConnection[data-status="warning"] .vuuExplorerConnection-dot {
   background: var(--salt-status-warning-foreground-decorative);
+}
+
+/* In the side panel's footer, the dot is centred under the user's avatar
+   and the text starts where the user's name does. The avatar is 1.5 times
+   the base size, with the user button's padding before it and its gap
+   after. */
+.vuuExplorerNav-footer {
+  --vuuExplorerNav-avatarSize: calc(var(--salt-size-base) * 1.5);
+}
+
+.vuuExplorerNav-footer .vuuExplorerConnection .vuuExplorerConnection-dot {
+  --vuuExplorerNav-dotInset: calc((var(--vuuExplorerNav-avatarSize) - 8px) / 2);
+  margin-left: calc(var(--salt-spacing-50) + var(--vuuExplorerNav-dotInset));
+  margin-right: calc(var(--vuuExplorerNav-dotInset) + var(--salt-spacing-150));
 }
 
 .vuuExplorerConnection-url {
@@ -213,6 +243,11 @@
 
 .vuuExplorerUser-trigger:focus-visible {
   outline: var(--salt-focused-outline);
+}
+
+.vuuExplorerUser-trigger:not(.vuuExplorerUser-trigger-compact) {
+  gap: var(--salt-spacing-150);
+  padding-block: var(--salt-spacing-150);
 }
 
 .vuuExplorerUser-trigger-compact {

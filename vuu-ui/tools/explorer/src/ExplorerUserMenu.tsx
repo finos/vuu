@@ -174,7 +174,8 @@ export const ExplorerUserMenu = ({
           }
           type="button"
         >
-          <Avatar name={username} size={1} />
+          {/* 1.5, as --vuuExplorerNav-avatarSize in explorer.css. */}
+          <Avatar name={username} size={compact ? 1 : 1.5} />
           {compact ? null : (
             <Identity serverLabel={serverLabel} username={username} />
           )}

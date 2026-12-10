@@ -9,6 +9,7 @@ import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
 import { ConnectionManager, authenticate } from "@vuu-ui/vuu-data-remote";
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { version } from "../package.json";
 import {
   type ExplorerConfig,
   type ExplorerServer,
@@ -283,6 +284,7 @@ const Explorer = ({ servers }: ExplorerConfig) => {
             }))}
             storageScope={server.vuuWebsocketUrl ?? server.websocketUrl}
             username={username}
+            version={version}
             websocketUrl={server.vuuWebsocketUrl ?? server.websocketUrl}
           />
         </VuuDataSourceProvider>
