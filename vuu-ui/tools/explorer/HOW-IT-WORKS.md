@@ -88,17 +88,21 @@ serves it with `vuuServers`, a list with an entry for each Vuu server:
 | Field | Used for | When it is missing |
 | --- | --- | --- |
 | `id` | Which server: its index in `vuu-servers` | Its position in the list |
-| `label` | The server's name, on the sign-in page and with the connection state | The host of `vuuWebsocketUrl` or `websocketUrl` |
+| `app` | The application the server serves: workspaces and settings are kept per app | The host of `vuuWebsocketUrl` or `websocketUrl` |
+| `environment` | The environment the server is deployed in: a workspace can be kept to one | None: every workspace is kept for the app |
+| `label` | The server's name, on the sign-in page and with the connection state | `<app> (<environment>)`, or `app` |
 | `auth` | `vuu-login` or `keycloak`: how users sign in | `vuu-login` |
 | `restfulUrl` | Where the login form posts the username and password, or the Keycloak token is exchanged: `/servers/<n>/restful` | `/api/authn` on the app's host |
 | `authUrl`, `authRealm`, `authClientId` | The Keycloak server, realm and client, for `keycloak` | Realm `vuu`, client `vuu-portal`; no url is an error the app shows |
 | `websocketUrl` | The websocket the app connects to: `/servers/<n>/websocket` on the app's host | `ws(s)://<app host>/websocket` |
-| `vuuWebsocketUrl` | The server's own websocket: shown with the connection state at the foot of the side panel (its host, and the full url in a tooltip), and the key saved state is kept under | `websocketUrl` |
+| `vuuWebsocketUrl` | The server's own websocket: shown with the connection state at the foot of the side panel (its host, and the full url in a tooltip), and the key a kept sign-in is stored under | `websocketUrl` |
 
 With more than one server, the sign-in page asks which to use. It starts with
 the server last signed in to in this browser. Signing in remembers the
 server for the browser tab, so that Keycloak's redirect back, or a reload,
-carries on with it. Log out forgets it and shows the choice again.
+carries on with it. Log out forgets it and shows the choice again: there is
+no switching server while signed in, since leaving a Keycloak server means
+signing out of Keycloak, and so signing in again anyway.
 
 Without `vuuServers`, the app reads one server from the top level of
 `config.json`, with the same fields. The `config.json` built into the app is
@@ -151,9 +155,10 @@ pressed, or straight away when Keycloak sends the browser back:
 
 A failure at any step shows its reason, with a button to try again: Keycloak
 refusing the client, realm, redirect uri or web origin, Keycloak unreachable, the token refused (`401`), the user not allowed (`403`), the
-auth service unavailable (`503`), or the connection refused. Log out
-disconnects and signs out of Keycloak, which sends the browser back to the
-app, and so to Keycloak's sign-in.
+auth service unavailable (`503`), or the connection refused. Log out writes
+any saved state still pending, closes the tables, so their subscriptions
+end, then disconnects from the Vuu server and signs out of Keycloak, which
+sends the browser back to the app, and so to the sign-in page.
 
 The token is kept in memory only. Reloading the page, or Log out, means
 signing in again. `vuu-explorer` neither checks nor stores credentials or
@@ -184,11 +189,14 @@ browser and per origin (the host and port the app is served from):
 
 - Workspaces and each panel's settings (columns, sort, filters, quick
   filter values, filter bar and footer shown, column sets and the set
-  shown), for each Vuu server (its
-  `vuuWebsocketUrl`):
-  keys starting `vuu-workspace:vuu-explorer%3A<server>:vuu-explorer:<user>`.
-- Application settings, for each Vuu server: keys starting
-  `vuu-portal:vuu-explorer%3A<server>:state:<user>`.
+  shown), for each app: keys starting
+  `vuu-workspace:vuu-explorer%3A<app>:vuu-explorer:<user>`. A workspace kept
+  to one environment is under
+  `vuu-workspace:vuu-explorer%3A<app>%3A<environment>:vuu-explorer:<user>`
+  instead, and so is which workspaces are open in each environment (when
+  the app has more than one).
+- Application settings, for each app: keys starting
+  `vuu-portal:vuu-explorer%3A<app>:state:<user>`.
 - The Vuu server last signed in to, chosen first on the sign-in page:
   `vuu-explorer:last-server`. The server signed in to in a tab is in session
   storage, `vuu-explorer:server`.
@@ -216,8 +224,9 @@ deletes it.
 `npm run dev` runs the app from source with Vite. Vite's dev server does the
 forwarding of `/restful` and `/websocket` to one Vuu server, at
 `VUU_RESTFUL_URL` and `VUU_WEBSOCKET_URL` (or the same defaults), and serves
-`config.json` listing that server, with its `label` (`VUU_SERVER_LABEL`) and
-`vuuWebsocketUrl`. Unlike
+`config.json` listing that server, with its `app` and `environment`
+(`VUU_SERVER_APP` and `VUU_SERVER_ENVIRONMENT`, default `vuu` and `dev`),
+`label` (`VUU_SERVER_LABEL`) and `vuuWebsocketUrl`. Unlike
 `vuu-explorer`, it accepts any Vuu certificate.
 
 ## The published package

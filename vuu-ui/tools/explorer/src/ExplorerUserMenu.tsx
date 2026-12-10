@@ -26,12 +26,6 @@ const COLOUR_MODES: { label: string; mode: ColourMode }[] = [
   { label: "System", mode: "system" },
 ];
 
-/** A Vuu server the user can switch to. */
-export interface ExplorerUserMenuServer {
-  id: string;
-  label: string;
-}
-
 const MINUTE = 60_000;
 
 /** When saved state was last written, as "Saved 2m ago". */
@@ -118,16 +112,8 @@ export interface ExplorerUserMenuProps {
   compact?: boolean;
   onColourModeChange?: (mode: ColourMode) => void;
   onLogout?: () => void;
-  /**
-   * Switches to another of `servers`, by its id. With it, the popup lists
-   * the other servers to switch to.
-   */
-  onSwitchServer?: (serverId: string) => void;
-  /** The id of the Vuu server signed in to. */
-  serverId?: string;
   /** The name of the Vuu server signed in to. */
   serverLabel?: string;
-  servers?: ExplorerUserMenuServer[];
   /** The Vuu server's websocket url, shown in the popup. */
   serverUrl?: string;
   username: string;
@@ -136,26 +122,20 @@ export interface ExplorerUserMenuProps {
 /**
  * The signed-in user, at the foot of the side panel. Their avatar opens a
  * popup with who and where they are signed in, the colour mode, Saved
- * state, the other Vuu servers to switch to, and Log out.
+ * state, and Log out. To sign in to another Vuu server, the user logs out.
  */
 export const ExplorerUserMenu = ({
   colourMode,
   compact = false,
   onColourModeChange,
   onLogout,
-  onSwitchServer,
-  serverId,
   serverLabel,
-  servers = [],
   serverUrl,
   username,
 }: ExplorerUserMenuProps) => {
   const [open, setOpen] = useState(false);
   const savedState = useSavedStateDialog();
   const savedText = useSavedText();
-  const otherServers = onSwitchServer
-    ? servers.filter(({ id }) => id !== serverId)
-    : [];
   /** Closes the popup, then acts. */
   const choose = (action: () => void) => () => {
     setOpen(false);
@@ -227,22 +207,6 @@ export const ExplorerUserMenu = ({
               >
                 Saved state
               </MenuButton>
-            </div>
-          ) : null}
-          {otherServers.length > 0 && onSwitchServer ? (
-            <div className="vuuExplorerUser-section">
-              <Text color="secondary" styleAs="label">
-                Switch server
-              </Text>
-              {otherServers.map(({ id, label }) => (
-                <MenuButton
-                  icon="link"
-                  key={id}
-                  onClick={choose(() => onSwitchServer(id))}
-                >
-                  {label}
-                </MenuButton>
-              ))}
             </div>
           ) : null}
           {onLogout ? (

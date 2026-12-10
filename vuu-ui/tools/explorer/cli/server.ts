@@ -130,6 +130,8 @@ const serveConfig = async (
           ...appConfig,
           vuuServers: servers.map((server, index) => ({
             id: String(index),
+            app: server.app,
+            environment: server.environment,
             label: serverLabel(server),
             ...appAuthConfig(server),
             restfulUrl: serverRestfulPath(index),

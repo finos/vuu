@@ -9,17 +9,39 @@ import {
   configFromEnv,
   configFromFile,
   resolveConfig,
+  serverLabel,
 } from "../cli/config.ts";
 
+/** Every Vuu server names its app and environment. */
+const named = { app: "trading", environment: "uat" };
+
 describe("resolveConfig", () => {
-  it("uses the defaults when nothing is set", () => {
-    expect(resolveConfig()).toEqual(DEFAULT_CONFIG);
+  it("uses the defaults for what isn't set", () => {
+    expect(resolveConfig(named)).toEqual({
+      ...DEFAULT_CONFIG,
+      servers: [{ ...DEFAULT_SERVER, ...named }],
+    });
+  });
+
+  it("needs each Vuu server's app and environment", () => {
+    expect(() => resolveConfig()).toThrow(
+      "each Vuu server needs app and environment (--app, --environment)",
+    );
+    expect(() =>
+      resolveConfig({}, {}, { servers: [named, { app: "refdata" }] }),
+    ).toThrow("vuu-servers[1]: each Vuu server needs environment");
+  });
+
+  it("labels a server '<app> (<environment>)' unless given a label", () => {
+    expect(serverLabel(named)).toBe("trading (uat)");
+    expect(serverLabel({ ...named, label: "Trading UAT" })).toBe("Trading UAT");
   });
 
   it("takes flags over environment over file", () => {
     const flags = { port: 1 };
     const env = { port: 2, host: "0.0.0.0" };
     const file = {
+      ...named,
       port: 3,
       host: "example",
       restfulUrl: "http://vuu:8080/api/authn",
@@ -28,7 +50,13 @@ describe("resolveConfig", () => {
       ...DEFAULT_CONFIG,
       host: "0.0.0.0",
       port: 1,
-      servers: [{ ...DEFAULT_SERVER, restfulUrl: "http://vuu:8080/api/authn" }],
+      servers: [
+        {
+          ...DEFAULT_SERVER,
+          ...named,
+          restfulUrl: "http://vuu:8080/api/authn",
+        },
+      ],
     });
   });
 
@@ -36,8 +64,8 @@ describe("resolveConfig", () => {
     const file = {
       port: 3,
       servers: [
-        { label: "One", websocketUrl: "wss://one/websocket" },
-        { restfulUrl: "https://two/api/authn", label: "Two" },
+        { ...named, label: "One", websocketUrl: "wss://one/websocket" },
+        { ...named, restfulUrl: "https://two/api/authn", label: "Two" },
       ],
     };
     expect(resolveConfig({}, {}, file)).toEqual({
@@ -46,11 +74,13 @@ describe("resolveConfig", () => {
       servers: [
         {
           ...DEFAULT_SERVER,
+          ...named,
           label: "One",
           websocketUrl: "wss://one/websocket",
         },
         {
           ...DEFAULT_SERVER,
+          ...named,
           restfulUrl: "https://two/api/authn",
           label: "Two",
         },
@@ -61,23 +91,33 @@ describe("resolveConfig", () => {
   it("lets Vuu server options replace the file's servers with one", () => {
     const file = { servers: [{ label: "One" }, { label: "Two" }] };
     expect(
-      resolveConfig({ websocketUrl: "wss://flag/websocket" }, {}, file).servers,
-    ).toEqual([{ ...DEFAULT_SERVER, websocketUrl: "wss://flag/websocket" }]);
+      resolveConfig(
+        { ...named, websocketUrl: "wss://flag/websocket" },
+        {},
+        file,
+      ).servers,
+    ).toEqual([
+      { ...DEFAULT_SERVER, ...named, websocketUrl: "wss://flag/websocket" },
+    ]);
   });
 
   it("names the file's server whose settings are wrong", () => {
     expect(() =>
-      resolveConfig({}, {}, { servers: [{}, { auth: "keycloak" }] }),
+      resolveConfig(
+        {},
+        {},
+        { servers: [named, { ...named, auth: "keycloak" }] },
+      ),
     ).toThrow("vuu-servers[1]: keycloak auth needs authUrl");
   });
 
   it("rejects urls with the wrong protocol", () => {
     expect(() =>
-      resolveConfig({ websocketUrl: "https://vuu/websocket" }),
+      resolveConfig({ ...named, websocketUrl: "https://vuu/websocket" }),
     ).toThrow("websocketUrl must use the ws or wss protocol");
-    expect(() => resolveConfig({ restfulUrl: "vuu/api/authn" })).toThrow(
-      'restfulUrl is not a url: "vuu/api/authn"',
-    );
+    expect(() =>
+      resolveConfig({ ...named, restfulUrl: "vuu/api/authn" }),
+    ).toThrow('restfulUrl is not a url: "vuu/api/authn"');
   });
 
   it("refuses authUrl, the Keycloak server, without keycloak auth", () => {
@@ -85,7 +125,7 @@ describe("resolveConfig", () => {
       resolveConfig(
         {},
         {},
-        { servers: [{ authUrl: "https://vuu/api/login" }] },
+        { servers: [{ ...named, authUrl: "https://vuu/api/login" }] },
       ),
     ).toThrow(
       "vuu-servers[0]: authUrl is the Keycloak server, for keycloak auth; the Vuu server's login url is restfulUrl",
@@ -93,7 +133,7 @@ describe("resolveConfig", () => {
   });
 
   it("needs cert and key together", () => {
-    expect(() => resolveConfig({ cert: "cert.pem" })).toThrow(
+    expect(() => resolveConfig({ ...named, cert: "cert.pem" })).toThrow(
       "cert and key must be given together",
     );
   });
@@ -101,15 +141,15 @@ describe("resolveConfig", () => {
 
 describe("keycloak auth", () => {
   it("is vuu-login unless set", () => {
-    expect(resolveConfig().servers[0].auth).toBe("vuu-login");
+    expect(resolveConfig(named).servers[0].auth).toBe("vuu-login");
   });
 
   it("needs a Keycloak url, http or https", () => {
-    expect(() => resolveConfig({ auth: "keycloak" })).toThrow(
+    expect(() => resolveConfig({ ...named, auth: "keycloak" })).toThrow(
       "keycloak auth needs authUrl",
     );
     expect(() =>
-      resolveConfig({ auth: "keycloak", authUrl: "wss://keycloak" }),
+      resolveConfig({ ...named, auth: "keycloak", authUrl: "wss://keycloak" }),
     ).toThrow("authUrl must use the http or https protocol");
   });
 
@@ -117,6 +157,7 @@ describe("keycloak auth", () => {
     const flags = { authRealm: "flags-realm" };
     const env = { authClientId: "env-client", authRealm: "env-realm" };
     const file = {
+      ...named,
       auth: "keycloak" as const,
       authClientId: "file-client",
       authUrl: "https://keycloak:8443",
@@ -124,6 +165,7 @@ describe("keycloak auth", () => {
     expect(resolveConfig(flags, env, file).servers).toEqual([
       {
         ...DEFAULT_SERVER,
+        ...named,
         auth: "keycloak",
         authClientId: "env-client",
         authRealm: "flags-realm",
@@ -164,7 +206,7 @@ describe("keycloak auth", () => {
   });
 
   it("refuses restfulMethod without keycloak auth", () => {
-    expect(() => resolveConfig({ restfulMethod: "GET" })).toThrow(
+    expect(() => resolveConfig({ ...named, restfulMethod: "GET" })).toThrow(
       "restfulMethod is for keycloak auth",
     );
   });

@@ -1,6 +1,14 @@
 /** A Vuu server the app can sign in to. */
 export interface ExplorerServer {
   /**
+   * The application the Vuu server serves. Its servers in every environment
+   * have the same tables, so workspaces can be shared between them. Default
+   * the websocket's host.
+   */
+  app: string;
+  /** The environment the Vuu server is deployed in, e.g. uat. */
+  environment?: string;
+  /**
    * How users sign in: `vuu-login`, with a username and password; or
    * `keycloak`, through Keycloak.
    */
@@ -48,24 +56,41 @@ const toWebsocketUrl = (urlOrPath: string) =>
 const asString = (value: unknown) =>
   typeof value === "string" ? value : undefined;
 
+/** A url's host, or the url itself when it has none. */
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+};
+
 const toServer = (
   value: Record<string, unknown>,
   id: string,
-): ExplorerServer => ({
-  auth: value.auth === "keycloak" ? "keycloak" : "vuu-login",
-  restfulUrl: asString(value.restfulUrl) ?? "/api/authn",
-  restfulMethod:
-    value.restfulMethod === "POST" || value.restfulMethod === "GET"
-      ? value.restfulMethod
-      : undefined,
-  id,
-  authClientId: asString(value.authClientId),
-  authRealm: asString(value.authRealm),
-  authUrl: asString(value.authUrl),
-  label: asString(value.label),
-  websocketUrl: toWebsocketUrl(asString(value.websocketUrl) ?? "/websocket"),
-  vuuWebsocketUrl: asString(value.vuuWebsocketUrl),
-});
+): ExplorerServer => {
+  const websocketUrl = toWebsocketUrl(
+    asString(value.websocketUrl) ?? "/websocket",
+  );
+  const vuuWebsocketUrl = asString(value.vuuWebsocketUrl);
+  return {
+    app: asString(value.app) ?? hostOf(vuuWebsocketUrl ?? websocketUrl),
+    environment: asString(value.environment),
+    auth: value.auth === "keycloak" ? "keycloak" : "vuu-login",
+    restfulUrl: asString(value.restfulUrl) ?? "/api/authn",
+    restfulMethod:
+      value.restfulMethod === "POST" || value.restfulMethod === "GET"
+        ? value.restfulMethod
+        : undefined,
+    id,
+    authClientId: asString(value.authClientId),
+    authRealm: asString(value.authRealm),
+    authUrl: asString(value.authUrl),
+    label: asString(value.label),
+    websocketUrl,
+    vuuWebsocketUrl,
+  };
+};
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -93,16 +118,6 @@ export const loadConfig = async (): Promise<ExplorerConfig> => {
   };
 };
 
-/** The server's name, to show: its label, or its websocket's host. */
-export const serverName = ({
-  label,
-  vuuWebsocketUrl,
-  websocketUrl,
-}: ExplorerServer) => {
-  if (label) return label;
-  try {
-    return new URL(vuuWebsocketUrl ?? websocketUrl).host;
-  } catch {
-    return vuuWebsocketUrl ?? websocketUrl;
-  }
-};
+/** The server's name, to show: its label, or "<app> (<environment>)". */
+export const serverName = ({ app, environment, label }: ExplorerServer) =>
+  label ?? (environment ? `${app} (${environment})` : app);

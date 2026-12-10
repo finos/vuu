@@ -31,6 +31,32 @@ export const VuuExplorer = () => (
   </LocalDataSourceProvider>
 );
 
+/**
+ * Vuu Explorer for an app deployed in two environments, uat and prod, signed
+ * in to `environment`. Workspaces are shared by both environments unless
+ * kept to one, from a workspace's menu.
+ *
+ * tags=data-consumer
+ */
+export const VuuExplorerEnvironments = ({
+  environment = "uat",
+}: {
+  environment?: string;
+}) => (
+  <LocalDataSourceProvider>
+    <div style={{ height: "100vh" }}>
+      <ExplorerShell
+        app="showcase"
+        environment={environment}
+        environmentCount={2}
+        key={environment}
+        serverLabel={`showcase (${environment})`}
+        username="showcase-user"
+      />
+    </div>
+  </LocalDataSourceProvider>
+);
+
 type SignInFailure =
   | KeycloakClientFailure
   | "identity-provider-unavailable"
@@ -100,7 +126,9 @@ export const KeycloakSignIn = ({
 
 const showcaseServers: ExplorerServer[] = [
   {
+    app: "trading",
     auth: "keycloak",
+    environment: "uat",
     restfulUrl: "/servers/0/restful",
     id: "0",
     authUrl: "https://keycloak:8443",
@@ -108,7 +136,9 @@ const showcaseServers: ExplorerServer[] = [
     websocketUrl: "ws://localhost/servers/0/websocket",
   },
   {
+    app: "refdata",
     auth: "vuu-login",
+    environment: "uat",
     restfulUrl: "/servers/1/restful",
     id: "1",
     label: "Reference data",

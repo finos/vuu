@@ -43,7 +43,10 @@ it offers. Options and environment variables describe one Vuu server; list
 several in the config file's vuu-servers, and users choose one in the app.
 
 Options:
-  --label <text>         The Vuu server's name in the app (default its host)
+  --app <name>           The application the Vuu server serves (required)
+  --environment <name>   The environment it's deployed in (required)
+  --label <text>         The Vuu server's name in the app
+                                                  (default "<app> (<environment>)")
   --auth <mode>          How users sign in: vuu-login (username and password)
                          or keycloak              (default ${DEFAULT_SERVER.auth})
   --restful-url <url>    The Vuu server's login url, used as given
@@ -74,7 +77,8 @@ or the config file (named by ${CONFIG_FILE_ENV_VAR}, or the default):
     "explorer": { "port": 5190, "logHttp": false },
     "vuu-servers": [
       {
-        "label": "Vuu",
+        "app": "trading",
+        "environment": "uat",
         "auth": "vuu-login",
         "restfulUrl": "https://localhost:8443/api/authn",
         "websocketUrl": "wss://localhost:8090/websocket",
@@ -83,16 +87,19 @@ or the config file (named by ${CONFIG_FILE_ENV_VAR}, or the default):
     ]
   }
 
-A vuu-servers entry also takes restfulMethod, authUrl, authRealm and
+A vuu-servers entry also takes label, restfulMethod, authUrl, authRealm and
 authClientId; the file also takes host, cert and key at the top level.
-vuu-servers lists one server for now. Options take precedence over the
-environment, and the environment over the config file.
+Options take precedence over the environment, and the environment over the
+config file.
 
 export writes the app to <directory>, for hosting on another web server.
 Without urls, the app signs in at /api/authn and connects to /websocket on
 its own host: the web server must proxy them to Vuu.
 
 Export options:
+  --app <name>, --environment <name>
+                         The application and environment, to keep
+                         workspaces per app
   --auth <mode>          vuu-login or keycloak
   --restful-url <url>    Where the browser signs in (url, or path such as /vuu/api/login)
   --restful-method <m>   GET or POST, for --auth keycloak (default GET)
@@ -137,7 +144,9 @@ const runExport = (args: string[]) => {
     allowPositionals: true,
     args,
     options: {
+      app: { type: "string" },
       auth: { type: "string" },
+      environment: { type: "string" },
       "restful-url": { type: "string" },
       "restful-method": { type: "string" },
       force: { type: "boolean" },
@@ -156,7 +165,9 @@ const runExport = (args: string[]) => {
   checkAppBuilt();
   const outDir = path.resolve(positionals[0]);
   exportApp({
+    app: values.app,
     appDir,
+    environment: values.environment,
     auth:
       values.auth === undefined ? undefined : parseAuth(values.auth, "--auth"),
     restfulUrl: values["restful-url"],
@@ -195,6 +206,8 @@ const main = () => {
       "auth-client-id": { type: "string" },
       "auth-realm": { type: "string" },
       "auth-url": { type: "string" },
+      app: { type: "string" },
+      environment: { type: "string" },
       label: { type: "string" },
       "log-http": { type: "boolean" },
       port: { type: "string" },
@@ -226,6 +239,8 @@ const main = () => {
     [ENV_VARS.authClientId]: flags["auth-client-id"],
     [ENV_VARS.authRealm]: flags["auth-realm"],
     [ENV_VARS.authUrl]: flags["auth-url"],
+    [ENV_VARS.app]: flags.app,
+    [ENV_VARS.environment]: flags.environment,
     [ENV_VARS.label]: flags.label,
     [ENV_VARS.logHttp]: flags["log-http"] ? "true" : undefined,
     [ENV_VARS.port]: flags.port,

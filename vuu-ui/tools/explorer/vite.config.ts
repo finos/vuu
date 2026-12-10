@@ -12,7 +12,10 @@ import {
  * itself uses same-origin /restful and /websocket, so the browser never
  * needs to trust the Vuu server's certificate or allow cross-origin calls.
  */
-const [serverConfig] = resolveConfig(configFromEnv(process.env)).servers;
+const [serverConfig] = resolveConfig(configFromEnv(process.env), {
+  app: "vuu",
+  environment: "dev",
+}).servers;
 const restfulUrl = new URL(serverConfig.restfulUrl);
 const websocketUrl = new URL(serverConfig.websocketUrl);
 
@@ -47,6 +50,8 @@ const configJson = (): Plugin => ({
           vuuServers: [
             {
               id: "0",
+              app: serverConfig.app,
+              environment: serverConfig.environment,
               label: serverLabel(serverConfig),
               ...appAuthConfig(serverConfig),
               restfulUrl: "/restful",

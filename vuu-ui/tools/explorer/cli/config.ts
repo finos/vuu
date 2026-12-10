@@ -16,7 +16,14 @@ export const RESTFUL_METHODS: RestfulMethod[] = ["GET", "POST"];
 
 /** A Vuu server Explorer offers, after flags, environment and file are merged. */
 export interface VuuServerConfig {
+  /**
+   * The application the Vuu server serves, e.g. trading. Its servers in
+   * every environment have the same tables, so they can share workspaces.
+   */
+  app?: string;
   auth: ExplorerAuth;
+  /** The environment the server is deployed in, e.g. dev, uat, prod. */
+  environment?: string;
   /**
    * The Vuu server's login url, the whole url, e.g.
    * https://vuu:8443/api/login. Sign-in requests are sent there unchanged.
@@ -35,7 +42,7 @@ export interface VuuServerConfig {
   authRealm?: string;
   /** The Keycloak server, e.g. https://keycloak:8443. Needed for keycloak auth. */
   authUrl?: string;
-  /** The Vuu server's name in the app. Default the websocket's host. */
+  /** The Vuu server's name in the app. Default "<app> (<environment>)". */
   label?: string;
   /** Where the server's websocket connections are sent. */
   websocketUrl: string;
@@ -97,6 +104,8 @@ export const ENV_VARS: Record<Setting, string> = {
   key: "VUU_EXPLORER_KEY",
   logHttp: "VUU_EXPLORER_LOG_HTTP",
   label: "VUU_SERVER_LABEL",
+  app: "VUU_SERVER_APP",
+  environment: "VUU_SERVER_ENVIRONMENT",
   authClientId: "VUU_AUTH_CLIENT_ID",
   authRealm: "VUU_AUTH_REALM",
   authUrl: "VUU_AUTH_URL",
@@ -192,6 +201,8 @@ const FILE_KEYS = ["explorer", "vuu-servers", "host", "cert", "key"];
 const EXPLORER_KEYS = ["port", "logHttp"] as const;
 /** The settings of each entry of the file's `vuu-servers`. */
 const SERVER_KEYS = [
+  "app",
+  "environment",
   "label",
   "auth",
   "restfulUrl",
@@ -352,10 +363,11 @@ export const configFromFile = (
 
 /** The Vuu server's name in the app: its label, or its websocket's host. */
 export const serverLabel = ({
+  app,
+  environment,
   label,
-  websocketUrl,
-}: Pick<VuuServerConfig, "label" | "websocketUrl">) =>
-  label ?? new URL(websocketUrl).host;
+}: Pick<VuuServerConfig, "app" | "environment" | "label">) =>
+  label ?? `${app} (${environment})`;
 
 export const checkUrl = (
   value: string,
@@ -408,6 +420,14 @@ const defined = <T extends object>(object: T): Partial<T> =>
 
 const checkServer = (server: VuuServerConfig, source: string) => {
   const prefix = source ? `${source}: ` : "";
+  const missing = (["app", "environment"] as const).filter(
+    (setting) => !server[setting],
+  );
+  if (missing.length > 0) {
+    throw new ConfigError(
+      `${prefix}each Vuu server needs ${missing.join(" and ")}${source ? "" : ` (${missing.map((setting) => `--${setting}`).join(", ")})`}`,
+    );
+  }
   checkUrl(server.restfulUrl, `${prefix}restfulUrl`, ["http:", "https:"]);
   checkUrl(server.websocketUrl, `${prefix}websocketUrl`, ["ws:", "wss:"]);
   if (server.auth === "keycloak") {
