@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { PwChart } from "@vuu-ui/vuu-playwright-helpers";
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const EXAMPLE = "Chart/LineChart/EditableChartAndTable";
+const EXAMPLE = "Charts/LineChart/EditableChartAndTable";
 
 const showView = (page: Page, view: "Table" | "Chart") =>
   page.getByRole("radio", { name: view }).click();

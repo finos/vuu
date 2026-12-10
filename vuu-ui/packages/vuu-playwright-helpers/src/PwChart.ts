@@ -28,7 +28,7 @@ type EChartsHostElement = HTMLElement & { echartsInstance?: EChartsLike };
  *
  * @example
  * test("chart renders price and volume", async ({ mount, page }) => {
- *   await mount("Chart/LineChart/SimpleLineChart");
+ *   await mount("Charts/LineChart/SimpleLineChart");
  *   const chart = await new PwChart(page).isReady();
  *   expect(await chart.seriesNames()).toEqual(["price", "volume"]);
  *   const point = await chart.dataPoint("price", 0);
@@ -58,7 +58,7 @@ export class PwChart extends PwComponent {
    *
    * @example
    * test("chart is ready", async ({ mount, page }) => {
-   *   await mount("Chart/LineChart/SimpleLineChart");
+   *   await mount("Charts/LineChart/SimpleLineChart");
    *   const chart = await new PwChart(page).isReady();
    *   expect(await chart.categories()).toHaveLength(25);
    * });
@@ -211,7 +211,7 @@ export class PwChart extends PwComponent {
    *
    * @example
    * test("exclude data point", async ({ mount, page }) => {
-   *   await mount("Chart/LineChart/DataExclusions");
+   *   await mount("Charts/LineChart/DataExclusions");
    *   const chart = new PwChart(page);
    *   const menu = await chart.showContextMenu("price", 3);
    *   expect(await menu.hasMenuItems(["Exclude Item"])).toBe(true);
@@ -239,7 +239,7 @@ export class PwChart extends PwComponent {
    *
    * @example
    * test("no context menu in view mode", async ({ mount, page }) => {
-   *   await mount("Chart/LineChart/EditableChart");
+   *   await mount("Charts/LineChart/EditableChart");
    *   await new PwChart(page).assertNoContextMenu("price", 3);
    * });
    */

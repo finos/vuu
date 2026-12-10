@@ -6,7 +6,7 @@ test.describe("PwChart", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/SimpleLineChart");
+    await mount("Charts/LineChart/SimpleLineChart");
     const chart = await new PwChart(page).isReady();
     expect(await chart.seriesNames()).toEqual(["price", "volume"]);
     const categories = await chart.categories();
@@ -18,7 +18,7 @@ test.describe("PwChart", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/SimpleLineChart");
+    await mount("Charts/LineChart/SimpleLineChart");
     const chart = new PwChart(page);
     const byIndex = await chart.dataPoint("price", 3);
     const byCategory = await chart.dataPoint("price", byIndex.category);
@@ -37,7 +37,7 @@ test.describe("PwChart", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/SimpleLineChart");
+    await mount("Charts/LineChart/SimpleLineChart");
     const chart = new PwChart(page);
     await expect(chart.dataPoint("bid", 0)).rejects.toThrow('no series "bid"');
     await expect(chart.dataPoint("price", "1999-01-01")).rejects.toThrow(
@@ -49,7 +49,7 @@ test.describe("PwChart", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/SimpleLineChart");
+    await mount("Charts/LineChart/SimpleLineChart");
     const point = await new PwChart(page).dataPoint("price", 3);
     await expect(point.symbol).toHaveAttribute("transform", /^matrix\(3,/);
     await point.hover();
@@ -60,7 +60,7 @@ test.describe("PwChart", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/DataExclusions");
+    await mount("Charts/LineChart/DataExclusions");
     const point = await new PwChart(page).dataPoint("price", 3);
     await point.click();
     await expect(point.symbol).toHaveAttribute("fill", "purple");
@@ -74,7 +74,7 @@ test.describe("WHEN chart has a context menu", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/DataExclusions");
+    await mount("Charts/LineChart/DataExclusions");
     const chart = new PwChart(page);
     const menu = await chart.showContextMenu("price", 3);
     expect(await menu.hasMenuItems(["Exclude Item"])).toBe(true);
@@ -85,7 +85,7 @@ test.describe("WHEN chart has a context menu", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/DataExclusions");
+    await mount("Charts/LineChart/DataExclusions");
     const chart = new PwChart(page);
     expect((await chart.dataPoint("price", 3)).isExcluded).toBe(false);
 
@@ -105,7 +105,7 @@ test.describe("WHEN chart has a context menu", () => {
   });
 
   test("THEN menu can be navigated with keyboard", async ({ mount, page }) => {
-    await mount("Chart/LineChart/DataExclusions");
+    await mount("Charts/LineChart/DataExclusions");
     const chart = new PwChart(page);
     const menu = await chart.showContextMenu("volume", 0);
     await menu.press("ArrowDown");
@@ -123,7 +123,7 @@ test.describe("WHEN chart has no context menu", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/SimpleLineChart");
+    await mount("Charts/LineChart/SimpleLineChart");
     await new PwChart(page).assertNoContextMenu("price", 3);
   });
 
@@ -131,7 +131,7 @@ test.describe("WHEN chart has no context menu", () => {
     mount,
     page,
   }) => {
-    await mount("Chart/LineChart/EditableChart");
+    await mount("Charts/LineChart/EditableChart");
     const chart = new PwChart(page);
     await chart.assertNoContextMenu("price", 3);
     await page.getByRole("radio", { name: "Edit" }).click();
