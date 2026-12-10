@@ -37,7 +37,7 @@ test.describe("Given a toast notification", () => {
     mount,
   }) => {
     const component: Locator = await mount(
-      "Notifications/Toast/NotificationsWithContext",
+      "MenusAndNotifications/Notifications/Toast/NotificationsWithContext",
     );
 
     // Set custom header
@@ -77,7 +77,7 @@ test.describe("Given a toast notification", () => {
   for (const { target, inputLabel, longText, selector } of noWrapCases) {
     test(`should apply no wrap for long ${target} text`, async ({ mount }) => {
       const component: Locator = await mount(
-        "Notifications/Toast/NotificationsWithContext",
+        "MenusAndNotifications/Notifications/Toast/NotificationsWithContext",
       );
 
       const input = component.getByLabel(inputLabel);
@@ -104,7 +104,7 @@ test.describe("Given a toast notification", () => {
     mount,
   }) => {
     const component: Locator = await mount(
-      "Notifications/Toast/ErrorNotificationWithCustomBackground",
+      "MenusAndNotifications/Notifications/Toast/ErrorNotificationWithCustomBackground",
     );
 
     // Validate notification appears

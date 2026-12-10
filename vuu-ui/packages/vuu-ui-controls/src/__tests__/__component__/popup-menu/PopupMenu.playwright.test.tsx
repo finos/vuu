@@ -2,7 +2,9 @@ import { expect, test } from "../../../../../../playwright/fixtures";
 
 test.describe("Given a PopupMenu", () => {
   test("should apply correct aria attribues", async ({ mount }) => {
-    const component = await mount("Popups/PopupMenu/DefaultPopupMenu");
+    const component = await mount(
+      "MenusAndNotifications/Menus/PopupMenu/DefaultPopupMenu",
+    );
     const button = component.getByRole("button", { name: "Popup menu" });
     await expect(button).toHaveAttribute("aria-haspopup", "menu");
     await expect(button).toHaveAttribute("aria-expanded", "false");
@@ -13,7 +15,7 @@ test.describe("Given a PopupMenu", () => {
       mount,
       page,
     }) => {
-      await mount("Popups/PopupMenu/DefaultPopupMenu");
+      await mount("MenusAndNotifications/Menus/PopupMenu/DefaultPopupMenu");
       const button = page.getByRole("button", { name: "Popup menu" });
       await button.click();
       await expect(button).toHaveAttribute("aria-expanded", "true");
@@ -24,7 +26,7 @@ test.describe("Given a PopupMenu", () => {
   test.describe("WHEN keyboard navigation used", () => {
     test.describe("AND user tabs to PopupMenu", () => {
       test("THEN PopupMenu receives focus", async ({ mount, page }) => {
-        await mount("Popups/PopupMenu/DefaultPopupMenu");
+        await mount("MenusAndNotifications/Menus/PopupMenu/DefaultPopupMenu");
         const button = page.getByRole("button", { name: "Popup menu" });
         const input = page.getByTestId("input");
         await input.click();
@@ -34,7 +36,7 @@ test.describe("Given a PopupMenu", () => {
     });
     test.describe("AND WHEN ENTER is pressed", () => {
       test("THEN Menu is displayed", async ({ mount, page }) => {
-        await mount("Popups/PopupMenu/DefaultPopupMenu");
+        await mount("MenusAndNotifications/Menus/PopupMenu/DefaultPopupMenu");
         const input = page.getByTestId("input");
         await input.click();
         await input.press("Tab");
@@ -52,7 +54,7 @@ test.describe("Given a PopupMenu", () => {
     });
     test.describe("OR WHEN Space is pressed", () => {
       test("THEN Menu is displayed", async ({ mount, page }) => {
-        await mount("Popups/PopupMenu/DefaultPopupMenu");
+        await mount("MenusAndNotifications/Menus/PopupMenu/DefaultPopupMenu");
         const input = page.getByTestId("input");
         await input.click();
         await input.press("Tab");
@@ -66,7 +68,7 @@ test.describe("Given a PopupMenu", () => {
     });
     test.describe("AND if Escape is then pressed", () => {
       test("THEN Menu is hidden", async ({ mount, page }) => {
-        await mount("Popups/PopupMenu/DefaultPopupMenu");
+        await mount("MenusAndNotifications/Menus/PopupMenu/DefaultPopupMenu");
         const button = page.getByRole("button", { name: "Popup menu" });
         const input = page.getByTestId("input");
         await input.click();
@@ -86,7 +88,7 @@ test.describe("Given a PopupMenu", () => {
 
     test.describe("OR if user clicks outside the PopupMenu", () => {
       test("THEN Menu is hidden", async ({ mount, page }) => {
-        await mount("Popups/PopupMenu/DefaultPopupMenu");
+        await mount("MenusAndNotifications/Menus/PopupMenu/DefaultPopupMenu");
         const button = page.getByRole("button", { name: "Popup menu" });
         await button.click();
         await expect(page.getByRole("menu")).toBeInViewport();
@@ -101,7 +103,7 @@ test.describe("Given a PopupMenu", () => {
         mount,
         page,
       }) => {
-        await mount("Popups/PopupMenu/DefaultPopupMenu");
+        await mount("MenusAndNotifications/Menus/PopupMenu/DefaultPopupMenu");
         const input = page.getByTestId("input");
         await input.click();
         await input.press("Tab");
@@ -127,7 +129,7 @@ test.describe("Given a PopupMenu", () => {
       page,
     }) => {
       const component = await mount(
-        "Popups/PopupMenu/PopupMenuWithActionRecorder",
+        "MenusAndNotifications/Menus/PopupMenu/PopupMenuWithActionRecorder",
       );
 
       await component.getByRole("button").press("Enter");

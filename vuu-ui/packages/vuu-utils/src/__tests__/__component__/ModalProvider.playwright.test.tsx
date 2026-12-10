@@ -7,7 +7,7 @@ test.describe("ModalProvider", () => {
       mount,
       page,
     }) => {
-      await mount("UiControls/ModalProvider/DefaultModalProvider");
+      await mount("MenusAndNotifications/Prompts/ModalProvider/DefaultModalProvider");
       await page.getByTestId("dialog-trigger").click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
@@ -24,7 +24,7 @@ test.describe("ModalProvider", () => {
       mount,
       page,
     }) => {
-      await mount("UiControls/ModalProvider/DefaultModalProvider");
+      await mount("MenusAndNotifications/Prompts/ModalProvider/DefaultModalProvider");
       await page.getByTestId("prompt-trigger").click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();

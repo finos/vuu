@@ -5,7 +5,7 @@ test.describe("useServerNotifications", () => {
     mount,
   }) => {
     const component = await mount(
-      "Notifications/ServerNotifications/ServerNotifications",
+      "MenusAndNotifications/Notifications/ServerNotifications/ServerNotifications",
     );
     const page = component.page();
 
