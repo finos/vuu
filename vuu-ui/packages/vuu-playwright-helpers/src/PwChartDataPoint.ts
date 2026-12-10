@@ -113,6 +113,10 @@ export class PwChartDataPoint
   async click(
     options?: Omit<Parameters<Locator["click"]>[0], "position">,
   ): Promise<void> {
+    // Hovering a data point re-renders the chart, which can replace the symbol
+    // element. ECharts only fires click when mousedown and mouseup hit the same
+    // element, so let the hover render settle before pressing the button.
+    await this.canvas.hover({ position: await this.stablePosition() });
     const position = await this.stablePosition();
     await this.canvas.click({ ...options, position });
   }
