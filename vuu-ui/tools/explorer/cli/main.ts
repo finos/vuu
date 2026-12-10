@@ -57,6 +57,9 @@ Options:
   --key <file>           Private key (PEM) for --cert
   --insecure             Accept an untrusted (e.g. self-signed) Vuu server
                          or Keycloak certificate
+  --log-http             Log each request served, and each request proxied
+                         to a Vuu server with its headers and response
+                         (Authorization and cookie values redacted)
   --config <file>        Config file              (default ./${DEFAULT_CONFIG_FILE}, if present)
   -h, --help             Show this help
   -v, --version          Show the version
@@ -65,7 +68,7 @@ Each option can also be set in the environment (${Object.values(ENV_VARS).join("
 or the config file (named by ${CONFIG_FILE_ENV_VAR}, or the default):
 
   {
-    "explorer": { "port": 5190 },
+    "explorer": { "port": 5190, "logHttp": false },
     "vuu-servers": [
       {
         "label": "Vuu",
@@ -183,6 +186,7 @@ const main = () => {
       "auth-realm": { type: "string" },
       "auth-url": { type: "string" },
       label: { type: "string" },
+      "log-http": { type: "boolean" },
       port: { type: "string" },
       version: { short: "v", type: "boolean" },
       "websocket-url": { type: "string" },
@@ -212,6 +216,7 @@ const main = () => {
     [ENV_VARS.authRealm]: flags["auth-realm"],
     [ENV_VARS.authUrl]: flags["auth-url"],
     [ENV_VARS.label]: flags.label,
+    [ENV_VARS.logHttp]: flags["log-http"] ? "true" : undefined,
     [ENV_VARS.port]: flags.port,
     [ENV_VARS.websocketUrl]: flags["websocket-url"],
   });
@@ -230,6 +235,9 @@ const main = () => {
   const server = createExplorerServer({
     appDir,
     certificate,
+    logHttp: config.logHttp
+      ? (message) => console.log(`${new Date().toISOString()} ${message}`)
+      : undefined,
     onError: (message) => console.error(`vuu-explorer: ${message}`),
     servers: config.servers,
   });

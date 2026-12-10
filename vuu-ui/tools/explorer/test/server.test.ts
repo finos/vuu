@@ -22,10 +22,12 @@ const startExplorer = (
   websocketUrl = "ws://127.0.0.1:1/websocket",
   errors: string[] = [],
   authConfig: AppAuthConfig = { auth: "vuu-login" },
+  log?: string[],
 ) =>
   listen(
     createExplorerServer({
       appDir,
+      logHttp: log ? (message) => log.push(message) : undefined,
       servers: [{ ...authConfig, restfulUrl, insecure: false, websocketUrl }],
       onError: (message) => errors.push(message),
     }),
@@ -180,6 +182,8 @@ describe("the sign-in proxy", () => {
       body: string;
       host?: string;
       method?: string;
+      origin?: string;
+      referer?: string;
       url?: string;
     } = { body: "" };
     const auth = http.createServer((req, res) => {
@@ -191,6 +195,8 @@ describe("the sign-in proxy", () => {
           body,
           host: req.headers.host,
           method: req.method,
+          origin: req.headers.origin,
+          referer: req.headers.referer,
           url: req.url,
         };
         res.writeHead(200, { "vuu-auth-token": "token-1" }).end();
@@ -201,6 +207,10 @@ describe("the sign-in proxy", () => {
 
     const res = await fetch(`http://${host}/servers/0/restful`, {
       body: JSON.stringify({ password: "pw", username: "user" }),
+      headers: {
+        Origin: "http://localhost:5190",
+        Referer: "http://localhost:5190/layouts/prices",
+      },
       method: "POST",
     });
 
@@ -211,6 +221,8 @@ describe("the sign-in proxy", () => {
       body: '{"password":"pw","username":"user"}',
       host: authHost,
       method: "POST",
+      origin: `http://${authHost}`,
+      referer: `http://${authHost}/`,
       url: "/auth/login",
     });
   });
@@ -258,12 +270,12 @@ describe("the sign-in proxy", () => {
   });
 });
 
-const upgrade = (host: string, pathname: string) =>
+const upgrade = (host: string, pathname: string, extraHeaders = "") =>
   new Promise<{ response: string; socket: net.Socket }>((resolve, reject) => {
     const [hostname, port] = host.split(":");
     const socket = net.connect({ host: hostname, port: Number(port) }, () => {
       socket.write(
-        `GET ${pathname} HTTP/1.1\r\nHost: ${host}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n`,
+        `GET ${pathname} HTTP/1.1\r\nHost: ${host}\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n${extraHeaders}\r\n`,
       );
     });
     socket.once("data", (data) =>
@@ -274,10 +286,14 @@ const upgrade = (host: string, pathname: string) =>
 
 describe("the websocket proxy", () => {
   it("forwards the upgrade to the websocket url, then relays both ways", async () => {
-    let upgradeRequest: { host?: string; url?: string } = {};
+    let upgradeRequest: { host?: string; origin?: string; url?: string } = {};
     const vuu = http.createServer();
     vuu.on("upgrade", (req, socket) => {
-      upgradeRequest = { host: req.headers.host, url: req.url };
+      upgradeRequest = {
+        host: req.headers.host,
+        origin: req.headers.origin,
+        url: req.url,
+      };
       socket.write(
         "HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n",
       );
@@ -289,9 +305,17 @@ describe("the websocket proxy", () => {
     // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
     const host = await startExplorer(undefined, `ws://${vuuHost}/websocket`);
 
-    const { response, socket } = await upgrade(host, "/servers/0/websocket");
+    const { response, socket } = await upgrade(
+      host,
+      "/servers/0/websocket",
+      "Origin: http://localhost:5190\r\n",
+    );
     expect(response).toMatch(/^HTTP\/1.1 101 /);
-    expect(upgradeRequest).toEqual({ host: vuuHost, url: "/websocket" });
+    expect(upgradeRequest).toEqual({
+      host: vuuHost,
+      origin: `http://${vuuHost}`,
+      url: "/websocket",
+    });
 
     const echoed = new Promise((resolve) =>
       socket.once("data", (d) => resolve(String(d))),
@@ -413,5 +437,85 @@ describe("the Keycloak sign-in check", () => {
       `http://${host}/api/keycloak-check?redirect_uri=http://localhost:5190/`,
     );
     expect(res.status).toBe(404);
+  });
+});
+
+describe("HTTP logging", () => {
+  it("logs requests served, and proxied requests with their headers, secrets redacted", async () => {
+    const auth = http.createServer((_req, res) => {
+      res.writeHead(403, { "set-cookie": "session=abc" }).end();
+    });
+    const authHost = await listen(auth);
+    const log: string[] = [];
+    const host = await startExplorer(
+      `http://${authHost}/api/login`,
+      undefined,
+      [],
+      { auth: "vuu-login" },
+      log,
+    );
+
+    await (await fetch(`http://${host}/config.json`)).text();
+    await (
+      await fetch(`http://${host}/servers/0/restful`, {
+        headers: {
+          Authorization: "Bearer secret-token",
+          Origin: "http://localhost:5190",
+        },
+        method: "POST",
+      })
+    ).text();
+
+    expect(log[0]).toMatch(/^GET \/config.json 200 \d+ms$/);
+    const [forwarded, returned, served] = log.slice(1);
+    expect(forwarded).toMatch(
+      new RegExp(`^proxy → POST http://${authHost}/api/login\n`),
+    );
+    expect(forwarded).toMatch(new RegExp(`^ {4}host: ${authHost}$`, "im"));
+    expect(forwarded).toMatch(
+      new RegExp(`^ {4}origin: http://${authHost}$`, "im"),
+    );
+    expect(forwarded).toMatch(/^ {4}authorization: Bearer <redacted>$/im);
+    expect(forwarded).not.toContain("secret-token");
+    expect(returned).toMatch(
+      new RegExp(`^proxy ← 403 Forbidden http://${authHost}/api/login\n`),
+    );
+    expect(returned).toMatch(/^ {4}set-cookie: <redacted>$/im);
+    expect(served).toMatch(/^POST \/servers\/0\/restful 403 \d+ms$/);
+  });
+
+  it("logs the websocket upgrade and the status Vuu answers it with", async () => {
+    const vuu = http.createServer();
+    vuu.on("upgrade", (_req, socket) => {
+      socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+    });
+    const vuuHost = await listen(vuu);
+    const log: string[] = [];
+    const host = await startExplorer(
+      undefined,
+      // nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
+      `ws://${vuuHost}/websocket`,
+      [],
+      { auth: "vuu-login" },
+      log,
+    );
+
+    const { response, socket } = await upgrade(host, "/servers/0/websocket");
+    socket.destroy();
+    expect(response).toMatch(/^HTTP\/1.1 403 /);
+    expect(log[0]).toBe("GET /servers/0/websocket (upgrade)");
+    expect(log[1]).toMatch(
+      new RegExp(`^proxy → GET ws://${vuuHost}/websocket \\(upgrade\\)\n`),
+    );
+    expect(log[2]).toBe(
+      `proxy ← HTTP/1.1 403 Forbidden ws://${vuuHost}/websocket (upgrade)`,
+    );
+  });
+
+  it("logs nothing unless asked", async () => {
+    const log: string[] = [];
+    const host = await startExplorer();
+    await (await fetch(`http://${host}/config.json`)).text();
+    expect(log).toEqual([]);
   });
 });

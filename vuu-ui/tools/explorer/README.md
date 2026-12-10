@@ -45,6 +45,7 @@ vuu-explorer --help
 | `--auth-realm` | `vuu-servers[].authRealm` | `VUU_AUTH_REALM` | `vuu` |
 | `--auth-client-id` | `vuu-servers[].authClientId` | `VUU_AUTH_CLIENT_ID` | `vuu-portal` |
 | `--insecure` | `vuu-servers[].insecure` | `VUU_EXPLORER_INSECURE` | `false` |
+| `--log-http` | `explorer.logHttp` | `VUU_EXPLORER_LOG_HTTP` | `false` |
 
 `restfulUrl` is the Vuu server's login url, used exactly as given: give the
 whole url, path included, such as `https://vuu.example.com:8443/api/login`.
@@ -82,7 +83,8 @@ there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
 }
 ```
 
-- **`explorer`** holds the settings of Explorer itself: `port`.
+- **`explorer`** holds the settings of Explorer itself: `port`, and
+  `logHttp`.
 - **`vuu-servers`** lists the Vuu servers Explorer offers, each with its
   `label` and how to sign in to it and reach it. With more than one, the
   sign-in page asks which to use, choosing the last one used first. The
@@ -93,6 +95,11 @@ there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
 - **HTTPS**: give `cert` and `key` (PEM files) to serve over HTTPS.
 - **`host`**: `localhost` accepts connections from this machine only. Use
   `0.0.0.0` to accept them from other machines.
+- **`logHttp`**: log each request Explorer serves, with its status and
+  time, and each request its proxy forwards to a Vuu server: the url, the
+  headers sent, and the status and headers returned. Authorization and
+  cookie values are redacted. Use it to see why a Vuu server refuses
+  sign-in or the websocket.
 - **`insecure`**: accept a Vuu server or Keycloak certificate that isn't
   trusted, such as the self-signed certificate of a development server.
   Leave it off for servers with a trusted certificate.

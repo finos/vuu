@@ -5,6 +5,39 @@ import type { Duplex } from "node:stream";
 import tls from "node:tls";
 
 export type ProxyErrorHandler = (message: string) => void;
+/** Where HTTP logging goes, when it is on. */
+export type HttpLogger = (message: string) => void;
+
+export interface ProxyOptions {
+  insecure: boolean;
+  onError: ProxyErrorHandler;
+  logHttp?: HttpLogger;
+}
+
+/** Headers whose values are secrets: logged by their scheme at most. */
+const SECRET_HEADERS = new Set([
+  "authorization",
+  "cookie",
+  "proxy-authorization",
+  "set-cookie",
+]);
+
+const loggedValue = (name: string, value: string) => {
+  if (!SECRET_HEADERS.has(name.toLowerCase())) return value;
+  const scheme = /^(Basic|Bearer|Negotiate)\s/i.exec(value)?.[1];
+  return scheme ? `${scheme} <redacted>` : "<redacted>";
+};
+
+/** Raw headers ([name, value, name, value, …]) as log lines, secrets redacted. */
+export const formatHeaders = (rawHeaders: string[]) => {
+  const lines: string[] = [];
+  for (let i = 0; i < rawHeaders.length; i += 2) {
+    lines.push(
+      `    ${rawHeaders[i]}: ${loggedValue(rawHeaders[i], rawHeaders[i + 1])}`,
+    );
+  }
+  return lines.join("\n");
+};
 
 /**
  * What went wrong. Connecting to a host with several addresses (localhost:
@@ -26,22 +59,64 @@ const describe = (error: Error & { code?: string }, target: URL) => {
   return `${target.href}: ${reason(error)}${hint}`;
 };
 
+/**
+ * The http(s) origin of `target`: a websocket url's origin is its http
+ * equivalent (wss://host → https://host).
+ */
+const httpOrigin = (target: URL) =>
+  `${target.protocol.replace(/^ws/, "http")}//${target.host}`;
+
+/**
+ * The value a header forwarded to `target` carries. Host, Origin and Referer
+ * name the target, not this server: a server that checks where a request
+ * comes from (CORS, CSRF) refuses one from another origin. Other headers
+ * pass as sent.
+ */
+const forwardedValue = <T>(name: string, value: T, target: URL) => {
+  switch (name.toLowerCase()) {
+    case "host":
+      return target.host;
+    case "origin":
+      return httpOrigin(target);
+    case "referer":
+      return `${httpOrigin(target)}/`;
+    default:
+      return value;
+  }
+};
+
 /** Forwards an HTTP request to `target`, and its response back. */
 export const proxyRequest = (
   req: IncomingMessage,
   res: ServerResponse,
   target: URL,
-  { insecure, onError }: { insecure: boolean; onError: ProxyErrorHandler },
+  { insecure, logHttp, onError }: ProxyOptions,
 ) => {
   const client = target.protocol === "https:" ? https : http;
+  const rawHeaders: string[] = [];
+  for (let i = 0; i < req.rawHeaders.length; i += 2) {
+    const name = req.rawHeaders[i];
+    rawHeaders.push(name, forwardedValue(name, req.rawHeaders[i + 1], target));
+  }
+  logHttp?.(
+    `proxy → ${req.method} ${target.href}\n${formatHeaders(rawHeaders)}`,
+  );
   const upstream = client.request(
     target,
     {
-      headers: { ...req.headers, host: target.host },
+      headers: Object.fromEntries(
+        Object.entries(req.headers).map(([name, value]) => [
+          name,
+          forwardedValue(name, value, target),
+        ]),
+      ),
       method: req.method,
       rejectUnauthorized: !insecure,
     },
     (upstreamRes) => {
+      logHttp?.(
+        `proxy ← ${upstreamRes.statusCode} ${upstreamRes.statusMessage} ${target.href}\n${formatHeaders(upstreamRes.rawHeaders)}`,
+      );
       res.writeHead(upstreamRes.statusCode ?? 502, upstreamRes.headers);
       upstreamRes.pipe(res);
     },
@@ -66,7 +141,7 @@ export const proxyUpgrade = (
   socket: Duplex,
   head: Buffer,
   target: URL,
-  { insecure, onError }: { insecure: boolean; onError: ProxyErrorHandler },
+  { insecure, logHttp, onError }: ProxyOptions,
 ) => {
   const secure = target.protocol === "wss:";
   const host = target.hostname.replace(/^\[|\]$/g, "");
@@ -75,12 +150,26 @@ export const proxyUpgrade = (
 
   const forward = () => {
     connected = true;
-    const lines = [`${req.method} ${target.pathname}${target.search} HTTP/1.1`];
+    const rawHeaders: string[] = [];
     for (let i = 0; i < req.rawHeaders.length; i += 2) {
       const name = req.rawHeaders[i];
-      const value =
-        name.toLowerCase() === "host" ? target.host : req.rawHeaders[i + 1];
-      lines.push(`${name}: ${value}`);
+      rawHeaders.push(
+        name,
+        forwardedValue(name, req.rawHeaders[i + 1], target),
+      );
+    }
+    const lines = [`${req.method} ${target.pathname}${target.search} HTTP/1.1`];
+    for (let i = 0; i < rawHeaders.length; i += 2) {
+      lines.push(`${rawHeaders[i]}: ${rawHeaders[i + 1]}`);
+    }
+    logHttp?.(
+      `proxy → ${req.method} ${target.href} (upgrade)\n${formatHeaders(rawHeaders)}`,
+    );
+    if (logHttp) {
+      upstream.once("data", (data: Buffer) => {
+        const statusLine = data.toString("latin1").split("\r\n", 1)[0];
+        logHttp(`proxy ← ${statusLine} ${target.href} (upgrade)`);
+      });
     }
     upstream.write(`${lines.join("\r\n")}\r\n\r\n`);
     if (head.length > 0) {

@@ -38,6 +38,11 @@ export interface ExplorerSettings {
   host: string;
   /** Private key file (PEM) for `cert`. */
   key?: string;
+  /**
+   * Log each request Explorer serves, and each request its proxy forwards to
+   * a Vuu server or Keycloak, with headers and the status returned.
+   */
+  logHttp?: boolean;
   port: number;
 }
 
@@ -79,6 +84,7 @@ export const ENV_VARS: Record<Setting, string> = {
   host: "VUU_EXPLORER_HOST",
   insecure: "VUU_EXPLORER_INSECURE",
   key: "VUU_EXPLORER_KEY",
+  logHttp: "VUU_EXPLORER_LOG_HTTP",
   label: "VUU_SERVER_LABEL",
   authClientId: "VUU_AUTH_CLIENT_ID",
   authRealm: "VUU_AUTH_REALM",
@@ -91,6 +97,7 @@ const EXPLORER_SETTINGS: (keyof ExplorerSettings)[] = [
   "cert",
   "host",
   "key",
+  "logHttp",
   "port",
 ];
 
@@ -146,8 +153,8 @@ export const configFromEnv = (
     if (value === undefined || value === "") continue;
     if (setting === "port") config.port = parsePort(value, name);
     else if (setting === "auth") config.auth = parseAuth(value, name);
-    else if (setting === "insecure")
-      config.insecure = parseBoolean(value, name);
+    else if (setting === "insecure" || setting === "logHttp")
+      config[setting] = parseBoolean(value, name);
     else config[setting] = value;
   }
   return config;
@@ -156,7 +163,7 @@ export const configFromEnv = (
 /** The top-level keys of a config file. */
 const FILE_KEYS = ["explorer", "vuu-servers", "host", "cert", "key"];
 /** The settings of the Explorer server, in the file's `explorer` block. */
-const EXPLORER_KEYS = ["port"] as const;
+const EXPLORER_KEYS = ["port", "logHttp"] as const;
 /** The settings of each entry of the file's `vuu-servers`. */
 const SERVER_KEYS = [
   "label",
@@ -295,6 +302,14 @@ export const configFromFile = (
     checkKeys(explorer, EXPLORER_KEYS, `${filePath}: explorer`);
     if ("port" in explorer) {
       config.port = parsePort(explorer.port, `${filePath}: explorer`);
+    }
+    if ("logHttp" in explorer) {
+      if (typeof explorer.logHttp !== "boolean") {
+        throw new ConfigError(
+          `${filePath}: explorer: logHttp must be true or false`,
+        );
+      }
+      config.logHttp = explorer.logHttp;
     }
   }
   if ("vuu-servers" in json) {

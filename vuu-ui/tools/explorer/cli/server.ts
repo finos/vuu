@@ -8,7 +8,12 @@ import {
   checkKeycloakClient,
   describeKeycloakCheck,
 } from "./keycloak-check.ts";
-import { type ProxyErrorHandler, proxyRequest, proxyUpgrade } from "./proxy.ts";
+import {
+  type HttpLogger,
+  type ProxyErrorHandler,
+  proxyRequest,
+  proxyUpgrade,
+} from "./proxy.ts";
 
 const CONFIG_PATH = "/config.json";
 const KEYCLOAK_CHECK_PATH = "/api/keycloak-check";
@@ -44,6 +49,11 @@ export interface ExplorerServerOptions {
   /** The Vuu servers offered, in the order the app lists them. */
   servers: VuuServerConfig[];
   onError: ProxyErrorHandler;
+  /**
+   * Logs each request served, and each request the proxy forwards with its
+   * headers and the status returned. No logging without it.
+   */
+  logHttp?: HttpLogger;
 }
 
 const isFile = async (filePath: string) =>
@@ -182,13 +192,14 @@ const serveKeycloakCheck = async (
 export const createExplorerServer = ({
   appDir,
   certificate,
+  logHttp,
   onError,
   servers,
 }: ExplorerServerOptions) => {
   const root = path.resolve(appDir);
   const targets = servers.map((server) => ({
     restfulUrl: new URL(server.restfulUrl),
-    proxyOptions: { insecure: server.insecure, onError },
+    proxyOptions: { insecure: server.insecure, logHttp, onError },
     websocketUrl: new URL(server.websocketUrl),
   }));
 
@@ -202,6 +213,14 @@ export const createExplorerServer = ({
   };
 
   const handleRequest = (req: IncomingMessage, res: ServerResponse) => {
+    if (logHttp) {
+      const start = performance.now();
+      res.on("finish", () =>
+        logHttp(
+          `${req.method} ${req.url} ${res.statusCode} ${Math.round(performance.now() - start)}ms`,
+        ),
+      );
+    }
     const { pathname, searchParams } = new URL(
       req.url ?? "/",
       "http://localhost",
@@ -231,6 +250,7 @@ export const createExplorerServer = ({
     : http.createServer(handleRequest);
 
   server.on("upgrade", (req, socket, head) => {
+    logHttp?.(`${req.method} ${req.url} (upgrade)`);
     const { pathname } = new URL(req.url ?? "/", "http://localhost");
     const serverRoute = route(pathname);
     if (serverRoute?.websocket) {

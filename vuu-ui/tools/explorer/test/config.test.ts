@@ -176,12 +176,14 @@ describe("configFromEnv", () => {
         VUU_RESTFUL_URL: "http://vuu/api/authn",
         VUU_EXPLORER_HOST: "",
         VUU_EXPLORER_INSECURE: "true",
+        VUU_EXPLORER_LOG_HTTP: "yes",
         VUU_EXPLORER_PORT: "9000",
         VUU_WEBSOCKET_URL: "wss://vuu/websocket",
       }),
     ).toEqual({
       restfulUrl: "http://vuu/api/authn",
       insecure: true,
+      logHttp: true,
       port: 9000,
       websocketUrl: "wss://vuu/websocket",
     });
@@ -204,7 +206,7 @@ describe("configFromFile", () => {
     expect(
       configFromFile(
         {
-          explorer: { port: 5191 },
+          explorer: { logHttp: true, port: 5191 },
           "vuu-servers": [
             {
               auth: "keycloak",
@@ -222,6 +224,7 @@ describe("configFromFile", () => {
         file,
       ),
     ).toEqual({
+      logHttp: true,
       port: 5191,
       servers: [
         {
@@ -265,7 +268,7 @@ describe("configFromFile", () => {
     expect(() =>
       configFromFile({ restfulUrl: "https://vuu/api/authn", port: 1 }, file),
     ).toThrow(
-      'restfulUrl, port belong in "explorer" (port) or in the Vuu server\'s entry of "vuu-servers"',
+      'restfulUrl, port belong in "explorer" (port, logHttp) or in the Vuu server\'s entry of "vuu-servers"',
     );
   });
 
@@ -293,6 +296,9 @@ describe("configFromFile", () => {
     expect(() =>
       configFromFile({ "vuu-servers": [{ insecure: "yes" }] }, file),
     ).toThrow("insecure must be true or false");
+    expect(() =>
+      configFromFile({ explorer: { logHttp: "yes" } }, file),
+    ).toThrow("explorer: logHttp must be true or false");
     expect(() =>
       configFromFile({ "vuu-servers": [{}, { label: 1 }] }, file),
     ).toThrow("vuu-servers[1]: label must be a string");
