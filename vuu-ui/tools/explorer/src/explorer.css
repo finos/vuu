@@ -200,49 +200,102 @@
   white-space: nowrap;
 }
 
-.vuuExplorerUser {
+.vuuExplorerUser-trigger {
   align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--salt-palette-corner-weak, 4px);
+  color: inherit;
+  cursor: pointer;
   display: flex;
+  flex: 1;
   gap: var(--salt-spacing-100);
+  min-width: 0;
+  padding: var(--salt-spacing-50);
+  text-align: start;
+}
+
+.vuuExplorerUser-trigger:hover {
+  background: var(--salt-actionable-subtle-background-hover);
+}
+
+.vuuExplorerUser-trigger:focus-visible {
+  outline: var(--salt-focused-outline);
+}
+
+.vuuExplorerUser-trigger-compact {
+  flex: none;
+  border-radius: 50%;
+}
+
+.vuuExplorerUser-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .vuuExplorerUser-name {
-  flex: 1;
   font-weight: var(--salt-text-fontWeight-strong);
-  min-width: 0;
+}
+
+.vuuExplorerUser-name,
+.vuuExplorerUser-detail {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.vuuExplorerUser-avatar {
-  background: var(--salt-accent-background);
-  border-radius: 50%;
-  color: var(--salt-content-primary-foreground-accent, #fff);
-  display: grid;
-  flex: none;
-  font-size: 11px;
-  font-weight: var(--salt-text-fontWeight-strong);
-  height: 28px;
-  place-items: center;
-  width: 28px;
+/* Menu items and choices read as sentences, not the theme's capitals. */
+.vuuExplorerUser-panel {
+  --salt-text-action-textTransform: none;
+  min-width: 260px;
 }
 
-.vuuExplorerUser-avatarButton {
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  padding: 0;
+.vuuExplorerUser-header {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-150);
+  padding-bottom: var(--salt-spacing-150);
 }
 
-.vuuExplorerUser-avatarButton:focus-visible {
-  outline: var(--salt-focused-outline);
+.vuuExplorerUser-section {
+  border-top: var(--salt-size-border) var(--salt-separable-borderStyle) var(--salt-separable-secondary-borderColor);
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-50);
+  padding: var(--salt-spacing-100) 0;
 }
 
-.vuuExplorerUser-check {
+.vuuExplorerUser-section:last-child {
+  padding-bottom: 0;
+}
+
+.vuuExplorerUser-modes {
+  width: 100%;
+}
+
+.vuuExplorerUser-modes > * {
+  flex: 1;
+}
+
+.vuuExplorerUser-item {
+  gap: var(--salt-spacing-100);
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.vuuExplorerUser-itemIcon {
   display: inline-flex;
+  flex: none;
   width: 16px;
+}
+
+.vuuExplorerUser-itemLabel {
+  flex: 1;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The workspaces */

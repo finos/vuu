@@ -17,12 +17,16 @@ import {
   createWorkspaceComponentRegistries,
   emptyWorkspaceSnapshot,
 } from "@vuu-ui/workspace";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import { ConnectionStatusPill } from "./ConnectionStatusPill";
 import { ExplorerContextPanel } from "./ExplorerContextPanel";
 import { ExplorerNav } from "./ExplorerNav";
 import { ExplorerStart } from "./ExplorerStart";
-import { type ColourMode, ExplorerUserMenu } from "./ExplorerUserMenu";
+import {
+  type ColourMode,
+  ExplorerUserMenu,
+  type ExplorerUserMenuServer,
+} from "./ExplorerUserMenu";
 import { SaveLayoutDialog } from "./SaveLayoutDialog";
 import { SavedStateWorkspaces } from "./SavedStateWorkspaces";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
@@ -61,8 +65,17 @@ export interface ExplorerShellProps {
   onColourModeChange?: (mode: ColourMode) => void;
   /** Adds Log out to the user menu. */
   onLogout?: () => void;
+  /**
+   * Switches to another of `servers`, by its id. With it, the user menu
+   * offers the servers to switch to.
+   */
+  onSwitchServer?: (serverId: string) => void;
+  /** The id of the Vuu server signed in to, among `servers`. */
+  serverId?: string;
   /** The Vuu server's name, beside the connection state. Default its host. */
   serverLabel?: string;
+  /** The Vuu servers Explorer offers, for switching between them. */
+  servers?: ExplorerUserMenuServer[];
   /**
    * Keeps workspaces and saved state apart for each Vuu server: a key for
    * the server, such as its websocket url. Without it, they're kept per
@@ -87,7 +100,10 @@ export const ExplorerShell = ({
   colourMode,
   onColourModeChange,
   onLogout,
+  onSwitchServer,
+  serverId,
   serverLabel,
+  servers,
   storageScope,
   username,
   websocketUrl,
@@ -129,10 +145,27 @@ export const ExplorerShell = ({
     [persistence],
   );
 
+  // Saved state is written in the background: write what's pending before
+  // leaving this server, for another server or by logging out.
+  const leaveAfterSaving = useCallback(
+    async (leave: () => void) => {
+      await persistence.flushAll().catch(() => undefined);
+      leave();
+    },
+    [persistence],
+  );
+
   const userMenuProps = {
     colourMode,
     onColourModeChange,
-    onLogout,
+    onLogout: onLogout ? () => void leaveAfterSaving(onLogout) : undefined,
+    onSwitchServer: onSwitchServer
+      ? (id: string) => void leaveAfterSaving(() => onSwitchServer(id))
+      : undefined,
+    serverId,
+    serverLabel,
+    servers,
+    serverUrl: websocketUrl,
     username,
   };
 

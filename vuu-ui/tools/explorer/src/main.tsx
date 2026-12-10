@@ -1,4 +1,10 @@
-import { type Accent, SaltProviderNext } from "@salt-ds/core";
+import {
+  type Accent,
+  SaltProviderNext,
+  Spinner,
+  StackLayout,
+  Text,
+} from "@salt-ds/core";
 import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
 import { ConnectionManager, authenticate } from "@vuu-ui/vuu-data-remote";
 import { createRoot } from "react-dom/client";
@@ -12,7 +18,7 @@ import {
 import { ExplorerShell } from "./ExplorerShell";
 import type { ColourMode } from "./ExplorerUserMenu";
 import { KeycloakSignInPanel } from "./KeycloakSignInPanel";
-import { createKeycloakSignIn } from "./keycloakSignIn";
+import { canSignInHere, createKeycloakSignIn } from "./keycloakSignIn";
 import { LoginPanel } from "./LoginPanel";
 import { ServerField } from "./ServerField";
 
@@ -57,6 +63,13 @@ const LAST_SERVER_KEY = "vuu-explorer:last-server";
 const findServer = (servers: ExplorerServer[], id: string | null) =>
   servers.find((server) => server.id === id);
 
+/**
+ * Leaving the server signed in to: for another server, or logging out. The
+ * shell unmounts first, so its data sources unsubscribe, then the
+ * connection closes.
+ */
+type Leaving = { to: ExplorerServer } | { logout: true };
+
 const Explorer = ({ servers }: ExplorerConfig) => {
   const { changeColourMode, colourMode, mode } = useColourMode();
   const [username, setUsername] = useState<string>();
@@ -71,11 +84,37 @@ const Explorer = ({ servers }: ExplorerConfig) => {
       findServer(servers, localStorage.getItem(LAST_SERVER_KEY)) ??
       servers[0],
   );
+  // Signing in to a server switched to, without the user asking again.
+  const [autoSignIn, setAutoSignIn] = useState(false);
+  const [leaving, setLeaving] = useState<Leaving>();
   const keycloak = useMemo(
     () =>
       server.auth === "keycloak" ? createKeycloakSignIn(server) : undefined,
     [server],
   );
+
+  // Runs once the shell has unmounted: closes the connection, then signs
+  // in to the server switched to, or shows sign-in again after logging out.
+  // keycloak-js signs in to one Keycloak per page, so a server with another
+  // Keycloak is signed in to on a fresh page.
+  useEffect(() => {
+    if (!leaving) return;
+    ConnectionManager.disconnect().then(() => {
+      if ("to" in leaving) {
+        const next = leaving.to;
+        if (!canSignInHere(next)) {
+          sessionStorage.setItem(SESSION_SERVER_KEY, next.id);
+          location.reload();
+          return;
+        }
+        setServer(next);
+        setAutoSignIn(next.auth === "keycloak");
+      } else {
+        setAutoSignIn(false);
+      }
+      setLeaving(undefined);
+    });
+  }, [leaving]);
 
   const keepServer = useCallback(() => {
     sessionStorage.setItem(SESSION_SERVER_KEY, server.id);
@@ -114,11 +153,21 @@ const Explorer = ({ servers }: ExplorerConfig) => {
       // Keycloak signs out, then sends the browser back to a fresh page.
       keycloak.logout();
     } else {
-      ConnectionManager.disconnect();
-      // A fresh page: the connection's server API can't be reused.
-      location.reload();
+      setUsername(undefined);
+      setLeaving({ logout: true });
     }
   }, [keycloak]);
+
+  const switchServer = useCallback(
+    (id: string) => {
+      const next = findServer(servers, id);
+      if (next && next !== server) {
+        setUsername(undefined);
+        setLeaving({ to: next });
+      }
+    },
+    [server, servers],
+  );
 
   const serverField =
     servers.length > 1 ? (
@@ -133,13 +182,30 @@ const Explorer = ({ servers }: ExplorerConfig) => {
       mode={mode}
       theme="vuu-theme"
     >
-      {username ? (
-        <VuuDataSourceProvider>
+      {leaving ? (
+        <div className="vuuExplorerLogin">
+          <StackLayout align="center" direction="row" gap={1}>
+            <Spinner aria-label="Disconnecting" size="small" />
+            <Text>
+              {"to" in leaving
+                ? `Switching to ${serverName(leaving.to)}…`
+                : "Logging out…"}
+            </Text>
+          </StackLayout>
+        </div>
+      ) : username ? (
+        <VuuDataSourceProvider key={server.id}>
           <ExplorerShell
             colourMode={colourMode}
             onColourModeChange={changeColourMode}
             onLogout={logout}
+            onSwitchServer={servers.length > 1 ? switchServer : undefined}
+            serverId={server.id}
             serverLabel={serverName(server)}
+            servers={servers.map((candidate) => ({
+              id: candidate.id,
+              label: serverName(candidate),
+            }))}
             storageScope={server.vuuWebsocketUrl ?? server.websocketUrl}
             username={username}
             websocketUrl={server.vuuWebsocketUrl ?? server.websocketUrl}
@@ -147,7 +213,7 @@ const Explorer = ({ servers }: ExplorerConfig) => {
         </VuuDataSourceProvider>
       ) : keycloak ? (
         <KeycloakSignInPanel
-          autoStart={servers.length === 1 || server === resumed}
+          autoStart={servers.length === 1 || server === resumed || autoSignIn}
           key={server.id}
           onSignedIn={setUsername}
           serverField={serverField}

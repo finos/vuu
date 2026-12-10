@@ -6,21 +6,46 @@ import { checkKeycloakClient } from "./keycloakClientCheck";
 const DEFAULT_CLIENT_ID = "vuu-portal";
 const DEFAULT_REALM = "vuu";
 
+/** The Keycloak a server signs in with: its url, realm and client. */
+const keycloakOf = ({
+  authClientId = DEFAULT_CLIENT_ID,
+  authRealm = DEFAULT_REALM,
+  authUrl = "",
+}: ExplorerServer) =>
+  `${authUrl.replace(/\/+$/, "")} ${authRealm} ${authClientId}`;
+
+/**
+ * The Keycloak this page has signed in with. keycloak-js signs in to one
+ * Keycloak per page, so another needs a fresh page.
+ */
+let keycloakInUse: string | undefined;
+
+/**
+ * Whether this page can sign in to `server` without reloading: it doesn't
+ * use Keycloak, or uses the Keycloak this page signed in with, or this page
+ * hasn't signed in with Keycloak yet.
+ */
+export const canSignInHere = (server: ExplorerServer) =>
+  server.auth !== "keycloak" ||
+  keycloakInUse === undefined ||
+  keycloakInUse === keycloakOf(server);
+
 /**
  * Checks that Keycloak accepts the client, realm and this page as the
  * redirect uri; signs in through Keycloak, which redirects the browser to
  * Keycloak and back the first time; exchanges the Keycloak token for a Vuu
  * token at restfulUrl; and connects to the Vuu server with it.
  */
-export const createKeycloakSignIn = ({
-  restfulMethod = "GET",
-  restfulUrl,
-  id,
-  authClientId,
-  authRealm,
-  authUrl,
-  websocketUrl,
-}: ExplorerServer) => {
+export const createKeycloakSignIn = (server: ExplorerServer) => {
+  const {
+    restfulMethod = "GET",
+    restfulUrl,
+    id,
+    authClientId,
+    authRealm,
+    authUrl,
+    websocketUrl,
+  } = server;
   const authHandler = authUrl
     ? new KeycloakAuthHandler({
         authUrl,
@@ -44,6 +69,7 @@ export const createKeycloakSignIn = ({
       redirectUri: location.origin + location.pathname,
     });
     await authHandler.authenticate();
+    keycloakInUse = keycloakOf(server);
     const { token, user } = await exchangeVuuToken(
       await authHandler.getIdentityToken(),
       {

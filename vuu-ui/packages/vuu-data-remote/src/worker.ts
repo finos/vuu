@@ -13,8 +13,12 @@ import { isConnectionQualityMetrics, logger } from "@vuu-ui/vuu-utils";
 import { ServerProxy } from "./server-proxy/server-proxy";
 import { WebSocketConnection } from "./WebSocketConnection";
 
-let serverProxy: ServerProxy;
-let webSocketConnection: WebSocketConnection;
+/**
+ * The connection to one Vuu server. Disconnecting drops both, so the next
+ * connect can open a connection to any server, the same or another.
+ */
+let serverProxy: ServerProxy | undefined;
+let webSocketConnection: WebSocketConnection | undefined;
 
 const { info, infoEnabled } = logger("worker");
 
@@ -29,22 +33,22 @@ async function connectToServer(
   protocols: WebSocketProtocol,
   token: string,
 ): Promise<string | undefined> {
-  if (webSocketConnection === undefined && serverProxy === undefined) {
-    webSocketConnection = new WebSocketConnection({
+  if (webSocketConnection === undefined || serverProxy === undefined) {
+    const connection = new WebSocketConnection({
       callback: (msg) => {
         if (isConnectionQualityMetrics(msg)) {
           postMessage({ type: "connection-metrics", messages: msg });
         } else {
-          serverProxy.handleMessageFromServer(msg);
+          proxy.handleMessageFromServer(msg);
         }
       },
       protocols,
       url,
     });
-
-    webSocketConnection.on("connection-status", postMessage);
-
-    serverProxy = new ServerProxy(webSocketConnection, sendMessageToClient);
+    connection.on("connection-status", postMessage);
+    const proxy = new ServerProxy(connection, sendMessageToClient);
+    webSocketConnection = connection;
+    serverProxy = proxy;
   }
 
   // This will not resolve until the websocket has been successfully opened,
@@ -78,20 +82,22 @@ const handleMessageFromClient = async ({
     // If any of the messages below are received BEFORE we have connected and created
     // the server - handle accordingly
     case "disconnect":
-      serverProxy.disconnect();
+      serverProxy?.disconnect();
       webSocketConnection?.close();
+      serverProxy = undefined;
+      webSocketConnection = undefined;
       break;
     case "subscribe":
       infoEnabled && info(`===> ${JSON.stringify(message)}`);
-      serverProxy.subscribe(message);
+      serverProxy?.subscribe(message);
       break;
     case "unsubscribe":
       infoEnabled && info(`===> ${JSON.stringify(message)}`);
-      serverProxy.unsubscribe(message.viewport);
+      serverProxy?.unsubscribe(message.viewport);
       break;
     default:
       infoEnabled && info(`===> ${JSON.stringify(message)}`);
-      serverProxy.handleMessageFromClient(message);
+      serverProxy?.handleMessageFromClient(message);
   }
 };
 
