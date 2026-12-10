@@ -13,6 +13,7 @@ import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { withNanoMs } from "../data-utils";
 import { toSchemaColumn } from "@vuu-ui/vuu-utils";
+import { bondsColumns, bondsRows } from "./bonds";
 
 const DEFAULT_RANGE_LIMITS = {
   maxRangeEnd: 1_000_000,
@@ -20,6 +21,7 @@ const DEFAULT_RANGE_LIMITS = {
 };
 
 export type TestTableName =
+  | "Bonds"
   | "TestDates"
   | "TwoHundredColumns"
   | "LinkParent"
@@ -123,6 +125,12 @@ const validateTestEditValidation = (
 
 class TestModule extends VuuModule<TestTableName> {
   #schemas: Record<TestTableName, TableSchema> = {
+    Bonds: {
+      columns: bondsColumns,
+      key: "isin",
+      rangeLimits: DEFAULT_RANGE_LIMITS,
+      table: { module: "TEST", table: "Bonds" },
+    },
     TestDates: {
       columns: [
         {
@@ -233,6 +241,11 @@ class TestModule extends VuuModule<TestTableName> {
   };
 
   #tables: Record<TestTableName, Table> = {
+    Bonds: tableContainer.createTable(
+      this.#schemas.Bonds,
+      bondsRows(400),
+      buildDataColumnMap(this.#schemas, "Bonds"),
+    ),
     TestDates: tableContainer.createTable(
       this.#schemas.TestDates,
       // prettier-ignore

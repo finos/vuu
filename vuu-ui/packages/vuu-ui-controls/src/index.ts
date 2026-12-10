@@ -21,8 +21,10 @@ export * from "./instrument-picker";
 export {
   type AvailableListItemProps,
   ItemPicker,
+  ItemPickerAvailableListItem,
   type ItemPickerLayout,
   type ItemPickerProps,
+  ItemPickerSelectedListItem,
   type SelectedListItemProps,
 } from "./item-picker/ItemPicker";
 export type {

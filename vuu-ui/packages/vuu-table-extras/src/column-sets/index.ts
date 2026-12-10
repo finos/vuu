@@ -10,9 +10,9 @@ export {
   NO_COLUMN_SETS,
 } from "./ColumnSetModel";
 export {
-  ColumnSetHeader,
-  type ColumnSetHeaderProps,
-} from "./ColumnSetHeader";
+  ColumnSetPanel,
+  type ColumnSetPanelProps,
+} from "./ColumnSetPanel";
 export { ColumnSetTabs, type ColumnSetTabsProps } from "./ColumnSetTabs";
 export {
   ColumnSetSwitcher,

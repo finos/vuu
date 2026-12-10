@@ -2,16 +2,16 @@ import { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import { TableProps } from "@vuu-ui/vuu-table";
 import { useContextPanel } from "@vuu-ui/vuu-ui-controls";
 import { useCallback, useRef } from "react";
-import { ColumnPickerProps } from "../column-picker/ColumnPicker";
 import { TableSettingsPanelProps } from "../table-settings-panel/TableSettingsPanel";
 import {
   TabbedTableConfigPanel,
+  type TabbedTableConfigPanelProps,
   type TabbedTableConfigPanelTab,
 } from "./TabbedTableConfigPanel";
 
 export interface TabbedTableConfigPanelHookProps
   extends
-    Pick<ColumnPickerProps, "columnModel" | "columnSetModel">,
+    Pick<TabbedTableConfigPanelProps, "columnModel" | "columnSetModel">,
     Pick<TableSettingsPanelProps, "onDisplayAttributeChange">,
     Pick<TableProps, "config"> {
   /**

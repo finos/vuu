@@ -39,13 +39,13 @@ const quickFilterFields = (page: Page, panel: number) =>
 /** Adds a quick filter field from the Quick filters tab of the Columns panel. */
 const addQuickFilterField = async (page: Page, name: string) => {
   const panel = columnsPanel(page);
-  await panel.getByRole("tab", { name: "Quick filters" }).click();
+  await panel.getByRole("tab", { name: /^Quick filters/ }).click();
   const field = panel.locator(
-    `.vuuItemPicker-availableList .vuuItemPickerListItem[data-name="${name}"]`,
+    `.vuuQuickFilterPicker .vuuItemPicker-availableList .vuuItemPickerListItem[data-name="${name}"]`,
   );
   await field.hover();
   await field.locator(".vuuItemPickerListItem-action").click();
-  await panel.getByRole("tab", { exact: true, name: "Columns" }).click();
+  await panel.getByRole("tab", { name: /^Columns/ }).click();
 };
 
 /** Saves the columns in view in a panel as a new set, from the Columns panel. */
@@ -55,9 +55,12 @@ const saveColumnSet = async (page: Page, panel: number, name: string) => {
     .getByRole("button", { exact: true, name: "Columns" })
     .click();
   const settings = columnsPanel(page);
-  await settings.getByRole("button", { name: "Save as…" }).click();
-  await settings.getByPlaceholder("Column set name").fill(name);
-  await settings.getByRole("button", { exact: true, name: "Save" }).click();
+  await settings
+    .getByRole("button", { name: /^Save as (column set|new)…$/ })
+    .click();
+  const dialog = page.getByRole("dialog", { name: /^Save as/ });
+  await dialog.getByRole("textbox").fill(name);
+  await dialog.getByRole("button", { exact: true, name: "Save" }).click();
   return settings;
 };
 

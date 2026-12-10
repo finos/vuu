@@ -23,6 +23,11 @@ export interface ColumnSet {
    * them: the host shows its own.
    */
   quickFilterColumns?: string[];
+  /**
+   * The quick filter fields at the last explicit save. Revert to saved
+   * restores these. Undefined when they match quickFilterColumns.
+   */
+  savedQuickFilterColumns?: string[];
 }
 
 /**
@@ -39,6 +44,8 @@ export type ColumnSetsChangeReason =
   | "created"
   | "deleted"
   | "edited"
+  /** A new set is begun with startNewColumnSet, or abandoned. */
+  | "new"
   | "renamed"
   | "reverted"
   | "saved"
@@ -121,6 +128,28 @@ export const getColumnSetCopyName = (
 const sameColumnSets = (a: readonly ColumnSet[], b: readonly ColumnSet[]) =>
   JSON.stringify(a) === JSON.stringify(b);
 
+const savedQuickFilterColumns = (columnSet: ColumnSet) =>
+  columnSet.savedQuickFilterColumns ?? columnSet.quickFilterColumns;
+
+/** A set as saved: its columns and quick filter fields are those last saved. */
+const asSaved = ({
+  name,
+  columns,
+  quickFilterColumns,
+}: Pick<ColumnSet, "name" | "columns" | "quickFilterColumns">): ColumnSet => ({
+  name,
+  columns,
+  savedColumns: columns,
+  ...(quickFilterColumns ? { quickFilterColumns } : {}),
+});
+
+/** What was in view when a new set was begun, restored if it is abandoned. */
+interface InViewBeforeNew {
+  activeColumnSet?: string;
+  columns: string[];
+  quickFilterColumns?: string[];
+}
+
 /**
  * Manages the column sets of a grid, wired to the grid's ColumnModel.
  *
@@ -129,6 +158,11 @@ const sameColumnSets = (a: readonly ColumnSet[], b: readonly ColumnSet[]) =>
  *   active column set.
  * - Each set has its own quick filter fields: the host shows those of the
  *   active set, and passes edits to them to setQuickFilterColumns.
+ * - Save keeps the columns and quick filter fields of the active set, so
+ *   Revert to saved restores them.
+ * - startNewColumnSet shows every column and no quick filters, with no set
+ *   active, until the new set is saved with saveAs or abandoned with
+ *   cancelNewColumnSet.
  * - Filter values belong to the grid, not the column set, so are unaffected
  *   by a change of column set.
  *
@@ -138,6 +172,8 @@ const sameColumnSets = (a: readonly ColumnSet[], b: readonly ColumnSet[]) =>
 export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   #columnModel: ColumnModel;
   #connected = false;
+  /** Set while a new column set is begun but not yet saved. */
+  #inViewBeforeNew: InViewBeforeNew | undefined;
   /** The quick filter fields in view while no set is active. */
   #quickFilterColumns: string[] | undefined;
   #state: ColumnSetsState;
@@ -189,26 +225,102 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   setQuickFilterColumns(columns: string[]) {
     const columnSet = this.activeColumnSet;
     if (columnSet === undefined) {
-      this.#quickFilterColumns = columns;
+      if (
+        this.#quickFilterColumns === undefined ||
+        itemsOrOrderChanged(this.#quickFilterColumns, columns)
+      ) {
+        this.#quickFilterColumns = columns;
+        this.setState(this.#state, "edited");
+      }
     } else if (
       columnSet.quickFilterColumns === undefined ||
       itemsOrOrderChanged(columnSet.quickFilterColumns, columns)
     ) {
+      const saved = savedQuickFilterColumns(columnSet) ?? [];
+      const { savedQuickFilterColumns: _, ...rest } = columnSet;
       this.updateColumnSet(
-        { ...columnSet, quickFilterColumns: columns },
+        {
+          ...rest,
+          quickFilterColumns: columns,
+          ...(itemsOrOrderChanged(saved, columns)
+            ? { savedQuickFilterColumns: saved }
+            : {}),
+        },
         "edited",
       );
     }
   }
 
   /**
-   * True if the columns of the active set differ from those last saved.
+   * True if the columns or quick filter fields of the active set differ from
+   * those last saved.
    */
   get isModified() {
     const columnSet = this.activeColumnSet;
     return columnSet
-      ? itemsOrOrderChanged(columnSet.columns, columnSet.savedColumns)
+      ? itemsOrOrderChanged(columnSet.columns, columnSet.savedColumns) ||
+          columnSet.savedQuickFilterColumns !== undefined
       : false;
+  }
+
+  /**
+   * True while a new column set is begun with startNewColumnSet and not yet
+   * saved or abandoned.
+   */
+  get isNewColumnSet() {
+    return this.#inViewBeforeNew !== undefined;
+  }
+
+  /**
+   * Begin a new column set: no set is active, every column is shown and
+   * there are no quick filters. saveAs saves it, cancelNewColumnSet restores
+   * what was in view before.
+   */
+  startNewColumnSet() {
+    if (this.#inViewBeforeNew === undefined) {
+      this.#inViewBeforeNew = {
+        activeColumnSet: this.#state.activeColumnSet,
+        columns: columnNames(this.#columnModel.selectedColumns),
+        quickFilterColumns: this.quickFilterColumns,
+      };
+      this.#quickFilterColumns = [];
+      this.setState({ columnSets: this.#state.columnSets }, "new");
+      this.#columnModel.replaceSelectedColumns(
+        columnNames(this.#columnModel.allColumns),
+        ColumnChangeSource.ColumnSet,
+      );
+    }
+  }
+
+  /**
+   * Abandon the new column set begun with startNewColumnSet, restoring the
+   * set, or the columns and quick filter fields, in view before.
+   */
+  cancelNewColumnSet() {
+    const inView = this.#inViewBeforeNew;
+    if (inView) {
+      this.#inViewBeforeNew = undefined;
+      const columnSet = this.#state.columnSets.find(
+        ({ name }) => name === inView.activeColumnSet,
+      );
+      if (columnSet) {
+        this.setState(
+          { ...this.#state, activeColumnSet: columnSet.name },
+          "new",
+        );
+        this.#columnModel.replaceSelectedColumns(
+          columnSet.columns,
+          ColumnChangeSource.ColumnSet,
+        );
+      } else {
+        this.#quickFilterColumns = inView.quickFilterColumns;
+        this.setState(this.#state, "new");
+        this.#columnModel.replaceSelectedColumns(
+          inView.columns,
+          ColumnChangeSource.ColumnSet,
+        );
+      }
+    }
   }
 
   /**
@@ -235,6 +347,7 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
     if (columnSet === undefined) {
       throw Error(`[ColumnSetModel] no column set named '${name}'`);
     }
+    this.#inViewBeforeNew = undefined;
     if (name !== this.#state.activeColumnSet) {
       this.setState({ ...this.#state, activeColumnSet: name }, "activated");
       this.#columnModel.replaceSelectedColumns(
@@ -253,14 +366,12 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
     if (error) {
       throw Error(`[ColumnSetModel] saveAs '${name}', ${error}`);
     }
-    const columns = columnNames(this.#columnModel.selectedColumns);
-    const { quickFilterColumns } = this;
-    const columnSet: ColumnSet = {
+    const columnSet = asSaved({
       name: name.trim(),
-      columns,
-      savedColumns: columns,
-      ...(quickFilterColumns ? { quickFilterColumns } : {}),
-    };
+      columns: columnNames(this.#columnModel.selectedColumns),
+      quickFilterColumns: this.quickFilterColumns,
+    });
+    this.#inViewBeforeNew = undefined;
     this.setState(
       {
         columnSets: this.#state.columnSets.concat(columnSet),
@@ -279,14 +390,12 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
     if (columnSet === undefined) {
       throw Error(`[ColumnSetModel] no column set named '${name}'`);
     }
-    const copy: ColumnSet = {
+    const copy = asSaved({
       name: getColumnSetCopyName(name, this.#state.columnSets),
       columns: columnSet.columns,
-      savedColumns: columnSet.columns,
-      ...(columnSet.quickFilterColumns
-        ? { quickFilterColumns: columnSet.quickFilterColumns }
-        : {}),
-    };
+      quickFilterColumns: columnSet.quickFilterColumns,
+    });
+    this.#inViewBeforeNew = undefined;
     this.setState(
       {
         columnSets: this.#state.columnSets.concat(copy),
@@ -350,27 +459,29 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   }
 
   /**
-   * Save the columns of the active column set, so Revert to saved restores
-   * these.
+   * Save the columns and quick filter fields of the active column set, so
+   * Revert to saved restores these.
    */
   save() {
     const columnSet = this.activeColumnSet;
     if (columnSet && this.isModified) {
-      this.updateColumnSet(
-        { ...columnSet, savedColumns: columnSet.columns },
-        "saved",
-      );
+      this.updateColumnSet(asSaved(columnSet), "saved");
     }
   }
 
   /**
-   * Restore the columns of the active column set to those last saved.
+   * Restore the columns and quick filter fields of the active column set to
+   * those last saved.
    */
   revertToSaved() {
     const columnSet = this.activeColumnSet;
     if (columnSet && this.isModified) {
       this.updateColumnSet(
-        { ...columnSet, columns: columnSet.savedColumns },
+        asSaved({
+          ...columnSet,
+          columns: columnSet.savedColumns,
+          quickFilterColumns: savedQuickFilterColumns(columnSet),
+        }),
         "reverted",
       );
       this.#columnModel.replaceSelectedColumns(

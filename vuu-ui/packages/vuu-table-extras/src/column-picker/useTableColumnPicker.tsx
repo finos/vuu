@@ -3,9 +3,14 @@ import { useCallback, useEffect, useRef } from "react";
 import { ColumnPicker } from "./ColumnPicker";
 import { ColumnModel } from "@vuu-ui/vuu-table";
 import type { ColumnSetModel } from "../column-sets/ColumnSetModel";
+import { ColumnSetPanel } from "../column-sets/ColumnSetPanel";
 
 export interface TableColumnPickerHookProps {
   columnModel: ColumnModel;
+  /**
+   * When provided, the context panel shows the column sets of the grid, with
+   * the columns of the set in view.
+   */
   columnSetModel?: ColumnSetModel;
 }
 
@@ -21,10 +26,11 @@ export const useTableColumnPicker = ({
     (title = "Column Picker") => {
       contextPanelShowing.current = true;
       showContextPanel(
-        <ColumnPicker
-          columnModel={columnModel}
-          columnSetModel={columnSetModel}
-        />,
+        columnSetModel ? (
+          <ColumnSetPanel columnSetModel={columnSetModel} />
+        ) : (
+          <ColumnPicker columnModel={columnModel} />
+        ),
         title,
       );
     },

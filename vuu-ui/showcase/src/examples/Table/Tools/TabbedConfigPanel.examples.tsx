@@ -75,10 +75,6 @@ export const ColumnsAndQuickFilters = () => {
       ),
     [],
   );
-  const columnSetModel = useColumnSetModel({
-    columnModel,
-    defaultColumnSets: columnSets,
-  });
   const [quickFilterColumns, setQuickFilterColumns] = useState(
     DEFAULT_QUICK_FILTER_COLUMNS,
   );
@@ -89,7 +85,7 @@ export const ColumnsAndQuickFilters = () => {
       tabListLabel="Columns and quick filters"
     >
       <ConfigPanelTab label="Columns" value="columns">
-        <ColumnPicker columnModel={columnModel} columnSetModel={columnSetModel} />
+        <ColumnPicker columnModel={columnModel} />
       </ConfigPanelTab>
       <ConfigPanelTab label="Quick filters" value="quick-filters">
         <QuickFilterColumnsPicker
@@ -194,10 +190,7 @@ const TableWithColumnsAndQuickFiltersPanel = () => {
     showContextPanel(
       <TabbedConfigPanel tabListLabel="Columns and quick filters">
         <ConfigPanelTab label="Columns" value="columns">
-          <ColumnPicker
-            columnModel={columnModel}
-            columnSetModel={columnSetModel}
-          />
+          <ColumnPicker columnModel={columnModel} />
         </ConfigPanelTab>
         <ConfigPanelTab label="Quick filters" value="quick-filters">
           <ContextPanelColumnsPicker
@@ -211,7 +204,7 @@ const TableWithColumnsAndQuickFiltersPanel = () => {
       </TabbedConfigPanel>,
       "Columns",
     );
-  }, [columnModel, columnSetModel, showContextPanel]);
+  }, [columnModel, showContextPanel]);
 
   return (
     <div

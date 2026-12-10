@@ -1,11 +1,13 @@
 import { IconButton, IconButtonProps } from "@vuu-ui/vuu-ui-controls";
-import { ColumnPickerHookProps } from "./useColumnPicker";
 import { useCallback } from "react";
-import { useTableColumnPicker } from "./useTableColumnPicker";
+import {
+  type TableColumnPickerHookProps,
+  useTableColumnPicker,
+} from "./useTableColumnPicker";
 
 export interface ColumnPickerActionProps
   extends Partial<IconButtonProps>,
-    ColumnPickerHookProps {}
+    TableColumnPickerHookProps {}
 
 export const ColumnPickerAction = ({
   "aria-label": ariaLabel = "Show column picker",

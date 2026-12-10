@@ -1,96 +1,15 @@
-import {
-  FormField,
-  FormFieldHelperText,
-  FormFieldLabel,
-  Input,
-  Menu,
-  MenuItem,
-  MenuPanel,
-} from "@salt-ds/core";
+import { Menu, MenuItem, MenuPanel } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import { Prompt } from "@vuu-ui/vuu-ui-controls";
 import cx from "clsx";
-import {
-  type HTMLAttributes,
-  type KeyboardEvent,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { type HTMLAttributes, type KeyboardEvent, useState } from "react";
 import { type ColumnSetModel, getColumnSetNameError } from "./ColumnSetModel";
+import { ColumnSetNamePrompt, DeleteColumnSetPrompt } from "./ColumnSetPrompts";
 import { useColumnSetsState } from "./useColumnSetModel";
 
 import columnSetTabsCss from "./ColumnSetTabs.css";
 
 const classBase = "vuuColumnSetTabs";
-
-interface NamePromptProps {
-  confirmLabel: string;
-  initialName?: string;
-  onClose: () => void;
-  onConfirm: (name: string) => void;
-  title: string;
-  validate: (name: string) => string | undefined;
-}
-
-/** Asks for a column set name. Enter confirms a valid name, Esc cancels. */
-const NamePrompt = ({
-  confirmLabel,
-  initialName = "",
-  onClose,
-  onConfirm,
-  title,
-  validate,
-}: NamePromptProps) => {
-  const [value, setValue] = useState(initialName);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const name = value.trim();
-  const error = name ? validate(name) : undefined;
-  const valid = name !== "" && error === undefined;
-
-  // The dialog takes focus as it opens; give it to the name.
-  useEffect(() => {
-    const timer = setTimeout(() => inputRef.current?.select(), 50);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const confirm = () => {
-    if (!valid) return false;
-    onConfirm(name);
-  };
-
-  return (
-    <Prompt
-      confirmButtonProps={{ disabled: !valid, label: confirmLabel }}
-      disableAccent
-      onClose={onClose}
-      onConfirm={confirm}
-      open
-      title={title}
-    >
-      <FormField validationStatus={error ? "error" : undefined}>
-        <FormFieldLabel>Name</FormFieldLabel>
-        <Input
-          inputProps={{
-            autoComplete: "off",
-            onChange: (evt) => setValue(evt.target.value),
-            onKeyDown: (evt) => {
-              if (evt.key === "Enter") {
-                evt.preventDefault();
-                if (confirm() !== false) onClose();
-              }
-            },
-            spellCheck: false,
-          }}
-          inputRef={inputRef}
-          value={value}
-        />
-        {error ? <FormFieldHelperText>{error}</FormFieldHelperText> : null}
-      </FormField>
-    </Prompt>
-  );
-};
 
 type TabMenu = { element: HTMLElement; name: string };
 
@@ -218,7 +137,7 @@ export const ColumnSetTabs = ({
         </MenuPanel>
       </Menu>
       {renaming ? (
-        <NamePrompt
+        <ColumnSetNamePrompt
           confirmLabel="Rename"
           initialName={renaming}
           onClose={() => setRenaming(undefined)}
@@ -230,18 +149,11 @@ export const ColumnSetTabs = ({
         />
       ) : null}
       {deleting ? (
-        <Prompt
-          confirmButtonProps={{ label: "Delete" }}
-          disableAccent
-          initialFocusedItem="cancel"
+        <DeleteColumnSetPrompt
+          name={deleting}
           onClose={() => setDeleting(undefined)}
           onConfirm={() => columnSetModel.delete(deleting)}
-          open
-          status="warning"
-          title={`Delete ${deleting}?`}
-        >
-          The column set is removed. The columns in view stay as they are.
-        </Prompt>
+        />
       ) : null}
     </div>
   );
