@@ -132,7 +132,10 @@ directly: the `Table`, its cell renderers and the column descriptors do it.
 | `freeze`, `unfreeze`         | Stop and restart showing rows added after the freeze, so the user can read a busy table.      |
 | `unsubscribe`                | Removes the viewport from the server.                                                         |
 
-A `Table` subscribes when it mounts and unsubscribes when it unmounts.
+A `Table` subscribes when it mounts, and suspends the data source when it
+unmounts. It never unsubscribes: see
+[Dispose of it](../02-DataSources/01-TheDataSource.mdx#dispose-of-it) in the Data
+sources guide.
 
 ## Local data sources behave the same
 
