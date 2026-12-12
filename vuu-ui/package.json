@@ -75,7 +75,7 @@
   "devDependencies": {
     "@babel/core": "^8.0.0",
     "@babel/plugin-transform-typescript": "^8.0.0",
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@lezer/generator": "^1.2.2",
     "@playwright/test": "1.66.0",
     "@rsbuild/core": "^2.1.3",
