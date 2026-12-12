@@ -70,7 +70,7 @@ afterEach(() => {
 
 describe("ServerProxy connection lifecycle", () => {
   describe("login", () => {
-    it("sends LOGIN with the token and resolves with the session id from LOGIN_SUCCESS", async () => {
+    it("sends LOGIN with the token and resolves with the LOGIN_SUCCESS response, including the session id", async () => {
       const t = await serverProxyHarness({ subscribe: false });
       const login = t.proxy.login("token-1");
 
@@ -87,7 +87,12 @@ describe("ServerProxy connection lifecycle", () => {
         { sessionId: "session-1" },
       );
 
-      await expect(login).resolves.toEqual("session-1");
+      await expect(login).resolves.toEqual({
+        type: "LOGIN_SUCCESS",
+        token: "token-1",
+        vuuServerId: "server-1",
+        sessionId: "session-1",
+      });
       t.expectClient({
         type: "LOGIN_SUCCESS",
         token: "token-1",

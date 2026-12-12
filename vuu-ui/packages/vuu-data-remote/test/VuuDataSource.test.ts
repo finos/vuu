@@ -18,20 +18,25 @@ import { Range } from "@vuu-ui/vuu-utils";
 
 type ConfigType = WithBaseFilter<WithFullConfig>;
 
-vi.mock("../src/ConnectionManager", () => ({
-  default: {
-    serverAPI: new Promise<ServerAPI>((resolve) => {
-      // @ts-expect-error
-      resolve({
-        destroy: vi.fn(),
-        rpcCall: vi.fn(),
-        send: vi.fn(),
-        subscribe: vi.fn(),
-        unsubscribe: vi.fn(),
-      });
-    }),
-  },
-}));
+vi.mock("../src/ConnectionManager", () => {
+  const serverAPI = new Promise<ServerAPI>((resolve) => {
+    // @ts-expect-error
+    resolve({
+      destroy: vi.fn(),
+      rpcCall: vi.fn(),
+      send: vi.fn(),
+      subscribe: vi.fn(),
+      unsubscribe: vi.fn(),
+    });
+  });
+  return {
+    DEFAULT_CONNECTION_ID: "default",
+    default: {
+      serverAPI,
+      serverAPIFor: vi.fn(() => serverAPI),
+    },
+  };
+});
 
 const defaultSubscribeOptions = {
   aggregations: [],
@@ -116,6 +121,21 @@ describe("VuuDataSource", () => {
 
   describe("subscribe", () => {
     const callback = () => undefined;
+
+    it("subscribes through the default connection unless given a connectionId", async () => {
+      await new VuuDataSource({ table }).subscribe({}, callback);
+      expect(ConnectionManager.serverAPIFor).toHaveBeenLastCalledWith(
+        "default",
+      );
+
+      await new VuuDataSource({ connectionId: "server-b", table }).subscribe(
+        {},
+        callback,
+      );
+      expect(ConnectionManager.serverAPIFor).toHaveBeenLastCalledWith(
+        "server-b",
+      );
+    });
 
     it("assigns viewport id if not passed, defaults all other options, server resolved immediately", async () => {
       const dataSource = new VuuDataSource({ table });
