@@ -4,6 +4,7 @@ import {
   Shell,
   StaticPersistenceManager,
   getStackWorkspaceJSON,
+  shellWorkspaceComponentRegistrations,
 } from "@vuu-ui/vuu-shell";
 import type { TypedComponentTemplate } from "@vuu-ui/grid-layout";
 import {
@@ -18,8 +19,6 @@ import {
 } from "@vuu-ui/workspace";
 import { useMemo } from "react";
 
-const user = { username: "why-the-lucky-stiff", token: "test-token" };
-
 export const DefaultLayoutNoStoredState = () => {
   const demoPersistenceManager = useMemo(
     () => new StaticPersistenceManager({}),
@@ -27,7 +26,7 @@ export const DefaultLayoutNoStoredState = () => {
   );
   return (
     <PersistenceProvider persistenceManager={demoPersistenceManager}>
-      <Shell user={user}></Shell>
+      <Shell />
     </PersistenceProvider>
   );
 };
@@ -39,28 +38,7 @@ export const DefaultLayoutNoStoredStateLoadDelay = () => {
   );
   return (
     <PersistenceProvider persistenceManager={demoPersistenceManager}>
-      <Shell user={user}></Shell>
-    </PersistenceProvider>
-  );
-};
-
-export const CustomDefaultLayoutNoStoredState = () => {
-  const demoPersistenceManager = useMemo(
-    () => new StaticPersistenceManager({}),
-    [],
-  );
-  const layoutJSON = useMemo(
-    () => ({
-      type: "div",
-      props: {
-        style: { backgroundColor: "yellow", height: "100%" },
-      },
-    }),
-    [],
-  );
-  return (
-    <PersistenceProvider persistenceManager={demoPersistenceManager}>
-      <Shell workspaceProps={{ layoutJSON }} user={user}></Shell>
+      <Shell />
     </PersistenceProvider>
   );
 };
@@ -95,61 +73,14 @@ export const DefaultLayoutStoredState = () => {
   );
   return (
     <PersistenceProvider persistenceManager={demoPersistenceManager}>
-      <Shell user={user}></Shell>
+      <Shell />
     </PersistenceProvider>
   );
 };
 
-export const CustomLayoutStoredState = () => {
-  const layoutJSON = useMemo(
-    () => ({
-      type: "div",
-      props: {
-        style: { backgroundColor: "yellow", height: "100%" },
-      },
-    }),
-    [],
-  );
-
-  const demoPersistenceManager = useMemo(
-    () =>
-      new StaticPersistenceManager({
-        applicationJSON: {
-          workspaceJSON: {
-            ...getStackWorkspaceJSON(),
-            props: {
-              ...getStackWorkspaceJSON().props,
-              active: 1,
-            },
-            children: [
-              {
-                type: "div",
-                props: {
-                  title: "Red",
-                  style: { backgroundColor: "red", height: "100%" },
-                },
-              },
-              {
-                type: "div",
-                props: {
-                  title: "Blue",
-                  style: { backgroundColor: "blue", height: "100%" },
-                },
-              },
-            ],
-          },
-        },
-      }),
-    [],
-  );
-  return (
-    <PersistenceProvider persistenceManager={demoPersistenceManager}>
-      <Shell workspaceProps={{ layoutJSON }} user={user}></Shell>
-    </PersistenceProvider>
-  );
-};
-
-const workspaceRegistries = createWorkspaceComponentRegistries([]);
+const workspaceRegistries = createWorkspaceComponentRegistries(
+  shellWorkspaceComponentRegistrations,
+);
 
 /**
  * The workspace tabs on their own, saved in memory. Create Tab adds a

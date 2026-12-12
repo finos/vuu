@@ -1,24 +1,66 @@
-export type { VuuServerAuthMode } from "@vuu-ui/vuu-data-types";
+export type {
+  RemoteModuleConnection,
+  VuuServerAuthMode,
+} from "@vuu-ui/vuu-data-types";
 export type { AuthConfig } from "./AuthConfig";
+export {
+  AuthenticationErrorBoundary,
+  type AuthenticationErrorBoundaryProps
+} from "./AuthenticationErrorBoundary";
+export {
+  AuthenticationErrorScreen,
+  type AuthenticationErrorScreenProps
+} from "./AuthenticationErrorScreen";
+export {
+  describeAuthenticationError,
+  type AuthenticationErrorDescription
+} from "./describe-authentication-error";
+export {
+  AuthenticationConfigurationError, AuthenticationProvider, normalizeVuuAuthTarget, useAuthenticatedUser,
+  useIdentityToken,
+  useModuleRegistry,
+  useLogout,
+  useOptionalAuthenticatedUser,
+  useOptionalVuuAuthorizations,
+  useOptionalVuuConnectionId,
+  usePortalVuuAuthTarget,
+  useVuuServers,
+  useVuuAuthorizations,
+  useVuuAccessToken,
+  useVuuConnectionId, VuuConnectionError, type AuthenticationErrorHandler,
+  type AuthenticationProviderProps,
+  type IdentityAuthenticationProps, type LocalAuthenticationProps,
+  type VuuConnectionAuthenticationProps
+} from "./AuthenticationProvider";
 export type {
   AuthenticatedIdentity,
   AuthHandler,
   AuthHandlerClass,
-  User,
+  User
 } from "./AuthHandler";
 export {
   IdentityProviderUnavailableError,
-  KeycloakAuthHandler,
+  KeycloakAuthHandler
 } from "./KeycloakAuthHandler";
+export { VuuAuthHandler } from './VuuAuthHandler';
 export {
   authenticateWithUsernamePassword,
-  VuuLoginHandler,
+  VuuLoginHandler
 } from "./VuuLoginHandler";
 export {
-  exchangeVuuToken,
-  type VuuAuthTarget,
-  VuuTokenExchangeError,
+  exchangeVuuToken, VuuTokenExchangeError, type VuuAuthTarget,
   type VuuTokenExchangeFailure,
-  type VuuSession,
+  type VuuSession
 } from "./VuuTokenExchange";
-export { parseVuuUserFromToken, type VuuUser } from "./VuuUser";
+export {
+  clearVuuServerCredentials,
+  getVuuServerCredentials,
+  isCredentialsFailure,
+  loginToVuuServer,
+  setVuuServerCredentials,
+  type VuuServerCredentials,
+} from "./VuuServerLogin";
+export {
+  parseVuuUserFromToken,
+  type VuuUser
+} from "./VuuUser";

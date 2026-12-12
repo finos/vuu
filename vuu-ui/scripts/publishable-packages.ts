@@ -1,5 +1,6 @@
 export const packages = [
   "core",
+  "grid-layout",
   "vuu-chart",
   "vuu-codemirror",
   "vuu-context-menu",
@@ -25,6 +26,7 @@ export const packages = [
   "vuu-theme",
   "vuu-ui-controls",
   "vuu-utils",
+  "workspace",
 ] as const;
 
 export type PackageName = (typeof packages)[number];

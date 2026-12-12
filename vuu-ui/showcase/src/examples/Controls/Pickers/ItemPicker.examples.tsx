@@ -11,9 +11,11 @@ const StatefulParentTemplate = ({
   allItems,
   initialSelectedItems,
   itemTypeName,
+  availableItemsHeading,
   layout,
   maxSelections,
-}: StatefulParentProps & Pick<ItemPickerProps, 'allItems' | 'layout' | 'itemTypeName' | 'maxSelections'>) => {
+  selectedItemsHeading,
+}: StatefulParentProps & Pick<ItemPickerProps, 'allItems' | 'availableItemsHeading' | 'layout' | 'itemTypeName' | 'maxSelections' | 'selectedItemsHeading'>) => {
   const [selectedItems, setSelectedItems] = useState(initialSelectedItems);
 
   const handleSelectedItemsChange = useCallback(
@@ -42,11 +44,13 @@ const StatefulParentTemplate = ({
   return (
     <ItemPicker
       allItems={allItems}
+      availableItemsHeading={availableItemsHeading}
       layout={layout}
       selectedItems={selectedItems}
       itemTypeName={itemTypeName}
       onSelectedItemsChange={handleSelectedItemsChange}
       maxSelections={maxSelections}
+      selectedItemsHeading={selectedItemsHeading}
       style={{ width: 300, height: 800 }}
     />
   );
@@ -62,7 +66,11 @@ export const EmptyItemPicker = () => {
   );
 };
 
-const ItemPickerTemplate = ({ layout }: Partial<ItemPickerProps>) => {
+const ItemPickerTemplate = ({
+  availableItemsHeading,
+  layout,
+  selectedItemsHeading,
+}: Partial<ItemPickerProps>) => {
   const allItems: ItemDescriptor[] = useMemo(
     () => [
       { name: "account" },
@@ -92,14 +100,23 @@ const ItemPickerTemplate = ({ layout }: Partial<ItemPickerProps>) => {
   return (
     <StatefulParentTemplate
       allItems={allItems}
+      availableItemsHeading={availableItemsHeading}
       initialSelectedItems={selectedItems}
       layout={layout}
       itemTypeName="column"
+      selectedItemsHeading={selectedItemsHeading}
     />
   );
 };
 
 export const DefaultItemPicker = () => <ItemPickerTemplate />
+
+export const CustomHeadingsItemPicker = () => (
+  <ItemPickerTemplate
+    availableItemsHeading="Add columns"
+    selectedItemsHeading="Shown columns"
+  />
+);
 
 export const AvailableFirstItemPicker = () => <ItemPickerTemplate layout="v-available-selected" />
 
