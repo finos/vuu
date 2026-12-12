@@ -44,6 +44,11 @@ import { TickingArrayDataSource } from "../../TickingArrayDataSource";
 import { RuntimeVisualLink } from "../../RuntimeVisualLink";
 import moduleContainer from "./ModuleContainer";
 import { sessionTableRow, sessionTableSchema } from "../../session-table-utils";
+import {
+  VUU_ACTION_COLUMN,
+  getRowAction,
+  setRowAction,
+} from "./session-row-actions";
 
 const assertUpdateIsValid = (
   schema: TableSchema,
@@ -67,6 +72,7 @@ export interface IVuuModule<T extends string = string> {
     viewport?: string,
     config?: DataSourceConfig & { session?: SessionDataSourceOverrides },
   ) => DataSourceBase<DataSourceRowWithBigint>;
+  getTableSchema: (tableName: string) => TableSchema | undefined;
 }
 
 export type SessionTableMap = Record<string, Table>;
@@ -102,9 +108,11 @@ export type VuuModuleOptions = {
  */
 export type SessionTableDef = {
   /**
-   * Columns of the session table. The session message column (vuuMsg) and
-   * vuuAction are added if not defined. An import blueprint defines
-   * vuuRowNum, the CSV row number of each imported row.
+   * Columns of the session table. The session message column (vuuMsg) is
+   * added if not defined. vuuAction, which shows the change made to each
+   * row, is present only if defined here (see VUU_ACTION_COLUMN), as in
+   * Scala Vuu. An import blueprint defines vuuRowNum, the CSV row number of
+   * each imported row.
    */
   columns: TableSchema["columns"];
   key: string;
@@ -120,24 +128,31 @@ export type SessionTableDef = {
 
 /**
  * The default blueprints of a table, `<sessionType>-<table>`, with the
- * table's columns and key. The import blueprint adds vuuRowNum.
+ * table's columns and key. The edit and import blueprints add vuuAction,
+ * the import blueprint also vuuRowNum.
  */
 export const sessionTableDefsFor = (
   { columns, key, table }: TableSchema,
   sessionTypes: readonly SessionType[] = ["edit", "import", "export"],
-): Record<string, SessionTableDef> =>
-  Object.fromEntries(
+): Record<string, SessionTableDef> => {
+  const withAction = columns.some(({ name }) => name === "vuuAction")
+    ? columns
+    : columns.concat(VUU_ACTION_COLUMN);
+  return Object.fromEntries(
     sessionTypes.map((sessionType) => [
       `${sessionType}-${table.table}`,
       {
         columns:
           sessionType === "import"
-            ? columns.concat({ name: "vuuRowNum", serverDataType: "int" })
-            : columns,
+            ? withAction.concat({ name: "vuuRowNum", serverDataType: "int" })
+            : sessionType === "edit"
+              ? withAction
+              : columns,
         key,
       },
     ]),
   );
+};
 
 /** Named params of the createSessionTable RPC, as in Scala Vuu. */
 type CreateSessionTableParams = {
@@ -602,16 +617,20 @@ export abstract class VuuModule<T extends string = string>
 
   /**
    * Soft-deletes a session table row, unless the row is an uncommitted insert
-   * (vuuAction === "addRow"), in which case it is removed outright — there is
+   * (action "addRow"), in which case it is removed outright — there is
    * no prior state to restore.
    */
   #softDeleteSessionRow(sessionTable: Table, key: string) {
-    const row = sessionTable.findByKey(key);
-    if (row && row[sessionTable.map.vuuAction] === "addRow") {
-      sessionTable.delete(key);
-    } else {
-      sessionTable.update(key, "vuuAction", "deleteRow");
+    if (getRowAction(sessionTable, key) === "addRow") {
+      this.#hardDeleteSessionRow(sessionTable, key);
+    } else if (sessionTable.findByKey(key)) {
+      setRowAction(sessionTable, key, "deleteRow");
     }
+  }
+
+  #hardDeleteSessionRow(sessionTable: Table, key: string) {
+    setRowAction(sessionTable, key, undefined);
+    sessionTable.delete(key);
   }
 
   protected deleteRow: ServiceHandler = async (rpcRequest) => {
@@ -626,7 +645,7 @@ export abstract class VuuModule<T extends string = string>
         if (mode === "soft") {
           this.#softDeleteSessionRow(sessionTable, key);
         } else {
-          sessionTable.delete(key);
+          this.#hardDeleteSessionRow(sessionTable, key);
         }
         return { type: "SUCCESS_RESULT", data: undefined };
       } else {
@@ -666,7 +685,7 @@ export abstract class VuuModule<T extends string = string>
             if ((mode as DeleteRowMode) === "soft") {
               this.#softDeleteSessionRow(sessionTable, key);
             } else {
-              sessionTable.delete(key);
+              this.#hardDeleteSessionRow(sessionTable, key);
             }
           }
           dataSource.select?.({ type: "DESELECT_ALL" });
@@ -711,9 +730,9 @@ export abstract class VuuModule<T extends string = string>
             errorMessage: `undoRowChange: session row not found for key ${key}`,
           };
         }
-        const action = sessionRow[sessionTable.map.vuuAction];
+        const action = getRowAction(sessionTable, key);
         if (action === "addRow") {
-          sessionTable.delete(key);
+          this.#hardDeleteSessionRow(sessionTable, key);
           return { type: "SUCCESS_RESULT", data: undefined };
         }
         if (action === "deleteRow" || action === "editCell") {
@@ -734,7 +753,7 @@ export abstract class VuuModule<T extends string = string>
               sourceRow[sourceTable.map[name]];
           }
           sessionTable.updateRow(restoredRow);
-          sessionTable.update(key, "vuuAction", "");
+          setRowAction(sessionTable, key, undefined);
         }
         return { type: "SUCCESS_RESULT", data: undefined };
       }
@@ -778,9 +797,9 @@ export abstract class VuuModule<T extends string = string>
       }
       if (targetTable) {
         try {
-          const sessionRow = sessionTable?.findByKey(key as string);
           if (
-            sessionRow?.[sessionTable.map.vuuAction] === "deleteRow"
+            sessionTable &&
+            getRowAction(sessionTable, key as string) === "deleteRow"
           ) {
             throw Error("editCell: cannot edit a deleted row");
           }
@@ -792,14 +811,24 @@ export abstract class VuuModule<T extends string = string>
           if (validationError !== undefined) {
             throw Error(validationError);
           }
+          const action = sessionTable
+            ? getRowAction(sessionTable, key as string)
+            : undefined;
           targetTable.update(key as string, column as string, data);
           if (
             sessionTable &&
-            sessionTable.findByKey(key as string)?.[
-            sessionTable.map.vuuAction
-            ] !== "addRow"
+            action === "addRow" &&
+            column === sessionTable.schema.key &&
+            String(data) !== key
           ) {
-            sessionTable.update(key as string, "vuuAction", "editCell");
+            // the added row is now known by its new key
+            setRowAction(sessionTable, key as string, undefined);
+            setRowAction(sessionTable, String(data), "addRow");
+          } else if (
+            sessionTable?.findByKey(key as string) &&
+            action !== "addRow"
+          ) {
+            setRowAction(sessionTable, key as string, "editCell");
           }
           return {
             type: "SUCCESS_RESULT",
@@ -984,17 +1013,17 @@ export abstract class VuuModule<T extends string = string>
 
   /**
    * Schema of a session table instance: the blueprint's columns plus the
-   * session message column and vuuAction, if not defined.
+   * session message column, if not defined.
    */
   #sessionTableSchema(
     sessionTableName: string,
     { columns, key }: SessionTableDef,
   ): TableSchema {
-    const extraColumns = [this.#sessionTableMessageColumn, "vuuAction"]
-      .filter((name) => !columns.some((column) => column.name === name))
-      .map((name) => ({ name, serverDataType: "string" as const }));
+    const messageColumn = this.#sessionTableMessageColumn;
     return {
-      columns: columns.concat(extraColumns),
+      columns: columns.some(({ name }) => name === messageColumn)
+        ? columns
+        : columns.concat({ name: messageColumn, serverDataType: "string" }),
       key,
       table: { module: this.#name, table: sessionTableName },
     };
@@ -1150,12 +1179,15 @@ export abstract class VuuModule<T extends string = string>
       const columnMap = sessionTable.map;
       const columnCount = Object.keys(columnMap).length;
       const row: VuuDataRow = new Array(columnCount).fill("");
-      row[columnMap.vuuAction] = "addRow";
       for (const [col, idx] of Object.entries(columnMap)) {
         if (rowData[col] !== undefined) {
           row[idx] = rowData[col];
         }
       }
+      if (columnMap.vuuAction !== undefined) {
+        row[columnMap.vuuAction] = "addRow";
+      }
+      setRowAction(sessionTable, String(rowKey), "addRow");
       sessionTable.insert(row);
       return {
         type: "SUCCESS_RESULT",
@@ -1188,7 +1220,6 @@ export abstract class VuuModule<T extends string = string>
         if (rpcRequest.params.save === true) {
           let rejectedCount = 0;
           const vuuMsgIdx = sessionTable.map[this.#sessionTableMessageColumn];
-          const actionIdx = sessionTable.map.vuuAction;
           const sessionTimestampIdx = sessionTable.map.vuuUpdatedTimestamp;
           const sourceTimestampIdx = sourceTable.map.vuuUpdatedTimestamp;
           const copiedColumns = this.#copiedColumns(
@@ -1201,7 +1232,7 @@ export abstract class VuuModule<T extends string = string>
             const sessionRow = sessionTable.data[i];
             const key = String(sessionRow[sessionKeyIdx]);
             const currentRow = sourceTable.findByKey(key);
-            const action = sessionRow[actionIdx];
+            const action = getRowAction(sessionTable, key);
             if (action === "deleteRow") {
               if (currentRow) {
                 const sessionTimestamp = sessionRow[sessionTimestampIdx];
@@ -1301,16 +1332,14 @@ export abstract class VuuModule<T extends string = string>
       }
       const { map } = sessionTable;
       const keyIndex = map[sessionTable.schema.key];
-      const changedRows = sessionTable.data.filter(
-        (row) =>
-          row[map.vuuAction] !== "deleteRow" && row[map[column]] !== value,
-      );
-      for (const row of changedRows) {
-        const key = String(row[keyIndex]);
-        const action = row[map.vuuAction];
+      const changedKeys = sessionTable.data
+        .filter((row) => row[map[column]] !== value)
+        .map((row) => String(row[keyIndex]))
+        .filter((key) => getRowAction(sessionTable, key) !== "deleteRow");
+      for (const key of changedKeys) {
         sessionTable.update(key, column, value);
-        if (action !== "addRow") {
-          sessionTable.update(key, "vuuAction", "editCell");
+        if (getRowAction(sessionTable, key) !== "addRow") {
+          setRowAction(sessionTable, key, "editCell");
         }
       }
       return {

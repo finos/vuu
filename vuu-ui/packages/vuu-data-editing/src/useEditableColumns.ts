@@ -59,7 +59,9 @@ export interface EditableColumnsHookProps {
   undoColumn?: boolean | Partial<ColumnDescriptor>;
   /**
    * Append the session table's `vuuAction` column while editing, either
-   * hidden (it still drives row styling) or visible.
+   * hidden (it still drives row styling) or visible. Not appended when
+   * `editSchema` is known and has no `vuuAction`: a session table has it only
+   * if its server-side blueprint declares it.
    */
   actionColumn?: "hidden" | "visible" | false;
   /**
@@ -195,7 +197,11 @@ export const getEditableColumns = ({
     return withEditor({ ...column, editable }, column.editor);
   });
 
-  if (actionColumn) {
+  if (
+    actionColumn &&
+    (editSchema === undefined ||
+      editSchema.columns.some(({ name }) => name === "vuuAction"))
+  ) {
     editColumns.push({
       hidden: actionColumn === "hidden",
       name: "vuuAction",

@@ -5,6 +5,10 @@ import {
   EditHandler,
   parseChangeDescription,
 } from "../src/core/module/EditHandler";
+import {
+  type SessionRowAction,
+  setRowAction,
+} from "../src/core/module/session-row-actions";
 import { VUU_DEFAULT_COLUMNS } from "../src/default-column-definitions";
 import { Table } from "../src/Table";
 
@@ -60,9 +64,13 @@ const setup = (
 
   /** A session table holding these rows, as an edit session would. */
   const session = (
-    ...rows: { rule_id: string; vuuAction: string; [c: string]: unknown }[]
-  ) =>
-    new Table(
+    ...rows: {
+      rule_id: string;
+      vuuAction: SessionRowAction;
+      [c: string]: unknown;
+    }[]
+  ) => {
+    const table = new Table(
       sessionSchema,
       rows.map((row) =>
         sessionSchema.columns.map(
@@ -71,6 +79,11 @@ const setup = (
       ),
       columnMap(sessionSchema),
     );
+    for (const { rule_id, vuuAction } of rows) {
+      setRowAction(table, rule_id, vuuAction);
+    }
+    return table;
+  };
 
   const rule = (key: string) => {
     const row = rules.findByKey(key);

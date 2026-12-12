@@ -8,6 +8,10 @@ import {
   VuuModule,
 } from "../core/module/VuuModule";
 import { EditHandler } from "../core/module/EditHandler";
+import {
+  VUU_ACTION_COLUMN,
+  getRowAction,
+} from "../core/module/session-row-actions";
 import tableContainer from "../core/table/TableContainer";
 import { VUU_DEFAULT_COLUMNS } from "../default-column-definitions";
 import { buildDataColumnMap, type Table } from "../Table";
@@ -407,8 +411,8 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     }
     const { entityLimits } = this.#tables;
     for (const row of sessionTable.data) {
-      if (row[map.vuuAction] !== "editCell") continue;
       const key = String(row[map.entity_id]);
+      if (getRowAction(sessionTable, key) !== "editCell") continue;
       const sourceRow = entityLimits.findByKey(key);
       if (sourceRow === undefined) continue;
       for (const { column } of ENTITY_LIMIT_METRICS) {
@@ -447,7 +451,7 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
 
   protected sessionTableDefs: Record<string, SessionTableDef> = {
     "edit-entityLimits": {
-      columns: entityLimitColumns,
+      columns: [...entityLimitColumns, VUU_ACTION_COLUMN],
       key: "entity_id",
       services: [
         { rpcName: "endEditSession", service: this.#saveEntityLimits },
@@ -466,6 +470,7 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
         limitKeyColumn,
         ...definitionColumns,
         { name: "editChange", serverDataType: "string", ...readOnly },
+        VUU_ACTION_COLUMN,
       ],
       key: "limit_key",
       services: [{ rpcName: "endEditSession", service: this.#saveSession }],
@@ -474,6 +479,7 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
       columns: [
         limitKeyColumn,
         ...definitionColumns,
+        VUU_ACTION_COLUMN,
         { name: "vuuRowNum", serverDataType: "int" },
       ],
       key: "limit_key",
