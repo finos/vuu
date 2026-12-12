@@ -3,13 +3,13 @@ import { pluginReact } from "@rsbuild/plugin-react";
 import type { TreeSourceNode } from "@vuu-ui/vuu-utils";
 import path from "path";
 import { parseArgs } from "util";
-import { buildFileList } from "./build-file-list";
-import { mdxOptions } from "./mdx-options";
-import { treeSourceFromFileSystem } from "./treeSourceFromFileSystem";
-import { applyFixtureUsage } from "./test-fixtures";
-import { DOCS_INDEX_URL, writeDocsSearchIndex } from "./docs-search-index";
-import { writeHighlightedSources } from "./highlight-source";
-import { createFolder, writeFile } from "./utils";
+import { buildFileList } from "./build-file-list.ts";
+import { mdxOptions } from "./mdx-options.ts";
+import { treeSourceFromFileSystem } from "./treeSourceFromFileSystem.ts";
+import { applyFixtureUsage } from "./test-fixtures.ts";
+import { DOCS_INDEX_URL, writeDocsSearchIndex } from "./docs-search-index.ts";
+import { writeHighlightedSources } from "./highlight-source.ts";
+import { createFolder, writeFile } from "./utils.ts";
 
 /**
  * Production build of the Showcase, using rsbuild. Run from the showcase folder.

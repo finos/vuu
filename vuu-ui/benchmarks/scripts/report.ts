@@ -2,13 +2,13 @@
  * Prints the key metrics of one results directory as markdown, used for the
  * GitHub Actions job summary.
  *
- *   tsx benchmarks/scripts/report.ts benchmarks/results/current >> "$GITHUB_STEP_SUMMARY"
+ *   node benchmarks/scripts/report.ts benchmarks/results/current >> "$GITHUB_STEP_SUMMARY"
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { round } from "../harness/stats";
-import type { ScenarioResult } from "../harness/types";
-import { KEY_METRICS } from "../runner/scenarios";
+import { round } from "../harness/stats.ts";
+import type { ScenarioResult } from "../harness/types.ts";
+import { KEY_METRICS } from "../runner/scenarios.ts";
 
 const [resultsDir] = process.argv.slice(2);
 if (!resultsDir) {

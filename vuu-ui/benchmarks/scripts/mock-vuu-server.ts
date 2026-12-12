@@ -5,7 +5,7 @@
  *
  *   npm run bench:mock-server
  */
-import { startMockVuuServer } from "../runner/mock-vuu-server";
+import { startMockVuuServer } from "../runner/mock-vuu-server.ts";
 
 const port = Number(process.env.BENCH_MOCK_PORT ?? 8091);
 const server = await startMockVuuServer(port);

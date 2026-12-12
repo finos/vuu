@@ -1,13 +1,13 @@
 import fs from "fs";
 import path from "path";
 import { createHighlighter, type Highlighter } from "shiki";
-import { resolveWithin } from "./safe-path";
+import { resolveWithin } from "./safe-path.ts";
 
 import {
   type HighlightedSource,
   SOURCE_URL_PREFIX,
   sourceUrl,
-} from "../src/showcase-main/example/source-url";
+} from "../src/showcase-main/example/source-url.ts";
 
 export { type HighlightedSource, SOURCE_URL_PREFIX, sourceUrl };
 

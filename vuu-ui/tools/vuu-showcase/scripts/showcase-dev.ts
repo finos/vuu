@@ -1,21 +1,21 @@
 import mdx from "@mdx-js/rollup";
-import { mdxOptions } from "./mdx-options";
+import { mdxOptions } from "./mdx-options.ts";
 import fs from "fs";
 import MagicString from "magic-string";
 import { createFilter, createServer, type PluginOption } from "vite";
-import INDEX_HTML from "./html-template";
+import INDEX_HTML from "./html-template.ts";
 import path from "path";
 import Watcher from "watcher";
 
-import { createFolder, linkSourceDirectory, writeFile } from "./utils";
-import { treeSourceFromFileSystem } from "./treeSourceFromFileSystem";
-import { applyFixtureUsage } from "./test-fixtures";
+import { createFolder, linkSourceDirectory, writeFile } from "./utils.ts";
+import { treeSourceFromFileSystem } from "./treeSourceFromFileSystem.ts";
+import { applyFixtureUsage } from "./test-fixtures.ts";
 import {
   highlightSource,
   resolveSourcePath,
   SOURCE_URL_PREFIX,
-} from "./highlight-source";
-import { buildDocsSearchIndex, DOCS_INDEX_URL } from "./docs-search-index";
+} from "./highlight-source.ts";
+import { buildDocsSearchIndex, DOCS_INDEX_URL } from "./docs-search-index.ts";
 
 const pathToExhibits = "./src/examples";
 

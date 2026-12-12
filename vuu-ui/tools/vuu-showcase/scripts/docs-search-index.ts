@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { TreeSourceNode } from "@vuu-ui/vuu-utils";
-import type { DocSearchEntry } from "../src/showcase-main/command-palette/docs-index";
-import { createSlugger, slugify } from "../src/slugify";
+import type { DocSearchEntry } from "../src/showcase-main/command-palette/docs-index.ts";
+import { createSlugger, slugify } from "../src/slugify.ts";
 
-export { DOCS_INDEX_URL } from "../src/showcase-main/command-palette/docs-index";
+export { DOCS_INDEX_URL } from "../src/showcase-main/command-palette/docs-index.ts";
 export type { DocSearchEntry };
 
 const TEXT_LENGTH = 200;

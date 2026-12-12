@@ -12,14 +12,14 @@ import {
   steadyUpdatesDue,
   updatedRow,
   updateRandom,
-} from "../harness/dataset";
+} from "../harness/dataset.ts";
 import type {
   DatasetConfig,
   MockControlRequest,
   MockControlResponse,
   TickConfig,
-} from "../harness/types";
-import { acceptUpgrade, type WebSocketConnection } from "./websocket";
+} from "../harness/types.ts";
+import { acceptUpgrade, type WebSocketConnection } from "./websocket.ts";
 
 /**
  * Mock Vuu server for the remote scenarios. Speaks the subset of the Vuu
