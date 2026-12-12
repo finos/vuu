@@ -4,6 +4,7 @@ import type { DataSourceConfig, TableSchema } from "@vuu-ui/vuu-data-types";
 import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { describe, expect, it } from "vitest";
 import { type SessionTableDef, VuuModule } from "../src/core/module/VuuModule";
+import { getRowAction } from "../src/core/module/session-row-actions";
 import { buildDataColumnMapFromSchema, Table } from "../src/Table";
 import type { TickingArrayDataSource } from "../src/TickingArrayDataSource";
 
@@ -93,7 +94,10 @@ const setup = async () => {
   )) as TickingArrayDataSource;
   const sessionTable = module.session(session.table?.table as string);
   const { map } = sessionTable;
-  /** Each session row's price, label and vuuAction, by key. */
+  /**
+   * Each session row's price, label and action, by key. The blueprint has
+   * no vuuAction column, the module keeps each row's action itself.
+   */
   const rows = () =>
     Object.fromEntries(
       sessionTable.data.map((row) => [
@@ -101,7 +105,7 @@ const setup = async () => {
         {
           label: row[map.label],
           price: row[map.price],
-          vuuAction: row[map.vuuAction],
+          action: getRowAction(sessionTable, String(row[map.id])) ?? "",
         },
       ]),
     );
@@ -128,7 +132,7 @@ describe("VuuModule session hooks", () => {
       type: "ERROR_RESULT",
       errorMessage: "price must be greater than zero",
     });
-    expect(rows().A).toMatchObject({ price: 1.5, vuuAction: "" });
+    expect(rows().A).toMatchObject({ price: 1.5, action: "" });
   });
 
   it("createRowKey keys a row added without one, duplicateKeyMessage rejects a key in use", async () => {
@@ -140,7 +144,7 @@ describe("VuuModule session hooks", () => {
     expect(rows()["ITEM-1"]).toEqual({
       label: "Delta at 4",
       price: 4,
-      vuuAction: "addRow",
+      action: "addRow",
     });
     expect(await session.addRow({ id: "B", name: "Beta", price: 1 })).toEqual({
       type: "ERROR_RESULT",
@@ -158,10 +162,10 @@ describe("VuuModule session hooks", () => {
         type: "SUCCESS_RESULT",
       });
       expect(rows()).toEqual({
-        A: { label: "Alpha at 3", price: 3, vuuAction: "editCell" },
-        B: { label: "Beta at 2.5", price: 2.5, vuuAction: "deleteRow" },
-        C: { label: "Gamma at 3", price: 3, vuuAction: "" },
-        "ITEM-1": { label: "Delta at 3", price: 3, vuuAction: "addRow" },
+        A: { label: "Alpha at 3", price: 3, action: "editCell" },
+        B: { label: "Beta at 2.5", price: 2.5, action: "deleteRow" },
+        C: { label: "Gamma at 3", price: 3, action: "" },
+        "ITEM-1": { label: "Delta at 3", price: 3, action: "addRow" },
       });
     });
 

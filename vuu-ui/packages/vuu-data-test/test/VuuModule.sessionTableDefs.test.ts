@@ -6,8 +6,13 @@ import { describe, expect, it } from "vitest";
 import {
   type RpcService,
   type SessionTableDef,
+  sessionTableDefsFor,
   VuuModule,
 } from "../src/core/module/VuuModule";
+import {
+  VUU_ACTION_COLUMN,
+  getRowAction,
+} from "../src/core/module/session-row-actions";
 import { buildDataColumnMapFromSchema, Table } from "../src/Table";
 import type { TickingArrayDataSource } from "../src/TickingArrayDataSource";
 
@@ -181,16 +186,10 @@ describe("VuuModule session table blueprints", () => {
       "itemId",
       "name",
       "note",
+      // vuuMsg is added, vuuAction only if the blueprint declares it
       "vuuMsg",
-      "vuuAction",
     ]);
-    expect(sessionTable.findByKey("A")?.slice(0, 5)).toEqual([
-      "A",
-      "Alpha",
-      "",
-      "",
-      "",
-    ]);
+    expect(sessionTable.findByKey("A")).toEqual(["A", "Alpha", "", ""]);
 
     const session = module.createDataSource(name as "items", name, {
       columns: ["itemId", "name", "note"],
@@ -393,5 +392,106 @@ describe("VuuModule session table blueprints", () => {
     await session.editCell("A", "name", "edited");
     await session.endEditSession(true);
     expect(module.items.findByKey("A")?.[1]).toBe("edited");
+  });
+
+  describe("vuuAction, as in Scala Vuu, exists only if the blueprint declares it", () => {
+    const editSession = async (module: BlueprintModule) => {
+      const session = (await sourceDataSource(module).createSessionDataSource(
+        "All",
+        "edit",
+      )) as TickingArrayDataSource;
+      const sessionTable = module.session(session.table?.table as string);
+      return { session, sessionTable };
+    };
+
+    it("is not added when undeclared, each row's change is still tracked and saved", async () => {
+      const module = new BlueprintModule();
+      const { session, sessionTable } = await editSession(module);
+      expect(sessionTable.map.vuuAction).toBeUndefined();
+      expect(session.columns).not.toContain("vuuAction");
+
+      expect(await session.deleteRow("A", "soft")).toBe(true);
+      expect(getRowAction(sessionTable, "A")).toBe("deleteRow");
+      expect(await session.editCell("A", "name", "x")).toEqual(
+        error("editCell: cannot edit a deleted row"),
+      );
+
+      await session.editCell("B", "name", "Beta edited");
+      expect(getRowAction(sessionTable, "B")).toBe("editCell");
+      await session.undoRowChange("B");
+      expect(getRowAction(sessionTable, "B")).toBeUndefined();
+      expect(sessionTable.findByKey("B")?.[1]).toBe("Beta");
+
+      await session.addRow({ id: "C", name: "Gamma" });
+      expect(getRowAction(sessionTable, "C")).toBe("addRow");
+
+      await session.endEditSession(true);
+      expect(module.items.findByKey("A")).toBeUndefined();
+      expect(module.items.findByKey("B")?.slice(0, 2)).toEqual(["B", "Beta"]);
+      expect(module.items.findByKey("C")?.slice(0, 2)).toEqual(["C", "Gamma"]);
+    });
+
+    it("shows each row's change when declared", async () => {
+      const module = new BlueprintModule({
+        sessionTableDefs: {
+          "edit-items": {
+            columns: [...schema.columns, VUU_ACTION_COLUMN],
+            key: "id",
+          },
+        },
+      });
+      const { session, sessionTable } = await editSession(module);
+      expect(session.columns).toContain("vuuAction");
+      const action = (key: string) =>
+        sessionTable.findByKey(key)?.[sessionTable.map.vuuAction];
+
+      await session.deleteRow("A", "soft");
+      await session.editCell("B", "name", "Beta edited");
+      await session.addRow({ id: "C", name: "Gamma" });
+      expect([action("A"), action("B"), action("C")]).toEqual([
+        "deleteRow",
+        "editCell",
+        "addRow",
+      ]);
+
+      await session.undoRowChange("A");
+      expect(action("A")).toBe("");
+    });
+
+    it("an added row keeps its action when its key is edited", async () => {
+      const module = new BlueprintModule();
+      const { session, sessionTable } = await editSession(module);
+      await session.addRow({ id: "C", name: "Gamma" });
+      await session.editCell("C", "id", "D");
+      expect(getRowAction(sessionTable, "C")).toBeUndefined();
+      expect(getRowAction(sessionTable, "D")).toBe("addRow");
+
+      await session.endEditSession(true);
+      expect(module.items.findByKey("D")?.slice(0, 2)).toEqual(["D", "Gamma"]);
+    });
+
+    it("sessionTableDefsFor declares it on the edit and import blueprints", () => {
+      const columnNames = (def: SessionTableDef) =>
+        def.columns.map(({ name }) => name);
+      const defs = sessionTableDefsFor(schema);
+      expect(columnNames(defs["edit-items"])).toEqual([
+        "id",
+        "name",
+        "price",
+        "vuuAction",
+      ]);
+      expect(columnNames(defs["import-items"])).toEqual([
+        "id",
+        "name",
+        "price",
+        "vuuAction",
+        "vuuRowNum",
+      ]);
+      expect(columnNames(defs["export-items"])).toEqual([
+        "id",
+        "name",
+        "price",
+      ]);
+    });
   });
 });

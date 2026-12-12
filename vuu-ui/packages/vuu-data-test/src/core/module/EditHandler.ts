@@ -2,6 +2,7 @@ import type { RpcResult, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import type { Table } from "../../Table";
 import type { ServiceHandler } from "./VuuModule";
+import { getRowAction } from "./session-row-actions";
 
 export type EntityValues = Record<string, VuuRowDataItemType>;
 
@@ -153,15 +154,11 @@ export class EditHandler {
 
     const changes = sessionTable.data.reduce<SessionChange[]>(
       (changes, sessionRow) => {
-        const action = sessionRow[map.vuuAction];
-        if (
-          action !== "addRow" &&
-          action !== "editCell" &&
-          action !== "deleteRow"
-        ) {
+        const key = String(sessionRow[map[keyColumn]]);
+        const action = getRowAction(sessionTable, key);
+        if (action === undefined) {
           return changes;
         }
-        const key = String(sessionRow[map[keyColumn]]);
         const values: EntityValues = {};
         for (const name of columns) {
           values[name] = sessionRow[map[name]] as VuuRowDataItemType;
@@ -232,7 +229,7 @@ export class EditHandler {
       }
       const editChange = this.#describeEdit(
         key,
-        row[map.vuuAction] as VuuRowDataItemType,
+        getRowAction(sessionTable, key) ?? "",
         values,
       );
       if (row[map.editChange] !== editChange) {

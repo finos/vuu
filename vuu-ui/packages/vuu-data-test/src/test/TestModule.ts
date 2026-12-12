@@ -3,6 +3,7 @@ import {
   sessionTableDefsFor,
   VuuModule,
 } from "../core/module/VuuModule";
+import { VUU_ACTION_COLUMN } from "../core/module/session-row-actions";
 import { buildDataColumnMap, type Table } from "../Table";
 import {
   DefaultColumnGenerator,
@@ -398,9 +399,9 @@ class TestModule extends VuuModule<TestTableName> {
     ...sessionTableDefsFor(this.#schemas.TestEdit, ["edit"]),
     // Only the prices of a TestEdit row are edited.
     "edit-TestEdit-prices": {
-      columns: testEditColumns.filter(({ name }) =>
-        ["id", "quantity", "price"].includes(name),
-      ),
+      columns: testEditColumns
+        .filter(({ name }) => ["id", "quantity", "price"].includes(name))
+        .concat(VUU_ACTION_COLUMN),
       key: "id",
     },
     ...sessionTableDefsFor(this.#schemas.TestEditEmpty, ["edit", "import"]),
