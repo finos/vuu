@@ -1,5 +1,3 @@
-import { Flexbox } from "@vuu-ui/vuu-layout";
-
 import {
   Menu,
   MenuGroup,
@@ -7,6 +5,7 @@ import {
   MenuPanel,
   MenuTrigger,
   type MenuProps,
+  FlexLayout,
 } from "@salt-ds/core";
 import {
   type ContextMenuItemDescriptor,
@@ -443,7 +442,7 @@ export const ContextMenuProviderWithLocationAwareMenuBuilder = () => {
       menuBuilder={menuBuilder}
       menuActionHandler={handleMenuAction}
     >
-      <Flexbox style={{ width: 400, height: 200 }}>
+      <FlexLayout gap={0} style={{ width: 400, height: 200 }}>
         <ComponentWithMenu
           style={{ flex: 1, backgroundColor: "red" }}
           location="left"
@@ -454,7 +453,7 @@ export const ContextMenuProviderWithLocationAwareMenuBuilder = () => {
             location="right"
           />
         </ContextMenuProvider>
-      </Flexbox>
+      </FlexLayout>
     </ContextMenuProvider>
   );
 };

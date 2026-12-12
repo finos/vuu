@@ -4,7 +4,6 @@ import { TableSchema } from "@vuu-ui/vuu-data-types";
 import { FilterTable } from "@vuu-ui/vuu-datatable";
 import type { FilterHandler, FilterState } from "@vuu-ui/vuu-filter-types";
 import type { FilterBarProps } from "@vuu-ui/vuu-filters";
-import { View } from "@vuu-ui/vuu-layout";
 import { TableProps } from "@vuu-ui/vuu-table";
 import type { TableConfig } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
@@ -72,17 +71,16 @@ const FilterTableTemplate = ({
   };
 
   return (
-    <View style={{ height: "100%", ...style }}>
-      <FilterTable
-        FilterBarProps={filterBarProps}
-        TableProps={{
-          EmptyDisplay,
-          config: tableConfig,
-          dataSource,
-          renderBufferSize: 20,
-        }}
-      />
-    </View>
+    <FilterTable
+      FilterBarProps={filterBarProps}
+      TableProps={{
+        EmptyDisplay,
+        config: tableConfig,
+        dataSource,
+        renderBufferSize: 20,
+      }}
+      style={{ height: "100%", ...style }}
+    />
   );
 };
 

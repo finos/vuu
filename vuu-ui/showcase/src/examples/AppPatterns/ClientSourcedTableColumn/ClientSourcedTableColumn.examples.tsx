@@ -1,3 +1,4 @@
+import { FlexItem, FlexLayout, H3, H4, StackLayout } from "@salt-ds/core";
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import { DataSourceFilter, type TableSchema } from "@vuu-ui/vuu-data-types";
 import { Table, type TableProps } from "@vuu-ui/vuu-table";
@@ -8,20 +9,13 @@ import type {
 } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
 import { registerComponent, toColumnName } from "@vuu-ui/vuu-utils";
-import { useCallback, useMemo } from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { PinButtonCell } from "./pin-button-cell";
 import {
   ClientTableColumnProvider,
   useClientTableColumn,
 } from "./ClientTableColumnProvider/ClientTableColumnProvider";
-import { TableSearch } from "@vuu-ui/vuu-ui-controls";
-import {
-  FlexboxLayout,
-  Header,
-  LayoutContainer,
-  LayoutProvider,
-  View,
-} from "@vuu-ui/vuu-layout";
+import { IconButton, TableSearch } from "@vuu-ui/vuu-ui-controls";
 
 registerComponent("pin-button", PinButtonCell, "cell-renderer", {
   userCanAssign: false,
@@ -275,44 +269,79 @@ const SearchItemsTable = ({ schema }: { schema: TableSchema }) => {
   );
 };
 
+const Section = ({
+  children,
+  grow = false,
+  title,
+}: {
+  children: ReactNode;
+  grow?: boolean;
+  title: string;
+}) => {
+  const [expanded, setExpanded] = useState(true);
+  const fill = grow && expanded;
+  return (
+    <FlexItem
+      basis={fill ? 0 : "auto"}
+      grow={fill ? 1 : 0}
+      shrink={fill ? 1 : 0}
+      style={{ display: "flex", flexDirection: "column", minHeight: 0 }}
+    >
+      <FlexLayout align="center" gap={0}>
+        <IconButton
+          aria-expanded={expanded}
+          aria-label={title}
+          appearance="transparent"
+          icon={expanded ? "chevron-down" : "chevron-right"}
+          onClick={() => setExpanded((value) => !value)}
+          sentiment="neutral"
+        />
+        <H4 style={{ margin: 0 }}>{title}</H4>
+      </FlexLayout>
+      {expanded ? (
+        <FlexItem
+          grow={grow ? 1 : 0}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            minHeight: 0,
+            overflow: "hidden",
+          }}
+        >
+          {children}
+        </FlexItem>
+      ) : null}
+    </FlexItem>
+  );
+};
+
+const InstrumentSections = ({ schema }: { schema: TableSchema }) => (
+  <>
+    <Section title="Recently Viewed Instruments">
+      <RecentlyUsedItemsTable schema={schema} />
+    </Section>
+    <Section title="Pinned Instruments">
+      <PinnedItemsTable schema={schema} />
+    </Section>
+    <Section grow title="Browse Instruments">
+      <SearchItemsTable schema={schema} />
+    </Section>
+  </>
+);
+
 export const SearchAndPinned = () => {
   const schema = getSchema("instruments");
 
   return (
     <LocalDataSourceProvider>
       <ClientTableColumnProvider>
-        <LayoutProvider>
-          <FlexboxLayout
-            style={{ flexDirection: "column", height: "100%", width: 260 }}
-          >
-            <View
-              closeable
-              collapsed={false}
-              header={{ closeable: true }}
-              style={{ flexBasis: "auto", flexGrow: 0, flexShrink: 0 }}
-              title="Recently Viewed Instruments"
-            >
-              <RecentlyUsedItemsTable schema={schema} />
-            </View>
-            <View
-              closeable
-              collapsed={false}
-              header={{ closeable: true }}
-              style={{ flexBasis: "auto", flexGrow: 0, flexShrink: 0 }}
-              title="Pinned Instruments"
-            >
-              <PinnedItemsTable schema={schema} />
-            </View>
-            <View
-              collapsed={false}
-              header
-              style={{ flexBasis: 0, flexGrow: 1, flexShrink: 1 }}
-              title="Browse Instruments"
-            >
-              <SearchItemsTable schema={schema} />
-            </View>
-          </FlexboxLayout>
-        </LayoutProvider>
+        <FlexLayout
+          direction="column"
+          gap={0}
+          style={{ height: "100%", width: 260 }}
+        >
+          <InstrumentSections schema={schema} />
+        </FlexLayout>
       </ClientTableColumnProvider>
     </LocalDataSourceProvider>
   );
@@ -324,56 +353,21 @@ export const SearchAndPinnedWithAdditionalContent = () => {
   return (
     <LocalDataSourceProvider>
       <ClientTableColumnProvider>
-        <LayoutProvider>
-          <LayoutContainer
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              height: "100%",
-              width: 300,
-            }}
+        <StackLayout gap={0} style={{ height: "100%", width: 300 }}>
+          <H3 style={{ margin: 0, padding: "var(--salt-spacing-100)" }}>
+            Instruments
+          </H3>
+          <FlexItem
+            grow={1}
+            style={{ display: "flex", flexDirection: "column", minHeight: 0 }}
           >
-            <Header style={{ height: 48 }} title="Instruments" />
-            <FlexboxLayout
-              style={{
-                flexBasis: "auto",
-                flexGrow: 1,
-                flexDirection: "column",
-              }}
-            >
-              <View
-                closeable
-                collapsed={false}
-                header={{ closeable: true }}
-                style={{ flexBasis: "auto", flexGrow: 0, flexShrink: 0 }}
-                title="Recently Viewed Instruments"
-              >
-                <RecentlyUsedItemsTable schema={schema} />
-              </View>
-              <View
-                closeable
-                collapsed={false}
-                header={{ closeable: true }}
-                style={{ flexBasis: "auto", flexGrow: 0, flexShrink: 0 }}
-                title="Pinned Instruments"
-              >
-                <PinnedItemsTable schema={schema} />
-              </View>
-              <View
-                collapsed={false}
-                header
-                style={{ flexBasis: 0, flexGrow: 1, flexShrink: 1 }}
-                title="Browse Instruments"
-              >
-                <SearchItemsTable schema={schema} />
-              </View>
-            </FlexboxLayout>
-            <Header style={{ height: 48 }} title="Filters" />
-            <View style={{ flexBasis: "auto", flexGrow: 1 }}>
-              <div style={{ background: "red", height: "100%" }} />
-            </View>
-          </LayoutContainer>
-        </LayoutProvider>
+            <InstrumentSections schema={schema} />
+          </FlexItem>
+          <H3 style={{ margin: 0, padding: "var(--salt-spacing-100)" }}>
+            Filters
+          </H3>
+          <FlexItem grow={1} style={{ background: "red" }} />
+        </StackLayout>
       </ClientTableColumnProvider>
     </LocalDataSourceProvider>
   );

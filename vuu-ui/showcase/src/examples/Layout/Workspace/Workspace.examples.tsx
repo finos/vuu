@@ -14,9 +14,12 @@ import {
   createWorkspaceComponentRegistries,
   emptyWorkspaceSnapshot,
   jsonValueWorkspaceComponentCodec,
+  useWorkspace,
   useWorkspaceDragSource,
 } from "@vuu-ui/workspace";
-import { useMemo } from "react";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
+import { Button, FlexLayout, StackLayout } from "@salt-ds/core";
+import { useMemo, useState } from "react";
 
 const user = { username: "why-the-lucky-stiff", token: "test-token" };
 
@@ -231,6 +234,94 @@ export const WorkspaceDragSource = () => {
             <WorkspaceHost />
           </div>
         </div>
+      </WorkspaceProvider>
+    </NotificationsProvider>
+  );
+};
+
+const AddNoteButton = ({
+  label,
+  onAdded,
+}: {
+  label: string;
+  onAdded: () => void;
+}) => {
+  const { addToActiveWorkspace } = useWorkspace();
+  return (
+    <Button
+      onClick={() => {
+        addToActiveWorkspace({
+          component: { settings: `From ${label}`, type: "note", version: 1 },
+          label,
+        });
+        onAdded();
+      }}
+    >
+      Add {label} note to workspace
+    </Button>
+  );
+};
+
+const views = [
+  { icon: "user", label: "Home" },
+  { icon: "eye", label: "Preview" },
+  { icon: "tabs", label: "Workspace" },
+] as const;
+
+type ViewName = (typeof views)[number]["label"];
+
+/**
+ * Icon buttons down the left switch between two pages and the workspace. The
+ * button on each page adds a note to the workspace, then shows it. The
+ * workspace stays mounted while hidden, as addToActiveWorkspace needs it.
+ */
+export const WorkspaceWithLeftNavigation = () => {
+  const persistenceService = useMemo(
+    () => new MemoryWorkspacePersistenceService(),
+    [],
+  );
+  const [view, setView] = useState<ViewName>("Home");
+  return (
+    <NotificationsProvider>
+      <WorkspaceProvider
+        componentRenderers={noteRegistries.renderers}
+        defaultWorkspace={emptyWorkspaceSnapshot}
+        persistenceService={persistenceService}
+        settingsCodecs={noteRegistries.settingsCodecs}
+        userId={persistenceService.scope.userId}
+      >
+        <FlexLayout gap={1} style={{ height: 500, width: 800 }}>
+          <StackLayout gap={1} style={{ padding: 8 }}>
+            {views.map(({ icon, label }) => (
+              <IconButton
+                aria-label={label}
+                aria-pressed={view === label}
+                appearance={view === label ? "solid" : "transparent"}
+                icon={icon}
+                key={label}
+                onClick={() => setView(label)}
+                sentiment="neutral"
+              />
+            ))}
+          </StackLayout>
+          {view !== "Workspace" ? (
+            <FlexLayout align="center" justify="center" style={{ flex: 1 }}>
+              <AddNoteButton
+                key={view}
+                label={view}
+                onAdded={() => setView("Workspace")}
+              />
+            </FlexLayout>
+          ) : null}
+          <div
+            style={{
+              display: view === "Workspace" ? undefined : "none",
+              flex: 1,
+            }}
+          >
+            <WorkspaceHost />
+          </div>
+        </FlexLayout>
       </WorkspaceProvider>
     </NotificationsProvider>
   );

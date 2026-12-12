@@ -1,27 +1,10 @@
 import {
-  Placeholder,
-  useLayoutOperation,
-  useLayoutProviderDispatch,
-} from "@vuu-ui/vuu-layout";
-import {
   PersistenceProvider,
   Shell,
   StaticPersistenceManager,
   WorkspaceProps,
-  defaultWorkspaceJSON,
 } from "@vuu-ui/vuu-shell";
-import { Tab, Tabstrip } from "@vuu-ui/vuu-ui-controls";
-import { VuuShellLocation, registerComponent } from "@vuu-ui/vuu-utils";
-import { Button } from "@salt-ds/core";
-import {
-  CSSProperties,
-  HTMLAttributes,
-  useCallback,
-  useMemo,
-  useState,
-} from "react";
-
-registerComponent("Placeholder", Placeholder, "component");
+import { CSSProperties, HTMLAttributes, useMemo } from "react";
 
 const user = { username: "test-user", token: "test-token" };
 
@@ -149,101 +132,6 @@ export const InlayLeftPanel = () => {
             sizeOpen: 200,
           },
           layoutTemplateId: "inlay",
-        }}
-        user={user}
-        style={
-          {
-            "--vuuShell-height": "100%",
-            "--vuuShell-width": "100%",
-          } as CSSProperties
-        }
-      />
-    </PersistenceProvider>
-  );
-};
-
-const ToolbarTabs = () => {
-  const dispatchLayoutAction = useLayoutProviderDispatch();
-  const [active, setActive] = useState(0);
-  const handleTabSelection = useCallback(
-    (active: number) => {
-      console.log(`switch tab ${active}`);
-      dispatchLayoutAction({
-        type: "set-props",
-        path: `#${VuuShellLocation.MultiWorkspaceContainer}`,
-        props: { active },
-      });
-      setActive(active);
-    },
-    [dispatchLayoutAction],
-  );
-
-  return (
-    <Tabstrip
-      activeTabIndex={active}
-      animateSelectionThumb={false}
-      onActiveChange={handleTabSelection}
-      orientation="vertical"
-      style={{ "--overflow-container-width": "100%" } as CSSProperties}
-    >
-      <Tab data-icon="home" />
-      <Tab data-icon="preview" />
-      <Tab data-icon="workspace" />
-    </Tabstrip>
-  );
-};
-
-const LayoutWithLink = ({ label }: { label: string }) => {
-  const { addComponentToWorkspace, switchWorkspace } = useLayoutOperation();
-  const onClick = useCallback(() => {
-    addComponentToWorkspace(<Placeholder title={label} />);
-    switchWorkspace(2);
-  }, [addComponentToWorkspace, label, switchWorkspace]);
-
-  return (
-    <div
-      style={{
-        alignItems: "center",
-        display: "flex",
-        justifyContent: "center",
-      }}
-    >
-      <Button onClick={onClick}>Click Me ({label})</Button>
-    </div>
-  );
-};
-
-registerComponent("LayoutWithLink", LayoutWithLink, "view");
-
-export const LeftMainTabs = () => {
-  const persistNothing = useMemo(() => new StaticPersistenceManager({}), []);
-  return (
-    <PersistenceProvider persistenceManager={persistNothing}>
-      <Shell
-        shellLayoutProps={{
-          ToolbarProps: {
-            children: <ToolbarTabs />,
-            width: 50,
-          },
-          htmlAttributes: {
-            style: {
-              padding: "4px 4px 4px 0",
-            },
-          },
-          layoutTemplateId: "left-main-tabs",
-        }}
-        workspaceProps={{
-          workspaceJSON: [
-            {
-              type: "LayoutWithLink",
-              props: { label: "Steve", style: { background: "red" } },
-            },
-            {
-              type: "LayoutWithLink",
-              props: { label: "Martha", style: { background: "red" } },
-            },
-            defaultWorkspaceJSON,
-          ],
         }}
         user={user}
         style={

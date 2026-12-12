@@ -1,5 +1,4 @@
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
-import { LayoutProvider, View } from "@vuu-ui/vuu-layout";
 import { Feature, ShellContextProvider } from "@vuu-ui/vuu-shell";
 import {
   DynamicFeatureProps,
@@ -8,7 +7,7 @@ import {
 } from "@vuu-ui/vuu-utils";
 import { useCallback } from "react";
 import BasketTradingFeature from "../../features/BasketTrading.feature";
-import { VuuBlotterHeader } from "./VuuBlotterHeader";
+import { FeaturePanel } from "./FeaturePanel";
 
 registerComponent("BasketTradingFeature", BasketTradingFeature, "view");
 
@@ -36,19 +35,9 @@ export const DefaultBasketTradingFeature = () => {
   return (
     <LocalDataSourceProvider>
       <ShellContextProvider value={{ getLookupValues }}>
-        <LayoutProvider>
-          <View
-            Header={VuuBlotterHeader}
-            id="table-next-feature"
-            className="vuuTableFeature"
-            closeable
-            header
-            title="Basket Trading"
-            style={{ width: 1260, height: 600 }}
-          >
-            <BasketTradingFeature />
-          </View>
-        </LayoutProvider>
+        <FeaturePanel title="Basket Trading" height={600} width={1260}>
+          <BasketTradingFeature />
+        </FeaturePanel>
       </ShellContextProvider>
     </LocalDataSourceProvider>
   );
@@ -70,17 +59,9 @@ export const BasketTradingFeatureAsFeature = () => {
   const { url, css } = featurePropsForEnv[env];
   return (
     <LocalDataSourceProvider>
-      <View
-        Header={VuuBlotterHeader}
-        id="table-next-feature"
-        className="vuuTableFeature"
-        closeable
-        header
-        title="Instruments"
-        style={{ width: 1260, height: 600 }}
-      >
+      <FeaturePanel title="Basket Trading" height={600} width={1260}>
         <Feature url={url} css={css} />
-      </View>
+      </FeaturePanel>
     </LocalDataSourceProvider>
   );
 };

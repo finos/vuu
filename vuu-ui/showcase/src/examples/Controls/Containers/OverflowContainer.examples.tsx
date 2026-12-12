@@ -1,4 +1,4 @@
-import { Flexbox } from "@vuu-ui/vuu-layout";
+import { FlexLayout } from "@salt-ds/core";
 import { OverflowContainer } from "@vuu-ui/vuu-ui-controls";
 import { CSSProperties, useCallback, useState } from "react";
 
@@ -42,7 +42,8 @@ export const WrapOverflowContainerFlexLayout = () => {
         } as CSSProperties
       }
     >
-      <Flexbox
+      <FlexLayout
+        gap={0}
         style={{
           background: "white",
           border: "solid var(--salt-container-primary-borderColor) 1px",
@@ -51,9 +52,15 @@ export const WrapOverflowContainerFlexLayout = () => {
           height: 300,
         }}
       >
-        <Flexbox
-          resizeable
-          style={{ flex: 1, flexDirection: "column", background: "#ccc" }}
+        <div
+          style={{
+            background: "#ccc",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            resize: "horizontal",
+            width: 780,
+          }}
         >
           {/* prettier-ignore */}
           <OverflowContainer style={{ flex: "0, 0, auto"}}>
@@ -89,9 +96,9 @@ export const WrapOverflowContainerFlexLayout = () => {
             <div className="Item" style={{ width: 120 }}>11</div>
           </OverflowContainer>
           <div style={{ backgroundColor: "#ccc", flex: 1 }} />
-        </Flexbox>
-        <div data-resizeable style={{ background: "ivory", width: 20 }} />
-      </Flexbox>
+        </div>
+        <div style={{ background: "ivory", flex: 1 }} />
+      </FlexLayout>
     </div>
   );
 };
@@ -109,7 +116,8 @@ export const OverflowContainerHighPriorityItem = () => {
         } as CSSProperties
       }
     >
-      <Flexbox
+      <FlexLayout
+        gap={0}
         style={{
           background: "white",
           border: "solid var(--salt-container-primary-borderColor) 1px",
@@ -118,9 +126,15 @@ export const OverflowContainerHighPriorityItem = () => {
           height: 300,
         }}
       >
-        <Flexbox
-          resizeable
-          style={{ flex: 1, flexDirection: "column", background: "#ccc" }}
+        <div
+          style={{
+            background: "#ccc",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
+            resize: "horizontal",
+            width: 780,
+          }}
         >
           {/* prettier-ignore */}
           <OverflowContainer style={{ flex: 0}}>
@@ -170,9 +184,9 @@ export const OverflowContainerHighPriorityItem = () => {
           </OverflowContainer>
 
           <div style={{ backgroundColor: "#ccc", flex: 1 }} />
-        </Flexbox>
-        <div data-resizeable style={{ background: "ivory", width: 20 }} />
-      </Flexbox>
+        </div>
+        <div style={{ background: "ivory", flex: 1 }} />
+      </FlexLayout>
     </div>
   );
 };
@@ -252,7 +266,8 @@ export const VerticalOverflowContainerFlexLayout = () => {
         } as CSSProperties
       }
     >
-      <Flexbox
+      <FlexLayout
+        gap={0}
         style={{
           background: "white",
           border: "solid var(--salt-container-primary-borderColor) 1px",
@@ -262,8 +277,12 @@ export const VerticalOverflowContainerFlexLayout = () => {
         }}
       >
         <div
-          data-resizeable
-          style={{ background: "lightcyan", flex: 1, overflow: "hidden" }}
+          style={{
+            background: "lightcyan",
+            height: 600,
+            overflow: "hidden",
+            resize: "vertical",
+          }}
         >
           {/* prettier-ignore */}
           <OverflowContainer orientation="vertical">
@@ -275,16 +294,8 @@ export const VerticalOverflowContainerFlexLayout = () => {
               <div className="Item" style={{ height: 60 }}>6</div>
             </OverflowContainer>
         </div>
-        <div
-          data-resizeable
-          style={{
-            background: "palegreen",
-            flexBasis: 200,
-            flexGrow: 0,
-            flexShrink: 0,
-          }}
-        />
-      </Flexbox>
+        <div style={{ background: "palegreen", flex: 1 }} />
+      </FlexLayout>
     </div>
   );
 };

@@ -20,6 +20,7 @@ import {
   useState,
 } from "react";
 import {
+  FlexLayout,
   Input,
   Pill,
   Text,
@@ -34,7 +35,6 @@ import {
   toColumnName,
   VuuShellLocation,
 } from "@vuu-ui/vuu-utils";
-import { FlexboxLayout } from "@vuu-ui/vuu-layout";
 import { ContextPanel, type ContextPanelProps } from "@vuu-ui/vuu-shell";
 import {
   ContextPanelProvider,
@@ -614,7 +614,7 @@ export const FullFiltersWithContextPanel = () => {
       .filter-container { background: var(--salt-container-secondary-background);}
       .vuuFilterBar { width: 100%; }
   `}</style>
-      <FlexboxLayout style={{ height: 600, width: "100%" }}>
+      <FlexLayout gap={0} style={{ height: 600, width: "100%" }}>
         <div style={{ flex: 1, position: "relative" }}>
           <DataSourceProvider dataSource={dataSource}>
             <FilterBarTemplate
@@ -643,7 +643,7 @@ export const FullFiltersWithContextPanel = () => {
           id={VuuShellLocation.ContextPanel}
           overlay
         />
-      </FlexboxLayout>
+      </FlexLayout>
     </ContextPanelProvider>
   );
 };

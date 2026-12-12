@@ -1,8 +1,7 @@
-import { Flexbox } from "@vuu-ui/vuu-layout";
 import { DragDropProvider } from "@vuu-ui/vuu-ui-controls";
 import { useMemo, useState } from "react";
 import { usa_states } from "./List.data";
-import { ListBox, Option } from "@salt-ds/core";
+import { ListBox, Option, FlexLayout } from "@salt-ds/core";
 
 export const DraggableListsOneWayDrag = () => {
   const [source1, source2] = useMemo(
@@ -88,7 +87,7 @@ export const DraggableListsOneWayDrag = () => {
 
   return (
     <DragDropProvider dragSources={dragSource}>
-      <Flexbox>
+      <FlexLayout gap={0}>
         <ListBox
           aria-label="Listbox example"
           id="list1"
@@ -114,7 +113,7 @@ export const DraggableListsOneWayDrag = () => {
             <Option key={item} value={item} />
           ))}
         </ListBox>
-      </Flexbox>
+      </FlexLayout>
     </DragDropProvider>
   );
 };

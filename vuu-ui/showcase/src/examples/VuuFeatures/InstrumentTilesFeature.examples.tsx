@@ -1,9 +1,8 @@
 import { getSchema } from "@vuu-ui/vuu-data-test";
-import { LayoutProvider, View } from "@vuu-ui/vuu-layout";
 import { Feature } from "@vuu-ui/vuu-shell";
 import { DynamicFeatureProps, registerComponent } from "@vuu-ui/vuu-utils";
 import { InstrumentTilesFeature } from "../../features/InstrumentTiles.feature";
-import { VuuBlotterHeader } from "./VuuBlotterHeader";
+import { FeaturePanel } from "./FeaturePanel";
 
 registerComponent("InstrumentTilesFeature", InstrumentTilesFeature, "view");
 
@@ -11,19 +10,9 @@ export const DefaultInstrumentTilesFeature = () => {
   const schema = getSchema("instrumentPrices");
 
   return (
-    <LayoutProvider>
-      <View
-        Header={VuuBlotterHeader}
-        id="instrument-tiles-feature"
-        className="vuuTableFeature"
-        closeable
-        header
-        title="Instruments"
-        style={{ width: 700, height: 500 }}
-      >
-        <InstrumentTilesFeature instrumentPricesSchema={schema} />
-      </View>
-    </LayoutProvider>
+    <FeaturePanel title="Instruments" height={500} width={700}>
+      <InstrumentTilesFeature instrumentPricesSchema={schema} />
+    </FeaturePanel>
   );
 };
 
@@ -44,21 +33,13 @@ export const InstrumentTilesFeatureAsFeature = () => {
   const instrumentPricesSchema = getSchema("instrumentPrices");
 
   return (
-    <View
-      Header={VuuBlotterHeader}
-      id="instrument-tiles-feature"
-      className="vuuTableFeature"
-      closeable
-      header
-      title="Instruments"
-      style={{ width: 700, height: 500 }}
-    >
+    <FeaturePanel title="Instruments" height={500} width={700}>
       <Feature
         ComponentProps={{ instrumentPricesSchema }}
         url={url}
         css={css}
       />
-    </View>
+    </FeaturePanel>
   );
 };
 InstrumentTilesFeatureAsFeature.displayName = "InstrumentTiles";

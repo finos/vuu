@@ -1,7 +1,12 @@
+import {
+  FlexItem,
+  FlexLayout,
+  SidePanel,
+  SidePanelProvider,
+} from "@salt-ds/core";
 import { EditForm } from "@vuu-ui/vuu-data-react";
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import { DataValueDescriptor } from "@vuu-ui/vuu-data-types";
-import { DockLayout, Drawer } from "@vuu-ui/vuu-layout";
 import { Table } from "@vuu-ui/vuu-table";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
 import { RefCallback, useCallback, useMemo } from "react";
@@ -62,24 +67,28 @@ const TableWithInlineEditForm = () => {
 
   return (
     <ModalProvider>
-      <DockLayout style={{ height: 700 }}>
-        <Drawer inline={true} open={open} position="right" defaultOpen={false}>
-          <EditForm
-            dataSource={sessionDataSource}
-            formFieldDescriptors={formFieldDescriptors}
-          />
-        </Drawer>
-        <Table
-          config={tableConfig}
-          dataSource={dataSource}
-          height={500}
-          ref={refCallback}
-          renderBufferSize={20}
-          navigationStyle="row"
-          onSelectionChange={onSelectionChange}
-          width="100%"
-        />
-      </DockLayout>
+      <SidePanelProvider open={open}>
+        <FlexLayout gap={0} style={{ height: 700 }}>
+          <FlexItem grow={1} style={{ minWidth: 0 }}>
+            <Table
+              config={tableConfig}
+              dataSource={dataSource}
+              height={500}
+              ref={refCallback}
+              renderBufferSize={20}
+              navigationStyle="row"
+              onSelectionChange={onSelectionChange}
+              width="100%"
+            />
+          </FlexItem>
+          <SidePanel>
+            <EditForm
+              dataSource={sessionDataSource}
+              formFieldDescriptors={formFieldDescriptors}
+            />
+          </SidePanel>
+        </FlexLayout>
+      </SidePanelProvider>
     </ModalProvider>
   );
 };

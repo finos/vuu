@@ -3,12 +3,7 @@ import {
   TickingArrayDataSource,
 } from "@vuu-ui/vuu-data-test";
 import { TableSchema } from "@vuu-ui/vuu-data-types";
-import {
-  FlexboxLayout,
-  LayoutProvider,
-  StackLayout,
-  View,
-} from "@vuu-ui/vuu-layout";
+import { GridLayout, GridLayoutItem } from "@vuu-ui/grid-layout";
 import { Table } from "@vuu-ui/vuu-table";
 import {
   SelectionChangeHandler,
@@ -218,60 +213,89 @@ export const SimpleCrossTableFiltering = () => {
   );
 
   return (
-    <LayoutProvider>
-      <FlexboxLayout
-        style={{
-          flexDirection: "column",
-          height: "100vh",
-          padding: 12,
-          width: "100vw",
-        }}
+    <GridLayout
+      colsAndRows={{ cols: ["1fr"], rows: ["1fr", "1fr", "1fr"] }}
+      id="cross-table-filtering"
+      style={{ height: "100vh", padding: 12, width: "100vw" }}
+    >
+      <GridLayoutItem
+        header
+        id="all-parent-rows"
+        stackId="parent-rows"
+        style={{ gridArea: "1/1/2/2" }}
+        title="All parent rows"
       >
-        <StackLayout style={{ flex: 1 }}>
-          <View title="All parent rows">
-            <Table
-              config={configParent}
-              dataSource={dataSourceAll}
-              onRowClick={handleParentRowClick}
-              onSelect={handleParentRowSelect}
-              onSelectionChange={handleParentRowSelectionChange}
-            />
-          </View>
-          <View title="One or Two">
-            <Table
-              config={configParent}
-              dataSource={dataSource1}
-              onRowClick={handleParentRowClick}
-              onSelect={handleParentRowSelect}
-              onSelectionChange={handleParentRowSelectionChange}
-            />
-          </View>
-          <View title="Three to Six">
-            <Table
-              config={configParent}
-              dataSource={dataSource2}
-              onRowClick={handleParentRowClick}
-            />
-          </View>
-          <View title="Seven or more">
-            <Table
-              config={configParent}
-              dataSource={dataSource3}
-              onRowClick={handleParentRowClick}
-            />
-          </View>
-        </StackLayout>
-        <View header title="Child Table" style={{ flex: 1 }}>
-          <Table
-            config={configChild}
-            dataSource={dataSource4}
-            onRowClick={handleChildRowClick}
-          />
-        </View>
-        <View header title="Child of a child" style={{ flex: 1 }}>
-          <Table config={configChild} dataSource={dataSource5} />
-        </View>
-      </FlexboxLayout>
-    </LayoutProvider>
+        <Table
+          config={configParent}
+          dataSource={dataSourceAll}
+          onRowClick={handleParentRowClick}
+          onSelect={handleParentRowSelect}
+          onSelectionChange={handleParentRowSelectionChange}
+        />
+      </GridLayoutItem>
+      <GridLayoutItem
+        header
+        id="one-or-two"
+        stackId="parent-rows"
+        style={{ gridArea: "1/1/2/2" }}
+        title="One or Two"
+      >
+        <Table
+          config={configParent}
+          dataSource={dataSource1}
+          onRowClick={handleParentRowClick}
+          onSelect={handleParentRowSelect}
+          onSelectionChange={handleParentRowSelectionChange}
+        />
+      </GridLayoutItem>
+      <GridLayoutItem
+        header
+        id="three-to-six"
+        stackId="parent-rows"
+        style={{ gridArea: "1/1/2/2" }}
+        title="Three to Six"
+      >
+        <Table
+          config={configParent}
+          dataSource={dataSource2}
+          onRowClick={handleParentRowClick}
+        />
+      </GridLayoutItem>
+      <GridLayoutItem
+        header
+        id="seven-or-more"
+        stackId="parent-rows"
+        style={{ gridArea: "1/1/2/2" }}
+        title="Seven or more"
+      >
+        <Table
+          config={configParent}
+          dataSource={dataSource3}
+          onRowClick={handleParentRowClick}
+        />
+      </GridLayoutItem>
+      <GridLayoutItem
+        header
+        id="child-table"
+        resizeable="v"
+        style={{ gridArea: "2/1/3/2" }}
+        title="Child Table"
+      >
+        <Table
+          config={configChild}
+          dataSource={dataSource4}
+          onRowClick={handleChildRowClick}
+        />
+      </GridLayoutItem>
+      <GridLayoutItem
+        header
+        id="child-of-a-child"
+        resizeable="v"
+        style={{ gridArea: "3/1/4/2" }}
+        title="Child of a child"
+      >
+        <Table config={configChild} dataSource={dataSource5} />
+      </GridLayoutItem>
+    </GridLayout>
   );
 };

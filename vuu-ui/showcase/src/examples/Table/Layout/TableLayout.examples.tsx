@@ -5,7 +5,6 @@ import {
   getSchema,
 } from "@vuu-ui/vuu-data-test";
 import { DataSource, TableSchema } from "@vuu-ui/vuu-data-types";
-import { DockLayout, Drawer } from "@vuu-ui/vuu-layout";
 import { Table, TableProps, useHeaderProps } from "@vuu-ui/vuu-table";
 import {
   BaseRowProps,
@@ -13,8 +12,15 @@ import {
   SelectionChangeHandler,
   TableConfig,
 } from "@vuu-ui/vuu-table-types";
-import { ListBox, Option } from "@salt-ds/core";
-import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  FlexItem,
+  FlexLayout,
+  ListBox,
+  Option,
+  SidePanel,
+  SidePanelProvider,
+} from "@salt-ds/core";
+import { useCallback, useMemo, useState } from "react";
 import { columnGenerator, rowGenerator } from "../SimpleTableDataGenerator";
 import { VuuRpcMenuRequest } from "@vuu-ui/vuu-protocol-types";
 import { useData } from "@vuu-ui/core";
@@ -108,21 +114,10 @@ export const MaxViewportRowLimitFewRows = ({
   );
 };
 
-type InlineDrawerProps = {
-  inline?: boolean;
-  position: "left" | "right" | "top" | "bottom";
-  peekaboo?: boolean;
-};
-
-const InlineDrawer = ({
-  inline = false,
-  position,
-  peekaboo = false,
-}: InlineDrawerProps) => {
+const TableWithSidePanel = () => {
   const { VuuDataSource } = useData();
   const schema = getSchema("instruments");
 
-  const list = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
   const dataSource = useMemo(
@@ -157,19 +152,18 @@ const InlineDrawer = ({
 
   return (
     <LocalDataSourceProvider>
-      <DockLayout style={{ height: 500 }}>
-        <Drawer
-          inline={inline}
-          open={open}
-          peekaboo={peekaboo}
-          position={position}
-          title="Rebecca"
-          defaultOpen={false}
-        >
-          <div
-            ref={list}
-            style={{ width: "100%", height: "100%", background: "yellow" }}
-          >
+      <SidePanelProvider open={open}>
+        <FlexLayout gap={0} style={{ height: 500 }}>
+          <FlexItem grow={1} style={{ minWidth: 0 }}>
+            <DataTableTemplate
+              config={{ columnLayout: "fit" }}
+              dataSource={dataSource}
+              navigationStyle="row"
+              onSelectionChange={handleSelectionChange}
+              width="100%"
+            />
+          </FlexItem>
+          <SidePanel>
             <ListBox>
               <Option value="Item 1" />
               <Option value="Item 2" />
@@ -178,23 +172,14 @@ const InlineDrawer = ({
               <Option value="Item 5" />
               <Option value="Item 6" />
             </ListBox>
-          </div>
-        </Drawer>
-        <DataTableTemplate
-          config={{ columnLayout: "fit" }}
-          dataSource={dataSource}
-          navigationStyle="row"
-          onSelectionChange={handleSelectionChange}
-          width="100%"
-        />
-      </DockLayout>
+          </SidePanel>
+        </FlexLayout>
+      </SidePanelProvider>
     </LocalDataSourceProvider>
   );
 };
 
-export const RightInlineDrawerPeek = () => (
-  <InlineDrawer position="right" inline />
-);
+export const RightInlineDrawerPeek = () => <TableWithSidePanel />;
 
 export const SingleHeadingRow = () => {
   const tableName: SimulTableName = "instruments";
