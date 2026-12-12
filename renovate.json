@@ -14,7 +14,8 @@
       "description": "Docusaurus 2 breaks with newer webpack; remove with the Docusaurus 3 upgrade",
       "matchFileNames": ["website/package.json"],
       "matchPackageNames": ["webpack"],
-      "enabled": false
+      "enabled": false,
+      "minimumReleaseAge": "7 days"
     }
   ]
 }
