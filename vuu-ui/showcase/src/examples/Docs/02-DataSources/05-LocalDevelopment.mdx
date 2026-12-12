@@ -1,0 +1,178 @@
+import { LivePreview } from "../components/LivePreview";
+import { CustomModule } from "./05-LocalDevelopment.examples";
+
+# Developing without a server
+
+`@vuu-ui/vuu-data-test` runs a small stand-in for a Vuu server in the browser. It
+has modules, tables that tick, joins, RPC services, menus, visual links and edit
+sessions. The examples in this showcase run on it, and so can your components
+and their tests.
+
+```bash
+npm install --save-dev @vuu-ui/vuu-data-test
+```
+
+## Use the test modules
+
+Render your component inside `LocalDataSourceProvider`, and create data sources
+from `useData()` as usual:
+
+```tsx
+import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
+
+<LocalDataSourceProvider>
+  <Instruments />
+</LocalDataSourceProvider>;
+```
+
+These modules are ready to use. `SIMUL` and `BASKET` follow the example server's
+modules of the same name:
+
+| Module   | Tables                                                                                          |
+| -------- | ----------------------------------------------------------------------------------------------- |
+| `SIMUL`  | Instruments, prices and orders. `prices` and `instrumentPrices` tick, and `instruments` can be edited. |
+| `BASKET` | Baskets, their constituents and basket trading.                                                 |
+| `TEST`   | Tables for particular cases: many columns, dates, editing, linking, trees.                      |
+
+`getSchema("instruments")` returns a table's schema without waiting for the
+server API. The
+[test module examples](../../DataSources/Index.mdx) show each module's tables.
+
+### In a production build
+
+The test modules are dropped from a production build if nothing refers to them,
+and creating a data source then throws `module SIMUL not found`. A development
+server keeps them all. If you build an application that runs on local data, such
+as a demo, load the package with `import()`, as
+[Providing data to an app](./04-ProvidingData.mdx) shows.
+
+## Write your own module
+
+To develop against your own tables, write a module for them. This one has a
+single table of FX rates that tick, and an RPC service that resets them:
+
+<LivePreview stacked>
+  <CustomModule />
+
+```tsx
+import {
+  buildDataColumnMapFromSchema,
+  type RpcService,
+  type ServiceHandler,
+  tableContainer,
+  VuuModule,
+} from "@vuu-ui/vuu-data-test";
+import type { TableSchema } from "@vuu-ui/vuu-data-types";
+
+type FxTableName = "fxRates";
+
+export const fxSchemas: Record<FxTableName, TableSchema> = {
+  fxRates: {
+    columns: [
+      { name: "pair", serverDataType: "string" },
+      { name: "bid", serverDataType: "double" },
+      { name: "ask", serverDataType: "double" },
+    ],
+    key: "pair",
+    table: { module: "FX", table: "fxRates" },
+  },
+};
+
+// One row per pair, with the values in the order of the schema's columns
+const openingRates = (): [string, number, number][] => [
+  ["EURUSD", 1.0852, 1.0854],
+  ["GBPUSD", 1.2711, 1.2714],
+  ["USDJPY", 151.32, 151.35],
+];
+
+class FxModule extends VuuModule<FxTableName> {
+  protected schemas = fxSchemas;
+  protected tables = {
+    fxRates: tableContainer.createTable(
+      fxSchemas.fxRates,
+      openingRates(),
+      buildDataColumnMapFromSchema(fxSchemas.fxRates),
+    ),
+  };
+  protected menus = undefined;
+  protected menuServices = undefined;
+  protected visualLinks = undefined;
+
+  #resetRates: ServiceHandler = async () => {
+    for (const [pair, bid, ask] of openingRates()) {
+      this.tables.fxRates.update(pair, "bid", bid);
+      this.tables.fxRates.update(pair, "ask", ask);
+    }
+    return { type: "SUCCESS_RESULT", data: undefined };
+  };
+
+  protected services: Record<FxTableName, RpcService[]> = {
+    fxRates: [{ rpcName: "resetRates", service: this.#resetRates }],
+  };
+
+  /** Moves every rate by up to 0.1%. */
+  tick() {
+    const { fxRates } = this.tables;
+    const { ask, bid, pair } = fxRates.map;
+    for (const row of fxRates.data) {
+      const key = String(row[pair]);
+      const move = 1 + (Math.random() - 0.5) / 500;
+      fxRates.update(key, "bid", Number(row[bid]) * move);
+      fxRates.update(key, "ask", Number(row[ask]) * move);
+    }
+  }
+}
+
+export const fxModule = new FxModule("FX");
+```
+
+</LivePreview>
+
+- Creating the module registers it. Import the file before you render, and
+  `LocalDataSourceProvider` finds the module by name.
+- Create tables with `tableContainer.createTable`, and give each a name that no
+  other module uses: the container finds tables by name alone.
+- `insert`, `update`, `updateRow` and `delete` on a table update every data
+  source on it. The example calls `fxModule.tick()` from a timer.
+- The component has nothing local in it. It creates its data source from
+  `useData()`, and calls the service as it would on a server:
+
+```tsx
+const dataSource = useMemo(
+  () =>
+    new VuuDataSource({
+      columns: ["pair", "bid", "ask"],
+      table: { module: "FX", table: "fxRates" },
+    }),
+  [VuuDataSource],
+);
+
+const resetRates = () =>
+  dataSource.rpcRequest?.({
+    params: {},
+    rpcName: "resetRates",
+    type: "RPC_REQUEST",
+  });
+```
+
+A module can do more of what a server does:
+
+| To add                  | Use                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------ |
+| A join table            | `tableContainer.createJoinTable`, with the two tables and the column that joins them.            |
+| A menu                  | `menus` for the menu, `menuServices` for what its items do.                                      |
+| Visual links            | `visualLinks`, for the columns that link one table to another.                                   |
+| Edit sessions           | `editableTables` and `sessionTableDefs`. `validateEdit` rejects a value, as a server would. See [Testing](../DataEditing/10-Testing.mdx) in the Data editing guide. |
+
+`SimulModule`, in the package's source, has an example of each.
+
+## Where it differs from a server
+
+The local modules are for development and tests. They are not a full server:
+
+- A row that ticks stays where it is. It isn't moved to its new place in the
+  sort, or added to a filter it now matches, until the sort or filter next
+  changes. Group totals aren't recalculated as rows change.
+- `rpcCall` on the server API isn't supported. `rpcRequest` on a data source is.
+- Nothing is sent over a network, so there are no delays, disconnections or
+  authentication to see. Test those against a server.

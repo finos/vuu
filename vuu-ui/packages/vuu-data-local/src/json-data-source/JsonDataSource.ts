@@ -20,6 +20,7 @@ import type {
   WithFullConfig,
   MenuRpcResponse,
   DataSourceBase,
+  TableSchema,
 } from "@vuu-ui/vuu-data-types";
 import {
   EventEmitter,
@@ -34,7 +35,12 @@ import {
   vanillaConfig,
 } from "@vuu-ui/vuu-utils";
 
-const NULL_SCHEMA = { columns: [], key: "", table: { module: "", table: "" } };
+// The number of Level columns depends on the depth of the JSON
+const jsonSchema = (columns: ColumnDescriptor[]): TableSchema => ({
+  columns: columns.map(({ name }) => ({ name, serverDataType: "string" })),
+  key: "",
+  table: { module: "", table: "" },
+});
 
 export interface JsonDataSourceConstructorProps
   extends Omit<DataSourceConstructorProps, "bufferSize" | "table"> {
@@ -170,7 +176,7 @@ export class JsonDataSource
       groupBy: this.#groupBy,
       range: this.#range,
       sort: this.#sort,
-      tableSchema: NULL_SCHEMA,
+      tableSchema: this.tableSchema,
     });
 
     this.clientCallback({
@@ -313,6 +319,10 @@ export class JsonDataSource
     }
     this.visibleRows = getVisibleRows(this.#data, this.expandedRows);
     this.sendRowsToClient();
+  }
+
+  get tableSchema() {
+    return jsonSchema(this.columnDescriptors);
   }
 
   get status() {
