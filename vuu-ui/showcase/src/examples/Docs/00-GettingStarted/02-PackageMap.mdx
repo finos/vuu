@@ -1,0 +1,71 @@
+# Package map
+
+The Vuu UI is published as a set of `@vuu-ui/*` packages on npm. Most
+applications need a handful of them. The components are built on
+[Salt](https://www.saltdesignsystem.com/), so an application also depends on
+`@salt-ds/core`.
+
+## The packages most applications use
+
+| Package                   | What it gives you                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `@vuu-ui/core`            | The data context (`DataProvider`, `useData`), authentication, and saved state (`usePersistedState`).    |
+| `@vuu-ui/vuu-data-remote` | `ConnectionManager`, the connection to a Vuu server, and `VuuDataSource`.                               |
+| `@vuu-ui/vuu-table`       | `Table` and its built-in cell renderers.                                                                |
+| `@vuu-ui/vuu-theme`       | The Vuu theme for Salt: tokens, fonts and component styles, in `index.css`.                             |
+| `@vuu-ui/vuu-icons`       | The icons Vuu components use, in `index.css`.                                                           |
+
+## Data
+
+| Package                        | What it gives you                                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------- |
+| `@vuu-ui/vuu-data-local`       | Data sources for data held in the browser: `ArrayDataSource`, `JsonDataSource`, `TreeDataSource`. |
+| `@vuu-ui/vuu-data-test`        | Test modules (SIMUL, BASKET, TEST) and `LocalDataSourceProvider`, to develop and test without a server. |
+| `@vuu-ui/vuu-data-editing`     | Edit sessions, edit forms and lookups, for editing server data. See [Data editing](../DataEditing/Index.mdx). |
+| `@vuu-ui/vuu-data-types`       | Types: `DataSource`, `TableSchema`, data source messages.                          |
+| `@vuu-ui/vuu-protocol-types`   | Types for the messages exchanged with the Vuu server.                              |
+| `@vuu-ui/vuu-data-schema-types`| Types for table schemas.                                                           |
+
+## Components
+
+| Package                     | What it gives you                                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `@vuu-ui/vuu-table-extras`  | More cell renderers, column and table settings, the column picker, CSV export and editable table patterns. |
+| `@vuu-ui/vuu-datatable`     | Ready-made tables: `FilterTable`, `JsonTable` and `TreeTable`.                                        |
+| `@vuu-ui/vuu-filters`       | The filter bar, column filters and filter panels. See [Filtering](../Filtering/Index.mdx).           |
+| `@vuu-ui/vuu-filter-parser` | The parser for Vuu filter expressions.                                                               |
+| `@vuu-ui/vuu-chart`         | Charts of data source data, built on Apache ECharts.                                                 |
+| `@vuu-ui/vuu-ui-controls`   | Inputs, pickers, lists, containers and `Icon`, for what Salt doesn't provide.                         |
+| `@vuu-ui/vuu-context-menu`  | Context menus, including menus defined by the server.                                                 |
+| `@vuu-ui/vuu-notifications` | Toasts and notifications.                                                                            |
+| `@vuu-ui/vuu-codemirror`    | The CodeMirror editor used by the filter and calculated column editors.                              |
+| `@vuu-ui/vuu-utils`         | Utilities shared by the other packages: formatting, column and filter helpers.                       |
+
+## Layout
+
+| Package               | What it gives you                                                                          |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `@vuu-ui/grid-layout` | `GridLayout`: panels on a CSS grid that users can resize, drag and stack.                  |
+| `@vuu-ui/workspace`   | Workspaces built on `GridLayout`: open, save and restore layouts, with workspace tabs.     |
+
+## Types and testing
+
+| Package                          | What it gives you                                                    |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `@vuu-ui/vuu-table-types`        | Types: `TableConfig`, `ColumnDescriptor`, `DataRow`.                 |
+| `@vuu-ui/vuu-filter-types`       | Types for filters.                                                   |
+| `@vuu-ui/vuu-playwright-helpers` | Playwright helpers for testing applications built with Vuu components. |
+
+## Being retired
+
+These packages are still published, but are being replaced. Don't start new
+work with them.
+
+| Package                  | Replacement                                                                                         |
+| ------------------------ | --------------------------------------------------------------------------------------------------- |
+| `@vuu-ui/vuu-layout`     | `@vuu-ui/grid-layout` and `@vuu-ui/workspace`, with Salt layout components.                          |
+| `@vuu-ui/vuu-shell`      | `@vuu-ui/workspace` for the application frame, with Salt components.                                 |
+| `@vuu-ui/vuu-data-react` | Its parts are moving to other packages. Until they move, `VuuDataSourceProvider` is still the way to provide server data; see [Connecting to a Vuu server](./04-ConnectingToAServer.mdx). |
+
+`DataProvider` and `useData` are also exported by `@vuu-ui/vuu-utils`. Those
+exports are deprecated: import them from `@vuu-ui/core`.
