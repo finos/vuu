@@ -1106,7 +1106,7 @@ export const useTable = ({
 
   const handleDropRow = useCallback(
     // TODO - this should be GlobalDropHandler
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: drop handler is passed through to onDrop unchanged
     (dragDropState: any) => {
       onDrop?.(dragDropState);
     },

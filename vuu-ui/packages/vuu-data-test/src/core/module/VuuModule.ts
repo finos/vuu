@@ -488,7 +488,7 @@ export abstract class VuuModule<T extends string = string>
     const table = this.tables[tableName];
     const sessionTable = this.#sessionTableMap[tableName];
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: the module's table names are not known here
     const vuuModule = this as IVuuModule<any>;
 
     const dataSource: DataSourceBase<DataSourceRowWithBigint> =

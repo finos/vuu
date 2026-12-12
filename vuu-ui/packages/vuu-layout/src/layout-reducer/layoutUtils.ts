@@ -32,7 +32,7 @@ const theKidHasNoStyle: CSSProperties = {};
 export const applyLayoutProps = (component: ReactElement, path = "0") => {
   const [layoutProps, children] = getChildLayoutProps(
     typeOf(component) as string,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     component.props as any,
     path,
   );
@@ -64,7 +64,7 @@ export const cloneElementAddLayoutProps = (
   const type = typeOf(layoutElement) as string;
   const [layoutProps, children] = getChildLayoutProps(
     type,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     layoutElement.props as any,
     "0",
     undefined,
@@ -139,9 +139,9 @@ function getChildLayoutProps(
   }
 
   const previousChildren =
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     (previousLayout as any)?.children ??
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     (previousLayout as any)?.props?.children;
   const hasDynamicChildren = props.dropTarget && previousChildren;
   const children = hasDynamicChildren
@@ -169,7 +169,7 @@ function getLayoutChildren(
         if (!previousType || childType === previousType) {
           const [layoutProps, children] = getChildLayoutProps(
             childType,
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
             child.props as any,
             `${path}.${i}`,
             type,
@@ -277,7 +277,7 @@ export function componentToJson(component: ReactElement): LayoutJSON {
 export function serializeProps(props?: LayoutProps) {
   if (props) {
     const { path, ...otherProps } = props;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: serialized props are JSON values of any shape
     const result: { [key: string]: any } = {};
     for (const [key, value] of Object.entries(otherProps)) {
       result[key] = serializeValue(value);
@@ -286,7 +286,7 @@ export function serializeProps(props?: LayoutProps) {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: serialized props are JSON values of any shape
 function serializeValue(value: unknown): any {
   if (
     typeof value === "string" ||
@@ -297,7 +297,7 @@ function serializeValue(value: unknown): any {
   } else if (Array.isArray(value)) {
     return value.map(serializeValue);
   } else if (typeof value === "object" && value !== null) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: serialized props are JSON values of any shape
     const result: { [key: string]: any } = {};
     for (const [k, v] of Object.entries(value)) {
       result[k] = serializeValue(v);
@@ -338,9 +338,9 @@ export const getDefaultTabLabel: TabLabelFactory = (
   existingLabels = [],
 ): string => {
   let label =
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     (component.props as any)?.title ??
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     (component.props as any)?.["data-tab-title"] ??
     existingLabels[tabIndex];
   if (label) {

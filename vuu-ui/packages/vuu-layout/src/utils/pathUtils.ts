@@ -85,7 +85,7 @@ export function followPathToParent(
 
 export function findTarget(
   source: LayoutModel | undefined,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   test: (props: any) => boolean,
 ): LayoutModel | undefined {
   if (source) {
@@ -154,7 +154,7 @@ const findTargetById = (
   id: string,
   throwIfNotFound = true,
 ): ReactElement | undefined => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const { children, id: idProp } = source.props as any;
   if (idProp === id) {
     return source;
@@ -212,7 +212,7 @@ export function followPath(
   path: string,
   throwIfNotFound: true,
 ): ReactElement;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: accepts layout elements or layout JSON
 export function followPath(source: any, path: any, throwIfNotFound = false) {
   if (path.startsWith("#")) {
     return findTargetById(source, path.slice(1), throwIfNotFound);
@@ -273,7 +273,7 @@ export function nextLeaf(root: ReactElement, path: string) {
   let pathIndices = path.split(".").map((idx) => parseInt(idx, 10));
   if (parent) {
     const lastIdx = pathIndices.pop();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     const { children } = parent.props as any;
     if (children.length - 1 > lastIdx!) {
       return firstLeaf(children[lastIdx! + 1]);
@@ -284,7 +284,7 @@ export function nextLeaf(root: ReactElement, path: string) {
         pathIndices = (nextParent.props as any).path
           .split(".")
           .map((idx: string) => parseInt(idx, 10));
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
         if ((nextParent.props as any).children.length - 1 > parentIdx) {
           const nextStep = (nextParent.props as any).children[parentIdx + 1];
           if (isContainer(typeOf(nextStep) as string)) {
@@ -305,7 +305,7 @@ export function previousLeaf(root: ReactElement, path: string) {
   let lastIdx = pathIndices.pop();
   let parent = followPathToParent(root, path);
   if (parent != null && typeof lastIdx === "number") {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     const { children } = parent.props as any;
     if (lastIdx > 0) {
       return lastLeaf(children[lastIdx - 1]);
@@ -317,7 +317,7 @@ export function previousLeaf(root: ReactElement, path: string) {
           getProp(parent, "path"),
         ) as ReactElement;
         if (lastIdx > 0) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
           const nextStep = (parent.props as any).children[lastIdx - 1];
           if (isContainer(typeOf(nextStep) as string)) {
             return lastLeaf(nextStep);
@@ -332,7 +332,7 @@ export function previousLeaf(root: ReactElement, path: string) {
 
 function firstLeaf(layoutRoot: ReactElement): ReactElement {
   if (isContainer(typeOf(layoutRoot) as string)) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     const { children } = (layoutRoot.props || layoutRoot) as any;
     return firstLeaf(children[0]);
   }
@@ -341,7 +341,7 @@ function firstLeaf(layoutRoot: ReactElement): ReactElement {
 
 function lastLeaf(root: ReactElement): ReactElement {
   if (isContainer(typeOf(root) as string)) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     const { children } = (root.props || root) as any;
     return lastLeaf(children[children.length - 1]);
   }
@@ -378,14 +378,14 @@ export function nextStep(
 export function resetPath(
   model: ReactElement,
   path: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   additionalProps?: any,
 ): ReactElement {
   if (getProp(model, "path") === path) {
     return model;
   }
   const children: ReactElement[] = [];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   React.Children.forEach((model.props as any).children, (child, i) => {
     if (!getProp(child, "path")) {
       children.push(child);
@@ -393,7 +393,7 @@ export function resetPath(
       children.push(resetPath(child, `${path}.${i}`));
     }
   });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const pathPropName = (model.props as any)["data-path"] ? "data-path" : "path";
   return React.cloneElement(
     model,

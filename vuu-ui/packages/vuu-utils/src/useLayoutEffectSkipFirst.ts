@@ -11,6 +11,6 @@ export const useLayoutEffectSkipFirst = (
     } else {
       goodToGo.current = true;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: deps are supplied by the caller
   }, deps);
 };

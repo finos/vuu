@@ -151,7 +151,6 @@ export const DockLayout = ({
         const count = Children.count(children);
         return Children.map(children, (child, index) => {
           const isLastChild = index === count - 1;
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           const { "data-dock": dockPosition } = child.props as any;
           if (dockPosition === "content" || (!contentFound && isLastChild)) {
             contentFound = true;

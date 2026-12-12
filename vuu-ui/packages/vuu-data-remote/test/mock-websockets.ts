@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+// biome-ignore-all lint/suspicious/noExplicitAny: mocks stand in for untyped WebSocket handlers
 import { vi } from "vitest";
 import { EventEmitter } from "@vuu-ui/vuu-utils";
 

@@ -29,9 +29,7 @@ export default async function main(customConfig) {
   async function writePackageJSON() {
     return new Promise((resolve, reject) => {
       const {
-        // eslint-disable-next-line no-unused-vars
         main,
-        // eslint-disable-next-line no-unused-vars
         scripts,
         types,
         ...packageRest

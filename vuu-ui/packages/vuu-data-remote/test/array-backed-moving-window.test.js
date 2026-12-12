@@ -24,7 +24,7 @@ describe("ArrayBackedMovingWindow", () => {
       movingWindow.setRange(12, 31);
 
       // prettier-ignore
-      // eslint-disable-next-line no-sparse-arrays
+      // biome-ignore lint/suspicious/noSparseArray: empty slots are the rows not yet loaded
       expect(movingWindow.internalData.map((r) => r.rowIndex)).toEqual([12,13,14,15,16,17,18,,,,,,,,,,,,,]);
 
       movingWindow.setRange(29, 48);

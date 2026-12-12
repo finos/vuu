@@ -10,7 +10,7 @@ export const getProp = (
   return props[propName] ?? props[`data-${propName}`];
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
 export const getProps = (component?: LayoutModel): any =>
   component?.props || component || NO_PROPS;
 

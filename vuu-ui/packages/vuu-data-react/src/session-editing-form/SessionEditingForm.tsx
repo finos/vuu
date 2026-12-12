@@ -240,7 +240,6 @@ export const SessionEditingForm = ({
   );
 
   // const applyAction = useCallback(
-  //   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   //   (action: any) => {
   //     if (action?.type === "CLOSE_DIALOG_ACTION") {
   //       onClose?.();

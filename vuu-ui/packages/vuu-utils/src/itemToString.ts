@@ -1,4 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: items may be of any type
 export type ItemToStringFunction = (item: any) => string;
 
 const isPlainObject = (obj: unknown) =>

@@ -60,8 +60,6 @@ export const importFeature = (url: string) => featureImporter(url);
 export { importFeatureByUrl };
 
 declare global {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   const vuuConfig: Promise<VuuConfig>;
 }
 

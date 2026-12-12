@@ -71,12 +71,10 @@ const createThemedChildren = (
   if (isValidElement<HTMLAttributes<HTMLElement>>(children)) {
     return cloneElement(children, {
       className: cx(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         children.props?.className,
         `${theme}-theme`,
         `salt-density-${density}`
       ),
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-expect-error
       "data-mode": themeMode,
     });

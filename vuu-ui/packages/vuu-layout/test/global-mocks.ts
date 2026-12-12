@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { vi } from "vitest";
 
 const WorkerMock = vi.fn(class {});
@@ -11,7 +10,6 @@ vi.stubGlobal("loggingSettings", { loggingLevel: "error" });
 vi.mock("@vuu-ui/vuu-utils", async () => {
   const actual = await vi.importActual("@vuu-ui/vuu-utils");
   return {
-    // @ts-ignore
     ...actual,
     uuid: () => "uuid-1",
     getLocalEntity: <T>(url: string): T | undefined => {
