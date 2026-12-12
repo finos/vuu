@@ -111,7 +111,7 @@ export const Stack = forwardRef(function Stack(
         closeable = allowCloseTab,
         id: childId = `${id}-${idx}`,
         "data-tab-location": tabLocation,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
       } = child.props as any;
       const label = getTabLabel(child, idx, tabLabelsRef.current);
       tabLabelsRef.current.push(label);

@@ -1,7 +1,7 @@
 import { ReactElement } from "react";
 
 export type ReactComponent = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: modules export components with any props
   (props?: any): ReactElement;
 };
 

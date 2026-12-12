@@ -97,7 +97,7 @@ export const useTableHeader = ({
   // );
 
   const handleDragStart = useCallback(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: dnd-kit drag start event is not typed here
     (evt: any) => {
       const element = evt.operation.source as HTMLDivElement;
       const columnName = element.id.split("-").at(-1);

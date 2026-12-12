@@ -7,7 +7,6 @@ export const applyHighlighting = (
   if (pattern === "") {
     return value;
   }
-  // eslint-disable-next-line react/display-name
   const lowercaseValue = value.toLowerCase();
   let start = 0;
   let end = lowercaseValue.indexOf(pattern);

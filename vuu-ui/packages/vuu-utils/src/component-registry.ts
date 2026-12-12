@@ -55,7 +55,7 @@ export type ConfigEditorComponent = FC<CellConfigPanelProps>;
 const containersSet = new Set<string>();
 const viewsSet = new Set<string>();
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: registry holds components with any props
 const layoutComponentsMap = new Map<string, FC<any>>();
 const cellRenderersMap = new Map<string, FC<TableCellRendererProps>>();
 const columnHeaderRenderersMap = new Map<
@@ -185,7 +185,7 @@ export function registerComponent(
   // unknown won't work for us here, we'll get the default children
   // definition for FC which conflicts with some components props.
   // VoidFunctionComponent doesn't help either
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: registry holds components with any props
   component: FC<any>,
   componentType: Omit<
     ComponentType,
@@ -195,9 +195,9 @@ export function registerComponent(
 ): void;
 export function registerComponent(
   componentName: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: registry holds components with any props
   component: any,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: implementation signature for the overloads above
   componentType: any,
   options?: CellRendererOptions,
 ): void {

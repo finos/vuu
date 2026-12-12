@@ -136,7 +136,7 @@ export class ServerProxy {
   private mapClientToServerViewport: Map<string, string>;
   private authToken = "";
   private pendingLogin?: PendingLogin;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: requests of every response type share one map
   private pendingRequests = new Map<string, PendingRequest<any>>();
   private sessionId?: string;
   private queuedRequests: Array<QueuedRequest> = [];
@@ -458,8 +458,6 @@ export class ServerProxy {
       info?.(`setViewRange ${message.range.from} - ${message.range.to}`);
 
       if (serverRequest) {
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
         if (process.env.NODE_ENV === "development") {
           info?.(
             `CHANGE_VP_RANGE (${message.range.from}-${message.range.to}) => (${serverRequest.from}-${serverRequest.to})`,

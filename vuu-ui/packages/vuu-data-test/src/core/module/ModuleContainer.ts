@@ -15,7 +15,7 @@ class ModuleContainer {
 
   #modules = new Map<string, VuuModule>();
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: modules of any table schema can be registered
   register(module: VuuModule<any>) {
     this.#modules.set(module.name, module);
   }

@@ -3,19 +3,19 @@ import React, { useState } from "react";
 import { LayoutConfigurator, LayoutTreeViewer } from "..";
 import { followPathToComponent } from "../..";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: dev tool, props are untyped
 export const ConfigWrapper = ({ children }: any) => {
   const designMode = false;
   const [layout, setLayout] = useState(children);
   const [selectedComponent, setSelectedComponent] = useState(children);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: dev tool, props are untyped
   const handleSelection = (selectedPath: any) => {
     const targetComponent = followPathToComponent(layout, selectedPath);
     setSelectedComponent(targetComponent);
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: dev tool, props are untyped
   const handleChange = (property: any, value: any) => {
     console.log(`change ${property} -> ${value}`);
 

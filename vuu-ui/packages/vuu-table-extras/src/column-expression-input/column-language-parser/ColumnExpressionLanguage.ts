@@ -18,7 +18,7 @@ const columnExpressionLanguage = LRLanguage.define({
         Operator: tag.operator,
       }),
     ],
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: parser type does not match the LRLanguage define signature
   }) as any,
 });
 

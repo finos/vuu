@@ -1,4 +1,4 @@
-/* eslint-disable no-sequences */
+// biome-ignore-all lint/complexity/noCommaOperator: menu handlers apply the change, then return true to mark it handled
 import { MenuActionHandler } from "@vuu-ui/vuu-context-menu";
 import { Filter } from "@vuu-ui/vuu-filter-types";
 import { VuuFilter } from "@vuu-ui/vuu-protocol-types";

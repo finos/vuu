@@ -50,21 +50,17 @@ export const getColumnAndRowGenerator = (
   | [ColumnGeneratorFn, RowGeneratorFactory]
   | [ColumnGeneratorFn, RowGeneratorFactory, () => UpdateGenerator] => {
   const tableName = table?.table ?? "";
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
   switch (table?.module) {
     case "SIMUL": {
       const { ColumnGenerator, RowGenerator, createUpdateGenerator } =
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
+        // @ts-expect-error
         simulDataGenerators[tableName] ?? defaultGenerators;
       return [ColumnGenerator, RowGenerator, createUpdateGenerator];
     }
 
     case "BASKET": {
       const { ColumnGenerator, RowGenerator, createUpdateGenerator } =
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
+        // @ts-expect-error
         basketDataGenerators[tableName] ?? defaultGenerators;
       return [ColumnGenerator, RowGenerator, createUpdateGenerator];
     }

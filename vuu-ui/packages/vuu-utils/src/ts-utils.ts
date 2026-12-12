@@ -20,14 +20,15 @@ export type ValueOf<T> = T[keyof T];
  * serialisation (static) method.
  */
 type JsonEnabledJSXElementConstructor<P> = JSXElementConstructor<P> & {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: layout JSON of any component type
   toJSON: (el: ReactElement) => LayoutJSON<any>;
 };
 
 interface ReactElementWithJSON<
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props of any component type
   P = any,
-  T extends // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  T extends
+    // biome-ignore lint/suspicious/noExplicitAny: element type of any component
     JsonEnabledJSXElementConstructor<any> = JsonEnabledJSXElementConstructor<any>,
 > {
   type: T;

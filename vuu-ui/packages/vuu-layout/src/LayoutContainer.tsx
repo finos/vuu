@@ -10,7 +10,6 @@ export interface LayoutContainerProps extends HTMLAttributes<HTMLDivElement> {
   dropTarget?: boolean;
   resizeable?: boolean;
 }
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const LayoutContainer = forwardRef(function LayoutContainer(
   {
     children,

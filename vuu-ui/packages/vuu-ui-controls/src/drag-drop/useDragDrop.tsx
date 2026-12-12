@@ -566,7 +566,6 @@ export const useDragDrop: DragDropHook = ({
         dragStart(mousePosition);
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [containerRef, beginDrag, orientation],
   );
 
@@ -661,8 +660,7 @@ export const useDragDrop: DragDropHook = ({
 
   useEffect(() => {
     if (id && (isDragSource || isDropTarget)) {
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      //@ts-ignore TODO drah drop WIP
+      //@ts-expect-error TODO drah drop WIP
       register(id, allowDragDrop === "drop-only" ? false : resumeDrag, onDrop);
     }
   }, [

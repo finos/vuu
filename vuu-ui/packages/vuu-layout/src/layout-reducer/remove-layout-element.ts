@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion */
+// biome-ignore-all lint/style/noNonNullAssertion: the element being removed always has a path
 import { VuuShellLocation } from "@vuu-ui/vuu-utils";
 import React, { ReactElement } from "react";
 import {
@@ -120,7 +120,7 @@ function _removeChild(
   }
 
   children = children.map((child, i) => resetPath(child, `${path}.${i}`));
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
   return React.cloneElement(container, { active } as any, children);
 }
 
@@ -135,22 +135,22 @@ function unwrap(container: ReactElement, child: ReactElement) {
   if (path === "0") {
     unwrappedChild = React.cloneElement(unwrappedChild, {
       style: {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
         ...(child.props as any).style,
         width,
         height,
       },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
     } as any);
   } else if (type === "Flexbox") {
     const dim =
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
       (container.props as any).style.flexDirection === "column"
         ? "height"
         : "width";
     const {
       style: { [dim]: size, ...style },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     } = unwrappedChild.props as any;
     unwrappedChild = React.cloneElement(unwrappedChild, {
       flexFill: undefined,
@@ -162,21 +162,21 @@ function unwrap(container: ReactElement, child: ReactElement) {
         width,
         height,
       },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
     } as any);
   }
   return unwrappedChild;
 }
 
 const isFlexible = (element: ReactElement) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   return (element.props as any).style?.flexGrow > 0;
 };
 
 const canBeMadeFlexible = (element: ReactElement) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   if ((element.props as any).style) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     const { width, height, flexGrow } = (element.props as any).style;
     return (
       flexGrow === 0 && typeof width !== "number" && typeof height !== "number"
@@ -191,11 +191,11 @@ const makeFlexible = (children: ReactElement[]) => {
     canBeMadeFlexible(child)
       ? React.cloneElement(child, {
           style: {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
             ...(child.props as any).style,
             flexGrow: 1,
           },
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
         } as any)
       : child,
   );
@@ -269,7 +269,7 @@ const mergePlaceholders = ([placeholder, ...placeholders]: ReactElement[]) => {
   const targetStyle = getProp(placeholder, "style");
   let { flexBasis, flexGrow, flexShrink } = targetStyle;
   for (const placeholder of placeholders) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     const { style } = placeholder.props as any;
     flexBasis += style.flexBasis;
     flexGrow = Math.max(flexGrow, style.flexGrow);
@@ -277,7 +277,7 @@ const mergePlaceholders = ([placeholder, ...placeholders]: ReactElement[]) => {
   }
   return React.cloneElement(placeholder, {
     style: { ...targetStyle, flexBasis, flexGrow, flexShrink },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
   } as any);
 };
 

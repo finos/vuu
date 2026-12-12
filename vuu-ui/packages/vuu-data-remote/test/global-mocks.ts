@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { vi } from "vitest";
 
 const BlobMock = vi.fn(class {});

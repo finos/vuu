@@ -195,7 +195,6 @@ export const LayoutProvider = (props: LayoutProviderProps): ReactElement => {
         }
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [dispatchLayoutAction, serializeState],
   );
 
@@ -213,7 +212,7 @@ export const LayoutProvider = (props: LayoutProviderProps): ReactElement => {
           isMultiWorkspaceContainer,
         ) as ReactElement;
         if (targetContainer) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
           const { path: targetContainerPath } = targetContainer.props as any;
           const target = getChildProp(targetContainer);
           const newLayouts = workspaceJSON.map((ws, i) =>
@@ -238,7 +237,7 @@ export const LayoutProvider = (props: LayoutProviderProps): ReactElement => {
           isWorkspaceContainer,
         ) as ReactElement;
         if (targetContainer) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
           const { path: targetContainerPath } = targetContainer.props as any;
           const target = getChildProp(targetContainer);
           const newLayout = layoutFromJson(

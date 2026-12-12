@@ -81,8 +81,7 @@ class MockServerImpl implements ServerAPI {
       case "setViewRange":
         return this.setRange(message.range);
       default:
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        //@ts-ignore until we implement handlers for all message types
+        //@ts-expect-error until we implement handlers for all message types
         logUnhandledMessage(message, "MockServer");
     }
   }
@@ -173,8 +172,7 @@ class MockServerImpl implements ServerAPI {
         // ignore
         break;
       default:
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        //@ts-ignore
+        //@ts-expect-error
         logUnhandledMessage(vuuServerMessage.body, "[MockServer]");
     }
   };

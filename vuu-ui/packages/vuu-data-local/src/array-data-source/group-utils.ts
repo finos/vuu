@@ -233,8 +233,7 @@ function groupLeafRows(
       } else if (targetNode) {
         target = targetNode;
       } else if (!targetNode && level < lastLevel) {
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
+        // @ts-expect-error
         target = target[key] = {};
       } else if (!targetNode) {
         (target as GroupMap)[key] = [i];

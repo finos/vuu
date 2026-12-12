@@ -33,7 +33,6 @@ const loadDocs = () =>
 const loadTokens = () =>
   (tokensPromise ??=
     // Generated at build time by `npm run build:theme-model`, not committed
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-ignore
     import("../../theme-browser/generated/vuu-theme.search.js")
       .then(({ tokens }: { tokens: TokenSearchEntry[] }) => tokens ?? [])

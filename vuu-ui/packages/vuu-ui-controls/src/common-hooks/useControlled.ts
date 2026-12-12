@@ -71,7 +71,6 @@ export function useControlled<S>({
       }
     }
     return undefined;
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [state, name, controlled]);
 
   useEffect(() => {
@@ -86,7 +85,6 @@ export function useControlled<S>({
       }
     }
     return undefined;
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [JSON.stringify(defaultProp, ignoreReactElements)]);
 
   const setValueIfUncontrolled: Dispatch<SetStateAction<S>> = useCallback(

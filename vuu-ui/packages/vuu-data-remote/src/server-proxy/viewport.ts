@@ -948,8 +948,7 @@ export class Viewport {
       info?.("[Viewport] throttling updates setTimeout to 300");
       this.setLastSizeOnlyUpdateSize(this.dataWindow.rowCount);
       if (this.updateThrottleTimer === undefined) {
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
+        // @ts-expect-error
         this.updateThrottleTimer = setTimeout(
           this.sendThrottledSizeMessage,
           100,

@@ -49,7 +49,7 @@ export const getIntrinsicSize = (
   component: ReactElement,
 ): { height?: number; width?: number } | undefined => {
   const { style: { width = auto, height = auto } = NO_STYLE } =
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     component.props as any;
 
   const numHeight = typeof height === "number";
@@ -77,7 +77,7 @@ export function getFlexStyle(
       [crossDimension]: intrinsicCrossSize = auto,
       ...intrinsicStyles
     } = NO_STYLE,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   } = component.props as any;
 
   if (pos && pos[dimension]) {
@@ -99,7 +99,7 @@ export function getFlexStyle(
 
 export function hasUnboundedFlexStyle(component: ReactElement) {
   const { style: { flex, flexGrow, flexShrink, flexBasis } = NO_STYLE } =
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     component.props as any;
   if (typeof flex === "number") {
     return true;
@@ -125,7 +125,7 @@ export function getFlexOrIntrinsicStyle(
       [crossDimension]: intrinsicCrossSize = auto,
       ...intrinsicStyles
     } = NO_STYLE,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   } = component.props as any;
 
   if (intrinsicSize !== auto) {
@@ -234,7 +234,7 @@ const getFlexValue = (
 
 export function createFlexbox(
   flexDirection: flexDirection,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   props: any,
   children: ReactNode,
   path: string,
@@ -271,7 +271,7 @@ export function createPlaceHolder(
   path: string,
   size: number,
   style?: CSSProperties,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   props?: any,
 ) {
   const id = uuid();

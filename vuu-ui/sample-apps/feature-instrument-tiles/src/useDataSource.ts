@@ -21,7 +21,6 @@ export const useDataSource = ({
 
   const dataWindow = useMemo(
     () => new MovingWindow({ from: 0, to: count }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 

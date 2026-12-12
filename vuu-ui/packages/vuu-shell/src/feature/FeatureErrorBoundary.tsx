@@ -7,7 +7,7 @@ export interface FeatureErrorBoundaryProps extends DynamicFeatureProps {
 
 export class FeatureErrorBoundary extends React.Component<
   FeatureErrorBoundaryProps,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: component state is untyped
   any
 > {
   constructor(props: FeatureErrorBoundaryProps) {

@@ -101,7 +101,6 @@ const handleMessageFromClient = async ({
   }
 };
 
-/* eslint-disable-next-line no-restricted-globals */
 self.addEventListener("message", handleMessageFromClient);
 
 postMessage({ type: "ready" });

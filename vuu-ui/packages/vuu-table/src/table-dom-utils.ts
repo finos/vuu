@@ -252,7 +252,7 @@ export const getNextEditableCellPos = (
     }
     // keep going
     [lastRowIdx, lastColIdx] = [nextRowIdx, nextColIdx];
-    // eslint-disable-next-line no-constant-condition
+    // biome-ignore lint/correctness/noConstantCondition: loop exits by returning when an editable cell is found
   } while (true);
 };
 

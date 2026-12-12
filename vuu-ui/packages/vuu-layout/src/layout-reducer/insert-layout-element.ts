@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+// biome-ignore-all lint/suspicious/noExplicitAny: props vary by layout component type
 import { LayoutModel, rectTuple, uuid } from "@vuu-ui/vuu-utils";
 import React, { ReactElement } from "react";
 import { DropPos } from "../drag-drop";
@@ -42,7 +42,7 @@ export function insertIntoContainer(
 
   const existingComponentPath = getProp(targetContainer, "path");
   const { idx, finalStep } = nextStep(
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    // biome-ignore lint/style/noNonNullAssertion: every container in the layout has a path
     containerPath!,
     existingComponentPath,
     true,
@@ -155,7 +155,7 @@ export function insertBesideChild(
         idx,
         newComponent,
         insertionPosition,
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        // biome-ignore lint/style/noNonNullAssertion: a drop position is always supplied when inserting beside a component
         pos!,
         clientRect,
         dropRect,
@@ -200,7 +200,7 @@ function updateChildren(
       newComponent,
       insertionPosition,
       clientRect,
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // biome-ignore lint/style/noNonNullAssertion: a drop rect is always supplied for intrinsic sized components
       dropRect!,
     );
   } else {
@@ -374,8 +374,6 @@ function getStyledComponents(
     const { style: containerStyle } = container.props as any;
     const [dim] = getManagedDimension(containerStyle);
     const splitterSize = 6;
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore
     const size = { [dim]: (targetRect[dim] - splitterSize) / 2 };
     const existingComponentStyle = getFlexOrIntrinsicStyle(
       existingComponent,

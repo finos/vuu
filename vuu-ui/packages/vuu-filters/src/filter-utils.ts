@@ -98,8 +98,7 @@ export const addClause = (
     // if (isCompleteFilter(clause)) {
     return {
       ...existingFilter,
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
+      // @ts-expect-error
       filters: existingFilter.filters.concat(clause),
     };
     // } else {
@@ -179,11 +178,11 @@ const includesNoValues = (filter?: Filter | null): boolean => {
 interface CommonFilter {
   colName?: string;
   otherColFilters?: Filter[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: shape is shared by every filter type
   mode?: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: shape is shared by every filter type
   value?: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: shape is shared by every filter type
   values?: any;
   op?: "or" | "and";
   column?: string;
@@ -192,7 +191,7 @@ interface CommonFilter {
 
 export interface OtherFilter extends CommonFilter {
   type: FilterType;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: shape is shared by every filter type
   values?: any[];
 }
 
@@ -219,9 +218,9 @@ const merge = (f1: Filter, f2: Filter): Filter | undefined => {
       ...f1,
       values: [
         ...f1.values,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // biome-ignore lint/suspicious/noExplicitAny: in filter values may be strings, numbers or booleans
         ...(f2.values as any[]).filter(
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          // biome-ignore lint/suspicious/noExplicitAny: in filter values may be strings, numbers or booleans
           (v: string | number) => !(f1.values as any[]).includes(v),
         ),
       ],
@@ -229,16 +228,13 @@ const merge = (f1: Filter, f2: Filter): Filter | undefined => {
   } else if (isInFilter(f1) && f2.op === EQUALS) {
     return {
       ...f1,
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
+      // @ts-expect-error
       values: f1.values.concat([f2.value]),
     };
   } else if (f1.op === EQUALS && f2.op === EQUALS) {
     return {
       column: f1.column,
       op: IN,
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
       values: [f1.value, f2.value],
     };
   }
@@ -391,7 +387,7 @@ export const filterEquals = (f1?: Filter, f2?: Filter, strict = false) => {
         f1.value === f2.value) ||
         (isMultiValueFilter(f1) &&
           isMultiValueFilter(f2) &&
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          // biome-ignore lint/suspicious/noExplicitAny: in filter values may be strings, numbers or booleans
           sameValues(f1.values as any[], f2.values)))
     );
   }

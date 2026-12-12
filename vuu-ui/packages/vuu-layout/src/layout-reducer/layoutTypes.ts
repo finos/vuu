@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+// biome-ignore-all lint/suspicious/noExplicitAny: props vary by layout component type
 import { LayoutJSON } from "@vuu-ui/vuu-utils";
 import { ReactElement } from "react";
 import { DragDropRect, DragInstructions } from "../drag-drop";

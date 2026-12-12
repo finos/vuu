@@ -82,7 +82,6 @@ export const TabNextTrigger = forwardRef<
       aria-selected={selected}
       aria-disabled={disabled}
       aria-controls={panelId}
-      // eslint-disable-next-line react/no-unknown-property
       aria-actions={clsx(actions) || undefined}
       aria-description={getAriaDescription(actions.length)}
       tabIndex={focused || selected ? undefined : -1}

@@ -31,7 +31,6 @@ const BigTableTemplate = ({ rowCount }: { rowCount: number }) => {
     );
     return new ArrayDataSource({
       columnDescriptors: config.columns,
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       data,
     });
@@ -82,7 +81,6 @@ export const TableScrollingAPI = () => {
     );
     return new ArrayDataSource({
       columnDescriptors: config.columns,
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       data,
     });

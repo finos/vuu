@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
 // Important: This import must come before VuuDataSource import
 import "./global-mocks";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -54,7 +53,7 @@ describe("VuuDataSource", () => {
   describe("constructor", () => {
     it("cannot be created without table", () => {
       try {
-        // @ts-ignore
+        // @ts-expect-error
         new VuuDataSource();
         throw Error("RemoteDataSource was created without table");
       } catch (err) {
@@ -64,7 +63,7 @@ describe("VuuDataSource", () => {
         );
       }
       try {
-        // @ts-ignore
+        // @ts-expect-error
         new VuuDataSource({});
         throw Error("RemoteDataSource was created without table");
       } catch (err) {
@@ -74,7 +73,7 @@ describe("VuuDataSource", () => {
         );
       }
       try {
-        // @ts-ignore
+        // @ts-expect-error
         new VuuDataSource({
           bufferSize: 100,
           aggregations: [],

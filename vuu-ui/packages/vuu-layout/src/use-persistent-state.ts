@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+// biome-ignore-all lint/suspicious/noExplicitAny: persisted state may be any serializable value
 import { useCallback } from "react";
 
 /**

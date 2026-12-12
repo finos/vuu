@@ -6,7 +6,7 @@ export const getProp = (
   component: LayoutModel | undefined,
   propName: string,
 ) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const props = getProps(component) as any;
   return props[propName] ?? props[`data-${propName}`];
 };
@@ -15,7 +15,7 @@ export const getProps = (component?: LayoutModel) =>
   component?.props || component || NO_PROPS;
 
 export const getChildProp = (container: LayoutModel) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const props = getProps(container) as any;
   if (props.children) {
     const {

@@ -190,7 +190,6 @@ export function roundDecimal(
       fraction = part2.slice(0, decimals);
     }
   } else {
-    /* eslint-disable no-cond-assign */
     if (
       (Pad = zeroPad
         ? Zero
@@ -259,7 +258,6 @@ export function roundScaledDecimal(
       fraction = part2.slice(0, decimals);
     }
   } else {
-    /* eslint-disable no-cond-assign */
     if (
       (Pad = zeroPad
         ? Zero

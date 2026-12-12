@@ -80,7 +80,7 @@ export const layoutReducer = (
 
 const switchTab = (state: ReactElement, { path, nextIdx }: SwitchTabAction) => {
   const target = followPath(state, path, true);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const replacement = React.cloneElement<any>(target, {
     active: nextIdx,
   });
@@ -134,7 +134,7 @@ const dragDrop = (
   let newLayoutRoot: ReactElement;
   if (destinationTabstrip) {
     const [targetTab, insertionPosition] = getInsertTabBeforeAfter(
-      // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+      // biome-ignore lint/style/noNonNullAssertion: a tabstrip drop always has a target component
       existingComponent!,
       pos,
     );
@@ -156,7 +156,7 @@ const dragDrop = (
     newLayoutRoot = _replaceChild(
       layoutRoot,
       existingComponent as ReactElement,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
       newComponent as any,
     );
   } else {
@@ -258,13 +258,13 @@ const withTheGrain = (pos: DropPos, container: ReactElement) => {
 };
 
 const isTower = (container: ReactElement) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const { style } = container.props as any;
   return typeOf(container) === "Flexbox" && style.flexDirection === "column";
 };
 
 const isTerrace = (container: ReactElement) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const { style } = container.props as any;
   return typeOf(container) === "Flexbox" && style.flexDirection !== "column";
 };

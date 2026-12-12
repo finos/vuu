@@ -13,9 +13,9 @@ import dockLayoutCss from "./DockLayout.css";
 
 const isDrawer = (component: ReactElement) => component.type === Drawer;
 const isVertical = (element: ReactElement) =>
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   (element.props as any).position &&
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   (element.props as any).position.match(/top|bottom/);
 
 export type DockLayoutProps = HTMLAttributes<HTMLDivElement>;

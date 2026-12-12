@@ -81,7 +81,6 @@ export const StackLayout = (props: StackProps) => {
     [dispatch, path],
   );
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleMouseDown = async (e: MouseEvent, index: number) => {
     let readyToDrag: undefined | ((value: unknown) => void);
 
@@ -106,7 +105,7 @@ export const StackLayout = (props: StackProps) => {
   };
 
   const getTabLabel: TabLabelFactory = (component, idx, existingLabels) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     const { id, title } = component.props as any;
     return (
       loadState(id, "view-title") ||

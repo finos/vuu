@@ -263,7 +263,6 @@ export const FilterContainerColumnFilter = ({
     }
     // We only want this to run when the filter id changes, not when
     // filter instance changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [column, currentFilter, showOperatorPicker]);
 
   const handleCommit = useCallback<ColumnFilterCommitHandler>(

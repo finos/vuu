@@ -47,7 +47,7 @@ export function swapChild(
     getProp(child, "path"),
   );
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const modelChildren = (model.props as any).children as ReactElement[];
   const children = modelChildren.slice();
 
@@ -98,7 +98,7 @@ function collapse(parent: ReactElement, child: ReactElement) {
       collapsed,
       restoreStyle,
       style,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
     } as any);
   }
   return child;
@@ -118,6 +118,6 @@ function expand(child: ReactElement) {
     collapsed: false,
     style,
     restoreStyle: undefined,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
   } as any);
 }

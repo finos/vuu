@@ -416,7 +416,6 @@ export const ApplicationDefaultTimeZone = () => {
         type: { name: "time", formatting: { timeZone: "Asia/Tokyo" } },
       },
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [timeZone],
   );
 

@@ -21,7 +21,6 @@ export const themeSources: ThemeSource[] = [
     id: "vuu-theme",
     label: "vuu-theme",
     load: () =>
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       import("./generated/vuu-theme.js"),
   },
@@ -29,7 +28,6 @@ export const themeSources: ThemeSource[] = [
     id: "salt-theme",
     label: "salt-theme",
     load: () =>
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       import("./generated/salt-theme.js"),
   },
@@ -37,6 +35,5 @@ export const themeSources: ThemeSource[] = [
 
 /** components matched to the theme in the tiers view, see theme-browser-components.json */
 export const loadComponentModel = (): Promise<{ model: ComponentModel }> =>
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   import("./generated/components.js");

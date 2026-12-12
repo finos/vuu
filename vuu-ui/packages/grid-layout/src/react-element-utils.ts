@@ -5,7 +5,7 @@ export const getGridItemChild = (
   gridItemId: string,
 ): ReactElement => {
   const targetGridItem = gridItems.find(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     (gridItem) => (gridItem.props as any)?.id === gridItemId,
   );
   if (targetGridItem) {
@@ -19,7 +19,7 @@ export const addChildToStackedGridItem = (
   stackElement: ReactElement,
   childElement: ReactElement,
 ) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const stackProps: any = stackElement.props;
   if (Array.isArray(stackProps.children)) {
     console.log(`children is an array`);
@@ -29,7 +29,7 @@ export const addChildToStackedGridItem = (
   // can we add an imperative API method to Stack ?
   return React.cloneElement(
     stackElement,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
     { active: stackChildren.length } as any,
     stackChildren.concat(childElement),
   );

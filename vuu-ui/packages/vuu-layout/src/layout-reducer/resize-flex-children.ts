@@ -20,7 +20,7 @@ export function resizeFlexChild(
   // const dimension = style.flexDirection === "column" ? "height" : "width";
   // const replacementChildren = applySizesToChildren(children, sizes, dimension);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
   const replacement = React.cloneElement(target, { style: newStyle } as any);
 
   return swapChild(layoutRoot, target, replacement);
@@ -68,7 +68,7 @@ function applySizesToChildren(
     }
     return React.cloneElement(child, {
       style: applySizeToChild((child.props as any).style, dimension, newSize),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
     } as any);
   });
 }

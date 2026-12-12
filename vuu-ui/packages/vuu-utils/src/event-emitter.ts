@@ -1,4 +1,4 @@
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// biome-ignore lint/suspicious/noExplicitAny: listeners take any event arguments
 type Listener = (...args: any[]) => void;
 export type EmittedEvents = Record<string, Listener>;
 
