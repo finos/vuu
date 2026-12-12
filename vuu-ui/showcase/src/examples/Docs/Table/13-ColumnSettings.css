@@ -1,0 +1,10 @@
+.docs-table-and-panel {
+  display: flex;
+  gap: 16px;
+  height: 480px;
+}
+
+.docs-column-panel {
+  flex: 0 0 270px;
+  position: relative;
+}

@@ -1,0 +1,25 @@
+.docs-bar-cell {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: flex-end;
+  position: relative;
+  width: 100%;
+}
+
+.docs-bar-cell-bar {
+  background-color: var(--salt-status-info-background);
+  height: 60%;
+  left: 0;
+  position: absolute;
+}
+
+.docs-bar-cell > span {
+  position: relative;
+}
+
+.docs-watch-button.saltButton {
+  --saltButton-height: 20px;
+  --saltButton-minWidth: 0;
+  --saltButton-padding: 0 4px;
+}

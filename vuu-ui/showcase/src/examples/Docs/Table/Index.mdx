@@ -33,7 +33,7 @@ Use `Table` for:
 Consider another component for:
 
 - Short, static lists of a few rows that don't need virtualization or a data source. A Salt `Table` or a plain HTML table is simpler.
-- Hierarchical data that isn't the result of grouping. Use `TreeTable` from `@vuu-ui/vuu-datatable` instead.
+- A navigation menu or other small tree. Use `TreeTable` from `@vuu-ui/vuu-datatable`. For rows of data that form a hierarchy, see [Tree rows](./11-Rows.mdx#tree-rows).
 - Choosing a value from a list. Use a Salt `Dropdown` or `ComboBox`.
 
 ## Architecture
@@ -69,8 +69,13 @@ The Table renders what the data source gives it. It doesn't sort, filter or grou
 | [Formatting and renderers](./03-Formatting.mdx)                | Number and date formatting, mapped values, cell renderers and search highlighting.      |
 | [Selection](./04-Selection.mdx)                                | Selection models, selection events, initial selection and cell block selection.         |
 | [Sorting, filtering and grouping](./05-SortingAndGrouping.mdx) | Sorting, filter expressions, grouping and aggregation.                                  |
-| [Layout](./06-Layout.mdx)                                      | Sizing, row height and density, empty states, custom headers and large datasets.        |
+| [Layout](./06-Layout.mdx)                                      | Sizing, row height and density, empty states and custom headers.                        |
 | [Anatomy](./07-Anatomy.mdx)                                    | The DOM structure of the Table and the theme variables that style each element.         |
 | [Styling](./08-Styling.mdx)                                    | Display attributes, row and column class names, and CSS custom properties.              |
 | [Accessibility](./09-Accessibility.mdx)                        | ARIA structure, focus, keyboard interactions and labelling.                             |
-| [API reference](./10-ApiReference.mdx)                         | Every prop, configuration property and type.                                            |
+| [Loading data](./10-LoadingData.mdx)                           | Large datasets, how the Table requests rows, and scrolling from code.                   |
+| [Rows](./11-Rows.mdx)                                          | The row object, pinned rows and tree rows.                                              |
+| [Cell renderers](./12-CellRenderers.mdx)                       | Renderer options, values from several columns, row actions and performance.              |
+| [Column settings](./13-ColumnSettings.mdx)                     | Letting users choose columns: the picker, the settings panel and column sets.           |
+| [Context menus](./14-ContextMenus.mdx)                         | Adding a right-click menu to the Table.                                                 |
+| [API reference](./20-ApiReference.mdx)                         | Every prop, configuration property and type.                                            |

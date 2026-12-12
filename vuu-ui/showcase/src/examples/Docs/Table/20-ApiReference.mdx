@@ -33,12 +33,12 @@ See [Layout](./06-Layout.mdx).
 | `maxViewportRowLimit` | `number`             |                | Like `viewportRowLimit`, but the Table shrinks when there are fewer rows.                                                         |
 | `rowHeight`           | `number`             | from CSS       | Height of data rows in pixels. Overrides the theme and density.                                                                   |
 | `colHeaderRowHeight`  | `number`             | from CSS       | Height of each header row in pixels.                                                                                              |
-| `renderBufferSize`    | `number`             | `0`            | Number of extra rows to render above and below the viewport.                                                                      |
+| `renderBufferSize`    | `number`             | `0`            | Number of extra rows to render above and below the viewport. The Table always uses at least 5. See [Loading data](./10-LoadingData.mdx#how-the-range-works). |
 | `showColumnHeaders`   | `boolean`            | `true`         | Set to `false` to hide the column headers.                                                                                        |
 | `customHeader`        | `CustomHeader \| CustomHeader[]` |  | Components or elements rendered below the column headers. Components receive [`BaseRowProps`](#baserowprops).                    |
 | `EmptyDisplay`        | `ComponentType`      |                | Rendered in place of rows when the data source has no rows.                                                                       |
 | `showColumnHeadersWhenEmpty`| `boolean`            | `false`        | Keep the column headers visible when `EmptyDisplay` is shown, with `EmptyDisplay` below them.                                     |
-| `pinnedRows`          | [`TablePinnedRows`](#tablepinnedrows) |  | Rows, identified by key, kept fixed above the scrolling body. See [Pinned rows](./06-Layout.mdx#pinned-rows).                 |
+| `pinnedRows`          | [`TablePinnedRows`](#tablepinnedrows) |  | Rows, identified by key, kept fixed above the scrolling body. See [Pinned rows](./11-Rows.mdx#pinned-rows).                 |
 | `onPinnedRowCountChange` | `(count: number) => void` |          | Called when the number of pinned rows changes.                                                                                    |
 | `className`, `style`, `id` |                 |                | Applied to the outer container.                                                                                                   |
 
@@ -93,7 +93,7 @@ See [Accessibility](./09-Accessibility.mdx).
 | ------------------- | ----------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | `groupToggleTarget` | `"group-column" \| "toggle-icon"`   | `"group-column"` | Where the user must click to expand or collapse a group. See [Grouping](./05-SortingAndGrouping.mdx#grouping).                         |
 | `searchPattern`     | `string`                            |                  | Highlights matching text in every cell. See [Highlighting search matches](./03-Formatting.mdx#highlighting-search-matches).              |
-| `rowActionHandlers` | `Record<string, RowActionHandler>`  |                  | Handlers that custom cell renderers can call through the table context, for example for a delete button in a row.                       |
+| `rowActionHandlers` | `Record<string, RowActionHandler>`  |                  | Handlers that custom cell renderers can call through the table context, for example for a delete button in a row. See [Row actions](./12-CellRenderers.mdx#row-actions). |
 | `Row`               | `FC<RowProps>`                      |                  | Replaces the default row component.                                                                                                      |
 
 ### Drag and drop
@@ -111,7 +111,7 @@ These props exist but don't work reliably yet. Avoid them in production code.
 | Prop                     | Type                       | Status                                                                                                          |
 | ------------------------ | -------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `showPaginationControls` | `boolean`                  | Shows page controls instead of scroll bars. With `ArrayDataSource` the page controls change but the rows don't. |
-| `scrollingApiRef`        | `Ref<ScrollingAPI>`        | `scrollToIndex` uses a fixed row height and offset, and `scrollToKey` is not implemented.                       |
+| `scrollingApiRef`        | `Ref<ScrollingAPI>`        | `scrollToIndex` scrolls to a row by position. `scrollToKey` is not implemented. See [Scrolling from code](./10-LoadingData.mdx#scrolling-from-code). |
 | `allowColumnResizing`    | `boolean`                  | Declared but not used. Use `resizeable: false` on individual columns instead.                                   |
 | `allowColumnRemoval`     | `boolean`                  | Declared but not used.                                                                                          |
 
@@ -234,7 +234,7 @@ Event handlers and cell renderers receive rows as `DataRow` objects. Read column
 | -------------------------- | ------------------------------------------------------------------------------- |
 | `TableRowClickHandler`     | `(evt: MouseEvent, row: DataRow, area?: TableRowArea) => void`                  |
 | `TableRowSelectHandler`    | `(dataRow: DataRow \| null, area?: TableRowArea) => void`                        |
-| `TableRowArea`             | `"pinned" \| "body"`, where the row is displayed. See [Pinned rows](./06-Layout.mdx#pinned-rows). |
+| `TableRowArea`             | `"pinned" \| "body"`, where the row is displayed. See [Pinned rows](./11-Rows.mdx#pinned-rows). |
 | `SelectionChangeHandler`   | `(selectionChange: SelectionChange, area?: TableRowArea) => void`. `selectionChange.type` is `"SELECT_ROW"`, `"DESELECT_ROW"`, `"SELECT_ROW_RANGE"`, `"SELECT_ALL"` or `"DESELECT_ALL"`. |
 | `TableConfigChangeHandler` | `(config: TableConfig, changeType: TableConfigChangeType) => void`. `changeType.type` is `"column-added"`, `"column-removed"`, `"column-moved"`, `"column-resized"`, `"column-pinned"`, `"columns-hidden"`, `"calculated-column-added"` or `"settings-panel"`. |
 | `RowActionHandler`         | `(rowActionId: string, dataRow: DataRow) => void`                               |

@@ -387,11 +387,13 @@ const config: TableConfig = {
 
 </LivePreview>
 
+For renderers with options, values from several columns and buttons that act on a row, see [Cell renderers](./12-CellRenderers.mdx).
+
 #### Best practices
 
 - Register renderers at module level, not inside a component. Registration is global and should happen once, before any table that uses the renderer is rendered.
 - Use a namespaced name (`myapp.change-cell`) to avoid collisions with built-in or third-party renderers.
-- Keep renderers cheap. A renderer runs for every visible cell and re-runs on every update to the row, which can happen many times a second with real-time data. Avoid effects and expensive computation, and consider wrapping the component in `React.memo`.
+- Keep renderers cheap. A renderer runs for every visible cell and re-runs on every update to the row, which can happen many times a second with real-time data. Avoid effects and expensive computation, and consider wrapping the component in `memo` (see [Keeping renderers fast](./12-CellRenderers.mdx#keeping-renderers-fast)).
 - Use `column.valueFormatter(value)` if you want the column's `formatting` options to apply to the value your renderer shows.
 - Don't rely on colour alone to convey meaning. The example also uses an arrow and a sign.
 - The options passed to `registerComponent` (such as `serverDataType`, `label` and `description`) describe the renderer to configuration tools, such as the column settings panel. They don't restrict where you can use it in code.
@@ -438,5 +440,6 @@ Custom cell renderers don't highlight automatically. They receive `searchPattern
 
 ## Next steps
 
+- Write more advanced renderers in [Cell renderers](./12-CellRenderers.mdx).
 - Highlight rows based on their data with [row class name generators](./08-Styling.mdx#row-class-names).
-- See all formatting and renderer types in the [API reference](./10-ApiReference.mdx).
+- See all formatting and renderer types in the [API reference](./20-ApiReference.mdx).
