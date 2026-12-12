@@ -1,6 +1,6 @@
+import { FlexLayout } from "@salt-ds/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { TableSchema } from "@vuu-ui/vuu-data-types";
-import { FlexboxLayout } from "@vuu-ui/vuu-layout";
 import { ContextPanel, ContextPanelProps } from "@vuu-ui/vuu-shell";
 import { Table } from "@vuu-ui/vuu-table";
 import {
@@ -115,7 +115,7 @@ const WithFooterAndColumnPickerTemplate = ({
   }, [columnModel, showContextPanel]);
 
   return (
-    <FlexboxLayout style={{ height: 645, width: "100%" }}>
+    <FlexLayout gap={0} style={{ height: 645, width: "100%" }}>
       <div
         className="container"
         style={{ flex: 1, display: "flex", flexDirection: "column" }}
@@ -144,7 +144,7 @@ const WithFooterAndColumnPickerTemplate = ({
         id={VuuShellLocation.ContextPanel}
         overlay
       />
-    </FlexboxLayout>
+    </FlexLayout>
   );
 };
 

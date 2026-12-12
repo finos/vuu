@@ -1,12 +1,7 @@
 import { getSchema, simulModule } from "@vuu-ui/vuu-data-test";
 import { FilterBar, FilterBarProps } from "@vuu-ui/vuu-filters";
-import {
-  FlexboxLayout,
-  LayoutProvider,
-  StackLayout,
-  View,
-} from "@vuu-ui/vuu-layout";
-import { ContextPanel } from "@vuu-ui/vuu-shell";
+import { StackLayout } from "@salt-ds/core";
+import { GridLayout, GridLayoutItem } from "@vuu-ui/grid-layout";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { IconButton, Tab, Tabstrip } from "@vuu-ui/vuu-ui-controls";
 import { VuuShellLocation } from "@vuu-ui/vuu-utils";
@@ -65,70 +60,68 @@ export const SimpleApp = () => {
   );
 
   return (
-    <LayoutProvider>
-      <FlexboxLayout
-        className={classBase}
-        style={{ height: "100vh", width: "100vw" }}
+    <StackLayout
+      className={classBase}
+      gap={0}
+      style={{ height: "100vh", width: "100vw" }}
+    >
+      <div
+        className={`${classBase}-appHeader`}
+        style={{
+          background: "var(--salt-container-primary-background)",
+          borderBottom:
+            "solid 1px var(--salt-container-primary-borderColor)",
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr 1fr",
+          height: 38,
+        }}
       >
-        <FlexboxLayout
-          style={{ height: "100%", flexDirection: "column", width: "100%" }}
+        <span className={`${classBase}-logo`}>Logo</span>
+        <Tabstrip
+          activeTabIndex={0}
+          className={VuuShellLocation.Workspace}
+          variant="primary"
         >
-          <div
-            className={`${classBase}-appHeader`}
-            style={{
-              background: "var(--salt-container-primary-background)",
-              borderBottom:
-                "solid 1px var(--salt-container-primary-borderColor)",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr 1fr",
-              height: 38,
-            }}
-          >
-            <span className={`${classBase}-logo`}>Logo</span>
-            <Tabstrip
-              activeTabIndex={0}
-              className={VuuShellLocation.Workspace}
-              variant="primary"
-            >
-              <Tab>Orders</Tab>
-              <Tab>Timeline</Tab>
-              <Tab>Reports</Tab>
-            </Tabstrip>
-          </div>
+          <Tab>Orders</Tab>
+          <Tab>Timeline</Tab>
+          <Tab>Reports</Tab>
+        </Tabstrip>
+      </div>
 
-          <FlexboxLayout style={{ flex: 1 }}>
-            <StackLayout id={`${classBase}-main`} showTabs={false}>
-              <FlexboxLayout style={{ flexDirection: "column" }}>
-                <View style={{ flex: 1 }}>
-                  <div style={{ display: "flex", flexDirection: "column" }}>
-                    <div className={`${classBase}-toolbar`}>
-                      <FilterBar {...filterBarProps} />
-                      <div
-                        className={`${classBase}-tooltray`}
-                        data-align="right"
-                      >
-                        <IconButton
-                          appearance="transparent"
-                          data-embedded
-                          icon="settings"
-                          sentiment="neutral"
-                          size={20}
-                        />
-                      </div>
-                    </div>
-                    <Table {...tableProps1} />
-                  </div>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Table {...tableProps2} />
-                </View>
-              </FlexboxLayout>
-            </StackLayout>
-
-            <ContextPanel />
-          </FlexboxLayout>
-        </FlexboxLayout>
-      </FlexboxLayout>
-    </LayoutProvider>
+      <GridLayout
+        colsAndRows={{ cols: ["1fr"], rows: ["1fr", "1fr"] }}
+        id={`${classBase}-main`}
+        style={{ flex: 1 }}
+      >
+        <GridLayoutItem
+          id="filtered-orders"
+          resizeable="v"
+          style={{ gridArea: "1/1/2/2" }}
+        >
+          <StackLayout gap={0} style={{ height: "100%" }}>
+            <div className={`${classBase}-toolbar`}>
+              <FilterBar {...filterBarProps} />
+              <div className={`${classBase}-tooltray`} data-align="right">
+                <IconButton
+                  appearance="transparent"
+                  data-embedded
+                  icon="settings"
+                  sentiment="neutral"
+                  size={20}
+                />
+              </div>
+            </div>
+            <Table {...tableProps1} />
+          </StackLayout>
+        </GridLayoutItem>
+        <GridLayoutItem
+          id="all-orders"
+          resizeable="v"
+          style={{ gridArea: "2/1/3/2" }}
+        >
+          <Table {...tableProps2} />
+        </GridLayoutItem>
+      </GridLayout>
+    </StackLayout>
   );
 };

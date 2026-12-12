@@ -1,5 +1,4 @@
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
-import { Flexbox } from "@vuu-ui/vuu-layout";
 import {
   DragDropProvider,
   TableSearch,
@@ -22,6 +21,7 @@ import {
   AccordionGroup,
   AccordionHeader,
   AccordionPanel,
+  FlexLayout,
 } from "@salt-ds/core";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
 
@@ -139,7 +139,7 @@ export const InstrumentSearchDragDrop = () => {
   return (
     <LocalDataSourceProvider>
       <DragDropProvider dragSources={dragSource}>
-        <Flexbox>
+        <FlexLayout gap={0}>
           <TableSearchTemplate
             schema={schema}
             TableProps={{
@@ -149,7 +149,7 @@ export const InstrumentSearchDragDrop = () => {
             }}
           />
           <DropTarget id="drop-target" />
-        </Flexbox>
+        </FlexLayout>
       </DragDropProvider>
     </LocalDataSourceProvider>
   );

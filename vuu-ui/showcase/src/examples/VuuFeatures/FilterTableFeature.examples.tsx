@@ -1,23 +1,26 @@
-import type { GridComponentSettingsCodec } from "@vuu-ui/grid-layout";
-import { getSchema, type VuuTableName } from "@vuu-ui/vuu-data-test";
+import { GridLayout, GridLayoutItem } from "@vuu-ui/grid-layout";
+import { getSchema } from "@vuu-ui/vuu-data-test";
 import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import {
   MemoryWorkspacePersistenceService,
-  type WorkspaceSnapshotV1,
   WorkspaceHost,
   WorkspaceProvider,
-  createWorkspaceComponentRegistries,
 } from "@vuu-ui/workspace";
 import { Button } from "@salt-ds/core";
 import { useMemo, useState } from "react";
-import { FlexboxLayout, LayoutProvider, View } from "@vuu-ui/vuu-layout";
 import { Feature } from "@vuu-ui/vuu-shell";
 import FilterTableFeature from "../../features/FilterTable.feature";
-import { VuuBlotterHeader } from "./VuuBlotterHeader";
+import { FeaturePanel } from "./FeaturePanel";
+import {
+  createFilterTableWorkspace,
+  filterTableRegistries,
+} from "./filterTablePanel";
 import { type DynamicFeatureProps, registerComponent } from "@vuu-ui/vuu-utils";
 import { DemoTableContainer } from "../Table/DemoTableContainer";
 
 registerComponent("FilterTableFeature", FilterTableFeature, "view");
+
+const instrumentsWorkspace = createFilterTableWorkspace("instruments");
 
 /** tags=data-consumer */
 export const DefaultFilterTableFeature = () => {
@@ -26,16 +29,9 @@ export const DefaultFilterTableFeature = () => {
   return (
     <div style={{ height: "100%" }}>
       <DemoTableContainer>
-        <View
-          Header={VuuBlotterHeader}
-          id="table-next-feature"
-          className="vuuTableFeature"
-          closeable
-          header
-          title="Instruments"
-        >
+        <FeaturePanel title="Parent Orders">
           <FilterTableFeature tableSchema={schema} />
-        </View>
+        </FeaturePanel>
       </DemoTableContainer>
     </div>
   );
@@ -46,36 +42,30 @@ export const FilterTableFeatureFlexBox = () => {
   const schema = getSchema("instruments");
 
   return (
-    <LayoutProvider>
-      <FlexboxLayout
-        style={{ flexDirection: "column", width: "100%", height: "100%" }}
+    <GridLayout
+      colsAndRows={{ cols: ["1fr"], rows: ["1fr", "1fr"] }}
+      id="filter-table-features"
+      style={{ height: "100%", width: "100%" }}
+    >
+      <GridLayoutItem
+        header
+        id="filter-table-1"
+        resizeable="v"
+        style={{ gridArea: "1/1/2/2" }}
+        title="Instruments"
       >
-        <View
-          Header={VuuBlotterHeader}
-          id="table-next-feature-0"
-          className="vuuTableFeature"
-          closeable
-          header
-          resizeable
-          title="Instruments"
-          style={{ flex: 1 }}
-        >
-          <FilterTableFeature tableSchema={schema} />
-        </View>
-        <View
-          Header={VuuBlotterHeader}
-          id="table-next-feature"
-          className="vuuTableFeature-1"
-          closeable
-          header
-          resizeable
-          title="Instruments"
-          style={{ flex: 1 }}
-        >
-          <FilterTableFeature tableSchema={schema} />
-        </View>
-      </FlexboxLayout>
-    </LayoutProvider>
+        <FilterTableFeature tableSchema={schema} />
+      </GridLayoutItem>
+      <GridLayoutItem
+        header
+        id="filter-table-2"
+        resizeable="v"
+        style={{ gridArea: "2/1/3/2" }}
+        title="Instruments"
+      >
+        <FilterTableFeature tableSchema={schema} />
+      </GridLayoutItem>
+    </GridLayout>
   );
 };
 
@@ -98,97 +88,13 @@ export const FilterTableFeatureAsFeature = () => {
 
   return (
     <DemoTableContainer>
-      <View
-        Header={VuuBlotterHeader}
-        id="table-next-feature"
-        className="vuuTableFeature"
-        closeable
-        header
-        title="Instruments"
-        style={{ width: 700, height: 500 }}
-      >
+      <FeaturePanel title="Instruments" height={500} width={700}>
         <Feature ComponentProps={{ tableSchema }} url={url} css={css} />
-      </View>
+      </FeaturePanel>
     </DemoTableContainer>
   );
 };
 FilterTableFeatureAsFeature.displayName = "FilterTable";
-
-interface FilterTablePanelSettings {
-  readonly table: VuuTableName;
-}
-
-const isFilterTablePanelSettings = (
-  value: unknown,
-): value is FilterTablePanelSettings =>
-  typeof value === "object" &&
-  value !== null &&
-  typeof (value as FilterTablePanelSettings).table === "string";
-
-const filterTablePanelCodec: GridComponentSettingsCodec<FilterTablePanelSettings> =
-  {
-    decode: (value) =>
-      isFilterTablePanelSettings(value)
-        ? { ok: true, value }
-        : {
-            error: {
-              code: "INVALID_FILTER_TABLE",
-              message: "filter table settings require a table",
-              path: "$",
-            },
-            ok: false,
-          },
-    encode: (value) => ({ ok: true, value: { ...value } }),
-    isSettings: isFilterTablePanelSettings,
-    version: 1,
-  };
-
-const filterTableRegistries = createWorkspaceComponentRegistries([
-  {
-    codec: filterTablePanelCodec,
-    render: ({ table }, componentId) => (
-      <FilterTableFeature
-        componentId={componentId}
-        tableSchema={getSchema(table)}
-        title={table}
-      />
-    ),
-    type: "filter-table",
-  },
-]);
-
-const filterTableWorkspace: WorkspaceSnapshotV1 = {
-  componentState: {},
-  layout: {
-    components: [
-      {
-        id: "instruments-panel",
-        settings: { table: "instruments" },
-        type: "filter-table",
-        version: 1,
-      },
-    ],
-    kind: "grid-layout",
-    layout: {
-      columns: ["1fr"],
-      id: "filter-table-workspace",
-      items: [
-        {
-          column: { span: 1, start: 1 },
-          header: true,
-          id: "instruments-panel",
-          row: { span: 1, start: 1 },
-          title: "instruments",
-        },
-      ],
-      placeholderIds: [],
-      rows: ["1fr"],
-      stacks: [],
-    },
-    version: 2,
-  },
-  version: 1,
-};
 
 /**
  * The feature in a @vuu-ui/workspace panel. Its table and filter settings
@@ -211,7 +117,7 @@ export const FilterTableFeatureInWorkspace = () => {
       <WorkspaceProvider
         key={generation}
         componentRenderers={filterTableRegistries.renderers}
-        defaultWorkspace={filterTableWorkspace}
+        defaultWorkspace={instrumentsWorkspace}
         persistenceService={persistenceService}
         settingsCodecs={filterTableRegistries.settingsCodecs}
         userId={persistenceService.scope.userId}

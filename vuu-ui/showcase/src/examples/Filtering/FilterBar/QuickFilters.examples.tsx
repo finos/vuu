@@ -1,9 +1,13 @@
 import { QuickFilterProps, QuickFilters } from "@vuu-ui/vuu-filters";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import { useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import { LocalDataSourceProvider, getSchema } from "@vuu-ui/vuu-data-test";
-import { useViewContext, View } from "@vuu-ui/vuu-layout";
-import { setPersistentState } from "@vuu-ui/vuu-layout";
+import {
+  ApplicationStateProvider,
+  createPortalPersistenceService,
+  InMemoryPersistenceBackend,
+  usePersistedState,
+} from "@vuu-ui/core";
 import { FilterHandler } from "@vuu-ui/vuu-filter-types";
 
 const instrumentsSchema = getSchema("instruments");
@@ -12,6 +16,7 @@ const QuickFiltersTemplate = ({
   allowAddColumn,
   allowFind,
   onApplyFilter,
+  onChangeQuickFilterColumns,
   onClearFilter,
   quickFilterColumns: quickFilterColumnsProp = [],
   vuuTable = instrumentsSchema.table,
@@ -33,10 +38,14 @@ const QuickFiltersTemplate = ({
     onClearFilter?.();
   }, [onClearFilter]);
 
-  const handleChangeQuickFilterColumns = useCallback((columns: string[]) => {
-    console.log("change columns", { columns });
-    setQuickFilterColumns(columns);
-  }, []);
+  const handleChangeQuickFilterColumns = useCallback(
+    (columns: string[]) => {
+      console.log("change columns", { columns });
+      setQuickFilterColumns(columns);
+      onChangeQuickFilterColumns?.(columns);
+    },
+    [onChangeQuickFilterColumns],
+  );
 
   return (
     <QuickFilters
@@ -156,9 +165,9 @@ export const QuickDateFilter = () => {
 };
 
 const PersistentFilter = () => {
-  const { load, save } = useViewContext();
-  const quickFilters = useMemo<string[]>(
-    () => (load?.("quick-filters") as string[]) ?? [],
+  const { load, save } = usePersistedState();
+  const quickFilters = useMemo(
+    () => load<string[]>("quick-filters") ?? [],
     [load],
   );
 
@@ -168,12 +177,7 @@ const PersistentFilter = () => {
 
   const saveFilters = useCallback(
     (columns: string[]) => {
-      // this won't do anything useful in this context
-      // state will be saved in persistent-state store but because
-      // we are not rendered within a LayoutProvider, there will be
-      // no interaction with PersistenceManager to save state across
-      // sessions
-      save?.(columns, "quick-filters");
+      save(columns, "quick-filters");
     },
     [save],
   );
@@ -187,18 +191,33 @@ const PersistentFilter = () => {
   );
 };
 
+/**
+ * The quick filter columns are saved with usePersistedState. State is held
+ * in memory here, so it does not survive a page reload.
+ */
 export const WithPersistence = () => {
-  const id = "with-persistence-test";
-  useMemo(() => {
-    // 2) load time operation, normally performed during deserialization of UI from JSON
-    setPersistentState(id, { "quick-filters": ["currency"] });
+  const store = useMemo(() => {
+    const service = createPortalPersistenceService({
+      backend: new InMemoryPersistenceBackend(),
+      user: "showcase",
+      window: null,
+    });
+    const store = service.getStore("quick-filters", 1);
+    store.ready.then(() => {
+      if (store.get("quick-filters") === undefined) {
+        store.set("quick-filters", ["currency"]);
+      }
+    });
+    return store;
   }, []);
 
   return (
     <LocalDataSourceProvider>
-      <View id={id}>
-        <PersistentFilter />
-      </View>
+      <ApplicationStateProvider store={store}>
+        <Suspense fallback={null}>
+          <PersistentFilter />
+        </Suspense>
+      </ApplicationStateProvider>
     </LocalDataSourceProvider>
   );
 };

@@ -1,5 +1,6 @@
 import { getSchema } from "@vuu-ui/vuu-data-test";
-import { FlexboxLayout, LayoutProvider, View } from "@vuu-ui/vuu-layout";
+import { StackLayout } from "@salt-ds/core";
+import { GridLayout, GridLayoutItem } from "@vuu-ui/grid-layout";
 import { Table } from "@vuu-ui/vuu-table";
 import { DataSourceStats } from "@vuu-ui/vuu-table-extras";
 import { useData } from "@vuu-ui/core";
@@ -41,11 +42,17 @@ export const FlexLayoutTables = () => {
   }, [VuuDataSource]);
 
   return (
-    <LayoutProvider>
-      <FlexboxLayout
-        style={{ flexDirection: "column", width: "100%", height: "100%" }}
+    <GridLayout
+      colsAndRows={{ cols: ["1fr"], rows: ["1fr", "1fr"] }}
+      id="visual-linking"
+      style={{ height: "100%", width: "100%" }}
+    >
+      <GridLayoutItem
+        id="parent-table"
+        resizeable="v"
+        style={{ gridArea: "1/1/2/2" }}
       >
-        <View resizeable style={{ flex: 1 }}>
+        <StackLayout gap={0}>
           <div style={tableContainerStyle}>
             <Table
               config={{
@@ -58,9 +65,14 @@ export const FlexLayoutTables = () => {
           <div style={footerContainerStyle}>
             <DataSourceStats dataSource={ds1} />
           </div>
-        </View>
-
-        <View resizeable style={{ flex: 1 }}>
+        </StackLayout>
+      </GridLayoutItem>
+      <GridLayoutItem
+        id="child-table"
+        resizeable="v"
+        style={{ gridArea: "2/1/3/2" }}
+      >
+        <StackLayout gap={0}>
           <div style={tableContainerStyle}>
             <Table
               config={{ columns: childSchema.columns, columnDefaultWidth: 150 }}
@@ -70,8 +82,8 @@ export const FlexLayoutTables = () => {
           <div style={footerContainerStyle}>
             <DataSourceStats dataSource={ds3} />
           </div>
-        </View>
-      </FlexboxLayout>
-    </LayoutProvider>
+        </StackLayout>
+      </GridLayoutItem>
+    </GridLayout>
   );
 };

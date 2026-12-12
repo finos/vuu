@@ -1,4 +1,15 @@
-import { Button, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
+import {
+  Button,
+  StackLayout,
+  Tab,
+  TabBar,
+  TabList,
+  TabPanel,
+  Tabs,
+  TabTrigger,
+  ToggleButton,
+  ToggleButtonGroup,
+} from "@salt-ds/core";
 import {
   ContextMenuItemDescriptor,
   ContextMenuProvider,
@@ -66,7 +77,6 @@ import {
 } from "react";
 import { SimulTable } from "../../Table/SimulTableTemplate";
 import type { CopyOption, DataSource, TableSchema } from "@vuu-ui/vuu-data-types";
-import { LayoutProvider, Stack, View } from "@vuu-ui/vuu-layout";
 import { ColumnFilter } from "@vuu-ui/vuu-filters";
 import { Toolbar } from "../../Table/Toolbar";
 import {
@@ -1428,35 +1438,43 @@ export const BulkEditTable = () => {
   );
 };
 
-const WithTabbedTablesTemplate = () => {
-  const [active, setActive] = useState(0);
-
-  return (
-    <LayoutProvider>
-      <Stack
-        active={active}
-        onTabSelectionChanged={setActive}
-        style={{
-          border: "solid 1px var(--salt-container-secondary-borderColor)",
-          height: 800,
-          margin: 10,
-          width: 1040,
-        }}
-      >
-        <View title="Editable Instruments">
-          <EditTableTemplate vuuTable={INSTRUMENTS} />
-          <EditTableTemplate vuuTable={INSTRUMENTS} />
-        </View>
-        <View title="Editable Instruments">
-          <EditTableTemplate vuuTable={INSTRUMENTS} filterColumn="currency" />
-        </View>
-        <View title="Editable Instruments (selected only)">
-          <BulkEditTableTemplate vuuTable={INSTRUMENTS} />
-        </View>
-      </Stack>
-    </LayoutProvider>
-  );
-};
+const WithTabbedTablesTemplate = () => (
+  <Tabs
+    defaultValue="instruments"
+    style={{
+      border: "solid 1px var(--salt-container-secondary-borderColor)",
+      height: 800,
+      margin: 10,
+      width: 1040,
+    }}
+  >
+    <TabBar>
+      <TabList>
+        <Tab value="instruments">
+          <TabTrigger>Editable Instruments</TabTrigger>
+        </Tab>
+        <Tab value="instruments-filtered">
+          <TabTrigger>Editable Instruments</TabTrigger>
+        </Tab>
+        <Tab value="instruments-selected">
+          <TabTrigger>Editable Instruments (selected only)</TabTrigger>
+        </Tab>
+      </TabList>
+    </TabBar>
+    <TabPanel value="instruments">
+      <StackLayout gap={0}>
+        <EditTableTemplate vuuTable={INSTRUMENTS} />
+        <EditTableTemplate vuuTable={INSTRUMENTS} />
+      </StackLayout>
+    </TabPanel>
+    <TabPanel value="instruments-filtered">
+      <EditTableTemplate vuuTable={INSTRUMENTS} filterColumn="currency" />
+    </TabPanel>
+    <TabPanel value="instruments-selected">
+      <BulkEditTableTemplate vuuTable={INSTRUMENTS} />
+    </TabPanel>
+  </Tabs>
+);
 
 /** tags=data-consumer */
 export const WithTabbedTables = () => {

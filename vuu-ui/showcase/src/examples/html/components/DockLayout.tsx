@@ -11,7 +11,8 @@ import {
 } from "react";
 import cx from "clsx";
 import "./DockLayout.css";
-import { ResizeStrategy } from "@vuu-ui/vuu-layout";
+
+type ResizeStrategy = "defer" | "responsive";
 
 const classBase = "DockLayout";
 
