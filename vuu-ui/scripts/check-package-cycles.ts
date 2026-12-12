@@ -17,7 +17,7 @@
  * graph stays acyclic without it) is reported as stale and must be removed, so
  * the list only shrinks.
  */
-import babel from "@babel/core";
+import { transformSync } from "@babel/core";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -72,16 +72,12 @@ const runtimeImports = (source: string, filePath: string) => {
     code = "";
   } else if (/\.[cm]?tsx?$/.test(filePath)) {
     code =
-      babel.transformSync(source, {
+      transformSync(source, {
         filename: filePath,
         babelrc: false,
         configFile: false,
-        plugins: [
-          [
-            "@babel/plugin-transform-typescript",
-            { isTSX: filePath.endsWith("x") },
-          ],
-        ],
+        parserOpts: { plugins: filePath.endsWith("x") ? ["jsx"] : [] },
+        plugins: ["@babel/plugin-transform-typescript"],
       })?.code ?? "";
   } else if (/\.[cm]?jsx?$/.test(filePath)) {
     code = source;
