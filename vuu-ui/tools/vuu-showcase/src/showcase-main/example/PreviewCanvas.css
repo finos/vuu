@@ -12,13 +12,12 @@
   flex-direction: column;
   min-height: 0;
   overflow: auto;
-  padding: var(--sc-space-3) var(--sc-space-4) var(--sc-space-1);
+  padding: var(--sc-space-1);
 }
 
 .ShowcasePreviewCanvas-device {
   background: var(--sc-surface);
   border: 1px solid var(--sc-border);
-  border-radius: var(--sc-radius-lg);
   box-shadow: var(--sc-shadow-2);
   box-sizing: border-box;
   flex: 1 1 auto;
@@ -43,5 +42,5 @@
   color: var(--sc-text-3);
   font: 500 11px/1 var(--sc-font);
   font-variant-numeric: tabular-nums;
-  padding: var(--sc-space-2) var(--sc-space-1) 0;
+  padding: var(--sc-space-1) var(--sc-space-1) 0;
 }
