@@ -4,7 +4,7 @@
  * seed produces the same rows and the same updates on both paths. Pure
  * functions only, this file runs in the browser and in node.
  */
-import type { DatasetConfig } from "./types";
+import type { DatasetConfig } from "./types.ts";
 
 export type RowValue = string | number | boolean;
 export type Row = RowValue[];

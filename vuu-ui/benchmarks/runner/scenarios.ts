@@ -1,4 +1,4 @@
-import type { Scenario, TableLayout } from "../harness/types";
+import type { Scenario, TableLayout } from "../harness/types.ts";
 
 export const TABLE_LAYOUT: TableLayout = {
   width: 1200,

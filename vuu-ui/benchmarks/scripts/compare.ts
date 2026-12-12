@@ -10,10 +10,10 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { mannWhitneyU, median, round } from "../harness/stats";
-import type { ScenarioResult } from "../harness/types";
-import { KEY_METRICS } from "../runner/scenarios";
-import { flattenRun } from "../runner/summary";
+import { mannWhitneyU, median, round } from "../harness/stats.ts";
+import type { ScenarioResult } from "../harness/types.ts";
+import { KEY_METRICS } from "../runner/scenarios.ts";
+import { flattenRun } from "../runner/summary.ts";
 
 const THRESHOLD_PCT = Number(process.env.BENCH_THRESHOLD_PCT ?? 5);
 const P_VALUE = 0.05;

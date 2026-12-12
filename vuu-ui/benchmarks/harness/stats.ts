@@ -1,4 +1,4 @@
-import type { Distribution, FrameStats } from "./types";
+import type { Distribution, FrameStats } from "./types.ts";
 
 export const FRAME_BUDGET_MS = 1000 / 60;
 const JANK_THRESHOLD_MS = FRAME_BUDGET_MS * 1.5;

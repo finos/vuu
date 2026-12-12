@@ -1,5 +1,5 @@
-import { median, round } from "../harness/stats";
-import type { BenchRun, MetricSummary } from "../harness/types";
+import { median, round } from "../harness/stats.ts";
+import type { BenchRun, MetricSummary } from "../harness/types.ts";
 
 /** Flattens one run into dotted metric names, e.g. frames.p95, cdp.scriptMs */
 export const flattenRun = (run: BenchRun): MetricSummary => {

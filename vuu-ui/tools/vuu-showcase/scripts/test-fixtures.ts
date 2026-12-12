@@ -1,8 +1,8 @@
 import fs from "fs";
 import path from "path";
 import type { TreeSourceNode } from "@vuu-ui/vuu-utils";
-import { resolveWithin } from "./safe-path";
-import type { NodeData } from "./treeSourceFromFileSystem";
+import { resolveWithin } from "./safe-path.ts";
+import type { NodeData } from "./treeSourceFromFileSystem.ts";
 
 /**
  * Playwright component tests mount showcase examples by id, e.g.

@@ -1,7 +1,7 @@
 /**
  * Adds a benchmark run to the history kept on the gh-pages branch.
  *
- *   tsx benchmarks/scripts/publish-results.ts <results dir> <gh-pages checkout>
+ *   node benchmarks/scripts/publish-results.ts <results dir> <gh-pages checkout>
  *
  * Writes a compact summary of the run to benchmarks/data/runs/, appends it
  * to benchmarks/data/index.json and refreshes the trends page. Raw runs and
@@ -16,8 +16,8 @@ import {
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ScenarioResult } from "../harness/types";
-import { KEY_METRICS } from "../runner/scenarios";
+import type { ScenarioResult } from "../harness/types.ts";
+import { KEY_METRICS } from "../runner/scenarios.ts";
 
 const [resultsDir, pagesRoot] = process.argv.slice(2);
 if (!resultsDir || !pagesRoot) {

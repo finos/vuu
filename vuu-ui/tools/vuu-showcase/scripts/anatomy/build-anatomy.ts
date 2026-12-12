@@ -6,7 +6,7 @@ import {
   type AnatomyTier,
   type ChainStep,
   type ComponentAnatomyModel,
-} from "../../src/showcase-main/docs/anatomy/anatomy-types";
+} from "../../src/showcase-main/docs/anatomy/anatomy-types.ts";
 
 /** Captured in the page by collect-dom.js */
 export interface RawMatch {

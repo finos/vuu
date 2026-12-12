@@ -2,8 +2,8 @@ import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import type { TreeSourceNode } from "@vuu-ui/vuu-utils";
-import { parseExampleExports } from "./example-exports";
-import { humanise } from "./humanise";
+import { parseExampleExports } from "./example-exports.ts";
+import { humanise } from "./humanise.ts";
 
 export const dropLastPathSegment = (path: string, separator = "/") => {
   return path.slice(0, path.lastIndexOf(separator));

@@ -2,14 +2,14 @@ import { chromium } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import type { AnatomyTier } from "../../src/showcase-main/docs/anatomy/anatomy-types";
-import { anatomyTargets } from "./anatomy-targets";
+import type { AnatomyTier } from "../../src/showcase-main/docs/anatomy/anatomy-types.ts";
+import { anatomyTargets } from "./anatomy-targets.ts";
 import {
   applyValues,
   buildAnatomy,
   formatAnatomy,
   type RawCapture,
-} from "./build-anatomy";
+} from "./build-anatomy.ts";
 
 /**
  * Captures the anatomy of components, see anatomy-targets.ts. Each target is
