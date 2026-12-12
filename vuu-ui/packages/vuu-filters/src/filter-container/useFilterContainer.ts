@@ -33,8 +33,7 @@ export const ColumnFilterContext = createContext<ColumnFilterContextProps>({
   filterContainerInstalled: false,
 });
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-//@ts-ignore type-check incorrectly flags this as error, its perfectly valid
+//@ts-expect-error type-check incorrectly flags this as error, its perfectly valid
 export function useFilterContext(
   column: ColumnDescriptor,
   throwIfNoContainer?: false,

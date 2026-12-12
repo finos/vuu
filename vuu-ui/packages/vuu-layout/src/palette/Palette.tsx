@@ -147,7 +147,7 @@ export const Palette = ({
           ? cloneElement(child, {
               idx,
               key: idx,
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
             } as any)
           : child,
       )}

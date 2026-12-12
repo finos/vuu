@@ -56,7 +56,7 @@ const WrapContainer = React.memo(
         "data-overflow-priority": overflowPriority = "0",
         id: itemId = `${id}-${i}`,
         label = `Item ${i + 1}`,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
       } = childEl.props as any;
       return (
         <div

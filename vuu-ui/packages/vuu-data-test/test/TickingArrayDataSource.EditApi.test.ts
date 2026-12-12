@@ -173,7 +173,7 @@ describe("deleteSelectedRows", () => {
 
   it("returns a fallback error when rpcRequest yields no response", async () => {
     const ds = createDataSource();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: the test only needs the request to resolve
     vi.mocked(ds.rpcRequest).mockResolvedValue(undefined as any);
 
     const result = await ds.deleteSelectedRows();
@@ -248,7 +248,7 @@ describe("undoRowChange", () => {
 
   it("returns a fallback error when rpcRequest yields no response", async () => {
     const ds = createDataSource();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: the test only needs the request to resolve
     vi.mocked(ds.rpcRequest).mockResolvedValue(undefined as any);
 
     const result = await ds.undoRowChange("row-001");

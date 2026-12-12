@@ -232,10 +232,9 @@ export class DropTarget {
   }
 
   toArray(this: DropTarget) {
-    // eslint-disable-next-line @typescript-eslint/no-this-alias
     let dropTarget: DropTarget | null = this;
     const dropTargets = [dropTarget];
-    // eslint-disable-next-line no-cond-assign
+    // biome-ignore lint/suspicious/noAssignInExpressions: walks the chain of drop targets
     while ((dropTarget = dropTarget.nextDropTarget)) {
       dropTargets.push(dropTarget);
     }
@@ -332,7 +331,7 @@ function getTargetPosition(
     return;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
   const containingBox = measurements[(container.props as any).path];
   const closeToTop = closeToTheEdge & positionValues.north;
   const closeToRight = closeToTheEdge & positionValues.east;
@@ -351,7 +350,7 @@ function getTargetPosition(
     closeToLeft && Math.round(box.left) === Math.round(containingBox.left);
 
   if (atTop || atRight || atBottom || atLeft) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     const { "data-path": dataPath, path = dataPath } = container.props as any;
     const clientRect = measurements[path];
     const containerPos = getPosition(x, y, clientRect);
@@ -382,7 +381,7 @@ function isTabbedContainer(component: LayoutModel) {
 function isVBox(component: LayoutModel) {
   return (
     typeOf(component) === "Flexbox" &&
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     (component.props as any).style.flexDirection === "column"
   );
 }
@@ -390,7 +389,7 @@ function isVBox(component: LayoutModel) {
 function isHBox(component: LayoutModel) {
   return (
     typeOf(component) === "Flexbox" &&
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     (component.props as any).style.flexDirection === "row"
   );
 }

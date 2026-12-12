@@ -3,7 +3,7 @@ import { ReactElement } from "react";
 
 export function typeOf(element?: LayoutModel | WithType): string | undefined {
   if (element) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: element type is a string tag or a component carrying displayName
     const type = element.type as any;
     if (typeof type === "function" || typeof type === "object") {
       const elementName = type.displayName || type.name || type.type?.name;
@@ -15,7 +15,7 @@ export function typeOf(element?: LayoutModel | WithType): string | undefined {
       return element.type;
     }
     if (element.constructor) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: displayName is not part of the constructor type
       return (element.constructor as any).displayName as string;
     }
     throw Error(`typeOf unable to determine type of element`);

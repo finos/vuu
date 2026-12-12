@@ -284,11 +284,10 @@ export const dataRowFactory = (
 };
 
 if (process.env.NODE_ENV !== "production") {
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  //@ts-ignore
+  //@ts-expect-error
   window.devtoolsFormatters = [
     {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: devtools formatters receive any value logged
       header: (obj: any) => {
         if (obj[dataRowSymbol]) {
           return [
@@ -308,7 +307,7 @@ if (process.env.NODE_ENV !== "production") {
         return null;
       },
       hasBody: () => true,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: devtools formatters receive any value logged
       body: (obj: any) => [
         "div",
         {},

@@ -157,7 +157,7 @@ function initDrag(
   if (dropTargets) {
     const dropPaths = dropTargets
       .map((id) => findTarget(rootContainer, (props) => props.id === id))
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
       .map((target) => (target as any).props.path);
     _validDropTargetPaths = dropPaths;
   }

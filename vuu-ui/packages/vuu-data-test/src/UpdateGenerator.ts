@@ -54,8 +54,6 @@ export class BaseUpdateGenerator implements UpdateGenerator {
           let updateCount = 0;
           const shallUpdateRow = random(0, 10) < 2;
           if (shallUpdateRow) {
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-ignore
             const rowUpdates = this.table.data[rowIndex];
             const row = data[rowIndex];
 

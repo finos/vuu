@@ -128,7 +128,7 @@ export const TableHeader = memo(
         return cloneElement(el, {
           "aria-rowindex": rowIndex + offset + 2,
           ariaRole: "row",
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          // biome-ignore lint/suspicious/noExplicitAny: props passed to cloneElement vary by layout component type
         } as any);
       };
 
@@ -190,8 +190,6 @@ export const TableHeader = memo(
         <DragDropProvider // whats the difference between this and DnDContext
           onDragEnd={onDragEnd}
           onDragStart={onDragStart}
-          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-          //@ts-ignore typing error from dnd-kit
           modifiers={[RestrictToHorizontalAxis]}
           sensors={[
             KeyboardSensor.configure({

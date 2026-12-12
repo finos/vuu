@@ -141,7 +141,7 @@ export const useLayoutDragDrop = (
         const { current: rootLayout } = rootLayoutRef;
         const dragPos = { x: evt.clientX, y: evt.clientY };
         const dragPayload = component ?? followPath(rootLayout, path, true);
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
         const { id: dragPayloadId } = dragPayload.props as any;
         const intrinsicSize = getIntrinsicSize(dragPayload);
         let originalCSS = "",

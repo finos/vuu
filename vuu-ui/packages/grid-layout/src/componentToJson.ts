@@ -48,7 +48,7 @@ export function componentToJson(element: ReactElement): LayoutJSON {
     return element.type.toJSON(element);
   } else {
     const type = typeOf(element) as string;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // biome-ignore lint/suspicious/noExplicitAny: props vary by layout component type
     const { id, children, type: _omit, ...props } = getProps(element) as any;
 
     // const state = hasPersistentState(id) ? getPersistentState(id) : undefined;
