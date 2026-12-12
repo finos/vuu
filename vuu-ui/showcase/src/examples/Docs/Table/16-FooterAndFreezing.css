@@ -1,0 +1,18 @@
+.docs-table-with-footer {
+  display: flex;
+  flex-direction: column;
+  height: 360px;
+  --vuuMeasuredContainer-flex: 1 1 auto;
+}
+
+.docs-freeze {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.docs-freeze-toolbar {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
