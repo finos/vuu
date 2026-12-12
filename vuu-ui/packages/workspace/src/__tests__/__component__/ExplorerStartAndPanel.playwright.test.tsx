@@ -47,7 +47,7 @@ test.describe("Vuu Explorer: context panel", () => {
     const panel = page.getByRole("complementary", { name: "Columns" });
     await expect(panel).toBeVisible();
     await expect(
-      panel.getByRole("tab", { exact: true, name: "Columns", selected: true }),
+      panel.getByRole("tab", { name: /^Columns ·/, selected: true }),
     ).toBeVisible();
 
     await panel.getByRole("button", { name: "Close Columns" }).click();

@@ -283,6 +283,126 @@ describe("ColumnSetModel", () => {
     });
   });
 
+  describe("quick filter fields, saved and reverted", () => {
+    it("an edit marks the set modified; save keeps it, revert restores it", () => {
+      const { columnSetModel, onChange } = createModels({
+        ...twoSets,
+        columnSets: twoSets.columnSets.map((set) => ({
+          ...set,
+          quickFilterColumns: ["ric"],
+        })),
+      });
+      columnSetModel.setQuickFilterColumns(["ric", "bid"]);
+      expect(columnSetModel.isModified).toBe(true);
+      expect(columnSetModel.activeColumnSet?.savedQuickFilterColumns).toEqual([
+        "ric",
+      ]);
+      columnSetModel.revertToSaved();
+      expect(columnSetModel.quickFilterColumns).toEqual(["ric"]);
+      expect(columnSetModel.isModified).toBe(false);
+      expect(onChange).toHaveBeenLastCalledWith(
+        columnSetModel.state,
+        "reverted",
+      );
+
+      columnSetModel.setQuickFilterColumns(["bid"]);
+      columnSetModel.save();
+      expect(columnSetModel.activeColumnSet).toEqual({
+        ...twoSets.columnSets[0],
+        quickFilterColumns: ["bid"],
+      });
+      expect(columnSetModel.isModified).toBe(false);
+    });
+
+    it("an edit back to those saved leaves the set unmodified", () => {
+      const { columnSetModel } = createModels({
+        ...twoSets,
+        columnSets: twoSets.columnSets.map((set) => ({
+          ...set,
+          quickFilterColumns: ["ric"],
+        })),
+      });
+      columnSetModel.setQuickFilterColumns(["ric", "bid"]);
+      columnSetModel.setQuickFilterColumns(["ric"]);
+      expect(columnSetModel.isModified).toBe(false);
+    });
+
+    it("with no set active, an edit notifies listeners", () => {
+      const { columnSetModel, onChange } = createModels();
+      const { state } = columnSetModel;
+      columnSetModel.setQuickFilterColumns(["bid"]);
+      expect(onChange).toHaveBeenCalledWith(columnSetModel.state, "edited");
+      expect(columnSetModel.state).not.toBe(state);
+      columnSetModel.setQuickFilterColumns(["bid"]);
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("startNewColumnSet", () => {
+    it("shows every column and no quick filters, with no set active", () => {
+      const { columnModel, columnSetModel, onChange } = createModels(twoSets);
+      columnSetModel.setQuickFilterColumns(["ric"]);
+      columnSetModel.startNewColumnSet();
+      expect(columnSetModel.isNewColumnSet).toBe(true);
+      expect(columnSetModel.state.activeColumnSet).toBeUndefined();
+      expect(names(columnModel.selectedColumns)).toEqual(names(allColumns));
+      expect(columnSetModel.quickFilterColumns).toEqual([]);
+      expect(onChange).toHaveBeenLastCalledWith(columnSetModel.state, "new");
+    });
+
+    it("saveAs saves the new set, with the columns in view", () => {
+      const { columnModel, columnSetModel } = createModels(twoSets);
+      columnSetModel.startNewColumnSet();
+      columnModel.removeItemFromSelectedColumns(
+        "ric",
+        ColumnChangeSource.ColumnPicker,
+      );
+      columnSetModel.setQuickFilterColumns(["bid"]);
+      columnSetModel.saveAs("Valuation");
+      expect(columnSetModel.isNewColumnSet).toBe(false);
+      expect(columnSetModel.activeColumnSet).toEqual({
+        name: "Valuation",
+        columns: names(allColumns).slice(1),
+        savedColumns: names(allColumns).slice(1),
+        quickFilterColumns: ["bid"],
+      });
+      // The set it began from is unchanged.
+      expect(columnSetModel.columnSets[0]).toEqual(twoSets.columnSets[0]);
+    });
+
+    it("cancelNewColumnSet restores the set in view before", () => {
+      const { columnModel, columnSetModel } = createModels(twoSets);
+      columnSetModel.setQuickFilterColumns(["ric"]);
+      columnSetModel.startNewColumnSet();
+      columnSetModel.cancelNewColumnSet();
+      expect(columnSetModel.isNewColumnSet).toBe(false);
+      expect(columnSetModel.state.activeColumnSet).toBe("Watchlist");
+      expect(names(columnModel.selectedColumns)).toEqual(
+        twoSets.columnSets[0].columns,
+      );
+      expect(columnSetModel.quickFilterColumns).toEqual(["ric"]);
+    });
+
+    it("cancelNewColumnSet restores the columns in view with no set before", () => {
+      const { columnModel, columnSetModel } = createModels(
+        undefined,
+        byName("bid", "ask"),
+      );
+      columnSetModel.setQuickFilterColumns(["ric"]);
+      columnSetModel.startNewColumnSet();
+      columnSetModel.cancelNewColumnSet();
+      expect(names(columnModel.selectedColumns)).toEqual(["bid", "ask"]);
+      expect(columnSetModel.quickFilterColumns).toEqual(["ric"]);
+    });
+
+    it("showing a set abandons the new set", () => {
+      const { columnSetModel } = createModels(twoSets);
+      columnSetModel.startNewColumnSet();
+      columnSetModel.setActiveColumnSet("Screening");
+      expect(columnSetModel.isNewColumnSet).toBe(false);
+    });
+  });
+
   describe("save", () => {
     it("saves the columns of the active set, so revert restores them", () => {
       const { columnModel, columnSetModel, onChange } = createModels(twoSets);

@@ -73,24 +73,3 @@
   --saltButton-padding: 0;
   border-radius: 999px;
 }
-
-/* The Columns panel: Columns and Quick filters tabs. A note sits above the
-   quick filter fields picker, which takes the rest of the tab. */
-.vuuFilterTableColumnsPanel-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--salt-spacing-100);
-  min-height: 0;
-  padding-top: var(--salt-spacing-100);
-}
-
-.vuuFilterTableColumnsPanel-panel > .vuuColumnPicker,
-.vuuFilterTableColumnsPanel-quickFilters {
-  flex: 1;
-  height: auto;
-  min-height: 0;
-}
-
-.vuuFilterTableColumnsPanel-note {
-  color: var(--salt-content-secondary-foreground);
-}

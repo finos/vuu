@@ -59,6 +59,10 @@ export interface ItemPickerProps
    */
   SelectedListItem?: ComponentType<SelectedListItemProps>;
   /**
+   * Content shown below the lists, which does not scroll with them.
+   */
+  footer?: ReactNode;
+  /**
    * Content shown above the search input.
    */
   header?: ReactNode;
@@ -98,13 +102,21 @@ const useSorting = (id: string, index: number) => {
 };
 
 export interface SelectedListItemProps extends OptionProps {
+  /** Shown after the label, before the remove button. */
+  children?: ReactNode;
   index: number;
   item: ItemDescriptor;
   onRemove: MouseEventHandler<HTMLButtonElement>;
   searchPattern?: Lowercase<string>;
 }
 
-const DefaultSelectedListItem = ({
+/**
+ * The default item of the selected list: a drag handle, the label and a
+ * remove button. A custom SelectedListItem can render it, with children to
+ * show after the label.
+ */
+export const ItemPickerSelectedListItem = ({
+  children,
   className: classNameProp,
   index,
   item,
@@ -142,6 +154,7 @@ const DefaultSelectedListItem = ({
       />
       {item.icon ? <Icon name={item.icon} key="icon" /> : null}
       <span className={`${classBase}-text`}>{valueWithHighlighting}</span>
+      {children}
       <IconButton
         className={`${classBaseListItem}-action`}
         data-embedded
@@ -155,13 +168,21 @@ const DefaultSelectedListItem = ({
 };
 
 export interface AvailableListItemProps extends OptionProps {
+  /** Shown after the label, before the add button. */
+  children?: ReactNode;
   index: number;
   item: ItemDescriptor;
   onAdd: MouseEventHandler<HTMLButtonElement>;
   searchPattern?: Lowercase<string>;
 }
 
-const DefaultAvailableListItem = ({
+/**
+ * The default item of the available list: the label and an add button. A
+ * custom AvailableListItem can render it, with children to show after the
+ * label.
+ */
+export const ItemPickerAvailableListItem = ({
+  children,
   className: classNameProp,
   index,
   item,
@@ -181,6 +202,7 @@ const DefaultAvailableListItem = ({
       disabled={disabled}
     >
       <span className={`${classBase}-text`}>{valueWithHighlighting}</span>
+      {children}
       <IconButton
         className={`${classBaseListItem}-action`}
         data-embedded
@@ -210,9 +232,10 @@ const getOptionName = (option?: HTMLElement) => {
  */
 export const ItemPicker = forwardRef(function ItemPicker(
   {
-    AvailableListItem = DefaultAvailableListItem,
-    SelectedListItem = DefaultSelectedListItem,
+    AvailableListItem = ItemPickerAvailableListItem,
+    SelectedListItem = ItemPickerSelectedListItem,
     className,
+    footer,
     header,
     itemTypeName = "Item",
     searchForm = true,
@@ -345,6 +368,7 @@ export const ItemPicker = forwardRef(function ItemPicker(
       {header}
       <SearchContainer className={`${classBase}-search`} role="search">
         <Input
+          bordered
           startAdornment={searchIcon}
           placeholder={searchPlaceholderText}
           ref={searchCallbackRef}
@@ -366,6 +390,7 @@ export const ItemPicker = forwardRef(function ItemPicker(
           </>
         )}
       </div>
+      {footer}
     </div>
   );
 });

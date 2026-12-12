@@ -36,7 +36,6 @@ import {
 } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { alsoAppliedValues } from "./AlsoApplied";
-import type { ColumnsPanelProps } from "./ColumnsPanel";
 import {
   appliedFilterCount,
   usePanelDisplaySettings,
@@ -48,6 +47,7 @@ import { useSavedFiltersStore } from "./useSavedFiltersStore";
 import { useVisualLinks } from "./useVisualLinks";
 
 const NO_CONFIG: FilterTableConfig = {};
+const NO_COLUMNS: string[] = [];
 
 const defaultTableConfig: Partial<TableConfig> = {
   columnLayout: "fit",
@@ -108,12 +108,6 @@ export const useFilterTableFeature = ({
   } = useMemo<FilterTableConfig>(() => load?.() ?? NO_CONFIG, [load]);
 
   const sessionKey = useIdMemo(id);
-
-  // The quick filter fields while no column set is shown, kept with the
-  // panel. A column set shows its own.
-  const [panelQuickFilterColumns, setPanelQuickFilterColumns] = useState<
-    string[]
-  >(filterConfigFromState?.quickFilterColumns ?? []);
 
   const handleDataSourceConfigChange =
     useCallback<DataSourceConfigChangeHandler>(
@@ -235,33 +229,37 @@ export const useFilterTableFeature = ({
   // Re-render as the column set in view, and its quick filters, change.
   useColumnSetsState(columnSetModel);
 
-  // With no set shown, a new set saves the panel's own quick filter fields.
+  // With no set shown, the quick filter fields are kept with the panel. A
+  // column set shows its own.
   useEffect(() => {
-    if (columnSetModel.activeColumnSet === undefined) {
-      columnSetModel.setQuickFilterColumns(panelQuickFilterColumns);
+    if (
+      columnSetModel.activeColumnSet === undefined &&
+      columnSetModel.quickFilterColumns === undefined
+    ) {
+      columnSetModel.setQuickFilterColumns(
+        filterConfigFromState?.quickFilterColumns ?? [],
+      );
     }
-  }, [columnSetModel, panelQuickFilterColumns]);
+  }, [columnSetModel, filterConfigFromState]);
 
-  const quickFilterColumns =
-    columnSetModel.activeColumnSet === undefined
-      ? panelQuickFilterColumns
-      : (columnSetModel.quickFilterColumns ?? panelQuickFilterColumns);
-  const quickFilterColumnsRef = useRef(quickFilterColumns);
-  quickFilterColumnsRef.current = quickFilterColumns;
+  const quickFilterColumns = columnSetModel.quickFilterColumns ?? NO_COLUMNS;
+
+  useEffect(() => {
+    if (
+      columnSetModel.activeColumnSet === undefined &&
+      columnSetModel.quickFilterColumns !== undefined &&
+      !columnSetModel.isNewColumnSet
+    ) {
+      save?.(
+        { ...filterConfigFromState, quickFilterColumns },
+        "filter-config",
+      );
+    }
+  }, [columnSetModel, filterConfigFromState, quickFilterColumns, save]);
 
   const handleChangeQuickFilterColumns = useCallback(
-    (columns: string[]) => {
-      if (columnSetModel.activeColumnSet) {
-        columnSetModel.setQuickFilterColumns(columns);
-      } else {
-        setPanelQuickFilterColumns(columns);
-        save?.(
-          { ...filterConfigFromState, quickFilterColumns: columns },
-          "filter-config",
-        );
-      }
-    },
-    [columnSetModel, filterConfigFromState, save],
+    (columns: string[]) => columnSetModel.setQuickFilterColumns(columns),
+    [columnSetModel],
   );
 
   // Filters and quick filters can be on any column of the table, shown or
@@ -298,25 +296,6 @@ export const useFilterTableFeature = ({
       handleQuickFilterValuesChange(values);
     },
     [handleQuickFilterValuesChange, quickFilterValues],
-  );
-
-  const columnsPanelProps = useMemo<ColumnsPanelProps>(
-    () => ({
-      columnModel,
-      columnSetModel,
-      getQuickFilterColumns: () => quickFilterColumnsRef.current,
-      onChangeQuickFilterColumns: handleChangeQuickFilterColumns,
-      quickFilterItems: filterColumns.map(({ label, name }) => ({
-        label: label ?? name,
-        name,
-      })),
-    }),
-    [
-      columnModel,
-      columnSetModel,
-      filterColumns,
-      handleChangeQuickFilterColumns,
-    ],
   );
 
   const filterBarProps: FilterBarProps = {
@@ -384,7 +363,6 @@ export const useFilterTableFeature = ({
     alsoApplied,
     clearAlsoApplied,
     columnSetModel,
-    columnsPanelProps,
     filterColumns,
     displaySettings,
     filterCount,

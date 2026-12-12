@@ -6,6 +6,8 @@ import cx from "clsx";
 import { HTMLAttributes, SyntheticEvent, useCallback, useState } from "react";
 import { useEditCalculatedColumn } from "../calculated-column/useEditCalculatedColumn";
 import { ColumnPicker, ColumnPickerProps } from "../column-picker/ColumnPicker";
+import type { ColumnSetModel } from "../column-sets/ColumnSetModel";
+import { ColumnSetPanel } from "../column-sets/ColumnSetPanel";
 import { ColumnSettingsPanel } from "../column-settings-panel/ColumnSettingsPanel";
 import {
   ConfigPanelTab,
@@ -23,11 +25,16 @@ export type TabbedTableConfigPanelTab =
 
 const classBase = "vuuTabbedTableConfigPanel";
 export interface TabbedTableConfigPanelProps
-  extends Pick<ColumnPickerProps, "columnModel" | "columnSetModel">,
+  extends Pick<ColumnPickerProps, "columnModel">,
     Pick<TableSettingsPanelProps, "onDisplayAttributeChange">,
     Pick<TableProps, "config">,
     Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange"> {
   allowCreateCalculatedColumn?: boolean;
+  /**
+   * When provided, the Table columns tab shows the column sets of the grid,
+   * with the columns of the set in view.
+   */
+  columnSetModel?: ColumnSetModel;
   selectedTab?: TabbedTableConfigPanelTab;
   vuuTable?: VuuTable;
 }
@@ -84,12 +91,19 @@ export const TabbedTableConfigPanel = ({
         />
       </ConfigPanelTab>
       <ConfigPanelTab label="Table columns" value="table-columns">
-        <ColumnPicker
-          columnModel={columnModel}
-          columnSetModel={columnSetModel}
-          onSelectionChange={handleSelectionChange}
-          selected={columns}
-        />
+        {columnSetModel ? (
+          <ColumnSetPanel
+            columnSetModel={columnSetModel}
+            onSelectionChange={handleSelectionChange}
+            selected={columns}
+          />
+        ) : (
+          <ColumnPicker
+            columnModel={columnModel}
+            onSelectionChange={handleSelectionChange}
+            selected={columns}
+          />
+        )}
         {allowCreateCalculatedColumn ? (
           <div className={`${classBase}-column-buttons`}>
             <Button onClick={onCreateCalculatedColumn}>

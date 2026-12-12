@@ -13,8 +13,8 @@ export interface TableColumnsActionProps
 
 /**
  * A labelled button, Columns by default, that opens the table settings in
- * the context panel at the Table columns tab. With a columnSetModel, the
- * column picker there saves, renames and deletes column sets.
+ * the context panel at the Table columns tab. With a columnSetModel, the tab
+ * shows the column sets of the grid.
  */
 export const TableColumnsAction = ({
   allowCreateCalculatedColumn,

@@ -3,6 +3,8 @@ import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 import { FilterBar } from "@vuu-ui/vuu-filters";
 import { Table } from "@vuu-ui/vuu-table";
 import {
+  ColumnSetPanel,
+  type ColumnSetModel,
   ColumnSetTabs,
   DataSourceStats,
   TableFooter,
@@ -12,7 +14,6 @@ import { ContextPanelProvider, useContextPanel } from "@vuu-ui/vuu-ui-controls";
 import { DataSourceProvider } from "@vuu-ui/vuu-utils";
 import type { CSSProperties } from "react";
 import { AlsoApplied } from "./AlsoApplied";
-import { ColumnsPanel, type ColumnsPanelProps } from "./ColumnsPanel";
 import { PanelSettingsMenu } from "./PanelSettingsMenu";
 import {
   useFilterTableFeature,
@@ -33,15 +34,24 @@ const layoutStyle = {
   height: "100%",
 } as CSSProperties;
 
-/** Opens the columns and quick filters of the panel in the context panel. */
-const ColumnsAction = (props: ColumnsPanelProps) => {
+/** Opens the column sets, columns and quick filters in the context panel. */
+const ColumnsAction = ({
+  columnSetModel,
+}: {
+  columnSetModel: ColumnSetModel;
+}) => {
   const showContextPanel = useContextPanel();
   return (
     <Button
       appearance="transparent"
       data-action="table-columns"
       data-embedded
-      onClick={() => showContextPanel(<ColumnsPanel {...props} />, "Columns")}
+      onClick={() =>
+        showContextPanel(
+          <ColumnSetPanel columnSetModel={columnSetModel} quickFilters />,
+          "Columns",
+        )
+      }
       sentiment="neutral"
     >
       Columns
@@ -58,7 +68,6 @@ const VuuFilterTableFeature = ({
     alsoApplied,
     clearAlsoApplied,
     columnSetModel,
-    columnsPanelProps,
     displaySettings: { setSetting, settings },
     filterBarProps,
     filterColumns,
@@ -101,7 +110,7 @@ const VuuFilterTableFeature = ({
                 />
                 <TableFooterTray>
                   <DataSourceStats dataSource={tableProps.dataSource} />
-                  <ColumnsAction {...columnsPanelProps} />
+                  <ColumnsAction columnSetModel={columnSetModel} />
                 </TableFooterTray>
               </TableFooter>
             ) : null}

@@ -1,0 +1,111 @@
+/*
+ * ColumnSetPanel CSS API
+ *
+ * --vuuColumnSetPanel-background       default: --salt-container-primary-background
+ * --vuuColumnSetPanel-separator-color  default: --salt-separable-tertiary-borderColor
+ * --vuuColumnSetPanel-tag-background   default: --salt-container-secondary-background
+ * --vuuColumnSetPanel-tag-foreground   default: --salt-content-secondary-foreground
+ */
+.vuuColumnSetPanel {
+  --columnSetPanel-separator: 1px solid var(--vuuColumnSetPanel-separator-color, var(--salt-separable-tertiary-borderColor));
+
+  background: var(--vuuColumnSetPanel-background, var(--salt-container-primary-background));
+  /* Room for the footer's three buttons in a narrow context panel. */
+  --saltButton-padding: var(--salt-spacing-200);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+
+  .vuuColumnSetPanel-bar {
+    border-bottom: var(--columnSetPanel-separator);
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: var(--salt-spacing-75);
+    padding: var(--salt-spacing-200) var(--salt-spacing-300);
+  }
+
+  .vuuColumnSetPanel-label {
+    color: var(--salt-content-secondary-foreground);
+    font-size: var(--salt-text-label-fontSize);
+    font-weight: var(--salt-text-label-fontWeight-strong);
+  }
+
+  .vuuColumnSetPanel-line {
+    align-items: center;
+    display: flex;
+    gap: var(--salt-spacing-100);
+  }
+
+  .vuuColumnSetPanel-name,
+  .vuuColumnSetPanel-dropdown {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .vuuColumnSetPanel-name {
+    font-weight: var(--salt-text-fontWeight-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vuuColumnSetPanel-lists {
+    flex: 1 1 0;
+    min-height: 0;
+    position: relative;
+  }
+
+  .vuuColumnSetPanel-footer {
+    align-items: center;
+    border-top: var(--columnSetPanel-separator);
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: var(--salt-spacing-100);
+    justify-content: flex-end;
+    padding: var(--salt-spacing-200) var(--salt-spacing-300);
+  }
+
+  .vuuColumnSetPanel-revert {
+    margin-right: auto;
+  }
+}
+
+/* vuu-theme hides the Dropdown chevron; the set dropdown shows it. */
+.salt-theme
+  .vuuColumnSetPanel
+  .vuuColumnSetPanel-dropdown.saltDropdown
+  .saltDropdown-toggle {
+  display: inline-block;
+}
+
+.vuuQuickFilterPicker {
+  .vuuQuickFilterPicker-filterOnly {
+    --tag-primary-background: var(--vuuColumnSetPanel-tag-background, var(--salt-container-secondary-background));
+    --tag-primary-foreground: var(--vuuColumnSetPanel-tag-foreground, var(--salt-content-secondary-foreground));
+  }
+
+  .vuuQuickFilterPicker-hidden {
+    --vuu-icon-color: var(--salt-content-secondary-foreground);
+    --vuu-icon-size: 13px;
+  }
+
+  .vuuQuickFilterPicker-footer {
+    align-items: center;
+    border-top: 1px solid var(--salt-separable-tertiary-borderColor);
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    margin-bottom: calc(-1 * var(--salt-spacing-300));
+    min-height: calc(var(--salt-size-base) + var(--salt-spacing-200));
+    padding: 0 var(--salt-spacing-300);
+
+    /* The label before the box. */
+    .saltCheckbox {
+      flex-direction: row-reverse;
+    }
+  }
+}

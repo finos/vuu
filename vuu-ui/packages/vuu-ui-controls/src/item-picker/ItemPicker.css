@@ -9,10 +9,10 @@
   container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--salt-spacing-300);
+  gap: var(--salt-spacing-100);
   height: var(--vuuItemPicker-height, 100%);
   overflow: hidden;
-  padding: var(--salt-spacing-300) 0;
+  padding: var(--salt-spacing-200) 0 var(--salt-spacing-300);
 
   .saltListBox {
     background-color: inherit;
@@ -24,7 +24,7 @@
     border-bottom: var(--vuuItemListItem-border, solid) 1px
       var(--salt-separable-tertiary-borderColor);
     gap: var(--salt-spacing-200);
-    height: calc(var(--salt-size-base) + var(--salt-spacing-200));
+    height: calc(var(--salt-size-base) + var(--salt-spacing-100));
     .vuuIcon {
       --vuu-icon-color: var(--salt-content-secondary-foreground);
     }
@@ -42,6 +42,7 @@
     }
 
     .vuuItemPicker-text {
+      flex: 1 1 auto;
       margin-left: var(--label-margin-left);
     }
   }
@@ -58,9 +59,7 @@
   }
 
   .vuuItemPicker-search {
-    --saltInput-paddingLeft: var(--salt-spacing-300);
-    padding: var(--salt-spacing-200) var(--salt-spacing-300) 0
-      var(--salt-spacing-300);
+    padding: 0 var(--salt-spacing-300);
   }
 
   .vuuItemPicker-scrollContainer {
@@ -79,6 +78,7 @@
     }
 
     .vuuItemPicker-availableHeader {
+      bottom: 0;
       top: 32px;
     }
 

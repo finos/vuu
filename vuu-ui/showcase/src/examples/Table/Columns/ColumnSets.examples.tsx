@@ -3,8 +3,6 @@ import type { FilterState } from "@vuu-ui/vuu-filter-types";
 import { FilterBar } from "@vuu-ui/vuu-filters";
 import { Table, useTableConfig } from "@vuu-ui/vuu-table";
 import {
-  ColumnModel,
-  ColumnPicker,
   ColumnPickerAction,
   ColumnSetSwitcher,
   ColumnSetTabs,
@@ -175,7 +173,7 @@ const ColumnSetsTemplate = ({
 /**
  * Two column sets, Watchlist and Screening, switched in the toolbar. The
  * filter, on price, stays applied whichever set is in view, though price is
- * not a column of the Watchlist set. The column picker, opened from the
+ * not a column of the Watchlist set. The column set panel, opened from the
  * footer, shows the active set and saves edits to it.
  */
 export const TableWithColumnSets = () => (
@@ -187,7 +185,7 @@ export const TableWithColumnSets = () => (
 /**
  * The column sets as tabs in the footer. A tab shows its set; a tab's menu
  * (right-click or Shift+F10) renames, duplicates or deletes its set. The
- * column picker, opened from the footer, saves new sets.
+ * column set panel, opened from the footer, saves new sets.
  */
 export const TableWithColumnSetTabs = () => (
   <DemoTableContainer>
@@ -205,43 +203,11 @@ export const TableWithManyColumnSets = () => (
 );
 
 /**
- * No column sets saved yet, the picker shows 'Unnamed' and 'Save as…', the
- * switcher is hidden until there are two sets.
+ * No column sets saved yet: the column picker, opened from the footer, has
+ * 'Save as column set…'. The switcher is hidden until there are two sets.
  */
 export const TableWithNoColumnSets = () => (
   <DemoTableContainer>
     <ColumnSetsTemplate defaultColumnSets={{ columnSets: [] }} />
   </DemoTableContainer>
 );
-
-/**
- * A ColumnPicker with column sets, outside a context panel. The dropdown in
- * its header switches the set in view; an edited set is marked Edited, with
- * Save to keep the change.
- */
-export const ColumnPickerWithColumnSets = () => {
-  const columnModel = useMemo(
-    () =>
-      new ColumnModel(
-        schema.columns,
-        getActiveColumnSetColumns(twoColumnSets, schema.columns) ?? [],
-      ),
-    [],
-  );
-  const columnSetModel = useColumnSetModel({
-    columnModel,
-    defaultColumnSets: twoColumnSets,
-  });
-  return (
-    <div style={{ display: "flex", gap: 24, padding: 24 }}>
-      <ColumnPicker
-        columnModel={columnModel}
-        columnSetModel={columnSetModel}
-        style={{ height: 600, width: 300 }}
-      />
-      <div style={{ display: "flex", height: 40, width: 400 }}>
-        <ColumnSetSwitcher columnSetModel={columnSetModel} />
-      </div>
-    </div>
-  );
-};

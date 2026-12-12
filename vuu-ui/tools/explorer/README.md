@@ -210,18 +210,25 @@ A column set is a named choice of columns, in order, for a table panel, with
 the fields shown as quick filters in the filter bar. **Columns**, at the foot of a
 table panel, opens the Columns panel. Its **Columns** tab picks the columns
 in view; its **Quick filters** tab picks the quick filter fields, which need
-not be columns. At the top of the panel the dropdown switches between the
-table's sets, **Save as…** saves what is in view as a new set, and the set's
-menu renames, reverts or deletes it.
+not be columns (they are marked *filter only*). By default only the columns in
+view are offered as quick filters; clear **Only columns in view** to offer every
+field.
 
-The tabs at the foot of the panel also switch between the table's sets, and a
-tab's menu (right-click, or Shift+F10) renames, duplicates or deletes its
+Until a set is saved the panel is just these two tabs, with **Save as column
+set…** at the foot. Once there is a set, the top of the panel names the set in
+view, as a dropdown when there are several. **New** begins a set from every
+column, with no quick filters; it is saved once it has a name, or **Cancel**
+goes back. The set's menu renames, duplicates or deletes it, and **Save as
+new…** saves what is in view as another set.
+
+The tabs at the foot of the table panel also switch between the table's sets,
+and a tab's menu (right-click, or Shift+F10) renames, duplicates or deletes its
 set. Changing the columns or quick filter fields of a panel changes the set
-it shows, which is marked **Edited** until **Save** keeps the change;
-**Revert** goes back to the last save. A quick filter value on a field the
-set in view does not show still applies, and is listed under the filter bar
-as **Also applied**, with a button to clear it. Each panel has its own sets,
-even of the same table, and they are saved with the panel, in its workspace.
+it shows, which enables **Save** to keep the change and **Revert** to go back
+to the last save. A quick filter value on a field the set in view does not
+show still applies, and is listed under the filter bar as **Also applied**,
+with a button to clear it. Each panel has its own sets, even of the same
+table, and they are saved with the panel, in its workspace.
 
 Workspaces and column sets are saved in the browser's local storage, per Vuu
 user. They stay on that browser, and are separate for each
