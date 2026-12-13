@@ -96,10 +96,7 @@ export const PanelBesideATable = () => (
   </FilterProvider>
 );
 
-const savedFilterPanelProps = {
-  availableColumns: columns,
-  filterPillPermissions: { allowClose: false, allowEdit: false },
-};
+const savedFilterPanelProps = { availableColumns: columns };
 
 const TableWithTabbedPanel = () => {
   const dataSource = useInstruments();
