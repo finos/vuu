@@ -1,0 +1,8 @@
+/* Examples in the page: the chart fills the width, anything else goes below */
+.vuuShowcase-embed.vuuShowcase-StandaloneRoot {
+  align-content: start;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--salt-spacing-200);
+  grid-template-columns: minmax(0, 1fr);
+}
