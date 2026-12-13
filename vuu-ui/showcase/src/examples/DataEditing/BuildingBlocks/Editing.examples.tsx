@@ -381,11 +381,13 @@ const EditableInstrumentsTemplate = ({
   allowCellBlockEditing,
   allowCellBlockSelection,
   copyOption,
+  height = 320,
   showInlineAddRow = false,
 }: {
   allowCellBlockEditing?: boolean;
   allowCellBlockSelection?: boolean;
   copyOption?: CopyOption;
+  height?: number;
   showInlineAddRow?: boolean;
 }) => {
   const [editMode, setEditMode] = useState<EditMode>("view");
@@ -476,7 +478,7 @@ const EditableInstrumentsTemplate = ({
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", height: 320 }}>
+    <div style={{ display: "flex", flexDirection: "column", height }}>
       <Toolbar style={editToolbarStyle}>
         <ToggleButtonGroup onChange={onToggleEditMode} value={editMode}>
           <ToggleButton value="view">View</ToggleButton>
@@ -541,16 +543,22 @@ export const EditableInstrumentsInlineEdit = () => (
 
 /**
  * Select a block of cells by dragging, or with Shift and the arrow keys. In
- * Edit mode, type a value and press Enter to set every editable cell of the
- * block, as one change. Undo, or Ctrl+Z (Cmd+Z on a Mac), reverts the latest
- * change.
+ * Edit mode, Ctrl+click, Ctrl+drag or Ctrl+Enter (Cmd on a Mac) adds cells to
+ * the selection. Press Enter to select the text of every editable cell
+ * selected, then type: they all show the value as it is typed. Enter sets it,
+ * as one change, and Escape discards it. Undo, or Ctrl+Z (Cmd+Z on a Mac),
+ * reverts the latest change.
  *
  * tags=data-consumer
  */
 export const EditableInstrumentsCellBlockEditing = () => (
   <LocalDataSourceProvider>
     <NotificationsProvider>
-      <EditableInstrumentsTemplate allowCellBlockEditing copyOption="All" />
+      <EditableInstrumentsTemplate
+        allowCellBlockEditing
+        copyOption="All"
+        height={640}
+      />
     </NotificationsProvider>
   </LocalDataSourceProvider>
 );

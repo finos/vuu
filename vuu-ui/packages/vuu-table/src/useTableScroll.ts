@@ -404,7 +404,10 @@ export const useTableScroll = ({
           const isInViewport = row >= firstRow && row < lastRow;
 
           if (wasInViewport && !isInViewport) {
-            focusState.placeholderEl?.focus({ preventScroll: true });
+            // a selected cell block is not recycled, so keeps focus
+            if (!document.activeElement?.closest(".vuuCellBlock")) {
+              focusState.placeholderEl?.focus({ preventScroll: true });
+            }
             focusState.outsideViewport = row < firstRow ? "above" : "below";
           } else if (isInViewport && !wasInViewport) {
             focusState.outsideViewport = false;
@@ -816,6 +819,7 @@ export const useTableScroll = ({
     contentContainerRef: contentContainerCallbackRef,
     /** Scroll the table  */
     requestScroll,
+    scrollToIndex: scrollHandles.scrollToIndex,
     scrollTop: contentContainerPosRef.current.scrollTop,
     /** number of leading columns not rendered because of virtualization  */
     virtualColSpan: preSpanRef.current,

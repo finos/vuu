@@ -1,5 +1,9 @@
-.vuuCellBlock {
+.vuuCellBlock,
+.vuuTableCell-selected::after {
   background-color: rgb(0 189 255 / 30%);
+}
+
+.vuuCellBlock {
   border: solid rgb(0 0 255 / 30%) 1px;
   position: absolute;
 
@@ -8,9 +12,10 @@
   right: anchor(--cellblock-start right);
   top: anchor(--cellblock-start top);
 
-  /* inside the edge, so the sticky header can't cover it */
-  &:focus-visible {
-    outline-offset: calc(-1 * var(--salt-focused-outlineWidth, 2px));
+  /* The fill and border show that the block is selected. While it is, it has
+     focus. */
+  &:focus {
+    outline: none;
   }
 
   &.cellblock-direction-n {
@@ -95,12 +100,50 @@
   --saltInput-height: var(--vuu-table-embedded-control-height, 100%);
   --saltInput-minHeight: var(--saltInput-height);
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--row-height, 100%);
-  max-height: 100%;
+  top: var(--cellblock-editor-top, 0);
+  left: var(--cellblock-editor-left, 0);
+  height: var(--cellblock-editor-height, 100%);
+  min-width: 0;
+  width: var(--cellblock-editor-width, 100%);
   .saltInput-input {
-    text-align: right;
+    text-align: var(--cellblock-editor-textAlign, left);
   }
+}
+
+/* A selection that is not a single block is highlighted cell by cell. The
+   block marks where the editor opens. */
+.vuuTableCell-selected:not(.vuuPinLeft, .vuuPinRight) {
+  position: relative;
+}
+.vuuTableCell-selected::after {
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.vuuTable:not(.vuu-cellblock-select-in-progress-mouse)
+  .vuuCellBlock[data-multiple="true"] {
+  background-color: transparent;
+  border-color: transparent;
+
+  /* where the editor opens; cells being edited have an outline of their own */
+  &:focus:not([data-editing="true"]) {
+    outline: solid var(--salt-editable-borderColor-active) 2px;
+    outline-offset: -2px;
+  }
+}
+
+/* Its rows are scrolled out of view. It keeps focus, so is not hidden. */
+.vuuCellBlock.vuuCellBlock-outOfView {
+  bottom: auto;
+  height: 0;
+  left: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  right: auto;
+  top: 0;
+  width: 0;
 }

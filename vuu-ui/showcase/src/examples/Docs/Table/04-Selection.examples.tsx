@@ -187,7 +187,7 @@ export const CellBlockSelection = () => {
   );
   const dataSource = useStockDataSource();
 
-  const handleSelectCellBlock: TableProps["onSelectCellBlock"] = (block) => {
+  const handleSelectCellBlock: TableProps["onSelectCellBlock"] = ([block]) => {
     setCellBlock(JSON.stringify(block));
   };
 

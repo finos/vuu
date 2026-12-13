@@ -113,6 +113,9 @@ The Table scrolls automatically to keep the focused cell or highlighted row in v
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Enter** or **Space**    | Selects the highlighted row, exactly as a click would. Depending on the [selection model](./04-Selection.mdx), pressing it again on a selected row deselects it. It also calls `onRowClick`. |
 | **Shift+Arrow keys**      | With `allowCellBlockSelection`, extends a block of selected cells from the focused cell. See [Cell block selection](./04-Selection.mdx#cell-block-selection). |
+| **Ctrl+Enter** / **Cmd+Enter** | In a table being edited, with `allowCellBlockEditing`, adds the focused cell to the selected cells, or removes it. The arrow keys then keep the selection. |
+| **Enter** or **F2**       | With cells selected in a table being edited, and `allowCellBlockEditing`, edits them together: the text of each is selected, and typing replaces it in all of them. **Enter** or **Tab** then sets the value. |
+| **Escape**                | Discards an edit of the selected cells. Otherwise, with cells selected, clears the selection.                                    |
 | **Cmd+C**                 | With a cell block selected, copies it to the clipboard as tab-separated text.                                                  |
 
 ### Column headers

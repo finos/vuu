@@ -150,6 +150,8 @@ export class EditSession
   #isStale = false;
   #commitRevision = 0;
   #cellCommitRevisions = new Map<string, Map<string, number>>();
+  /** The value last committed to each cell, by row key and column name. */
+  #committedValues = new Map<string, Map<string, EditValue>>();
   /** Committed changes, latest last. Each is the cell edits made together. */
   #changes: CellChange[][] = [];
   #deleteMode: DeleteRowMode;
@@ -661,6 +663,9 @@ export class EditSession
       }
       const existing = rowEdits.cellEdits.get(columnName);
       if (existing) {
+        if (!isEditObject(existing.originalValue)) {
+          this.#setCommittedValue(key, columnName, existing.originalValue);
+        }
         if (existing.isValid) {
           removedValidCount++;
         } else {
@@ -749,6 +754,7 @@ export class EditSession
     this.#addedRowKeys.clear();
     this.#deletedRowKeys.clear();
     this.#cellCommitRevisions.clear();
+    this.#committedValues.clear();
     this.#setChanges([]);
     this.#editCount = 0;
     this.#deleteCount = 0;
@@ -1086,6 +1092,18 @@ export class EditSession
     return this.#cellCommitRevisions.get(key)?.get(columnName) === revision;
   }
 
+  #setCommittedValue(key: string, columnName: string, value: EditValue) {
+    const rowValues =
+      this.#committedValues.get(key) ?? new Map<string, EditValue>();
+    rowValues.set(columnName, value);
+    this.#committedValues.set(key, rowValues);
+  }
+
+  /** The value last committed to the cell, by an edit or an undo. */
+  getCommittedValue(key: string, columnName: string) {
+    return this.#committedValues.get(key)?.get(columnName);
+  }
+
   /** True when there is a change undoLastChange can revert. */
   get canUndo() {
     return this.#changes.length > 0;
@@ -1250,6 +1268,11 @@ export class EditSession
             false,
           );
         } else {
+          this.#setCommittedValue(
+            key,
+            columnName,
+            valueForDataSource as EditValue,
+          );
           if (currentCellEdits.size === 0) {
             this.#rowEdits.delete(key);
           }

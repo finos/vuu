@@ -2,6 +2,10 @@ export {
   BulkEditPanel,
   type BulkEditPanelProps,
 } from "./bulk-edit/BulkEditPanel";
+export {
+  type PendingCellEdit,
+  usePendingCellEdit,
+} from "./cell-block/PendingCellEditContext";
 export * from "./cell-renderers";
 export type {
   ColumnDisplayActionHandler,

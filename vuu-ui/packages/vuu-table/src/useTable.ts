@@ -57,8 +57,9 @@ import {
 } from "react";
 import type { TableCellBlock } from "./cell-block/cellblock-utils";
 import { useCellBlockSelection } from "./cell-block/useCellBlockSelection";
+import { getCellsInBlock } from "./cell-block/selected-cells";
 import { useRangeEditing } from "./cell-block/useRangeEditing";
-import type { PendingCellValue } from "./cell-block/PendingCellValueContext";
+import type { GetPendingCellEdit } from "./cell-block/PendingCellEditContext";
 import { isSelectOperation, usePinnedRows } from "./pinned-rows/usePinnedRows";
 import { CellFocusState } from "./CellFocusState";
 import type { TableProps } from "./Table";
@@ -437,7 +438,7 @@ export const useTable = ({
     selectionModel,
   });
 
-  const { requestScroll, scrollTop, ...scrollProps } = useTableScroll({
+  const { requestScroll, scrollToIndex, scrollTop, ...scrollProps } = useTableScroll({
     cellFocusStateRef,
     columns,
     getRowAtPosition,
@@ -815,18 +816,6 @@ export const useTable = ({
     rowCount,
   });
 
-  const handleFocus = useCallback(
-    (e: FocusEvent<HTMLElement>) => {
-      // console.log(`[useTable] handleFocus`);
-      navigationFocus();
-      // navigationFocus does not call preventDefault
-      if (!e.defaultPrevented) {
-        editingFocus(e);
-      }
-    },
-    [editingFocus, navigationFocus],
-  );
-
   const bodyContextMenu = useTableContextMenu({
     columns,
     dataRows,
@@ -885,11 +874,11 @@ export const useTable = ({
   });
 
   const handleSelectCellBlock = useCallback(
-    (cellBlock: TableCellBlock) => {
+    (cellBlocks: TableCellBlock[]) => {
       handleSelectionChange({
         type: "DESELECT_ALL",
       });
-      onSelectCellBlock?.(cellBlock);
+      onSelectCellBlock?.(cellBlocks);
     },
     [handleSelectionChange, onSelectCellBlock],
   );
@@ -903,43 +892,78 @@ export const useTable = ({
     [showCopied],
   );
 
-  const { editRange, isBlockCell, isRangeClearable, isRangeEditable } =
-    useRangeEditing({
-      columns,
-      dataRowsRef,
-      headerCount: headerState.count,
-      keyColumn: tableSchemaForPinnedRows?.key,
-      treeColumnName,
-    });
-
   const {
-    onMouseDown: cellBlockHookMouseDown,
-    cellBlock,
-    onKeyDown: cellBlockSelectionKeyDown,
-    pendingCellBlock,
-  } = useCellBlockSelection({
-    allowCellBlockSelection,
-    canEditCellBlock: allowCellBlockEditing ? isRangeEditable : undefined,
-    columnCount,
-    containerRef,
-    onCopyCellBlock: showCopiedCellBlock,
-    onEditCellBlock: editRange,
-    onSelectCellBlock: handleSelectCellBlock,
-    rowCount,
+    editRange,
+    isEditableColumn,
+    isRangeCell,
+    isRangeClearable,
+    isRangeEditable,
+  } = useRangeEditing({
+    columns,
+    dataRowsRef,
+    keyColumn: tableSchemaForPinnedRows?.key,
+    treeColumnName,
   });
 
-  const pendingCellValue = useMemo<PendingCellValue | undefined>(
-    () =>
-      pendingCellBlock
-        ? (dataRow, column) =>
-            isBlockCell(pendingCellBlock.cellBlock, dataRow, column)
-              ? pendingCellBlock.value
-              : undefined
-        : undefined,
-    [isBlockCell, pendingCellBlock],
+  const tableEditSession = useTableEditSession();
+
+  const {
+    cellBlock,
+    onClickCapture,
+    onFocus: cellBlockHookFocus,
+    onKeyDown: cellBlockSelectionKeyDown,
+    onMouseDown: cellBlockHookMouseDown,
+    onMultipleMouseDown: cellBlockHookMultipleMouseDown,
+    pendingEdit,
+    selectedCells,
+  } = useCellBlockSelection({
+    allowCellBlockSelection,
+    allowMultiple:
+      allowCellBlockEditing &&
+      tableEditSession !== undefined &&
+      hasEditableColumns,
+    canEditCells: allowCellBlockEditing ? isRangeEditable : undefined,
+    cellFocusStateRef,
+    columnCount,
+    columns,
+    containerRef,
+    dataRowsRef,
+    dataSource,
+    focusCell,
+    focusCellWhenRendered,
+    headerCount: headerState.count,
+    isEditableColumn,
+    onCopyCellBlock: showCopiedCellBlock,
+    onEditCells: editRange,
+    onSelectCellBlock: handleSelectCellBlock,
+    requestScroll,
+    rowCount,
+    scrollToIndex,
+  });
+
+  const handleFocus = useCallback(
+    (e: FocusEvent<HTMLElement>) => {
+      // console.log(`[useTable] handleFocus`);
+      navigationFocus();
+      // navigationFocus does not call preventDefault
+      if (!e.defaultPrevented) {
+        editingFocus(e);
+      }
+      cellBlockHookFocus(e);
+    },
+    [cellBlockHookFocus, editingFocus, navigationFocus],
   );
 
-  const tableEditSession = useTableEditSession();
+  const getPendingCellEdit = useMemo<GetPendingCellEdit | undefined>(
+    () =>
+      pendingEdit
+        ? (dataRow, column) =>
+            isRangeCell(pendingEdit.cells, dataRow, column)
+              ? pendingEdit
+              : undefined
+        : undefined,
+    [isRangeCell, pendingEdit],
+  );
 
   /**
    * Ctrl+Z (Cmd+Z on a Mac) undoes the latest change. Delete or Backspace on
@@ -973,17 +997,29 @@ export const useTable = ({
         const cell = target.closest<HTMLDivElement>("[role='cell']");
         if (cell === null || cell.closest(".vuuInlineAddRow")) return;
         const [rowIndex, colIndex] = getAriaCellPos(cell);
-        const cellBlock = {
-          columnRange: { from: colIndex, to: colIndex },
-          rowRange: { from: rowIndex, to: rowIndex },
-        };
-        if (isRangeClearable(cellBlock)) {
+        const cells = getCellsInBlock(
+          {
+            columnRange: { from: colIndex, to: colIndex },
+            rowRange: { from: rowIndex, to: rowIndex },
+          },
+          dataRowsRef.current,
+          columns,
+          headerState.count,
+        );
+        if (isRangeClearable(cells)) {
           e.preventDefault();
-          editRange(cellBlock, null);
+          editRange(cells, null);
         }
       }
     },
-    [editRange, isRangeClearable, tableEditSession],
+    [
+      columns,
+      dataRowsRef,
+      editRange,
+      headerState.count,
+      isRangeClearable,
+      tableEditSession,
+    ],
   );
 
   /**
@@ -1151,6 +1187,12 @@ export const useTable = ({
 
   const handleMouseDown = useCallback<MouseEventHandler>(
     (evt) => {
+      if (
+        !isWithinPinnedRows(evt.target) &&
+        cellBlockHookMultipleMouseDown(evt)
+      ) {
+        return;
+      }
       editingMouseDown(evt);
       // Pinned rows do not support row drag drop or cell block selection
       if (isWithinPinnedRows(evt.target)) {
@@ -1161,7 +1203,12 @@ export const useTable = ({
         cellBlockHookMouseDown?.(evt);
       }
     },
-    [editingMouseDown, rowDragMouseDown, cellBlockHookMouseDown],
+    [
+      cellBlockHookMouseDown,
+      cellBlockHookMultipleMouseDown,
+      editingMouseDown,
+      rowDragMouseDown,
+    ],
   );
 
   const { maxRangeEnd = Number.MAX_SAFE_INTEGER, size: totalRowCount } = dataSource;
@@ -1189,13 +1236,14 @@ export const useTable = ({
     maxRangeEnd,
     onBlur: editingBlur,
     onCheckBoxColumnHeaderClick,
+    onClickCapture,
     onDoubleClick: editingDoubleClick,
     onFocus: handleFocus,
     onKeyDown: handleKeyDown,
     onMouseDown: handleMouseDown,
     onContextMenu,
     onHeaderHeightMeasured,
-    pendingCellValue,
+    getPendingCellEdit,
     onMoveColumn,
     onMoveGroupColumn,
     onRemoveGroupColumn,
@@ -1207,6 +1255,7 @@ export const useTable = ({
     rowClassNameGenerator,
     scrollLimitInEffect,
     scrollProps,
+    selectedCells,
     // TODO don't think we need these ...
     tableAttributes,
     tableBodyRef,

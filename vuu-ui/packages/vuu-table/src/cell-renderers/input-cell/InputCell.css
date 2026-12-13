@@ -68,10 +68,25 @@
   outline-offset: -2px;
 }
 
-/* A value pasted into a cell block, not yet committed, is shown in edit
-   state. */
+/* A cell edited together with others, until the edit is committed, is shown
+   in edit state. */
 .vuuTableInputCell-pending.saltInput-bordered {
   border-color: transparent;
   outline: dashed var(--salt-editable-borderColor-active) 2px;
   outline-offset: -1px;
+}
+
+/* Its text will be replaced by typing, so looks selected. Only the input that
+   has focus can show a real selection. */
+.vuuTableInputCell-textSelected .saltInput-input:not(:placeholder-shown) {
+  background-color: Highlight;
+  color: HighlightText;
+  field-sizing: content;
+  flex: 0 1 auto;
+  height: auto;
+  width: auto;
+
+  .vuuTableCell-right & {
+    margin-left: auto;
+  }
 }

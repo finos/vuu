@@ -51,6 +51,19 @@
   }
 }
 
+/* A cell edited together with others, until the edit is committed, is shown
+   as an InputCell is. */
+.vuuTableCell .vuuTableDropdownCell-pending.saltDropdown {
+  border-color: transparent;
+  outline: dashed var(--salt-editable-borderColor-active) 2px;
+  outline-offset: -1px;
+}
+.vuuTableDropdownCell-textSelected .saltDropdown-content {
+  background-color: Highlight;
+  color: HighlightText;
+  flex: 0 1 auto;
+}
+
 /* .vuuTableCell:focus .vuuTableInputCell.saltInput-primary,
 .vuuTableInputCell.saltInput-primary.saltInput-focused {
   border: solid 2px var(--salt-focused-outlineColor);

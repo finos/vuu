@@ -11,12 +11,11 @@ import {
   isDataValueEditable,
 } from "@vuu-ui/vuu-utils";
 import { type RefObject, useCallback } from "react";
-import type { TableCellBlock } from "./cellblock-utils";
+import { isCellSelected, type SelectedCells } from "./selected-cells";
 
 export interface RangeEditingHookProps {
   columns: readonly RuntimeColumnDescriptor[];
   dataRowsRef: RefObject<readonly DataRow[]>;
-  headerCount: number;
   /** The key column of the data source, which a block edit never sets. */
   keyColumn?: string;
   treeColumnName?: string;
@@ -47,72 +46,91 @@ const typedValue = (
 };
 
 /**
- * Edits every editable cell of a cell block as one change: sets each to the
- * same value, or clears each. Cells of unique columns, the key column among
- * them, and of the tree column are left as they are.
+ * Edits every editable cell of a cell selection as one change: sets each to
+ * the same value, or clears each. Cells of unique columns, the key column
+ * among them, and of the tree column are left as they are.
  */
 export const useRangeEditing = ({
   columns,
   dataRowsRef,
-  headerCount,
   keyColumn,
   treeColumnName,
 }: RangeEditingHookProps) => {
   const editSession = useTableEditSession();
 
-  const blockColumns = useCallback(
-    ({ columnRange }: TableCellBlock) =>
-      columns.filter(
-        ({ ariaColIndex, name, ...column }) =>
-          ariaColIndex >= columnRange.from &&
-          ariaColIndex <= columnRange.to &&
-          !column.unique &&
-          name !== keyColumn &&
-          name !== treeColumnName &&
-          isDataValueEditable(column, "update"),
-      ),
-    [columns, keyColumn, treeColumnName],
+  const isEditableColumn = useCallback(
+    ({ name, ...column }: RuntimeColumnDescriptor) =>
+      !column.unique &&
+      name !== keyColumn &&
+      name !== treeColumnName &&
+      isDataValueEditable(column, "update"),
+    [keyColumn, treeColumnName],
   );
 
-  /** True when the block has a cell that can be edited. */
+  /** The editable columns that have a selected cell. */
+  const selectedColumns = useCallback(
+    (cells: SelectedCells) => {
+      const names = new Set<string>();
+      for (const row of cells.values()) {
+        for (const name of row.columns) names.add(name);
+      }
+      return columns.filter(
+        (column) => names.has(column.name) && isEditableColumn(column),
+      );
+    },
+    [columns, isEditableColumn],
+  );
+
+  /** True when the selection has a cell that can be edited. */
   const isRangeEditable = useCallback(
-    (cellBlock: TableCellBlock) =>
-      editSession !== undefined && blockColumns(cellBlock).length > 0,
-    [blockColumns, editSession],
+    (cells: SelectedCells) =>
+      editSession !== undefined && selectedColumns(cells).length > 0,
+    [editSession, selectedColumns],
   );
 
-  /** True when the block has a cell that can be cleared. */
+  /** True when the selection has a cell that can be cleared. */
   const isRangeClearable = useCallback(
-    (cellBlock: TableCellBlock) =>
+    (cells: SelectedCells) =>
       editSession !== undefined &&
-      blockColumns(cellBlock).some(({ required }) => required === false),
-    [blockColumns, editSession],
+      selectedColumns(cells).some(({ required }) => required === false),
+    [editSession, selectedColumns],
   );
 
   const editRange = useCallback(
-    async (
-      cellBlock: TableCellBlock,
-      value: string | null,
-    ): Promise<RpcResult> => {
+    async (cells: SelectedCells, value: string | null): Promise<RpcResult> => {
       if (editSession === undefined) {
         return { errorMessage: "Not editing", type: "ERROR_RESULT" };
       }
-      const { rowRange } = cellBlock;
-      const blockRows = (dataRowsRef.current ?? []).filter(({ index }) => {
-        const ariaRowIndex = index + headerCount + 1;
-        return ariaRowIndex >= rowRange.from && ariaRowIndex <= rowRange.to;
-      });
+      const loadedRows = new Map(
+        dataRowsRef.current?.map((dataRow) => [dataRow.key, dataRow]),
+      );
+
+      const currentValue = (
+        key: string,
+        selectedRow: DataRow,
+        columnName: string,
+      ): EditValue => {
+        const loadedRow = loadedRows.get(key);
+        if (loadedRow) return loadedRow[columnName] ?? null;
+        const committed = editSession.getCommittedValue?.(key, columnName);
+        return committed === undefined
+          ? (selectedRow[columnName] ?? null)
+          : committed;
+      };
 
       const edits: CellChange[] = [];
       try {
-        for (const column of blockColumns(cellBlock)) {
+        for (const column of selectedColumns(cells)) {
           const newValue = typedValue(column, value);
           if (newValue === undefined) continue;
-          for (const dataRow of blockRows) {
-            const previous = dataRow[column.name] ?? null;
-            if (previous !== newValue) {
+          for (const [key, row] of cells) {
+            if (!row.columns.has(column.name)) continue;
+            const previous = currentValue(key, row.dataRow, column.name);
+            // A row scrolled out of view may have changed since it was
+            // selected, so its cells are always set
+            if (!loadedRows.has(key) || previous !== newValue) {
               edits.push({
-                key: dataRow.key,
+                key,
                 column: column.name,
                 previous,
                 value: newValue,
@@ -128,26 +146,26 @@ export const useRangeEditing = ({
       }
       return editSession.commitChange(edits);
     },
-    [blockColumns, dataRowsRef, editSession, headerCount],
+    [dataRowsRef, editSession, selectedColumns],
   );
 
-  /** True when a block edit of cellBlock sets the cell. */
-  const isBlockCell = useCallback(
+  /** True when an edit of the selection sets the cell. */
+  const isRangeCell = useCallback(
     (
-      cellBlock: TableCellBlock,
+      cells: SelectedCells,
       dataRow: DataRow,
       column: RuntimeColumnDescriptor,
-    ) => {
-      const { rowRange } = cellBlock;
-      const ariaRowIndex = dataRow.index + headerCount + 1;
-      return (
-        ariaRowIndex >= rowRange.from &&
-        ariaRowIndex <= rowRange.to &&
-        blockColumns(cellBlock).some(({ name }) => name === column.name)
-      );
-    },
-    [blockColumns, headerCount],
+    ) =>
+      isCellSelected(cells, dataRow.key, column.name) &&
+      isEditableColumn(column),
+    [isEditableColumn],
   );
 
-  return { editRange, isBlockCell, isRangeClearable, isRangeEditable };
+  return {
+    editRange,
+    isEditableColumn,
+    isRangeCell,
+    isRangeClearable,
+    isRangeEditable,
+  };
 };
