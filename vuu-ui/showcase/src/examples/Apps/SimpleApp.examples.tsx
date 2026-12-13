@@ -1,16 +1,24 @@
 import { getSchema, simulModule } from "@vuu-ui/vuu-data-test";
 import { FilterBar, FilterBarProps } from "@vuu-ui/vuu-filters";
-import { StackLayout } from "@salt-ds/core";
+import {
+  StackLayout,
+  Tab,
+  TabBar,
+  TabList,
+  Tabs,
+  TabTrigger,
+} from "@salt-ds/core";
 import { GridLayout, GridLayoutItem } from "@vuu-ui/grid-layout";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
-import { IconButton, Tab, Tabstrip } from "@vuu-ui/vuu-ui-controls";
-import { VuuShellLocation } from "@vuu-ui/vuu-utils";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import { useCallback, useMemo } from "react";
 
 import "./SimpleApp.css";
 import { FilterHandler } from "@vuu-ui/vuu-filter-types";
 
 const classBase = "vuuSimpleApp";
+
+const tabs = ["Orders", "Timeline", "Reports"];
 
 export const SimpleApp = () => {
   const schema = getSchema("instruments");
@@ -77,15 +85,17 @@ export const SimpleApp = () => {
         }}
       >
         <span className={`${classBase}-logo`}>Logo</span>
-        <Tabstrip
-          activeTabIndex={0}
-          className={VuuShellLocation.Workspace}
-          variant="primary"
-        >
-          <Tab>Orders</Tab>
-          <Tab>Timeline</Tab>
-          <Tab>Reports</Tab>
-        </Tabstrip>
+        <Tabs defaultValue="Orders">
+          <TabBar>
+            <TabList aria-label="Workspace" appearance="transparent">
+              {tabs.map((tab) => (
+                <Tab key={tab} value={tab}>
+                  <TabTrigger>{tab}</TabTrigger>
+                </Tab>
+              ))}
+            </TabList>
+          </TabBar>
+        </Tabs>
       </div>
 
       <GridLayout
