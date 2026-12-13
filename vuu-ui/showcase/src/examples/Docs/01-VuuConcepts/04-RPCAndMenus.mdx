@@ -34,7 +34,8 @@ rows, such as `editCell`, `addRow` and `deleteRow`, and the
 those for you.
 
 When a function fails, the server also sends a notification, which
-`@vuu-ui/vuu-notifications` can show the user as a toast.
+`@vuu-ui/vuu-notifications` can show the user as a toast. See
+[Server notifications](../MenusAndNotifications/05-ServerNotifications.mdx).
 
 See [RPC](https://vuu.finos.org/desktop/docs/rpc/rpc) and
 [Services](https://vuu.finos.org/desktop/docs/rpc/service) in the server docs.
@@ -82,10 +83,10 @@ right-clicked. When the user picks one, the handler sends it to the server with
 > `useVuuMenuActions` is in `@vuu-ui/vuu-data-react`, which is being retired.
 > It is still the way to show server menus until it moves.
 
- See [Menu items](https://vuu.finos.org/desktop/docs/rpc/Menu_items)
-in the server docs, and the
-[Menus examples](../../MenusAndNotifications/Index.mdx) for context menus in
-the UI.
+See [Menu items](https://vuu.finos.org/desktop/docs/rpc/Menu_items)
+in the server docs, and
+[Context menus](../MenusAndNotifications/01-ContextMenus.mdx) for context menus
+in the UI.
 
 ## Actions
 
@@ -94,7 +95,7 @@ do with the result:
 
 | Action                     | What the UI does                                                                          |
 | -------------------------- | ----------------------------------------------------------------------------------------- |
-| `SHOW_NOTIFICATION_ACTION` | Shows a notification, with a type (info, success, warning, error), a title and a message. |
+| `SHOW_NOTIFICATION_ACTION` | Shows a notification, with an optional type (info, warning, error; success if none), a title and a message. |
 | `OPEN_DIALOG_ACTION`       | Opens a table, usually a [session table](./03-SessionTables.mdx) the action created, in a dialog or form. |
 | `CLOSE_DIALOG_ACTION`      | Nothing yet: the UI doesn't act on it.                                                    |
 | `NO_ACTION`                | Nothing.                                                                                  |

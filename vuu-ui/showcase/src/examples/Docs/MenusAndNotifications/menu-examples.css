@@ -1,0 +1,40 @@
+/* Examples in the page: content at the top, with room for what it opens */
+.vuuShowcase-embed.vuuShowcase-StandaloneRoot {
+  align-content: start;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--salt-spacing-100);
+  justify-items: start;
+  min-height: 260px;
+}
+
+.docs-menu-panels {
+  display: grid;
+  justify-self: stretch;
+  gap: var(--salt-spacing-200);
+  grid-template-columns: 1fr 1fr;
+}
+
+.docs-menu-panel {
+  align-items: center;
+  border: 1px solid var(--salt-separable-primary-borderColor);
+  display: flex;
+  height: 120px;
+  justify-content: center;
+}
+
+.docs-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--salt-spacing-100);
+}
+
+.docs-workspace {
+  align-items: center;
+  border: 1px solid var(--salt-separable-primary-borderColor);
+  display: flex;
+  height: 180px;
+  justify-content: center;
+  justify-self: stretch;
+}
