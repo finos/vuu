@@ -5,7 +5,15 @@
   --item-content-height: 20px;
   height: var(--salt-size-base);
 
+  /* a row, so each input is below its column header */
+  &.vuuFilterContainer {
+    flex-direction: row;
+    gap: 0;
+    overflow: visible;
+  }
+
   .vuuInlineFilterCell {
+    flex: none;
     /* the padding ensures the outline is not clipped */
     --saltInput-paddingLeft: 2px;
     --filter-padding: 0 2px;
