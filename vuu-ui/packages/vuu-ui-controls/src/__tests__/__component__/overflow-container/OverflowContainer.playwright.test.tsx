@@ -34,3 +34,31 @@ test.describe("WHEN it initially renders, with space for all but one items", () 
     );
   });
 });
+
+test.describe("WHEN some items have overflowed, and it becomes narrower", () => {
+  test("THEN the overflow menu lists the hidden items only", async ({
+    mount,
+    page,
+  }) => {
+    const component = await mount(
+      "Controls/Containers/OverflowContainer/TestFixtureSimpleOverflowContainer",
+      { width: 500 },
+    );
+
+    const container = component.getByTestId("overflow-container");
+    const hiddenItems = container.locator(".vuuOverflowContainer-item.wrapped");
+    await expect(hiddenItems).toHaveCount(2);
+
+    await container.evaluate((el) => {
+      el.style.width = "330px";
+    });
+    await expect(hiddenItems).toHaveCount(3);
+
+    await container.getByRole("button").click();
+    await expect(page.getByRole("menuitem")).toHaveText([
+      "Item 4",
+      "Item 5",
+      "Item 6",
+    ]);
+  });
+});
