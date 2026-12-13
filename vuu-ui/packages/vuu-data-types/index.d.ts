@@ -549,6 +549,11 @@ export interface DataSourceConstructorProps
   autosubscribeColumns?: string[];
   bufferSize?: number;
   /**
+   * The ConnectionManager connection to subscribe through. Defaults to the
+   * default connection, the one `ConnectionManager.connect` opens.
+   */
+  connectionId?: string;
+  /**
    * For datasources that support edit sessions, some services support an additional
    * column on session tables that will be used to return status information for a row
    * after an edit session is saved. Default is no additional column.
@@ -966,7 +971,7 @@ export interface ServerProxySubscribeMessage extends WithFullConfig {
 // };
 
 export declare type VuuUIMessageInConnected = {
-  sessionId: string;
+  loginResponse: VuuLoginSuccessResponse & { sessionId: string };
   type: "connected";
 };
 

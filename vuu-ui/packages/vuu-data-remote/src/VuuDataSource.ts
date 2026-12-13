@@ -58,7 +58,7 @@ import {
   throttle,
   uuid,
 } from "@vuu-ui/vuu-utils";
-import ConnectionManager from "./ConnectionManager";
+import ConnectionManager, { DEFAULT_CONNECTION_ID } from "./ConnectionManager";
 import { isDataSourceConfigMessage } from "./data-source";
 
 type RangeRequest = (range: VuuRange) => void;
@@ -96,6 +96,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
   private bufferSize: number;
   private server: ServerAPI | null = null;
   rangeRequest: RangeRequest;
+  #connectionId: string;
 
   #autosubscribeColumns: string[] = [];
   /**
@@ -130,6 +131,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
     autosubscribeColumns,
     columns,
     session,
+    connectionId = DEFAULT_CONNECTION_ID,
     sessionTableMessageColumn,
     ...props
   }: DataSourceConstructorProps) {
@@ -153,6 +155,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
 
     this.bufferSize = bufferSize;
     this.table = table;
+    this.#connectionId = connectionId;
 
     this.#pendingVisualLink = visualLink;
     this.#session = session;
@@ -210,7 +213,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
 
     this.#status = "subscribing";
 
-    this.server = await ConnectionManager.serverAPI;
+    this.server = await ConnectionManager.serverAPIFor(this.#connectionId);
 
     const { bufferSize } = this;
 
@@ -761,6 +764,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
       assertExpectedSessionTable(sessionTable, effectiveOverrides?.table);
       const sessionDataSource = new VuuDataSource({
         ...sessionDataSourceConfig(this.config, effectiveOverrides?.columns),
+        connectionId: this.#connectionId,
         table: sessionTable,
         viewport: sessionTable.table,
       });
