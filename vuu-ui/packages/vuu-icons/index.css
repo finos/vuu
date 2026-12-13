@@ -101,7 +101,7 @@
 
 
 [data-icon="ellipsis-vertical"] {
-  --vuu-icon-svg: var(---lucide-ellipsis-vertical);
+  --vuu-icon-svg: var(--lucide-ellipsis-vertical);
 }
 
 
@@ -206,7 +206,7 @@
 }
 
 [data-icon="disconnected-status"] {
-  --svg-icon: var(--svg-disconnected-status);
+  --vuu-icon-svg: var(--svg-disconnected-status);
 }
 
 [data-icon="draggable"] {
@@ -339,11 +339,11 @@
 }
 
 [data-icon="active-status"] {
-  --svg-icon: var(--svg-active-status);
+  --vuu-icon-svg: var(--svg-active-status);
 }
 
 [data-icon="connecting-status"] {
-  --svg-icon: var(--svg-connecting-status);
+  --vuu-icon-svg: var(--svg-connecting-status);
 }
 
 [data-icon="triangle-right"] {

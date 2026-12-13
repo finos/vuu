@@ -1,0 +1,35 @@
+.docs-positionCard {
+  background: var(--salt-container-primary-background);
+  border: 1px solid var(--salt-container-borderColor);
+  border-radius: var(--salt-palette-corner);
+  color: var(--salt-content-primary-foreground);
+  display: grid;
+  gap: var(--salt-spacing-100);
+  max-width: 260px;
+  padding: var(--salt-spacing-200);
+}
+
+.docs-positionCard-account {
+  color: var(--salt-content-secondary-foreground);
+  font-size: var(--salt-text-label-fontSize);
+}
+
+.docs-positionCard-change {
+  border-top: 1px solid var(--salt-separable-tertiary-borderColor);
+  color: var(--salt-sentiment-positive-foreground-informative);
+  padding-top: var(--salt-spacing-100);
+}
+
+.salt-theme.salt-theme-next.vuu-theme.docs-brand[data-mode="light"] {
+  --vuu-color-purple: #0b6e6e;
+  --vuu-color-coral: #7cc4c4;
+  --salt-palette-accent-weaker: #b5dede;
+  --salt-palette-accent-weakest: #e0f2f2;
+}
+
+.salt-theme.salt-theme-next.vuu-theme.docs-brand[data-mode="dark"] {
+  --vuu-color-purple: #1f7f7f;
+  --vuu-color-coral: #7cc4c4;
+  --salt-palette-accent-weaker: #1d5454;
+  --salt-palette-accent-weakest: #173c3c;
+}

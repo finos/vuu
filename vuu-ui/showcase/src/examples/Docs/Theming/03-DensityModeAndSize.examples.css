@@ -1,0 +1,20 @@
+.docs-resizable {
+  border: 1px solid var(--salt-container-borderColor);
+  display: flex;
+  flex-direction: column;
+  height: 220px;
+  max-width: 100%;
+  overflow: hidden;
+  resize: both;
+  width: 420px;
+}
+
+.docs-resizable-heading {
+  flex: none;
+  padding: var(--salt-spacing-100);
+}
+
+.docs-resizable-body {
+  flex: 1;
+  min-height: 0;
+}
