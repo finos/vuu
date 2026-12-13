@@ -175,10 +175,12 @@ from the removal itself, this step:
 
 - does B5 (validation code into `vuu-data-editing`)
 - makes B2 disappear, with the `ui-controls` wrapper of `core`'s `ContextPanelProvider`
-- moves the remaining `useViewContext` callers (sample apps, layout showcase examples) to
+- moves the remaining `useViewContext` callers (sample apps) to
   `usePersistedState` as they are rewritten or deleted, so `View` and `ViewContext` go with
   `vuu-layout`. No package outside `vuu-layout`, `vuu-shell` and `vuu-ui-controls` (B2)
   imports `vuu-layout`.
+- removes `vuu-shell`, which only the sample apps import. The showcase uses neither
+  `vuu-layout` nor `vuu-shell`.
 
 ### Phase 2: break the remaining UI cycle (B3, B4)
 
