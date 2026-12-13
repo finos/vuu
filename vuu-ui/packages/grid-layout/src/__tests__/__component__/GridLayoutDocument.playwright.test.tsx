@@ -771,6 +771,90 @@ test.describe("useGridComponentSettingsUpdater", () => {
     expect(await writeCount(page)).toBe(0);
   });
 
+  test("does not re-render the mounted component", async ({ mount, page }) => {
+    const component = await mount(fixture, { variant: "settings-input" });
+    const grid = new GridLayoutDriver(component, page);
+    const input = component.getByLabel("component-beta");
+
+    await input.fill("Beta 2");
+
+    await expect.poll(() => writeCount(page)).toBe(1);
+    await expect(input).toBeFocused();
+    expect(await labels(grid.item("beta"))).toEqual(["Beta"]);
+  });
+
+  test("gives a component its saved settings when its tab is selected again", async ({
+    mount,
+    page,
+  }) => {
+    const component = await mount(fixture, { variant: "settings-input" });
+    const grid = new GridLayoutDriver(component, page);
+    const input = component.getByLabel("component-beta");
+
+    await input.fill("Beta 2");
+    await grid.drag(
+      grid.header("alpha"),
+      grid.item("beta").locator(".vuuGridLayoutItemHeader"),
+      "header",
+    );
+    await expect(component.getByLabel("component-alpha")).toHaveValue("Alpha");
+    await expect(input).toHaveCount(0);
+    await grid.tabItem("beta").getByRole("tab").click();
+
+    await expect(input).toHaveValue("Beta 2");
+    expect(await labels(grid.item("beta"))).toEqual(["Beta 2"]);
+  });
+
+  test("gives a component its saved settings when its close is undone", async ({
+    mount,
+    page,
+  }) => {
+    const component = await mount(fixture, { variant: "settings-input" });
+    const grid = new GridLayoutDriver(component, page);
+    const input = component.getByLabel("component-beta");
+
+    await input.fill("Beta 2");
+    await grid.item("beta").locator(".vuuGridLayoutItemHeader-close").click();
+    await expect(input).toHaveCount(0);
+    await component.getByRole("button", { name: "Undo" }).click();
+
+    await expect(input).toHaveValue("Beta 2");
+    expect((await lastWrite(page))?.document.components).toContainEqual(
+      expect.objectContaining({
+        id: "component-beta",
+        settings: { label: "Beta 2" },
+      }),
+    );
+  });
+
+  test("gives a component added from a template its saved settings", async ({
+    mount,
+    page,
+  }) => {
+    const component = await mount(fixture, { variant: "settings-input" });
+    const grid = new GridLayoutDriver(component, page);
+    await expect(component.getByLabel("component-beta")).toBeVisible();
+
+    const id = await page.evaluate(
+      (template) =>
+        window.gridTest.commands?.insertTemplate(template, {
+          kind: "stack",
+          targetId: "beta",
+        }),
+      typedTemplate("Gamma"),
+    );
+    if (!id) {
+      throw Error("template not inserted");
+    }
+    const input = component.getByLabel(id);
+    await expect(input).toHaveValue("Gamma");
+    await input.fill("Gamma 2");
+    await grid.tabItem("beta").getByRole("tab").click();
+    await expect(input).toHaveCount(0);
+    await grid.tabItem(id).getByRole("tab").click();
+    await expect(input).toHaveValue("Gamma 2");
+  });
+
   test("is a no-op outside a GridLayoutProvider", async ({ mount, page }) => {
     await mount(fixture, { variant: "settings-outside-provider" });
     expect(

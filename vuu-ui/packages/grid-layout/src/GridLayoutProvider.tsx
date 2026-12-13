@@ -79,6 +79,8 @@ interface GridLayoutProviderContext {
     historyItemIds: ReadonlySet<string>,
   ) => void;
   releaseTemplateComponent?: (id: string) => void;
+  /** Renders a component from its current settings. */
+  renderComponent?: (id: string) => ReactElement | undefined;
   updateComponentSettings?: GridComponentSettingsUpdater;
   renderTemplateComponent?: (
     template: ComponentTemplate,
@@ -96,6 +98,25 @@ export type GridComponentSettingsUpdater = (
 ) => boolean;
 
 const GridLayoutProviderContext = createContext<GridLayoutProviderContext>({});
+
+/**
+ * Renders a component from the settings it has when it mounts. While it stays
+ * mounted, saving settings does not re-render it, a new `element` does.
+ */
+const GridComponent = ({
+  element,
+  id,
+}: {
+  element: ReactElement;
+  id: string;
+}) => {
+  const { renderComponent } = useContext(GridLayoutProviderContext);
+  const [mounted] = useState(() => ({
+    current: renderComponent?.(id) ?? element,
+    element,
+  }));
+  return element === mounted.element ? mounted.current : element;
+};
 
 export type GridLayoutDragEndHandler = (
   evt: DragEvent<HTMLElement>,
@@ -233,7 +254,13 @@ const resolveDocument = (
   for (let index = 0; index < decoded.value.components.length; index += 1) {
     const component = decoded.value.components[index];
     try {
-      componentById.set(component.id, componentRenderers.render(component));
+      componentById.set(
+        component.id,
+        <GridComponent
+          element={componentRenderers.render(component)}
+          id={component.id}
+        />,
+      );
     } catch (cause) {
       return {
         error: {
@@ -321,7 +348,6 @@ export const GridLayoutProvider = (
   const reportedError = useRef<DocumentResolution | undefined>(undefined);
   useEffect(() => {
     if (documentResolution.ok) {
-      reportedError.current = undefined;
       setDecodedDocument(documentResolution.value);
       const nextSettings = new Map(
         (
@@ -351,6 +377,13 @@ export const GridLayoutProvider = (
       ) {
         documentController.replace(documentResolution.value.document);
       }
+    }
+  }, [componentSettings, documentController, documentResolution]);
+  // Separate from the effect above, so that a new onDocumentError doesn't
+  // reset saved settings to those of the document.
+  useEffect(() => {
+    if (documentResolution.ok) {
+      reportedError.current = undefined;
     } else if (
       reportedError.current !== documentResolution &&
       onDocumentError
@@ -360,12 +393,7 @@ export const GridLayoutProvider = (
     } else if (!onDocumentError) {
       throw new GridLayoutDocumentCodecError(documentResolution.error);
     }
-  }, [
-    componentSettings,
-    documentController,
-    documentResolution,
-    onDocumentError,
-  ]);
+  }, [documentResolution, onDocumentError]);
   const legacyReader = useMemo(() => {
     return serializedLayout
       ? createLegacyGridLayoutReader(serializedLayout)
@@ -445,9 +473,21 @@ export const GridLayoutProvider = (
         type: decoded.value.type,
       });
       templateComponentIds.current.add(id);
-      return componentRenderers.render(decoded.value);
+      return (
+        <GridComponent
+          element={componentRenderers.render(decoded.value)}
+          id={id}
+        />
+      );
     },
     [componentRenderers, settingsCodecs],
+  );
+  const renderComponent = useCallback(
+    (id: string): ReactElement | undefined => {
+      const component = runtimeComponentSettings.current.get(id);
+      return component && componentRenderers?.render(component);
+    },
+    [componentRenderers],
   );
   const releaseTemplateComponent = useCallback((id: string) => {
     runtimeComponentSettings.current.delete(id);
@@ -629,6 +669,7 @@ export const GridLayoutProvider = (
           onCommittedSnapshot,
           options,
           releaseTemplateComponent,
+          renderComponent,
           renderTemplateComponent,
           updateComponentSettings,
         }}

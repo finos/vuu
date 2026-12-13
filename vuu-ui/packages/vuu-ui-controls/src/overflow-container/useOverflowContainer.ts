@@ -104,13 +104,16 @@ export const useOverflowContainer = ({
     return [
       () => {
         const { current: menuItems } = wrappedItemsRef;
-        return menuItems.map((item: OverflowItem) => {
-          return {
-            label: item.label,
-            id: `activate-item-${item.index}`,
-            options: { overflowItem: item },
-          };
-        });
+        return (
+          menuItems
+            // the wrapped items can include the overflow indicator itself
+            .filter(({ index }) => index !== "overflow")
+            .map((item) => ({
+              label: item.label,
+              id: `activate-item-${item.index}`,
+              options: { overflowItem: item },
+            }))
+        );
       },
       // The menu items are our overflowed items, selecting one by default
       // brings it back onto the toolbar - TODO is this right ?

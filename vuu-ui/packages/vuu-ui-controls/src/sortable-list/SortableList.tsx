@@ -24,8 +24,10 @@ export const SortableList = ({
     setTimeout(() => {
       const listItems = listRef.current?.querySelectorAll(".saltOption");
       if (listItems) {
-        const items = Array.from(listItems).map(({ id }) => id);
-        onReorderListItems?.(items);
+        // While the drop animation is running, the dropped item is in the list
+        // twice. A Set keeps one of them.
+        const ids = new Set(Array.from(listItems, ({ id }) => id));
+        onReorderListItems?.(Array.from(ids));
       }
     }, 300);
   }, [onReorderListItems]);

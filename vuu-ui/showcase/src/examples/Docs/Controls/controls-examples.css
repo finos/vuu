@@ -1,0 +1,48 @@
+/* Examples in the page: content at the top, with room for what it opens */
+.vuuShowcase-embed.vuuShowcase-StandaloneRoot {
+  align-content: start;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--salt-spacing-200);
+  justify-items: start;
+  min-height: var(--docs-example-height, 0);
+}
+
+.docs-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--salt-spacing-100);
+}
+
+.docs-fields {
+  display: grid;
+  gap: var(--salt-spacing-200);
+  grid-template-columns: 200px 200px;
+}
+
+.docs-pane {
+  padding: var(--salt-spacing-200);
+}
+
+/* A box the user can make narrower or wider */
+.docs-resizable {
+  border: 1px solid var(--salt-separable-primary-borderColor);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 120px;
+  overflow: hidden;
+  padding: var(--salt-spacing-100);
+  resize: horizontal;
+  width: 420px;
+}
+
+.docs-measured {
+  border: 1px solid var(--salt-separable-primary-borderColor);
+  box-sizing: border-box;
+  height: 160px;
+  max-width: 100%;
+  overflow: hidden;
+  resize: both;
+  width: 320px;
+}
