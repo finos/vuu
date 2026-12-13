@@ -4,7 +4,12 @@ import {
   EditModeToggle,
   useDataEditing,
 } from "@vuu-ui/vuu-data-editing";
-import { ContextPanel, type ContextPanelProps } from "@vuu-ui/vuu-shell";
+import {
+  ContextPanel,
+  type ContextPanelProps,
+  ContextPanelProvider,
+  type ShowContextPanel,
+} from "@vuu-ui/core";
 import {
   ColumnPickerAction,
   DataSourceStats,
@@ -16,10 +21,6 @@ import {
   EditableTableToolbar,
   TableFooterTray,
 } from "@vuu-ui/vuu-table-extras";
-import {
-  ContextPanelProvider,
-  type ShowContextPanel,
-} from "@vuu-ui/vuu-ui-controls";
 import { useData, VuuShellLocation } from "@vuu-ui/vuu-utils";
 import { isValidElement, useCallback, useMemo, useState } from "react";
 import { EmptyStatus } from "./EmptyStatus";

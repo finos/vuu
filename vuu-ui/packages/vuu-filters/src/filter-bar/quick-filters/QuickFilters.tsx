@@ -19,13 +19,8 @@ import type {
 } from "@vuu-ui/vuu-filter-types";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import {
-  Icon,
-  IconButton,
-  type ItemDescriptor,
-  useContextPanel,
-  useContextPanelAvailable,
-} from "@vuu-ui/vuu-ui-controls";
+import { useContextPanel, useContextPanelAvailable } from "@vuu-ui/core";
+import { Icon, IconButton, type ItemDescriptor } from "@vuu-ui/vuu-ui-controls";
 import { isNumericColumn, isTemporalColumn } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import {

@@ -1,7 +1,6 @@
 import { FlexLayout } from "@salt-ds/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { TableSchema } from "@vuu-ui/vuu-data-types";
-import { ContextPanel, ContextPanelProps } from "@vuu-ui/vuu-shell";
 import { Table } from "@vuu-ui/vuu-table";
 import {
   ColumnChangeSource,
@@ -17,13 +16,15 @@ import {
   TableConfig,
   TableConfigChangeHandler,
 } from "@vuu-ui/vuu-table-types";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import {
+  ContextPanel,
+  type ContextPanelProps,
   ContextPanelProvider,
-  IconButton,
-  ShowContextPanel,
+  type ShowContextPanel,
   useContextPanel,
-} from "@vuu-ui/vuu-ui-controls";
-import { useData } from "@vuu-ui/core";
+  useData,
+} from "@vuu-ui/core";
 import { toColumnName, VuuShellLocation } from "@vuu-ui/vuu-utils";
 import {
   isValidElement,

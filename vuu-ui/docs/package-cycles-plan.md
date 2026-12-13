@@ -60,7 +60,7 @@ upward edges (B4, B6 and B7 are done and kept in the table for reference):
 
 | # | Upward edge | What is imported | After the removals |
 |---|---|---|---|
-| B2 | ui-controls → layout | `layoutFromJson`, `useLayoutOperation`, `isUnconfiguredProperty` in `ContextPanelProvider.tsx` | **Gone**, unless `ContextPanelProvider` survives (see below) |
+| B2 | ui-controls → layout | `layoutFromJson`, `useLayoutOperation`, `isUnconfiguredProperty` in `ContextPanelProvider.tsx` | **Gone**: `ContextPanelProvider` is in `core`, the one here only adds the vuu-layout fallback |
 | B3 | ui-controls → table | `Table`, `useControlledTableNavigation`, `isNavigationKey`, `isRowSelectionKey`, `applyHighlighting` in `TablePicker`, `useTablePicker`, `TableSearch`, `SearchCell`, `ItemPicker` | **Still needed** |
 | B4 | table → table-extras | `TableProvider`, `ColumnMenu`, `ColumnModel` (+ change-handler types), `useColumnActions` in `Table.tsx`, `HeaderCell.tsx`, `PinnedRows.tsx`, `useTableConfig.ts`, `useTable.ts` | **Done** |
 | B5 | table → data-react | `buildValidationChecker`, `getEditValidationRules` in `bulk-edit/*`, `useTableModel.ts` | Done as part of removing `vuu-data-react` |
@@ -115,7 +115,7 @@ is chosen so that it can't create a new cycle.
 | | apps | `VuuDataSourceProvider`, `useAutoLoginToVuuServer`, `useVisualLinks`, `useVuuMenuActions`, `EditForm`, … | Decide per item. Anything that imports `table` must sit above it. |
 | `vuu-layout` | `shell` | most of the API | The replacement must not import `table`, `table-extras`, `datatable` or `shell` |
 | | sample apps, showcase | `useViewContext` `load`/`save`, `id`, `title`, `dispatch` (`feature-filter-table` keeps `usePersistFilterState` and `useVisualLinks` locally) | Moved when the sample apps are rewritten on `grid-layout` and the layout showcase examples are deleted. Saved state goes to `usePersistedState`; `id`/`title` become props or constants. No `ViewContext` replacement. |
-| | `ui-controls` | `ContextPanelProvider` needs `layoutFromJson`, `useLayoutOperation` | If `ContextPanelProvider` survives, it moves to the layout replacement, not `ui-controls` |
+| | `ui-controls` | `ContextPanelProvider` needs `layoutFromJson`, `useLayoutOperation` | The provider is in `core`; delete this wrapper with vuu-layout |
 
 `grid-layout` imports only from `vuu-utils` and `vuu-ui-controls` and is not on any cycle,
 so it fits as the layout replacement.
@@ -174,7 +174,7 @@ Use the destinations in the table above. Separately
 from the removal itself, this step:
 
 - does B5 (validation code into `vuu-data-editing`)
-- makes B2 disappear, or moves `ContextPanelProvider` to the layout replacement
+- makes B2 disappear, with the `ui-controls` wrapper of `core`'s `ContextPanelProvider`
 - moves the remaining `useViewContext` callers (sample apps, layout showcase examples) to
   `usePersistedState` as they are rewritten or deleted, so `View` and `ViewContext` go with
   `vuu-layout`. No package outside `vuu-layout`, `vuu-shell` and `vuu-ui-controls` (B2)

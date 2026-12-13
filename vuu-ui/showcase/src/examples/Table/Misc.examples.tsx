@@ -16,9 +16,7 @@ import {
   TableSchema,
 } from "@vuu-ui/vuu-data-types";
 import { GridLayout, GridLayoutItem } from "@vuu-ui/grid-layout";
-import { ContextPanel } from "@vuu-ui/vuu-shell";
 import { GroupHeaderCell, Table, TableProps } from "@vuu-ui/vuu-table";
-import { ColumnSettingsPanel } from "@vuu-ui/vuu-table-extras";
 import {
   ColumnDescriptor,
   ColumnLayout,
@@ -29,17 +27,17 @@ import {
   TableConfig,
   TableRowSelectHandler,
 } from "@vuu-ui/vuu-table-types";
+import { Toolbar } from "@vuu-ui/vuu-ui-controls";
 import {
+  ContextPanel,
   ContextPanelProvider,
-  ShowContextPanel,
-  Toolbar,
-} from "@vuu-ui/vuu-ui-controls";
-import { useData } from "@vuu-ui/core";
+  type ShowContextPanel,
+  useData,
+} from "@vuu-ui/core";
 import {
   applyDefaultColumnConfig,
   defaultValueFormatter,
   EventEmitter,
-  LayoutJSON,
   Range,
   registerComponent,
   toColumnName,
@@ -47,7 +45,9 @@ import {
 } from "@vuu-ui/vuu-utils";
 import {
   CSSProperties,
+  isValidElement,
   MouseEventHandler,
+  ReactElement,
   useCallback,
   useMemo,
   useState,
@@ -496,9 +496,6 @@ export const TableInLayoutWithContextPanel = () => {
   const schema = getSchema("instruments");
   const { VuuDataSource } = useData();
 
-  useMemo(() => {
-    registerComponent("ColumnSettings", ColumnSettingsPanel, "view");
-  }, []);
   const tableConfig = useMemo<TableConfig>(() => {
     return {
       columns: schema.columns,
@@ -525,9 +522,6 @@ export const TableInLayoutWithContextPanel = () => {
 };
 
 export const CheckboxTableInLayoutWithContextPanel = () => {
-  useMemo(() => {
-    registerComponent("ColumnSettings", ColumnSettingsPanel, "view");
-  }, []);
   const { VuuDataSource } = useData();
   const schema = getSchema("instruments");
   const tableConfig = useMemo<TableConfig>(() => {
@@ -562,9 +556,6 @@ const NullContext = {
   title: "",
 };
 export const TableInLayoutWithCustomContextPanel = () => {
-  useMemo(() => {
-    registerComponent("ColumnSettings", ColumnSettingsPanel, "view");
-  }, []);
   const tableConfig = useMemo<TableConfig>(() => {
     return {
       columns: getSchema("instruments").columns,
@@ -580,26 +571,19 @@ export const TableInLayoutWithCustomContextPanel = () => {
   );
 
   const [{ component, expanded, title }, setContextState] = useState<{
-    component?: LayoutJSON;
+    component?: ReactElement;
     expanded: boolean;
     title: string;
   }>(NullContext);
 
-  const showContextPanel = useCallback<ShowContextPanel>(
-    (componentType, title, props) => {
-      const component = { type: componentType, props } as LayoutJSON;
-      console.log(component);
+  const showContextPanel = useCallback<ShowContextPanel>((component, title) => {
+    if (isValidElement(component)) {
       setContextState({ component, expanded: true, title });
-    },
-    [],
-  );
+    }
+  }, []);
 
   const hideContextPanel = useCallback(() => {
     setContextState(NullContext);
-  }, []);
-
-  const handleClose = useCallback(() => {
-    // setContextState(NullContext);
   }, []);
 
   return (
@@ -618,7 +602,6 @@ export const TableInLayoutWithCustomContextPanel = () => {
           content={component}
           expanded={expanded}
           id={VuuShellLocation.ContextPanel}
-          onClose={handleClose}
           overlay
           title={title}
         />

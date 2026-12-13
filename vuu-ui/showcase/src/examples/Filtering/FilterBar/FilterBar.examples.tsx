@@ -29,18 +29,19 @@ import {
 } from "@salt-ds/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/core";
+import {
+  ContextPanel,
+  type ContextPanelProps,
+  ContextPanelProvider,
+  type ShowContextPanel,
+  useData,
+} from "@vuu-ui/core";
 import {
   DataSourceProvider,
   toColumnName,
   VuuShellLocation,
 } from "@vuu-ui/vuu-utils";
-import { ContextPanel, type ContextPanelProps } from "@vuu-ui/vuu-shell";
-import {
-  ContextPanelProvider,
-  Icon,
-  type ShowContextPanel,
-} from "@vuu-ui/vuu-ui-controls";
+import { Icon } from "@vuu-ui/vuu-ui-controls";
 
 const useInstrumentsDataSource = () => {
   const instrumentsSchema = getSchema("instruments");

@@ -1,6 +1,6 @@
 import { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import { TableProps } from "@vuu-ui/vuu-table";
-import { useContextPanel } from "@vuu-ui/vuu-ui-controls";
+import { useContextPanel } from "@vuu-ui/core";
 import { useCallback, useRef } from "react";
 import { TableSettingsPanelProps } from "../table-settings-panel/TableSettingsPanel";
 import {
