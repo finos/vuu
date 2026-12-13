@@ -269,7 +269,7 @@ See [Styling](./08-Styling.mdx) for the CSS custom properties that control selec
 Set `allowCellBlockSelection` to let users select a rectangular block of cells, like in a spreadsheet:
 
 - **Mouse**: press on a cell and drag.
-- **Keyboard**: focus a cell, hold **Shift** and press the arrow keys.
+- **Keyboard**: focus a cell, hold **Shift** and press the arrow keys. With a block selected, by mouse or keyboard, this extends or reduces it.
 
 Press **⌘**+**C** to copy the block to the clipboard as tab-separated text, ready to paste into a spreadsheet. **Escape** clears the selection, and so does sorting, filtering or grouping. `onSelectCellBlock` gives you an array of the selected blocks, each with its row and column ranges. There is one block, unless the table is being edited (see below).
 

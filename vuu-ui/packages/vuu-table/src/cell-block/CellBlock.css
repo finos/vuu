@@ -18,6 +18,14 @@
     outline: none;
   }
 
+  /* A single block is outlined while it is edited. In any other selection,
+     its cells draw the outline. */
+  &[data-editing="true"]:not([data-multiple="true"]) {
+    border-color: transparent;
+    outline: dashed var(--salt-editable-borderColor-active) 2px;
+    outline-offset: -2px;
+  }
+
   &.cellblock-direction-n {
     bottom: anchor(--cellblock-start bottom);
     left: anchor(--cellblock-start left);
@@ -120,6 +128,20 @@
   inset: 0;
   pointer-events: none;
   position: absolute;
+}
+
+/* While they are edited, each group of adjacent cells is outlined */
+.vuuTableCell-selected-top::after {
+  border-top: dashed var(--salt-editable-borderColor-active) 2px;
+}
+.vuuTableCell-selected-right::after {
+  border-right: dashed var(--salt-editable-borderColor-active) 2px;
+}
+.vuuTableCell-selected-bottom::after {
+  border-bottom: dashed var(--salt-editable-borderColor-active) 2px;
+}
+.vuuTableCell-selected-left::after {
+  border-left: dashed var(--salt-editable-borderColor-active) 2px;
 }
 
 .vuuTable:not(.vuu-cellblock-select-in-progress-mouse)

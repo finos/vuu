@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   addCells,
   countSelectedCells,
+  createGetOuterEdges,
   getCellBlocks,
   getCellsInBlock,
   isCellSelected,
@@ -87,5 +88,15 @@ describe("selected cells", () => {
   it("gives the current position of rows that have moved", () => {
     const moved = [rowAt("k0", 5)];
     expect(blocksOf(cellsIn(2, 2, 1, 1), moved)).toEqual([block(7, 7, 1, 1)]);
+  });
+
+  it("finds the sides of a cell that are an edge of its group", () => {
+    // b and c of two rows, with d beside the second
+    const cells = addCells(cellsIn(2, 3, 2, 3), cellsIn(3, 3, 4, 4));
+    const getOuterEdges = createGetOuterEdges(cells, columns);
+    expect(getOuterEdges(0, "b")).toEqual(["top", "left"]);
+    expect(getOuterEdges(0, "c")).toEqual(["top", "right"]);
+    expect(getOuterEdges(1, "c")).toEqual(["bottom"]);
+    expect(getOuterEdges(1, "d")).toEqual(["top", "right", "bottom"]);
   });
 });

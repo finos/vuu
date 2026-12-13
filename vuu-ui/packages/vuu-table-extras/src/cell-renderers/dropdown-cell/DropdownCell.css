@@ -51,13 +51,8 @@
   }
 }
 
-/* A cell edited together with others, until the edit is committed, is shown
-   as an InputCell is. */
-.vuuTableCell .vuuTableDropdownCell-pending.saltDropdown {
-  border-color: transparent;
-  outline: dashed var(--salt-editable-borderColor-active) 2px;
-  outline-offset: -1px;
-}
+/* The text of a cell edited together with others will be replaced by typing,
+   so looks selected, as in an InputCell. */
 .vuuTableDropdownCell-textSelected .saltDropdown-content {
   background-color: Highlight;
   color: HighlightText;

@@ -145,3 +145,39 @@ export const getCellBlocks = (
   }
   return blocks;
 };
+
+export type CellEdge = "top" | "right" | "bottom" | "left";
+
+export type GetOuterEdges = (
+  rowIndex: number,
+  columnName: string,
+) => CellEdge[];
+
+/**
+ * The sides of a selected cell with no selected cell next to them. Drawn for
+ * every cell, they outline each group of adjacent cells.
+ */
+export const createGetOuterEdges = (
+  cells: SelectedCells,
+  columns: readonly RuntimeColumnDescriptor[],
+): GetOuterEdges => {
+  const rows = new Map(
+    Array.from(cells.values(), (row) => [row.dataRow.index, row.columns]),
+  );
+  const names = columns
+    .filter(({ hidden }) => hidden !== true)
+    .sort((a, b) => a.ariaColIndex - b.ariaColIndex)
+    .map(({ name }) => name);
+
+  return (rowIndex, columnName) => {
+    const colIndex = names.indexOf(columnName);
+    const isSelected = (row: number, name?: string) =>
+      name !== undefined && rows.get(row)?.has(name) === true;
+    const edges: CellEdge[] = [];
+    if (!isSelected(rowIndex - 1, columnName)) edges.push("top");
+    if (!isSelected(rowIndex, names[colIndex + 1])) edges.push("right");
+    if (!isSelected(rowIndex + 1, columnName)) edges.push("bottom");
+    if (!isSelected(rowIndex, names[colIndex - 1])) edges.push("left");
+    return edges;
+  };
+};

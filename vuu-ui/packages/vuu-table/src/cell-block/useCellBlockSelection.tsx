@@ -6,6 +6,7 @@ import type {
   RuntimeColumnDescriptor,
 } from "@vuu-ui/vuu-table-types";
 import {
+  type ArrowKey,
   type DataSourceConfigChanges,
   isArrowKey,
   isCharacterKey,
@@ -53,6 +54,7 @@ import {
   type SelectedCells,
   addCells,
   countSelectedCells,
+  createGetOuterEdges,
   getCellBlocks,
   getCellsInBlock,
   isCellSelected,
@@ -132,6 +134,13 @@ type CellSelection = {
    * covers it.
    */
   block: SelectedCells;
+  /**
+   * The corner of block it was selected from, which stays as Shift and the
+   * arrow keys extend it. The first cell if undefined.
+   */
+  anchor?: CellPos;
+  /** The cells selected before block was. */
+  base?: SelectedCells;
   /** Every selected cell, those of block among them. */
   cells: SelectedCells;
   /** True when cells were added to, or removed from, the first block. */
@@ -240,10 +249,10 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
   /** True while the block is to be scrolled into view, for its editor. */
   const revealBlockRef = useRef(false);
 
-  /** Scrolls to the block if it is not rendered, first to its row. */
+  /** Scrolls to the block, first to its row if that is not rendered. */
   const revealCellBlock = useCallback(() => {
     const { current: selection } = selectionRef;
-    if (selection === undefined || stateRef.current.startCell) {
+    if (selection === undefined) {
       revealBlockRef.current = false;
       return;
     }
@@ -264,8 +273,12 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
     if (block === undefined) return;
     const { columnRange, rowRange } = block;
     const rowIndex = rowRange.from;
+    if (stateRef.current.startCell) {
+      revealBlockRef.current = false;
+    }
     if (containerRef.current?.querySelector(rowQuery(rowIndex))) {
       const colIndex = columnRange.from;
+      requestScroll({ type: "scroll-row", rowIndex });
       requestScroll({ type: "scroll-cell", colIndex, rowIndex });
     } else {
       scrollToIndex(rowIndex - headerCount - 1);
@@ -646,6 +659,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       if (!isCellSelected(cells, rowKey, columnName)) {
         focusBlockRef.current = true;
         changeSelection({
+          base: cells,
           block,
           cells: addCells(cells, block),
           multiple: true,
@@ -661,6 +675,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
           const lastColumns = new Set(Array.from(columns).slice(-1));
           focusBlockRef.current = true;
           changeSelection({
+            base: remaining,
             block: new Map([[lastKey, { columns: lastColumns, dataRow }]]),
             cells: remaining,
             multiple: true,
@@ -702,6 +717,8 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         const block = cellsOf(getTableCellBlock(startCell, endCell));
         if (block.size > 0) {
           changeSelection({
+            anchor: getAriaCellPos(startCell),
+            base: extendedCells,
             block,
             cells: addCells(extendedCells, block),
             multiple: extendedCells !== undefined,
@@ -946,6 +963,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       const { current: selection } = selectionRef;
       if (
         selection?.multiple &&
+        !addingCellsRef.current &&
         !selectingRef.current &&
         target.role === "cell" &&
         target.closest(".vuuTable-body")
@@ -958,12 +976,96 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
           if (isCellSelected(selection.block, rowKey, columnName)) {
             anchorCellBlock();
           } else {
-            changeSelection({ ...selection, block });
+            changeSelection({
+              ...selection,
+              anchor: undefined,
+              base: selection.cells,
+              block,
+            });
           }
         }
       }
     },
     [anchorCellBlock, changeSelection, identifyCell],
+  );
+
+  /** Shift and an arrow key move the corner of the block opposite its anchor. */
+  const handleExtend = useCallback(
+    (key: ArrowKey) => {
+      const { current: selection } = selectionRef;
+      const {
+        columns,
+        containerRef,
+        dataRowsRef,
+        headerCount,
+        requestScroll,
+        scrollToIndex,
+      } = propsRef.current;
+      const dataRows = dataRowsRef.current ?? [];
+      const [range] = selection
+        ? getCellBlocks(selection.block, dataRows, columns, headerCount)
+        : [];
+      if (selection === undefined || range === undefined) return;
+      const { columnRange, rowRange } = range;
+      const { anchor = [rowRange.from, columnRange.from], base } = selection;
+      const end = getNextCellPos(
+        key,
+        [
+          anchor[0] === rowRange.from ? rowRange.to : rowRange.from,
+          anchor[1] === columnRange.from ? columnRange.to : columnRange.from,
+        ],
+        columnCount,
+        rowCount,
+      );
+      const [rowIndex, colIndex] = end;
+      if (rowIndex <= headerCount) return;
+
+      // Rows of the block may be scrolled out of view, and no longer loaded
+      const rows = new Map(
+        Array.from(selection.block.values(), ({ dataRow }) => [
+          dataRow.key,
+          dataRow,
+        ]),
+      );
+      for (const dataRow of dataRows) rows.set(dataRow.key, dataRow);
+      const block = getCellsInBlock(
+        {
+          columnRange: {
+            from: Math.min(anchor[1], colIndex),
+            to: Math.max(anchor[1], colIndex),
+          },
+          rowRange: {
+            from: Math.min(anchor[0], rowIndex),
+            to: Math.max(anchor[0], rowIndex),
+          },
+        },
+        Array.from(rows.values()),
+        columns,
+        headerCount,
+      );
+      const rowCountOfBlock = Math.abs(anchor[0] - rowIndex) + 1;
+      if (block.size === rowCountOfBlock) {
+        const endCell = getTableCellElement(containerRef, end);
+        if (endCell) {
+          // scrolls to it too
+          moveFocusedCell(endCell as HTMLDivElement);
+        } else if (containerRef.current?.querySelector(rowQuery(rowIndex))) {
+          requestScroll({ type: "scroll-cell", colIndex, rowIndex });
+        }
+        focusBlockRef.current = true;
+        changeSelection({
+          ...selection,
+          anchor,
+          block,
+          cells: addCells(base, block),
+        });
+        notifySelection();
+      }
+      if (!containerRef.current?.querySelector(rowQuery(rowIndex))) {
+        scrollToIndex(rowIndex - headerCount - 1);
+      }
+    },
+    [changeSelection, columnCount, moveFocusedCell, notifySelection, rowCount],
   );
 
   const nativeKeyDownHandlerRef = useRef<NativeKeyboardHandler>(NullHandler);
@@ -1107,6 +1209,21 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
     [cells, pendingEdit],
   );
 
+  const isEditing = editedCells !== undefined;
+  const { columns } = props;
+  const selectedCells = useMemo(
+    () =>
+      multiple && cells
+        ? {
+            cells,
+            getOuterEdges: isEditing
+              ? createGetOuterEdges(cells, columns)
+              : undefined,
+          }
+        : undefined,
+    [cells, columns, isEditing, multiple],
+  );
+
   return {
     cellBlock:
       selection || selecting ? (
@@ -1119,6 +1236,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
           onDismiss={clearCellBlock}
           onEdit={handleEdit}
           onEditStart={handleEditStart}
+          onExtend={handleExtend}
           onPendingChange={handlePendingChange}
           ref={cellBlockRef}
         />
@@ -1126,7 +1244,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
     /** The edit in progress, and the cells it will set. */
     pendingEdit: editedCells,
     /** The cells to highlight one by one. */
-    selectedCells: multiple ? selection.cells : undefined,
+    selectedCells,
     onClickCapture: allowMultiple ? handleClickCapture : undefined,
     onFocus: handleFocus,
     onKeyDown: allowCellBlockSelection ? handleKeyDown : undefined,

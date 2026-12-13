@@ -2,7 +2,12 @@ import { Input, useForkRef } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import type { RpcResult } from "@vuu-ui/vuu-protocol-types";
-import { isArrowKey, isCharacterKey, isRpcError } from "@vuu-ui/vuu-utils";
+import {
+  type ArrowKey,
+  isArrowKey,
+  isCharacterKey,
+  isRpcError,
+} from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import {
   type FocusEventHandler,
@@ -13,6 +18,7 @@ import {
   forwardRef,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -48,7 +54,9 @@ export interface CellBlockProps
    * value is null.
    */
   onEdit?: (value: string | null) => Promise<RpcResult>;
-  /** Called when an edit starts, so the block can be scrolled into view. */
+  /** Called when Shift and an arrow key extend the block, or reduce it. */
+  onExtend?: (key: ArrowKey) => void;
+  /** Called when an edit starts or the editor opens, so the block can be scrolled into view. */
   onEditStart?: () => void;
   /** Called as an edit starts and changes, and with undefined at its end. */
   onPendingChange?: (pendingEdit?: PendingCellEdit) => void;
@@ -73,7 +81,8 @@ const singleValue = (text: string) => {
 /**
  * The selected block of cells. Copy copies its cells as tab separated text.
  * When its cells can be edited, Enter or F2 puts every editable cell in edit
- * state, with its text selected. Typing opens an editor in the block, and
+ * state, with its text selected. Shift and the arrow keys extend the block,
+ * also while it is edited. Typing opens an editor in the block, and
  * every editable cell shows the value as it is typed; pasting a single value
  * does the same without the editor. Enter, Tab or moving focus away commits
  * the value, as one change; Escape discards it. Delete or Backspace clears
@@ -92,6 +101,7 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
       onDismiss,
       onEdit,
       onEditStart,
+      onExtend,
       onPendingChange,
       ...htmlAttributes
     },
@@ -119,7 +129,8 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
 
     const changeEdit = useCallback(
       (edit?: CellBlockEdit) => {
-        if (edit && editRef.current === undefined) {
+        const { current: previous } = editRef;
+        if (edit && (!previous || (edit.editor && !previous.editor))) {
           onEditStart?.();
         }
         editRef.current = edit;
@@ -212,10 +223,15 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
           consume();
           discard();
         } else if (isArrowKey(evt.key)) {
-          // the table moves the focused cell; a single block goes
-          if (multiple) {
+          if (evt.shiftKey) {
+            // an edit goes on, with the cells added
+            consume();
+            onExtend?.(evt.key);
+          } else if (multiple) {
+            // the table moves the focused cell
             commit();
-          } else if (!evt.shiftKey) {
+          } else {
+            // it does so here too, and the block goes
             onDismiss?.();
           }
         } else if (key === "escape") {
@@ -249,6 +265,7 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
         onClear,
         onCopy,
         onDismiss,
+        onExtend,
       ],
     );
 
@@ -265,6 +282,12 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
       },
       [commit, discard],
     );
+
+    // The table scrolls to the block, so focus must not
+    const isEditorOpen = edit?.editor === true;
+    useLayoutEffect(() => {
+      if (isEditorOpen) editorRef.current?.focus({ preventScroll: true });
+    }, [isEditorOpen]);
 
     const handleFocus = useCallback<FocusEventHandler>((evt) => {
       if (evt.target === blockRef.current && editRef.current?.editor) {
@@ -311,7 +334,6 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
             className={`${classBase}-editor`}
             inputProps={{
               "aria-label": "Value for the selected cells",
-              autoFocus: true,
               onKeyDown: handleEditorKeyDown,
               title: edit.error,
             }}

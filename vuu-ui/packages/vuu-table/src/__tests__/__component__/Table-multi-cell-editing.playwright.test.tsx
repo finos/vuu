@@ -423,6 +423,122 @@ test.describe("Editing several cells of a table", () => {
     }
   });
 
+  /** The sides of a cell that have a dashed line. */
+  const dashedSides = (page: Page, row: number, column: string) =>
+    cell(page, row, column).evaluate((el) => {
+      const style = getComputedStyle(el, "::after");
+      return ["top", "right", "bottom", "left"].filter(
+        (side) => style.getPropertyValue(`border-${side}-style`) === "dashed",
+      );
+    });
+
+  test("while a block is edited, one line is drawn around it", async ({
+    mount,
+    page,
+  }) => {
+    await mount(EXAMPLE);
+    await editMode(page);
+    const input = cell(page, 2, "lotSize").locator(".vuuTableInputCell");
+
+    await drag(page, [1, "lotSize"], [2, "lotSize"]);
+    for (const key of ["Enter", "5"]) {
+      await page.keyboard.press(key);
+      await expect(cellBlock(page)).toHaveCSS("outline-style", "dashed");
+      await expect(input).not.toHaveCSS("outline-style", "dashed");
+    }
+    await page.keyboard.press("Escape");
+    await expect(cellBlock(page)).toHaveCSS("outline-style", "none");
+  });
+
+  test("while scattered cells are edited, one line is drawn around each group of them", async ({
+    mount,
+    page,
+  }) => {
+    await mount(EXAMPLE);
+    await editMode(page);
+
+    await cell(page, 1, "lotSize").click();
+    await addCell(page, 2, "lotSize");
+    await addCell(page, 4, "lotSize");
+    expect(await dashedSides(page, 1, "lotSize")).toEqual([]);
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(() => dashedSides(page, 1, "lotSize"))
+      .toEqual(["top", "right", "left"]);
+    expect(await dashedSides(page, 2, "lotSize")).toEqual([
+      "right",
+      "bottom",
+      "left",
+    ]);
+    expect(await dashedSides(page, 4, "lotSize")).toHaveLength(4);
+  });
+
+  for (const start of ["a drag", "Shift and the arrow keys", "Ctrl+Enter"]) {
+    test(`Shift and the arrow keys extend and reduce a selection started with ${start}`, async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      const before = await lotSizes(page, [1, 2, 3, 4, 5]);
+      const shiftArrows = async (...keys: string[]) => {
+        await page.keyboard.down("Shift");
+        for (const key of keys) await page.keyboard.press(key);
+        await page.keyboard.up("Shift");
+        await expect(cellBlock(page)).toBeFocused();
+      };
+
+      if (start === "a drag") {
+        await drag(page, [1, "lotSize"], [2, "lotSize"]);
+      } else {
+        await cell(page, 1, "lotSize").click();
+        if (start === "Ctrl+Enter") {
+          await page.keyboard.press("ControlOrMeta+Enter");
+        }
+        await shiftArrows("ArrowDown");
+      }
+      await shiftArrows("ArrowDown");
+      await page.keyboard.press("Enter");
+      await expect(textSelected(page)).toHaveCount(3);
+
+      // the edit goes on
+      await shiftArrows("ArrowDown", "ArrowDown");
+      await expect(textSelected(page)).toHaveCount(5);
+      await shiftArrows("ArrowUp");
+      await expect(textSelected(page)).toHaveCount(4);
+
+      await page.keyboard.type("25");
+      await page.keyboard.press("Enter");
+      await expect(editor(page)).toHaveCount(0);
+      await expect
+        .poll(() => lotSizes(page, [1, 2, 3, 4, 5]))
+        .toEqual(["25", "25", "25", "25", before[4]]);
+    });
+  }
+
+  test("Shift and the arrow keys extend a block past the rows in view", async ({
+    mount,
+    page,
+  }) => {
+    await mount(EXAMPLE);
+    await editMode(page);
+
+    await drag(page, [1, "lotSize"], [2, "lotSize"]);
+    await page.keyboard.down("Shift");
+    for (let row = 3; row <= 45; row++) {
+      await page.keyboard.press("ArrowDown");
+      await expect(cell(page, row, "lotSize")).toBeVisible();
+    }
+    await page.keyboard.up("Shift");
+    await page.keyboard.type("25");
+    await page.keyboard.press("Enter");
+    await expect(editor(page)).toHaveCount(0);
+    await expect.poll(() => lotSizes(page, [1, 2])).toEqual(["25", "25"]);
+    await scrollTo(page, 700);
+    await expect(cellInput(page, 45, "lotSize")).toHaveValue("25");
+    await expect(cellInput(page, 46, "lotSize")).not.toHaveValue("25");
+  });
+
   test("cells scrolled out of view stay selected and are edited", async ({
     mount,
     page,
