@@ -175,10 +175,13 @@ const PricePanel = ({ id, ric }: { id: string; ric: string }) => {
 };
 ```
 
-The document is saved again, and the component gets the new settings the next time the layout is loaded. Until then:
+The document is saved again. The component gets the new settings the next time it's mounted:
 
-- The component isn't rendered again, so keep the current value in its state too.
-- If the component is unmounted and comes back, because it's in a [tab](./04-Tabs.mdx) or was closed and [restored](./05-UndoAndRedo.mdx), it gets the settings it was first given. In a workspace, [persistent state](./08-SavingWorkspaces.mdx#saving-a-components-state) survives a change of tab.
+- when the layout is loaded
+- when its [tab](./04-Tabs.mdx) is selected again
+- when it was closed, and [undo](./05-UndoAndRedo.mdx) brings it back
+
+Saving settings doesn't render the component again, so keep the current value in its state too.
 
 Pass all the settings each time, as they replace the old ones.
 

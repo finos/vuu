@@ -90,7 +90,7 @@ Without `showMenu`, users can't close a tab. They have to drag it out first.
 
 ## How stacks behave
 
-- Only the selected tab's component is shown. The others are unmounted, and lose any state they hold in React. When a tab is selected again, its component starts from the settings it was first given. In a workspace, use [persistent state](./08-SavingWorkspaces.mdx#saving-a-components-state) for anything that must last.
+- Only the selected tab's component is shown. The others are unmounted, and lose any state they hold in React. When a tab is selected again, its component starts from its [saved settings](./06-SavingLayouts.mdx#saving-a-components-own-settings). In a workspace, it can also keep [persistent state](./08-SavingWorkspaces.mdx#saving-a-components-state).
 - A stack has at least two tabs. When one is left, it becomes an ordinary panel again.
 - A stack that a user makes by dragging has none of the options above.
 - The selected tab is saved with the layout. Selecting a tab can't be undone with [undo](./05-UndoAndRedo.mdx).
