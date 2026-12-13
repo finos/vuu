@@ -322,7 +322,7 @@ export class GridComponentRendererRegistry {
     });
   }
 
-  render(component: DecodedGridComponentSettings): ReactElement {
+  render(component: GridComponentSettingsInput): ReactElement {
     const renderer = this.#renderers.get(component.type);
     if (!renderer) {
       throw new Error(
