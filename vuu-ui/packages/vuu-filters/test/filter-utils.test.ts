@@ -209,6 +209,35 @@ describe("getFilterClausesForDisplay", () => {
       ),
     ).toEqual([["currency", "CCY", "GBP"]]);
   });
+  it.each(["!=", ">", ">=", "<", "<=", "starts", "ends", "contains"] as const)(
+    "shows the operator %s before the value",
+    (op) => {
+      expect(
+        getFilterClausesForDisplay({ column: "price", op, value: 500 }),
+      ).toEqual([["price", "price", `${op} 500`]]);
+      expect(
+        getFilterClausesForDisplay({ column: "price", op, value: 500 }, [
+          { name: "price", label: "Price" },
+        ]),
+      ).toEqual([["price", "Price", `${op} 500`]]);
+    },
+  );
+  it("shows the operator of each clause of a multi clause filter", () => {
+    expect(
+      getFilterClausesForDisplay({
+        op: "and",
+        filters: [
+          { column: "currency", op: "=", value: "GBP" },
+          { column: "price", op: ">", value: 2000 },
+          { column: "volume", op: "<=", value: 1000 },
+        ],
+      }),
+    ).toEqual([
+      ["currency", "currency", "GBP"],
+      ["price", "price", "> 2000"],
+      ["volume", "volume", "<= 1000"],
+    ]);
+  });
   it("handles between filters", () => {
     expect(
       getFilterClausesForDisplay({

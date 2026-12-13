@@ -420,6 +420,17 @@ test.describe("FilterBar", () => {
     ]);
   });
 
+  test("pill menu offers Rename, Edit and Delete", async ({ mount, page }) => {
+    await mount("Filtering/FilterBar/FilterBar/FilterBarMultipleFilters");
+
+    await openPillMenu(page);
+    await expect(page.getByRole("menuitem")).toHaveText([
+      "Rename",
+      "Edit",
+      "Delete",
+    ]);
+  });
+
   test("a filter that mixes AND and OR cannot be edited", async ({
     mount,
     page,

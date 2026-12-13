@@ -46,6 +46,36 @@ export const SavedFilterPanelOneFilter = () => {
   );
 };
 
+export const SavedFilterPanelWithoutRename = () => {
+  const filterDescriptors = useMemo<
+    Record<string, FilterContainerFilterDescriptor[]>
+  >(
+    () => ({
+      GLOBAL: [
+        {
+          active: false,
+          filter: {
+            column: "price",
+            name: "Test Filter",
+            op: ">",
+            value: 500,
+          },
+          id: "filter-1",
+        },
+      ],
+    }),
+    [],
+  );
+  return (
+    <FilterProvider savedFilters={filterDescriptors}>
+      <SavedFilterPanel
+        filterPillPermissions={{ allowRename: false }}
+        style={style}
+      />
+    </FilterProvider>
+  );
+};
+
 export const SavedFilterPanelFiveFiltersCustomStyles = () => {
   const filterDescriptors = useMemo<
     Record<string, FilterContainerFilterDescriptor[]>

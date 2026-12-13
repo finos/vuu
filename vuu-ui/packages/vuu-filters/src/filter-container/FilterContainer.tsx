@@ -345,8 +345,6 @@ export const FilterContainer = ({
     window: targetWindow,
   });
 
-  console.log(`[FilterContainer] current filter ${JSON.stringify(filter)}`);
-
   const filterContextProps = useFilterContainer({
     filter,
     filterProviderKey,

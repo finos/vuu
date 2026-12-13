@@ -227,12 +227,6 @@ export const FilterProvider = ({
         } else {
           const targetFilter = findFilter(filterDescriptors, filterId);
           switch (actionType) {
-            case "close":
-              console.log(`close filter ${filterId}`);
-              break;
-            case "edit":
-              console.log(`edit filter ${filterId}`);
-              break;
             case "remove":
               if (filterId === UNSAVED_FILTER) {
                 console.log("remove unsaved filter");
