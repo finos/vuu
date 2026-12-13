@@ -5,10 +5,8 @@ import {
   EmptyState,
   ExplicitSize,
   FillContainer,
-  LargeDataset,
   MaxViewportRowLimit,
   NoColumnHeaders,
-  PinnedRows,
   RowHeight,
   ViewportRowLimit,
 } from "./06-Layout.examples";
@@ -20,7 +18,7 @@ This page covers:
 - how the Table is sized
 - how row height is set
 - what it shows when there is no data
-- how it renders very large datasets
+- how to hide the column headers, or add rows above them
 
 ## Sizing
 
@@ -403,105 +401,9 @@ export const CustomHeader = () => {
 
 </LivePreview>
 
-## Pinned rows
-
-`pinnedRows` keeps a few rows fixed above the scrolling body. Pass the keys of the rows to pin. The Table does the rest:
-
-- It creates a second data source for the pinned rows, on the same Vuu table as `dataSource`, and removes those rows from `dataSource`, so each row appears once.
-- Pinned rows share everything with the body: columns, widths, pinned columns, horizontal scroll, cell renderers, row class names, hover and selection styles.
-- Pinned rows follow the body's sort, and stay flat when the body is grouped.
-- The user's filter does not apply to pinned rows. A pinned row stays visible whatever the filter.
-
-<LivePreview>
-  <PinnedRows />
-
-```tsx
-export const PinnedRows = () => {
-  const { VuuDataSource } = useData();
-  const [pinnedKeys, setPinnedKeys] = useState(["AAOP.N", "AAOT.PA"]);
-  const dataSource = useMemo(
-    () => new VuuDataSource({ table: { module: "SIMUL", table: "instrumentPrices" } }),
-    [VuuDataSource],
-  );
-
-  return (
-    <Table
-      config={config}
-      dataSource={dataSource}
-      height={300}
-      pinnedRows={{ keys: pinnedKeys }}
-    />
-  );
-};
-```
-
-</LivePreview>
-
-| `pinnedRows` property | Default                  | Description                                                                                    |
-| --------------------- | ------------------------ | ---------------------------------------------------------------------------------------------- |
-| `keys`                |                          | Values of `keyColumn` for the rows to pin. An empty array means no pinned area.                |
-| `keyColumn`           | the table schema's key   | The column that `keys` refer to.                                                               |
-| `maxPinnedRows`       | `5`                      | Keys beyond this limit are ignored, and those rows stay in the body.                           |
-| `maxVisibleRows`      | `maxPinnedRows`          | With more pinned rows than this, the pinned area scrolls on its own.                           |
-
-How it works, and what to expect:
-
-- **A Vuu table is required.** Pinned rows are fetched with a second `VuuDataSource`, created with the `VuuDataSource` class from `useData`. A data source without a `table`, such as `ArrayDataSource`, shows no pinned rows.
-- **Exclusion uses the base filter.** Pinned rows are removed from `dataSource` by adding `ric != "A" and ric != "B"` to its `baseFilter`, combined with any base filter you set. The user's own filter is untouched, and filter UI never shows the exclusion.
-- **Row counts.** Row counts reported for `dataSource`, for example by `DataSourceStats`, cover the body only. Use `onPinnedRowCountChange` to get the number of pinned rows.
-- **One selection.** Selecting a pinned row clears the body selection, and the other way round. `onSelect`, `onSelectionChange` and `onRowClick` receive a second argument, `"pinned"` or `"body"`, saying where the row is.
-- **Keyboard.** Arrow keys move between pinned and body rows, keeping the column. **Home**, **End**, **PageUp** and **PageDown** treat the two as one list. Pinned rows have `aria-rowindex` values between the header rows and the body rows.
-- **Not supported on pinned rows:** dragging rows and cell block selection. Pinned rows are not shown with `showPaginationControls`.
-
-### Best practices
-
-- Pin only a handful of rows. Pinned rows are not virtualized, and every pinned row takes space from the body.
-- Keep `keys` in state, and pass a new array when the set changes. The Table compares keys by value, so an equal array doesn't cause any work.
-
-## Large datasets
-
-The Table is virtualized in both directions:
-
-- **Rows:** only the rows in view are rendered. When the user scrolls, the Table asks the data source for the new range of rows. With a Vuu server, only those rows are sent over the network, so a table of millions of rows loads and scrolls as fast as a small one.
-- **Columns:** with many columns, the columns outside the horizontal scroll position (plus a small buffer) are not rendered.
-
-The table below has 100,000 rows, but only about 20 row elements are ever in the DOM.
-
-<LivePreview>
-  <LargeDataset />
-
-```tsx
-export const LargeDataset = () => {
-  const config = useMemo<TableConfig>(
-    () => ({ columns: stockColumns, rowSeparators: true, zebraStripes: true }),
-    [],
-  );
-  const dataSource = useMemo(
-    () =>
-      new ArrayDataSource({
-        columnDescriptors: stockColumns,
-        data: generateStockData(100_000),
-        keyColumn: "ric",
-      }),
-    [],
-  );
-
-  return (
-    <Table config={config} dataSource={dataSource} height={350} width={700} />
-  );
-};
-```
-
-</LivePreview>
-
-`renderBufferSize` (default `0`) renders extra rows above and below the visible area. A small buffer can make fast scrolling smoother, but a large one renders rows nobody sees.
-
-### Best practices
-
-- Don't load large datasets into the browser if you can avoid it. `ArrayDataSource` is convenient for small and medium datasets. For very large or live datasets, use `VuuDataSource`, which keeps the data on the server.
-- Don't wrap the Table in a scrolling container. The Table manages its own scrolling, and virtualization only works when it does.
-
 ## Next steps
 
+- Show large datasets and scroll from code in [Loading data](./10-LoadingData.mdx).
+- Keep rows fixed above the body with [pinned rows](./11-Rows.mdx#pinned-rows).
 - Customize colors, stripes and row styles in [Styling](./08-Styling.mdx).
-- See every layout prop in the [API reference](./10-ApiReference.mdx).
+- See every layout prop in the [API reference](./20-ApiReference.mdx).
