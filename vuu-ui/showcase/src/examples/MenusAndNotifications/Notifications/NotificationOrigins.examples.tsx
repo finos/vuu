@@ -73,8 +73,8 @@ export const NestedProviders = () => {
 };
 
 /**
- * The button is outside the provider, as vuu-shell's WorkspaceProvider is.
- * Its notifications are shown by the provider mounted on the page.
+ * The button is outside the provider. Its notifications are shown by the
+ * provider mounted on the page.
  */
 export const CallerOutsideProvider = () => (
   <div>
