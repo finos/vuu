@@ -61,6 +61,7 @@ export type GridLayoutDocumentFixtureVariant =
   | "remountable-stack"
   | "history"
   | "settings"
+  | "settings-input"
   | "settings-outside-provider"
   | "stack-splitter-east"
   | "stack-splitter-south"
@@ -515,6 +516,74 @@ const SettingsFixture = () => {
       gridId="settings-grid"
       initialDocument={settingsDocument("settings-grid")}
     />
+  );
+};
+
+/** Saves its value as it is typed, and shows the label it was rendered with */
+const LabelInput = ({ id, label }: LabelSettings & { id: string }) => {
+  const updateSettings = useGridComponentSettingsUpdater();
+  return (
+    <>
+      <input
+        aria-label={id}
+        defaultValue={label}
+        onChange={(evt) => updateSettings(id, { label: evt.target.value })}
+      />
+      <span data-label={label} />
+    </>
+  );
+};
+
+const labelInputRenderers = new GridComponentRendererRegistry();
+labelInputRenderers.register("label", isLabelSettings, ({ label }, id) => (
+  <LabelInput id={id} label={label} />
+));
+
+/**
+ * Two panels that save their own settings. The host renders on every document
+ * change, with a new onDocumentError each time.
+ */
+const SettingsInputFixture = () => {
+  const [initialDocument] = useState<GridLayoutDocument>(() => ({
+    components: [
+      component("component-alpha", "Alpha"),
+      component("component-beta", "Beta"),
+    ],
+    kind: "grid-layout",
+    layout: {
+      columns: ["300px", "300px"],
+      id: "settings-input-grid",
+      items: [item("alpha", "Alpha", 1), item("beta", "Beta", 2)],
+      placeholderIds: [],
+      rows: ["300px"],
+      stacks: [],
+    },
+    version: 2,
+  }));
+  const [, setRevision] = useState(0);
+  const handleDocumentChange = useCallback(
+    (document: GridLayoutDocument, change: GridLayoutDocumentChange) => {
+      recordChange(document, change);
+      setRevision((revision) => revision + 1);
+    },
+    [],
+  );
+  return (
+    <GridLayoutProvider
+      componentRenderers={labelInputRenderers}
+      document={initialDocument}
+      onDocumentChange={handleDocumentChange}
+      onDocumentError={(error) => recordError(error)}
+      options={{ newChildItem: { header: true } }}
+      settingsCodecs={codecs}
+    >
+      <GridLayout
+        id="settings-input-grid"
+        style={{ height: 320, width: 640 }}
+      />
+      <CommandsCapture />
+      <HistoryToolbar />
+    </GridLayoutProvider>
   );
 };
 
@@ -983,6 +1052,8 @@ const renderVariant = (variant: GridLayoutDocumentFixtureVariant) => {
       return <RemountableStackFixture />;
     case "settings":
       return <SettingsFixture />;
+    case "settings-input":
+      return <SettingsInputFixture />;
     case "settings-outside-provider":
       return <UpdaterCapture />;
     case "stack-splitter-east":
