@@ -8,17 +8,13 @@ import {
 } from "@vuu-ui/workspace";
 import { Button } from "@salt-ds/core";
 import { useMemo, useState } from "react";
-import { Feature } from "@vuu-ui/vuu-shell";
 import FilterTableFeature from "../../features/FilterTable.feature";
 import { FeaturePanel } from "./FeaturePanel";
 import {
   createFilterTableWorkspace,
   filterTableRegistries,
 } from "./filterTablePanel";
-import { type DynamicFeatureProps, registerComponent } from "@vuu-ui/vuu-utils";
 import { DemoTableContainer } from "../Table/DemoTableContainer";
-
-registerComponent("FilterTableFeature", FilterTableFeature, "view");
 
 const instrumentsWorkspace = createFilterTableWorkspace("instruments");
 
@@ -68,33 +64,6 @@ export const FilterTableFeatureFlexBox = () => {
     </GridLayout>
   );
 };
-
-type Environment = "development" | "production";
-const env = process.env.NODE_ENV as Environment;
-const featurePropsForEnv: Record<Environment, DynamicFeatureProps> = {
-  development: {
-    url: "/src/features/FilterTable.feature",
-  },
-  production: {
-    url: "/features/TableNext.feature.js",
-    css: "/features/TableNext.feature.css",
-  },
-};
-
-/** tags=data-consumer */
-export const FilterTableFeatureAsFeature = () => {
-  const { url, css } = featurePropsForEnv[env];
-  const tableSchema = getSchema("instruments");
-
-  return (
-    <DemoTableContainer>
-      <FeaturePanel title="Instruments" height={500} width={700}>
-        <Feature ComponentProps={{ tableSchema }} url={url} css={css} />
-      </FeaturePanel>
-    </DemoTableContainer>
-  );
-};
-FilterTableFeatureAsFeature.displayName = "FilterTable";
 
 /**
  * The feature in a @vuu-ui/workspace panel. Its table and filter settings
