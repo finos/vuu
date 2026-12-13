@@ -4,6 +4,7 @@ export {
   type DataSourceConstructor,
 } from "./context-definitions/DataContext";
 export { DataProvider, useData } from "./context-definitions/DataProvider";
+export * from "./context-panel";
 export * from "./persistence";
 export * from "./saved-state";
 export * from "./auth";

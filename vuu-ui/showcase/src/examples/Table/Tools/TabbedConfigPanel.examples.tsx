@@ -20,12 +20,8 @@ import {
   useColumnSetModel,
 } from "@vuu-ui/vuu-table-extras";
 import type { TableConfig } from "@vuu-ui/vuu-table-types";
-import {
-  IconButton,
-  type ItemDescriptor,
-  useContextPanel,
-} from "@vuu-ui/vuu-ui-controls";
-import { useData } from "@vuu-ui/core";
+import { IconButton, type ItemDescriptor } from "@vuu-ui/vuu-ui-controls";
+import { useContextPanel, useData } from "@vuu-ui/core";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { DemoTableContainer } from "../DemoTableContainer";

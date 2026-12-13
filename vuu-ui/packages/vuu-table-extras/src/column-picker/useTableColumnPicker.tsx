@@ -1,4 +1,4 @@
-import { useContextPanel, useHideContextPanel } from "@vuu-ui/vuu-ui-controls";
+import { useContextPanel, useHideContextPanel } from "@vuu-ui/core";
 import { useCallback, useEffect, useRef } from "react";
 import { ColumnPicker } from "./ColumnPicker";
 import { ColumnModel } from "@vuu-ui/vuu-table";

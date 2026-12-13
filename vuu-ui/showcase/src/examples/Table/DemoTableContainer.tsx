@@ -1,19 +1,12 @@
 import { FlexLayout, StackLayout } from "@salt-ds/core";
-import { ContextPanel, type ContextPanelProps } from "@vuu-ui/vuu-shell";
 import {
-  ColumnSettingsPanel,
-  TableSettingsPanel,
-} from "@vuu-ui/vuu-table-extras";
-import {
+  ContextPanel,
+  type ContextPanelProps,
   ContextPanelProvider,
   type ShowContextPanel,
-} from "@vuu-ui/vuu-ui-controls";
-import {
-  type LayoutJSON,
-  registerComponent,
-  VuuShellLocation,
-} from "@vuu-ui/vuu-utils";
-import { type ReactNode, useCallback, useState } from "react";
+} from "@vuu-ui/core";
+import { VuuShellLocation } from "@vuu-ui/vuu-utils";
+import { isValidElement, type ReactNode, useCallback, useState } from "react";
 
 // Inline, as the component gallery used by the Playwright tests does not
 // apply the css files of examples.
@@ -29,15 +22,6 @@ const css = `
   }
 `;
 
-if (
-  typeof ColumnSettingsPanel !== "function" ||
-  typeof TableSettingsPanel !== "function"
-) {
-  console.warn("unable to load all required components");
-} else {
-  registerComponent("ColumnSettings", ColumnSettingsPanel, "view");
-}
-
 export const DemoTableContainer = ({
   children,
   height = "100vh",
@@ -48,16 +32,11 @@ export const DemoTableContainer = ({
   const [contextPanelProps, setContextPanelProps] =
     useState<ContextPanelProps>();
 
-  const showContextPanel = useCallback<ShowContextPanel>(
-    (component, title, props) => {
-      const content =
-        typeof component === "string"
-          ? ({ type: component, props } as LayoutJSON)
-          : component;
+  const showContextPanel = useCallback<ShowContextPanel>((content, title) => {
+    if (isValidElement(content)) {
       setContextPanelProps({ content, expanded: true, title });
-    },
-    [],
-  );
+    }
+  }, []);
 
   const hideContextPanel = useCallback(() => {
     setContextPanelProps(undefined);

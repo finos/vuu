@@ -16,12 +16,8 @@ import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 import { Table } from "@vuu-ui/vuu-table";
 import { DataSourceStats } from "@vuu-ui/vuu-table-extras";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import {
-  ContextPanelProvider,
-  IconButton,
-  useContextPanel,
-} from "@vuu-ui/vuu-ui-controls";
-import { useData } from "@vuu-ui/core";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
+import { ContextPanelProvider, useContextPanel, useData } from "@vuu-ui/core";
 import {
   DataSourceProvider,
   filterAsQuery,
