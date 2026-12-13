@@ -78,7 +78,7 @@ For buttons, call `useGridLayoutHistory` in a component below a `GridLayoutProvi
 | Resizing                                        | What happens inside a panel         |
 
 - Several presses of an arrow key on the same line, in quick succession, count as one step.
-- A panel that comes back is a new instance of the component. It has the settings it was first given, but not its React state.
+- A panel that comes back is a new instance of the component. It has its latest [saved settings](./06-SavingLayouts.mdx#saving-a-components-own-settings), but not its React state.
 - The last 50 changes are kept. Set `historyLimit` on the `GridLayoutProvider` to change this.
 - The history isn't saved. It starts empty when the page loads.
 
