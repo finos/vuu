@@ -1,10 +1,3 @@
-#vuu-workspace {
-  --vuuOverflowContainer-borderBottomWidth: 0px;
-  --vuuOverflowContainer-width: fit-content;
-
-  align-self: flex-end;
-}
-
 .vuuSimpleApp {
   --vuuMeasuredContainer-flex: 1 1 1px;
   background: var(--salt-container-secondary-background);

@@ -68,8 +68,10 @@ in the server docs for each function and how nulls are handled.
 `@vuu-ui/vuu-table-extras` has a `CalculatedColumnPanel`, with an expression
 editor that suggests column and function names as the user types. The table
 settings panel shows it when created with `allowCreateCalculatedColumn`. When
-the user saves a calculated column, the `Table` calls `onConfigChange` with
-the change type `calculated-column-added`.
+the user saves a calculated column, `useTableConfig` adds it to the table and
+the data source, and calls its `onTableConfigChange` with the change type
+`calculated-column-added`. See
+[Calculated columns](../Table/15-CalculatedColumns.mdx) in the Table guide.
 
 The [Table examples](../../Table/Index.mdx) include a table with calculated
 columns, the expression editor, and the settings panel that creates them.

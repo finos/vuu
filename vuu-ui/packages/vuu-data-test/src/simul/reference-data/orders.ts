@@ -8,7 +8,6 @@ import tableContainer from "../../core/table/TableContainer";
 
 export type status = string;
 export type ccy = string;
-export type created = number;
 export type filledQuantity = number;
 export type lastUpdate = number;
 export type orderId = string;
@@ -33,7 +32,6 @@ const isComplete = (status: string) =>
 export type OrdersDataRow = [
   status,
   ccy,
-  created,
   filledQuantity,
   lastUpdate,
   orderId,
@@ -42,18 +40,6 @@ export type OrdersDataRow = [
   side,
   trader,
 ];
-
-export const OrderColumnMap = {
-  ccy: 0,
-  created: 1,
-  filledQuantity: 2,
-  lastUpdate: 3,
-  orderId: 4,
-  quantity: 5,
-  ric: 6,
-  side: 7,
-  trader: 8,
-} as const;
 
 const ordersData: OrdersDataRow[] = [];
 
@@ -64,7 +50,6 @@ const now = +new Date();
 for (let i = 0; i < 100; i++) {
   const status = orderStatus[random(0, orderStatus.length - 1)];
   const ccy = currencies[random(0, currencies.length - 1)];
-  const created = now;
   const lastUpdate = now;
   const orderId = `ORD${("0000" + i).slice(-4)}`;
   const quantity = random(1000, 10000);
@@ -80,7 +65,6 @@ for (let i = 0; i < 100; i++) {
   ordersData.push([
     status,
     ccy,
-    created,
     filledQuantity,
     lastUpdate,
     orderId,
