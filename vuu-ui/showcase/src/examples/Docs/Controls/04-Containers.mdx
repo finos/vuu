@@ -1,0 +1,203 @@
+import { LivePreview } from "../components/LivePreview";
+import { MeasureTheSpace, OrdersToolbar, ResizablePanes, TagsThatOverflow } from "./04-Containers.examples";
+
+# Containers
+
+These arrange other components, and deal with having too little space. For simple rows, columns and grids, use Salt's `FlexLayout`, `StackLayout` and `GridLayout`.
+
+## SplitPane
+
+Two panes, with a splitter the user can drag:
+
+<LivePreview stacked>
+  <ResizablePanes />
+
+```tsx
+export const ResizablePanes = () => {
+  const [sizes, setSizes] = useState<SplitPaneSizes>();
+  return (
+    <>
+      <SplitPane
+        onSplitterMoved={setSizes}
+        style={{ height: 160, width: "100%" }}
+      >
+        <FlexItem
+          basis="180px"
+          className="docs-pane"
+          style={{ minWidth: 120, maxWidth: 360 }}
+        >
+          Filters
+        </FlexItem>
+        <FlexItem className="docs-pane" grow={1}>
+          Orders
+        </FlexItem>
+      </SplitPane>
+      <Text aria-live="polite">
+        {sizes ? sizes.map(Math.round).join(" and ") : "Drag the splitter"}
+      </Text>
+    </>
+  );
+};
+```
+
+</LivePreview>
+
+The panes are its children, usually two Salt `FlexItem`s. More than two is an error. With only one there's no splitter, so you can leave a pane out when it's hidden.
+
+- **Starting size**: set `basis` on a pane, or let it `grow`.
+- **Limits**: set `minWidth` and `maxWidth` in pixels on a pane, and the splitter stops there.
+- **Saving the sizes**: `onSplitterMoved` gives both sizes in pixels when the user lets go.
+
+The splitter takes the keyboard focus. Arrow keys move it by 1 pixel, or 10 with Shift. Home and End move it as far as it goes.
+
+`SplitPane` is for a fixed pair of panes in one component. When users arrange the screen themselves, by moving, closing and adding panels, use a [layout](../../Layout/Index.mdx) instead.
+
+## Toolbar
+
+A row of buttons. Drag the corner of the box to make it narrower:
+
+<LivePreview stacked>
+  <OrdersToolbar />
+
+```tsx
+const ToolbarButton = ({
+  label,
+  ...props
+}: ButtonProps & { label: string }) => <Button {...props}>{label}</Button>;
+
+const actions = ["New", "Amend", "Cancel", "Allocate", "Export"];
+
+export const OrdersToolbar = () => {
+  const [message, setMessage] = useState("Pick an action");
+  return (
+    <>
+      <div className="docs-resizable">
+        <Toolbar aria-label="Orders" role="toolbar">
+          {actions.map((action) => (
+            <ToolbarButton
+              key={action}
+              label={action}
+              onClick={() => setMessage(`Picked ${action}`)}
+            />
+          ))}
+        </Toolbar>
+      </div>
+      <Text aria-live="polite">{message}</Text>
+    </>
+  );
+};
+```
+
+</LivePreview>
+
+Buttons that don't fit go into a menu at the end. Picking one there **brings it into view**, in place of another. It doesn't press it: the user then clicks the button itself. So put the most important actions first.
+
+The menu shows each item's `label` prop. A Salt `Button` has no such prop, which is why the example wraps it. Without a label, the menu says "Item 4".
+
+With the keyboard, Tab moves to the toolbar, and Left and Right Arrow move along it.
+
+| Prop                                                          | Effect                                                                     |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `alignItems`                                                  | `"start"`, the default, `"center"` or `"end"`.                             |
+| `showSeparators`                                              | Draws a line between items.                                                |
+| `selectionStrategy`                                           | Lets items stay selected, like tabs. The default is `"none"`.              |
+| `activeItemIndex`, `defaultActiveItemIndex`, `onActiveChange` | The selected items, when there's a `selectionStrategy`.                    |
+
+## OverflowContainer
+
+`Toolbar` uses `OverflowContainer` to handle the items that don't fit. Use it directly for things that aren't buttons:
+
+<LivePreview stacked>
+  <TagsThatOverflow />
+
+```tsx
+const CurrencyTag = ({ label }: { label: string }) => (
+  <Tag bordered>{label}</Tag>
+);
+
+const currencies = ["EUR", "GBP", "USD", "CAD", "JPY", "CHF", "AUD", "SEK"];
+
+export const TagsThatOverflow = () => (
+  <div className="docs-resizable" style={{ width: 260 }}>
+    <OverflowContainer>
+      {currencies.map((currency) => (
+        <CurrencyTag key={currency} label={currency} />
+      ))}
+    </OverflowContainer>
+  </div>
+);
+```
+
+</LivePreview>
+
+Items are hidden from the end first. To keep one in view, set `data-overflow-priority="1"` on it. Higher numbers stay longer, and the default is 0:
+
+```tsx
+<OverflowContainer>
+  <CurrencyTag label="EUR" />
+  <CurrencyTag label="GBP" />
+  <CurrencyTag data-overflow-priority="1" label="SEK" />
+</OverflowContainer>
+```
+
+As in a toolbar, the menu takes its text from the `label` prop of each item.
+
+## Measuring the space
+
+Some content, such as a chart or a drawing, needs its size in pixels. `MeasuredContainer` measures itself and calls `onResize`, at first and whenever the size changes. Drag the corner:
+
+<LivePreview stacked>
+  <MeasureTheSpace />
+
+```tsx
+export const MeasureTheSpace = () => {
+  const [size, setSize] = useState<MeasuredSize>();
+  return (
+    <div className="docs-measured">
+      <MeasuredContainer height="100%" onResize={setSize} width="100%">
+        <svg
+          aria-label="A line from corner to corner"
+          height={size?.height}
+          role="img"
+          width={size?.width}
+        >
+          <line
+            stroke="currentColor"
+            x1={0}
+            x2={size?.width}
+            y1={size?.height}
+            y2={0}
+          />
+          <text fill="currentColor" x={12} y={24}>
+            {size?.width} by {size?.height}
+          </text>
+        </svg>
+      </MeasuredContainer>
+    </div>
+  );
+};
+```
+
+</LivePreview>
+
+| Prop              | Effect                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| `height`, `width` | A number of pixels, or a size such as `"100%"`. By default it fills the height and width of its parent.        |
+| `onResize`        | Called with the `height` and `width` in pixels.                                                                |
+| `resizeStrategy`  | `"responsive"`, the default, reports every change. `"defer"` waits until the size stops changing.              |
+
+The content isn't rendered until the container has been measured. If the parent has no height, neither does the container, so give the parent one.
+
+You don't need this for a `Table`, which [measures its own space](../Table/06-Layout.mdx).
+
+### Best practices
+
+- Try CSS first. Flexbox, grid and container queries cover most layouts without measuring anything.
+- Use `resizeStrategy="defer"` when drawing the content is slow.
+- Give a toolbar a `role` and an `aria-label`, as the example does.
+- Save the sizes from `onSplitterMoved`, so that the panes are as the user left them.
+
+## Next steps
+
+- [Add lists, labels and small controls](./05-ListsAndLabels.mdx).
+- See more in the [Controls examples](../../Controls/Index.mdx).
