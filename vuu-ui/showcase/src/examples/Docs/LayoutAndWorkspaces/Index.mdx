@@ -1,0 +1,31 @@
+# Layout and workspaces
+
+Build a screen from panels that users can resize, move, stack as tabs, and save.
+
+There are two packages. Choose by how much you need:
+
+| You want                                                      | Use                                              |
+| ------------------------------------------------------------- | ------------------------------------------------ |
+| A few panels that never move                                  | Salt layout components, such as `BorderLayout`   |
+| Panels that users can resize, drag, dock, stack or maximise   | `GridLayout`, from `@vuu-ui/grid-layout`         |
+| Several of those screens, in tabs, saved for each user        | `WorkspaceHost`, from `@vuu-ui/workspace`        |
+
+A workspace is a `GridLayout` with saving added, so the GridLayout chapters apply to workspaces too.
+
+## GridLayout
+
+- [Layout basics](./01-LayoutBasics.mdx): columns, rows, items and resizing.
+- [Drag and drop](./02-DragAndDrop.mdx): moving panels, docking them, and adding new ones.
+- [Panel headers](./03-PanelHeaders.mdx): adding to a header, and maximising.
+- [Tabs](./04-Tabs.mdx): stacking panels in one place.
+- [Undo and redo](./05-UndoAndRedo.mdx): reversing changes to a layout.
+- [Saving layouts](./06-SavingLayouts.mdx): the layout document, component settings and errors.
+
+## Workspaces
+
+- [Workspaces](./07-Workspaces.mdx): tabs of layouts, and opening components in them.
+- [Saving workspaces](./08-SavingWorkspaces.mdx): where they are saved, named and system workspaces, and component state.
+
+> `@vuu-ui/vuu-layout` and `@vuu-ui/vuu-shell` are being retired. Use the packages above for new work.
+
+See the [Layout examples](../../Layout/Index.mdx) for many more arrangements.
