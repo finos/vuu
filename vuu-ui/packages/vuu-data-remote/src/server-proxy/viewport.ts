@@ -59,6 +59,11 @@ export type ViewportStatus =
 const { debug, debugEnabled, error, info, infoEnabled, warn } =
   logger("Viewport");
 
+/**
+ * How long visible rows can be missing, once scrolling stops, before we warn.
+ */
+export const BLANK_RANGE_WARNING_DELAY = 2000;
+
 interface Disable {
   type: "disable";
   disableActive: boolean;
@@ -164,6 +169,17 @@ export class Viewport {
   private pendingUpdates: VuuRow[] = [];
   private keys: KeySet;
   #maxRangeEnd = Number.MAX_SAFE_INTEGER;
+  /**
+   * The full range (including buffer) last requested from the server, which may
+   * not be acked yet. The server only sends rows within this range, rows for
+   * any earlier request may never arrive.
+   */
+  #requestedRange: VuuRange | undefined;
+  /** The last range the server confirmed */
+  #ackedRange: VuuRange = { from: 0, to: 0 };
+  #latestRangeRequestId: string | undefined;
+  #lastRowsReceived: [number, number] | undefined;
+  #blankRangeTimer: ReturnType<typeof setTimeout> | undefined;
   private pendingLinkedParent?: LinkDescriptorWithLabel;
   private pendingOperations = new Map<string, AsyncOperation>();
   private pendingRangeRequests: (VuuViewportRangeRequest & {
@@ -293,10 +309,20 @@ export class Viewport {
     const { filter } = this.filter;
     this.status =
       this.#status === "subscribed" ? "resubscribing" : "subscribing";
+    // When resubscribing, client may have scrolled since the first subscribe
+    const range = getFullRange(
+      this.dataWindow.clientRange,
+      this.bufferSize,
+      this.#maxRangeEnd,
+    );
+    this.#requestedRange = range;
+    this.#latestRangeRequestId = undefined;
+    this.pendingRangeRequests.length = 0;
+    this.dataWindow.setRange(range.from, range.to);
     return {
       type: Message.CREATE_VP,
       table: this.table,
-      range: getFullRange(this.#clientRange, this.bufferSize),
+      range,
       aggregations: this.aggregations,
       columns: this.columns,
       sort: this.sort,
@@ -328,7 +354,13 @@ export class Viewport {
     this.groupBy = groupBy;
     this.tree = tree;
     this.isTree = isTreeConfig(groupBy, tree);
-    this.dataWindow.setRange(range.from, range.to);
+    this.#ackedRange = range;
+    if (this.#latestRangeRequestId === undefined) {
+      this.#requestedRange = range;
+      this.dataWindow.setRange(range.from, range.to);
+    }
+    // else a range was requested whilst subscribing. That request will now be
+    // sent and dataWindow is already set to receive the rows.
 
     // If the table we have subscribed to is a session table, the tablename will
     // be a unique name for this instance. It must be used in subsequent operations
@@ -413,7 +445,12 @@ export class Viewport {
           `completeOperation CHANGE_VP_RANGE
         window setRange (${from}:${to}) ${this.pendingRangeRequests.length} range requests pending`,
         );
-      this.dataWindow?.setRange(from, to);
+      this.#ackedRange = { from, to };
+      // dataWindow was moved when the request was made. Acks for superseded
+      // requests must not move it back.
+      if (requestId === this.#latestRangeRequestId) {
+        this.dataWindow?.setRange(from, to);
+      }
 
       for (let i = this.pendingRangeRequests.length - 1; i >= 0; i--) {
         const pendingRangeRequest = this.pendingRangeRequests[i];
@@ -508,7 +545,11 @@ export class Viewport {
   // until data arrives and we have the full range.
   // When not scrolling, any server data is an update
   // When scrolling, we are in batch mode
-  rangeRequest(requestId: string, range: VuuRange): RangeRequestTuple {
+  rangeRequest(
+    requestId: string,
+    range: VuuRange,
+    resendRows = false,
+  ): RangeRequestTuple {
     if (debugEnabled) {
       this.rangeMonitor.set(range);
     }
@@ -527,28 +568,30 @@ export class Viewport {
     // rows that constitute the delta ? Is this even possible ?
 
     if (this.dataWindow) {
-      const [serverDataRequired, clientRows] = this.dataWindow.setClientRange(
+      const clientRows = this.dataWindow.setClientRange(
         range.from,
         range.to,
+        resendRows,
       );
+      // maxRangeEnd is the only cap used for range requests.
+      const fullRange = getFullRange(range, this.bufferSize, this.#maxRangeEnd);
+      const serverDataRequired = this.isServerRequestRequired(range, fullRange);
       infoEnabled &&
         info(
           `updated: dataWindow clientRange (${this.dataWindow.clientRange.from}:${this.dataWindow.clientRange.to}), fullRange (${this.dataWindow.range.from}:${this.dataWindow.range.to}) serverDataRequired ${serverDataRequired ? "Y" : "N"} ${clientRows.length} rows returned from local buffer`,
         );
 
       let debounceRequest: DataSourceDebounceRequest | undefined;
-      // maxRangeEnd is the only cap used for range requests.
-      const maxRange = this.#maxRangeEnd;
 
-      const serverRequest =
-        serverDataRequired && !this.rangeRequestAlreadyPending(range)
-          ? ({
+      const serverRequest = serverDataRequired
+        ? ({
             type,
             viewPortId: this.serverViewportId,
-            ...getFullRange(range, this.bufferSize, maxRange),
+            ...fullRange,
           } as VuuViewportRangeRequest)
-          : null;
+        : null;
       if (serverRequest) {
+        this.#requestedRange = fullRange;
         infoEnabled &&
           info(
             `create CHANGE_VP_RANGE: (${serverRequest.from} - ${serverRequest.to})`,
@@ -568,7 +611,7 @@ export class Viewport {
             console.warn("Range Request before previous request is filled");
           } else {
             const { from, to } = pendingRequest;
-            if (this.dataWindow.outOfRange(from, to)) {
+            if (to < this.#ackedRange.from || from >= this.#ackedRange.to) {
               debounceRequest = {
                 clientViewportId: this.clientViewportId,
                 type: "debounce-begin",
@@ -579,9 +622,14 @@ export class Viewport {
           }
         }
         this.pendingRangeRequests.push({ ...serverRequest, requestId });
+        // Rows can arrive before the ack, dataWindow must be ready to hold them
+        this.#latestRangeRequestId = requestId;
+        this.dataWindow.setRange(fullRange.from, fullRange.to);
       } else if (clientRows.length > 0) {
         this.batchMode = false;
       }
+
+      this.watchForBlankRange();
 
       // always reset the keys here, even if we're not going to return rows immediately.
       this.keys.reset(this.dataWindow.clientRange);
@@ -671,6 +719,7 @@ export class Viewport {
 
   suspend() {
     this.suspended = true;
+    this.cancelBlankRangeWatch();
     // Full set of current data will be sent to the client on 'resume'.
     // No pendingUpdates will be queued whilst suspended
     this.pendingUpdates.length = 0;
@@ -793,7 +842,8 @@ export class Viewport {
             "removePendingRangeRequest TABLE_ROWS are not for latest request",
           );
         }
-        this.pendingRangeRequests.splice(i, 1);
+        // Any earlier requests have been superseded, they will not be filled
+        this.pendingRangeRequests.splice(0, i + 1);
         break;
       } else {
         isLast = false;
@@ -801,21 +851,72 @@ export class Viewport {
     }
   }
 
-  private rangeRequestAlreadyPending = (range: VuuRange) => {
-    const { bufferSize } = this;
-    const bufferThreshold = bufferSize * 0.25;
-    let { from: stillPendingFrom } = range;
-    for (const { from, to } of this.pendingRangeRequests) {
-      if (stillPendingFrom >= from && stillPendingFrom < to) {
-        if (range.to + bufferThreshold <= to) {
-          return true;
-        } else {
-          stillPendingFrom = to;
-        }
-      }
+  /**
+   * A server request is required when the client range gets too close to the
+   * edge of the range last requested from the server. This must not consider
+   * the range last acked, nor earlier requests not yet filled, as the server
+   * only sends rows for the latest request.
+   */
+  private isServerRequestRequired(
+    { from, to }: VuuRange,
+    fullRange: VuuRange,
+  ): boolean {
+    const requested = this.#requestedRange;
+    if (requested === undefined) {
+      return true;
     }
-    return false;
+    if (fullRange.from === requested.from && fullRange.to === requested.to) {
+      return false;
+    }
+    const bufferThreshold = this.bufferSize * 0.25;
+    return (
+      requested.to - to < bufferThreshold ||
+      (requested.from > 0 && from - requested.from < bufferThreshold)
+    );
+  }
+
+  /**
+   * Once scrolling stops, every visible row should arrive. If not, user sees a
+   * blank page (or part of one) and nothing will fix it until they scroll again.
+   */
+  private watchForBlankRange() {
+    this.cancelBlankRangeWatch();
+    if (this.dataWindow.missingRowCount > 0) {
+      this.#blankRangeTimer = setTimeout(
+        this.warnIfRangeIsBlank,
+        BLANK_RANGE_WARNING_DELAY,
+      );
+    }
+  }
+
+  private cancelBlankRangeWatch() {
+    clearTimeout(this.#blankRangeTimer);
+    this.#blankRangeTimer = undefined;
+  }
+
+  private warnIfRangeIsBlank = () => {
+    this.#blankRangeTimer = undefined;
+    const { missingRowCount, clientRange, range, rowCount } = this.dataWindow;
+    if (missingRowCount === 0 || this.suspended || this.disabled) {
+      return;
+    }
+    const print = (range?: VuuRange) =>
+      range ? `${range.from}:${range.to}` : "none";
+    const [firstRow, lastRow] = this.#lastRowsReceived ?? [];
+    // Logger is silent in production builds, this must be seen there too.
+    console.warn(
+      `[Viewport] blank range: ${missingRowCount} rows missing from client range ${print(clientRange)}, ${BLANK_RANGE_WARNING_DELAY}ms after last scroll. ` +
+        `table ${this.table.table}, viewport ${this.serverViewportId}, rowCount ${rowCount}, ` +
+        `last requested ${print(this.#requestedRange)} (request ${this.#latestRangeRequestId ?? "subscribe"}), ` +
+        `last acked ${print(this.#ackedRange)}, cache ${print(range)}, ` +
+        `last rows received ${firstRow === undefined ? "none" : `${firstRow}..${lastRow}`}`,
+    );
   };
+
+  /** Viewport has been removed from server */
+  destroy() {
+    this.cancelBlankRangeWatch();
+  }
 
   clearCache() {
     this.dataWindow.setRowCount(0);
@@ -829,6 +930,7 @@ export class Viewport {
     const [firstRow, lastRow] = getFirstAndLastRows(rows);
     if (firstRow && lastRow) {
       this.removePendingRangeRequest(firstRow.rowIndex, lastRow.rowIndex);
+      this.#lastRowsReceived = [firstRow.rowIndex, lastRow.rowIndex];
     }
 
     if (rows.length === 1) {

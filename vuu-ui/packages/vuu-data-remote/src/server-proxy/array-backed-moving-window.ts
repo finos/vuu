@@ -1,10 +1,6 @@
 import { VuuRange, VuuRow } from "@vuu-ui/vuu-protocol-types";
 import { logger, WindowRange } from "@vuu-ui/vuu-utils";
 
-const EMPTY_ARRAY = [] as const;
-
-type RangeTuple = [boolean, readonly VuuRow[] /*, readonly VuuRow[]*/];
-
 const log = logger("array-backed-moving-window");
 
 function dataIsUnchanged(newRow: VuuRow, existingRow?: VuuRow) {
@@ -31,7 +27,6 @@ function dataIsUnchanged(newRow: VuuRow, existingRow?: VuuRow) {
 export class ArrayBackedMovingWindow {
   #range: WindowRange;
 
-  private bufferSize: number;
   private internalData: VuuRow[];
   private rowsWithinRange: number;
 
@@ -44,7 +39,6 @@ export class ArrayBackedMovingWindow {
     { from, to }: VuuRange,
     bufferSize: number,
   ) {
-    this.bufferSize = bufferSize;
     this.clientRange = new WindowRange(clientFrom, clientTo);
     this.#range = new WindowRange(from, to);
     //internal data is always 0 based, we add range.from to determine an offset
@@ -65,18 +59,6 @@ export class ArrayBackedMovingWindow {
   //   );
   // }
 
-  // Check to see if set of rows is outside the current viewport range, indicating
-  // that veiwport is being scrolled quickly and server is not able to keep up.
-  outOfRange(firstIndex: number, lastIndex: number) {
-    const { from, to } = this.range;
-    if (lastIndex < from) {
-      return true;
-    }
-    if (firstIndex >= to) {
-      return true;
-    }
-  }
-
   setRowCount = (rowCount: number) => {
     log.info?.(`setRowCount ${rowCount}`);
     const dataLength = Math.max(0, rowCount - this.#range.from);
@@ -96,6 +78,18 @@ export class ArrayBackedMovingWindow {
     }
     this.rowCount = rowCount;
   };
+
+  /** Number of rows in the client range which exist on server but are not held here */
+  get missingRowCount() {
+    const { from, to } = this.clientRange;
+    let count = 0;
+    for (let i = from; i < Math.min(to, this.rowCount); i++) {
+      if (this.getAtIndex(i) === undefined) {
+        count += 1;
+      }
+    }
+    return count;
+  }
 
   setAtIndex(row: VuuRow) {
     const { rowIndex: index } = row;
@@ -129,18 +123,21 @@ export class ArrayBackedMovingWindow {
     return this.clientRange.isWithin(index);
   }
 
-  // Returns [false] or [serverDataRequired, clientRows]
-  setClientRange(from: number, to: number): RangeTuple {
+  /**
+   * Returns the cached rows which are newly within the client range or, with
+   * allRows, every cached row within the client range.
+   */
+  setClientRange(from: number, to: number, allRows = false): VuuRow[] {
     log.debug?.(`setClientRange ${from} - ${to}`);
 
     const currentFrom = this.clientRange.from;
     const currentTo = Math.min(this.clientRange.to, this.rowCount);
 
-    if (from === currentFrom && to === currentTo) {
+    if (!allRows && from === currentFrom && to === currentTo) {
       // currentTo may have been clamped to rowCount, the requested range
       // must still be stored, else rows added later will be missed.
       this.clientRange.to = to;
-      return [false, EMPTY_ARRAY] as RangeTuple;
+      return [];
     }
 
     const originalRange = this.clientRange.copy();
@@ -157,10 +154,10 @@ export class ArrayBackedMovingWindow {
     const clientRows: VuuRow[] = [];
     const offset = this.#range.from;
 
-    // Return every row within the new client range that was not within the
-    // original client range. Range may have grown at both ends.
+    // Unless allRows, return every row within the new client range that was not
+    // within the original client range. Range may have grown at both ends.
     for (let i = from; i < to; i++) {
-      if (i < originalRange.from || i >= originalRange.to) {
+      if (allRows || i < originalRange.from || i >= originalRange.to) {
         const row = this.internalData[i - offset];
         if (row) {
           clientRows.push(row);
@@ -168,8 +165,7 @@ export class ArrayBackedMovingWindow {
       }
     }
 
-    const serverDataRequired = this.bufferBreakout(from, to);
-    return [serverDataRequired, clientRows] as RangeTuple;
+    return clientRows;
   }
 
   setRange(from: number, to: number) {
@@ -202,20 +198,6 @@ export class ArrayBackedMovingWindow {
   get data() {
     return this.internalData;
   }
-
-  private bufferBreakout = (from: number, to: number): boolean => {
-    const bufferPerimeter = this.bufferSize * 0.25;
-    if (this.#range.to - to < bufferPerimeter) {
-      return true;
-    } else if (
-      this.#range.from > 0 &&
-      from - this.#range.from < bufferPerimeter
-    ) {
-      return true;
-    } else {
-      return false;
-    }
-  };
 
   getData(): VuuRow[] {
     const { from, to } = this.#range;

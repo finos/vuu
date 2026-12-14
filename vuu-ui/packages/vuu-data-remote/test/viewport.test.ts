@@ -97,77 +97,45 @@ describe("Viewport", () => {
     });
   });
 
-  describe("rangeRequestAlreadyPending", () => {
-    it("tests range requests against last pending server request", () => {
-      const v = viewportHarness({ bufferSize: 10 });
-      v.subscribed();
-      v.receives(size(), rows(0, 20));
-      // bufferSize 10 expands 50..60 to 40..70
-      v.setRange(50, 60);
-
-      expect(
-        v.alreadyPending(
-          [0, 10],
-          [0, 50],
-          [50, 60],
-          [52, 62],
-          [52, 63],
-          [60, 70],
-        ),
-      ).toEqual({
-        "0:10": false,
-        "0:50": false,
-        "50:60": true,
-        "52:62": true,
-        "52:63": true,
-        "60:70": false,
-      });
-    });
-
-    it("treats a range as pending only if the pending request extends at least bufferSize / 4 beyond it", () => {
+  describe("range requests while an earlier request is pending", () => {
+    // bufferSize 20 expands 50..60 to 30..80
+    const pending30to80 = () => {
       const v = viewportHarness({ bufferSize: 20 });
-      v.subscribed();
-      v.receives(size(), rows(0, 20));
-      v.setRange(50, 60);
-      expect(v.state().pendingRanges).toEqual([
-        { from: 30, to: 80, acked: undefined },
-      ]);
+      v.subscribed({ ackRange: [0, 30] });
+      v.receives(size(), rows(0, 30));
+      expect(v.setRange(50, 60).serverRequest).toEqual(changeRangeBody(30, 80));
+      return v;
+    };
 
-      // margin is 5: 75 + 5 reaches the end of the pending range, 76 + 5 does not
-      expect(v.alreadyPending([65, 75], [66, 76])).toEqual({
-        "65:75": true,
-        "66:76": false,
-      });
+    it("makes no request if the pending request extends at least bufferSize / 4 beyond the range", () => {
+      // margin is 5
+      expect(pending30to80().setRange(65, 75).serverRequest).toBeNull();
+      expect(pending30to80().setRange(35, 45).serverRequest).toBeNull();
     });
 
-    it("tests range requests against multiple pending server requests", () => {
-      const v = viewportHarness({ bufferSize: 10 });
-      v.subscribed();
-      v.receives(size(), rows(0, 20));
-      v.setRange(50, 60);
-      v.acksRange(50, 60);
-      v.setRange(60, 70);
-      v.acksRange(60, 70);
+    it("makes a request if the range is closer than that to either end", () => {
+      expect(pending30to80().setRange(66, 76).serverRequest).toEqual(
+        changeRangeBody(46, 96),
+      );
+      expect(pending30to80().setRange(34, 44).serverRequest).toEqual(
+        changeRangeBody(14, 64),
+      );
+    });
 
-      expect(
-        v.alreadyPending(
-          [50, 60],
-          [52, 62],
-          [52, 63],
-          [50, 70],
-          [50, 72],
-          [50, 73],
-          [70, 80],
-        ),
-      ).toEqual({
-        "50:60": true,
-        "52:62": true,
-        "52:63": true,
-        "50:70": true,
-        "50:72": true,
-        "50:73": true,
-        "70:80": false,
-      });
+    it("considers only the latest request, not a combination of those pending", () => {
+      const v = pending30to80();
+      expect(v.setRange(80, 90).serverRequest).toEqual(
+        changeRangeBody(60, 110),
+      );
+      expect(v.setRange(50, 60).serverRequest).toEqual(changeRangeBody(30, 80));
+    });
+
+    it("does not repeat an identical request when capped by maxRangeEnd", () => {
+      const v = viewportHarness({ bufferSize: 10 });
+      v.subscribed({ ackRange: [0, 20], maxRangeEnd: 60 });
+      expect(v.setRange(50, 60).serverRequest).toEqual(changeRangeBody(40, 60));
+      v.setRange(49, 59);
+      expect(v.setRange(49, 59).serverRequest).toBeNull();
     });
   });
 
