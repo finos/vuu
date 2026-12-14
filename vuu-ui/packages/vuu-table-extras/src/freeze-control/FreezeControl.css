@@ -40,6 +40,7 @@
 
   .saltToggleButtonGroup.vuuStateButtonGroup .saltToggleButton {
     background-color: transparent;
+    --toggleButton-text-color-hover: var(--salt-actionable-subtle-foreground);
   }
 
   .vuuFreezeControl-customBadge {

@@ -5,6 +5,8 @@
   --vuuSplitButton-foreground: var(--split-state-foreground);
   --vuuSplitButton-background-hover: var(--split-state-background);
   --vuuSplitButton-foreground-hover: var(--split-state-foreground);
+  /* the background is the same on hover, so the foreground is too */
+  --salt-actionable-bold-foreground-hover: var(--salt-actionable-bold-foreground);
 
   .saltButton-primary:active,
   .saltButton-primary.saltButton-active {

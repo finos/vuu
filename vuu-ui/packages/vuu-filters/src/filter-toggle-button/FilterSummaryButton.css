@@ -23,5 +23,6 @@
 .vuuFilterSummaryButton.vuuFilterSummaryButton-pressed {
   --saltButton-background: var(--vuuFilterBar-pressedBackground, rgb(59 91 140 / 0.16));
   --saltButton-background-hover: var(--vuuFilterBar-pressedBackground, rgb(59 91 140 / 0.22));
+  --saltButton-text-color-hover: var(--salt-content-primary-foreground);
   --vuuButtonIcon-color: var(--vuuFilterBar-accent, rgb(30 58 99));
 }
