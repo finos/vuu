@@ -1,8 +1,28 @@
-import { expect, test, type Page } from "../../../../../playwright/fixtures";
+import {
+  expect,
+  test,
+  type Locator,
+  type Page,
+} from "../../../../../playwright/fixtures";
 
 const assertComboboxReady = async (page: Page) => {
   await expect(page.getByRole("combobox")).toBeFocused();
   await expect(page.getByRole("listbox")).toBeVisible();
+};
+
+// An option is highlighted a frame after the list opens, until then Enter
+// selects nothing.
+const selectHighlightedOption = async (combobox: Locator) => {
+  await expect(combobox).toBeFocused();
+  await expect(combobox).toHaveAttribute("aria-activedescendant", /.+/);
+  await combobox.press("Enter");
+};
+
+// Complete the first clause with the first column, operator and value
+const acceptDefaultValues = async (page: Page) => {
+  for (const index of [0, 1, 2]) {
+    await selectHighlightedOption(page.getByRole("combobox").nth(index));
+  }
 };
 
 const selectMenuOption = async (page: Page, name: "AND" | "OR") => {
@@ -54,7 +74,7 @@ test.describe("FilterEditor", () => {
         }) => {
           await mount("Filtering/FilterBar/FilterEditor/NewFilter");
           await assertComboboxReady(page);
-          await page.getByRole("combobox").press("Enter");
+          await selectHighlightedOption(page.getByRole("combobox"));
           await expect(page.getByRole("listbox")).toBeVisible();
           await expect(page.getByRole("combobox")).toHaveCount(2);
           await expect(page.getByRole("combobox").nth(1)).toBeFocused();
@@ -202,9 +222,9 @@ test.describe("FilterEditor", () => {
         test("THEN filter clause value is focused", async ({ mount, page }) => {
           await mount("Filtering/FilterBar/FilterEditor/NewFilter");
           await assertComboboxReady(page);
-          await page.getByRole("combobox").press("Enter");
+          await selectHighlightedOption(page.getByRole("combobox"));
           await expect(page.getByRole("listbox")).toBeVisible();
-          await page.getByRole("combobox").nth(1).press("Enter");
+          await selectHighlightedOption(page.getByRole("combobox").nth(1));
           await expect(page.getByRole("listbox")).toBeVisible();
           await expect(page.getByRole("combobox")).toHaveCount(3);
           await expect(page.getByRole("combobox").nth(2)).toBeFocused();
@@ -218,11 +238,7 @@ test.describe("FilterEditor", () => {
           await mount("Filtering/FilterBar/FilterEditor/NewFilter");
           await assertComboboxReady(page);
 
-          await page.getByRole("combobox").press("Enter");
-          await expect(page.getByRole("listbox")).toBeVisible();
-          await page.getByRole("combobox").nth(1).press("Enter");
-          await expect(page.getByRole("listbox")).toBeVisible();
-          await page.getByRole("combobox").nth(2).press("Enter");
+          await acceptDefaultValues(page);
           await expect(page.getByRole("listbox")).not.toBeAttached();
 
           await expect(page.getByRole("combobox")).toHaveCount(3);
@@ -242,11 +258,7 @@ test.describe("FilterEditor", () => {
           await mount("Filtering/FilterBar/FilterEditor/NewFilter");
           await assertComboboxReady(page);
 
-          await page.getByRole("combobox").press("Enter");
-          await expect(page.getByRole("listbox")).toBeVisible();
-          await page.getByRole("combobox").nth(1).press("Enter");
-          await expect(page.getByRole("listbox")).toBeVisible();
-          await page.getByRole("combobox").nth(2).press("Enter");
+          await acceptDefaultValues(page);
           await expect(
             page.getByRole("button", { name: "Save" }),
           ).toBeFocused();
@@ -278,11 +290,7 @@ test.describe("FilterEditor", () => {
         await assertComboboxReady(page);
 
         // accept all the default values
-        await page.getByRole("combobox").press("Enter");
-        await expect(page.getByRole("listbox")).toBeVisible();
-        await page.getByRole("combobox").nth(1).press("Enter");
-        await expect(page.getByRole("listbox")).toBeVisible();
-        await page.getByRole("combobox").nth(2).press("Enter");
+        await acceptDefaultValues(page);
 
         await selectMenuOption(page, "AND");
         await expect(page.getByRole("button", { name: "and" })).toBeVisible();
@@ -296,11 +304,7 @@ test.describe("FilterEditor", () => {
         await assertComboboxReady(page);
 
         // accept all the default values
-        await page.getByRole("combobox").press("Enter");
-        await expect(page.getByRole("listbox")).toBeVisible();
-        await page.getByRole("combobox").nth(1).press("Enter");
-        await expect(page.getByRole("listbox")).toBeVisible();
-        await page.getByRole("combobox").nth(2).press("Enter");
+        await acceptDefaultValues(page);
 
         await selectMenuOption(page, "AND");
 
@@ -319,11 +323,7 @@ test.describe("FilterEditor", () => {
         await assertComboboxReady(page);
 
         // accept all the default values
-        await page.getByRole("combobox").press("Enter");
-        await expect(page.getByRole("listbox")).toBeVisible();
-        await page.getByRole("combobox").nth(1).press("Enter");
-        await expect(page.getByRole("listbox")).toBeVisible();
-        await page.getByRole("combobox").nth(2).press("Enter");
+        await acceptDefaultValues(page);
 
         await selectMenuOption(page, "AND");
 
@@ -339,9 +339,9 @@ test.describe("FilterEditor", () => {
         await expect(page.getByRole("combobox")).toHaveCount(5);
         await expect(page.getByRole("listbox")).toBeVisible();
 
-        await page.getByRole("combobox").nth(4).press("Enter");
+        await selectHighlightedOption(page.getByRole("combobox").nth(4));
         await expect(page.getByRole("listbox")).toBeVisible();
-        await page.getByRole("combobox").nth(5).press("Enter");
+        await selectHighlightedOption(page.getByRole("combobox").nth(5));
         const saveButton = page.getByRole("button", { name: "Save" });
         await expect(saveButton).toBeFocused();
         await expect(saveButton).toBeFocused();
@@ -373,11 +373,7 @@ test.describe("FilterEditor", () => {
           await assertComboboxReady(page);
 
           // accept all the default values
-          await page.getByRole("combobox").press("Enter");
-          await expect(page.getByRole("listbox")).toBeVisible();
-          await page.getByRole("combobox").nth(1).press("Enter");
-          await expect(page.getByRole("listbox")).toBeVisible();
-          await page.getByRole("combobox").nth(2).press("Enter");
+          await acceptDefaultValues(page);
 
           const saveButton = page.getByRole("button", { name: "Save" });
 
@@ -402,11 +398,7 @@ test.describe("FilterEditor", () => {
             await mount("Filtering/FilterBar/FilterEditor/NewFilter");
             await assertComboboxReady(page);
 
-            await page.getByRole("combobox").press("Enter");
-            await expect(page.getByRole("listbox")).toBeVisible();
-            await page.getByRole("combobox").nth(1).press("Enter");
-            await expect(page.getByRole("listbox")).toBeVisible();
-            await page.getByRole("combobox").nth(2).press("Enter");
+            await acceptDefaultValues(page);
 
             const saveButton = page.getByRole("button", { name: "Save" });
 
@@ -438,11 +430,7 @@ test.describe("FilterEditor", () => {
             await mount("Filtering/FilterBar/FilterEditor/NewFilter");
             await assertComboboxReady(page);
 
-            await page.getByRole("combobox").press("Enter");
-            await expect(page.getByRole("listbox")).toBeVisible();
-            await page.getByRole("combobox").nth(1).press("Enter");
-            await expect(page.getByRole("listbox")).toBeVisible();
-            await page.getByRole("combobox").nth(2).press("Enter");
+            await acceptDefaultValues(page);
 
             const saveButton = page.getByRole("button", { name: "Save" });
 
@@ -775,11 +763,7 @@ test.describe("FilterEditor", () => {
         document.body.prepend(input);
       });
       await assertComboboxReady(page);
-      await page.getByRole("combobox").press("Enter");
-      await expect(page.getByRole("listbox")).toBeVisible();
-      await page.getByRole("combobox").nth(1).press("Enter");
-      await expect(page.getByRole("listbox")).toBeVisible();
-      await page.getByRole("combobox").nth(2).press("Enter");
+      await acceptDefaultValues(page);
 
       const save = page.getByRole("button", { name: "Save" });
       await expect(save).toBeFocused();
@@ -794,6 +778,48 @@ test.describe("FilterEditor", () => {
       await expect(column).toBeFocused();
       await column.press("Shift+Tab");
       await expect(page.getByRole("textbox", { name: "Before" })).toBeFocused();
+    });
+
+    test("does not take focus back when focus moves on before the field's text is selected", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Filtering/FilterBar/FilterEditor/NewFilter");
+      await assertComboboxReady(page);
+      await selectHighlightedOption(page.getByRole("combobox"));
+      const operator = page.getByRole("combobox").nth(1);
+      await expect(operator).toBeFocused();
+
+      // Both focus changes happen in one frame, text is selected in the next
+      const focusedElements = await operator.evaluate(async (input) => {
+        const before = document.createElement("input");
+        before.setAttribute("aria-label", "Before");
+        document.body.prepend(before);
+
+        const nextFrame = () =>
+          new Promise((resolve) => requestAnimationFrame(resolve));
+        const focusedField = () =>
+          document.activeElement
+            ?.closest("[data-field]")
+            ?.getAttribute("data-field") ??
+          document.activeElement?.getAttribute("aria-label");
+
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", {
+            bubbles: true,
+            cancelable: true,
+            key: "Tab",
+            shiftKey: true,
+          }),
+        );
+        const afterShiftTab = focusedField();
+        before.focus();
+        await nextFrame();
+        await nextFrame();
+        return [afterShiftTab, focusedField()];
+      });
+
+      expect(focusedElements).toEqual(["column", "Before"]);
     });
   });
 });

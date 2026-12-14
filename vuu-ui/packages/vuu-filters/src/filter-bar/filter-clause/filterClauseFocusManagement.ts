@@ -45,7 +45,11 @@ const focusField = (fieldOrClause: HTMLElement | null) => {
   if (input) {
     input.focus();
     requestAnimationFrame(() => {
-      input?.select();
+      // select() also focuses the input in Chromium, it must not take focus
+      // back if focus has moved on.
+      if (input === input.ownerDocument.activeElement) {
+        input.select();
+      }
     });
   }
 };
