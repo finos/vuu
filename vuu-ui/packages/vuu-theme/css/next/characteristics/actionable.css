@@ -194,3 +194,13 @@
   --salt-actionable-onSolid-subtle-foreground-active: var(--salt-palette-foreground-primary-alt);
   --salt-actionable-onSolid-subtle-foreground-hover: var(--salt-palette-foreground-primary-alt);
 }
+
+.salt-theme.salt-theme-next.vuu-theme[data-mode="dark"] {
+  /* neutral solid: --salt-palette-neutral is white here, the same as the foreground */
+  --salt-actionable-bold-background: var(--salt-palette-neutral-weak);
+  --salt-actionable-bold-borderColor: var(--salt-palette-neutral-weak);
+
+  /* dark text on the coral hover background, as accented buttons have */
+  --salt-actionable-bold-foreground-hover: var(--vuu-color-gray-50);
+  --salt-actionable-subtle-foreground-hover: var(--vuu-color-gray-50);
+}

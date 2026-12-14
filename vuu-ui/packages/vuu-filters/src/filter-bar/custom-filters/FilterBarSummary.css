@@ -70,6 +70,8 @@
     --saltButton-width: 20px;
     --saltButton-background-hover: rgb(0 0 0 / 0.06);
     --saltButton-background-active: rgb(0 0 0 / 0.12);
+    --saltButton-text-color-hover: var(--salt-content-primary-foreground);
+    --vuuButtonIcon-color: var(--salt-content-primary-foreground);
     border-color: transparent;
     border-radius: 2px;
     flex: none;

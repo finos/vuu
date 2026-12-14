@@ -42,6 +42,9 @@
             &[aria-pressed="true"]{
                 --vuu-icon-color: var(--toggleButton-text-color-selected);
             }
+            &.saltToggleButton-neutral:is(:hover, :focus-visible):not(:active, [aria-checked="true"], [aria-pressed="true"], [aria-disabled="true"]) {
+                --vuu-icon-color: var(--toggleButton-text-color-hover);
+            }
 
             &.saltToggleButton-neutral.saltToggleButton-solid[aria-checked="true"] {
                 background: var(--salt-color-gray-900);
@@ -65,4 +68,8 @@
         }
     }
 
+}
+
+.salt-theme.vuu-theme[data-mode="dark"] .saltToggleButtonGroup-horizontal .saltToggleButton-neutral[aria-pressed="true"]:hover:not([aria-disabled="true"]) {
+    --vuu-icon-color: var(--toggleButton-text-color-selectedHover);
 }

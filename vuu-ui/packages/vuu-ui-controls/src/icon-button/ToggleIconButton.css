@@ -5,6 +5,8 @@
     }
     &:hover {
       --saltButton-background-hover: transparent;
+      --saltButton-text-color-hover: var(--salt-content-primary-foreground);
+      --vuuButtonIcon-color: var(--salt-content-primary-foreground);
     }
     .vuuIcon {
       --vuu-icon-height: 18px;
