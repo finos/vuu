@@ -12,6 +12,7 @@ import { execWait } from "./utils.ts";
 import { readJson } from "./package-json.ts";
 import fs from "node:fs";
 import { packages, type PackageName } from "./publishable-packages.ts";
+import { assertTypeDefinitions } from "./type-definitions.ts";
 
 const registry = "https://registry.npmjs.org";
 
@@ -102,6 +103,7 @@ const reportResults = (
 };
 
 assertDistMatchesSource();
+assertTypeDefinitions(packages);
 const publishResults = await Promise.allSettled(
   packages.map((packageName) => publishPackage(packageName)),
 );
