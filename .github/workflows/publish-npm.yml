@@ -13,7 +13,7 @@ jobs:
           node-version: "24.x"
           registry-url: "https://registry.npmjs.org"
       - run: cd ./vuu-ui && npm install
-      - run: cd ./vuu-ui && npm run build
+      - run: cd ./vuu-ui && npm run build:packages
       - run: cd ./vuu-ui && npm run pub
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -24,6 +24,7 @@ const packages = [
   "vuu-datatable",
   "vuu-filter-parser",
   "vuu-filters",
+  "vuu-icons",
   "vuu-layout",
   "vuu-notifications",
   "vuu-playwright-helpers",
