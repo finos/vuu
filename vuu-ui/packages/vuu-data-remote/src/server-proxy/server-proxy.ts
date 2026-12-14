@@ -457,6 +457,7 @@ export class ServerProxy {
     const [serverRequest, rows, debounceRequest] = viewport.rangeRequest(
       requestId,
       message.range,
+      message.resendRows,
     );
 
     if (viewport.status === "subscribed") {

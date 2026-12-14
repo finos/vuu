@@ -545,7 +545,11 @@ export class Viewport {
   // until data arrives and we have the full range.
   // When not scrolling, any server data is an update
   // When scrolling, we are in batch mode
-  rangeRequest(requestId: string, range: VuuRange): RangeRequestTuple {
+  rangeRequest(
+    requestId: string,
+    range: VuuRange,
+    resendRows = false,
+  ): RangeRequestTuple {
     if (debugEnabled) {
       this.rangeMonitor.set(range);
     }
@@ -567,6 +571,7 @@ export class Viewport {
       const clientRows = this.dataWindow.setClientRange(
         range.from,
         range.to,
+        resendRows,
       );
       // maxRangeEnd is the only cap used for range requests.
       const fullRange = getFullRange(range, this.bufferSize, this.#maxRangeEnd);

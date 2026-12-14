@@ -123,14 +123,17 @@ export class ArrayBackedMovingWindow {
     return this.clientRange.isWithin(index);
   }
 
-  /** Returns the cached rows which are newly within the client range */
-  setClientRange(from: number, to: number): VuuRow[] {
+  /**
+   * Returns the cached rows which are newly within the client range or, with
+   * allRows, every cached row within the client range.
+   */
+  setClientRange(from: number, to: number, allRows = false): VuuRow[] {
     log.debug?.(`setClientRange ${from} - ${to}`);
 
     const currentFrom = this.clientRange.from;
     const currentTo = Math.min(this.clientRange.to, this.rowCount);
 
-    if (from === currentFrom && to === currentTo) {
+    if (!allRows && from === currentFrom && to === currentTo) {
       // currentTo may have been clamped to rowCount, the requested range
       // must still be stored, else rows added later will be missed.
       this.clientRange.to = to;
@@ -151,10 +154,10 @@ export class ArrayBackedMovingWindow {
     const clientRows: VuuRow[] = [];
     const offset = this.#range.from;
 
-    // Return every row within the new client range that was not within the
-    // original client range. Range may have grown at both ends.
+    // Unless allRows, return every row within the new client range that was not
+    // within the original client range. Range may have grown at both ends.
     for (let i = from; i < to; i++) {
-      if (i < originalRange.from || i >= originalRange.to) {
+      if (allRows || i < originalRange.from || i >= originalRange.to) {
         const row = this.internalData[i - offset];
         if (row) {
           clientRows.push(row);

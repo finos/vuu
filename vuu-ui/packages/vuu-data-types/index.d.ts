@@ -1108,6 +1108,11 @@ export interface VuuUIMessageOutViewRange extends ViewportMessageOut {
     from: number;
     to: number;
   };
+  /**
+   * Client may have discarded rows it was previously sent, so send every row
+   * in range, not just those new to the range.
+   */
+  resendRows?: boolean;
 }
 export interface VuuUIMessageOutCloseTreeNode extends ViewportMessageOut {
   index?: number;
