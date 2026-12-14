@@ -44,7 +44,6 @@ import { useColumnSets } from "./useColumnSets";
 import { usePanelState } from "./usePanelState";
 import { usePersistFilterState } from "./usePersistFilterState";
 import { useSavedFiltersStore } from "./useSavedFiltersStore";
-import { useVisualLinks } from "./useVisualLinks";
 
 const NO_CONFIG: FilterTableConfig = {};
 const NO_COLUMNS: string[] = [];
@@ -71,12 +70,12 @@ const DisableOnSuspend: DataSourceSuspenseProps = {
 
 export interface VuuFilterTableFeatureProps extends FilterTableFeatureProps {
   /**
-   * The id of the @vuu-ui/workspace panel hosting the feature. With it, the
-   * feature's state is saved with the workspace; without it, with the
-   * enclosing vuu-layout View.
+   * The id of the panel hosting the feature. With it, the feature's state is
+   * saved with the enclosing @vuu-ui/workspace; without it, state is not
+   * saved.
    */
   componentId?: string;
-  /** The panel title, used as the data source title in a workspace panel. */
+  /** The panel title, used as the data source title. */
   title?: string;
 }
 
@@ -86,8 +85,8 @@ export const useFilterTableFeature = ({
   title: titleProp,
 }: VuuFilterTableFeatureProps) => {
   const panelState = usePanelState(componentId, titleProp);
-  const { dispatch, id, load, save, title } = panelState;
-  const savedFiltersStore = useSavedFiltersStore(panelState.inWorkspacePanel);
+  const { id, load, save, title } = panelState;
+  const savedFiltersStore = useSavedFiltersStore();
   const {
     filterState,
     onFilterDeleted,
@@ -144,8 +143,6 @@ export const useFilterTableFeature = ({
     suspenseProps: DisableOnSuspend,
     table: tableSchema.table,
   });
-
-  useVisualLinks(dataSource, dispatch);
 
   const handleAvailableColumnsChange = useCallback(
     (columns: SchemaColumn[]) => {

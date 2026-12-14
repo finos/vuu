@@ -1,5 +1,4 @@
 import type { JsonValue } from "@vuu-ui/core";
-import { useViewContext, type ViewDispatch } from "@vuu-ui/vuu-layout";
 import {
   useOptionalWorkspacePersistentStateStore,
   type WorkspacePersistentStateStore,
@@ -12,10 +11,7 @@ const SCHEMA_VERSION = 1;
 type PanelStateValues = Record<string, unknown>;
 
 export interface PanelState {
-  dispatch?: ViewDispatch | null;
   id?: string;
-  /** True when hosted in a @vuu-ui/workspace panel rather than a View. */
-  inWorkspacePanel: boolean;
   /** Returns the value saved under `key`, or all saved values without one. */
   load?: <T = unknown>(key?: string) => T;
   save?: (state: unknown, key: string) => void;
@@ -45,7 +41,6 @@ const createWorkspacePanelState = (
   title?: string,
 ): PanelState => ({
   id: componentId,
-  inWorkspacePanel: true,
   load: (<T>(key?: string) => {
     const values = loadPanelValues(store, componentId);
     return (key === undefined ? values : values?.[key]) as T;
@@ -69,22 +64,20 @@ const createWorkspacePanelState = (
 });
 
 /**
- * The id, title and saved state of the panel hosting the feature. Inside a
- * @vuu-ui/workspace panel (when the host passes `componentId`), state is
- * saved with the workspace. Otherwise it comes from the enclosing vuu-layout
- * View.
+ * The id, title and saved state of the panel hosting the feature. State is
+ * saved in the enclosing WorkspacePersistentStateProvider (a @vuu-ui/workspace
+ * has one), when the host passes `componentId`. Otherwise nothing is saved.
  */
 export const usePanelState = (
   componentId?: string,
   title?: string,
 ): PanelState => {
-  const viewContext = useViewContext();
   const store = useOptionalWorkspacePersistentStateStore();
   return useMemo(
     () =>
       store && componentId
         ? createWorkspacePanelState(store, componentId, title)
-        : { ...viewContext, inWorkspacePanel: false },
-    [componentId, store, title, viewContext],
+        : { title },
+    [componentId, store, title],
   );
 };
