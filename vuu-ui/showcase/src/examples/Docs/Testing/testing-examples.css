@@ -1,0 +1,7 @@
+.vuuShowcase-embed.vuuShowcase-StandaloneRoot {
+  align-content: start;
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--salt-spacing-200);
+  justify-items: start;
+}
