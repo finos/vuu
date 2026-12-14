@@ -115,4 +115,23 @@ describe("scrolling, range requests superseded before they are filled", () => {
       }),
     );
   });
+
+  it("sends every visible row again when client asks for rows to be resent", async () => {
+    const t = await scrolledToTop();
+
+    t.client.setRange(0, 10);
+    t.expectClient();
+    t.client.send({
+      viewport: "client-vp-1",
+      type: "setViewRange",
+      range: { from: 0, to: 10 },
+      resendRows: true,
+    });
+    t.expectClient(
+      viewportUpdate({
+        range: [0, 10],
+        rows: clientRows(0, 10, { key: 0 }),
+      }),
+    );
+  });
 });

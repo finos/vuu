@@ -53,13 +53,11 @@ import {
   Range,
   sessionDataSourceConfig,
   StaleUpdateError,
-  throttle,
   uuid,
 } from "@vuu-ui/vuu-utils";
 import ConnectionManager from "./ConnectionManager";
 import { isDataSourceConfigMessage } from "./data-source";
-
-type RangeRequest = (range: VuuRange) => void;
+import { RangeRequestSender, type SendRange } from "./RangeRequestSender";
 
 const { info, infoEnabled } = logger("VuuDataSource");
 
@@ -93,7 +91,6 @@ const getSubscribedColumns = (
 export class VuuDataSource extends BaseDataSource implements DataSourceBase {
   private bufferSize: number;
   private server: ServerAPI | null = null;
-  rangeRequest: RangeRequest;
 
   #autosubscribeColumns: string[] = [];
   /**
@@ -114,6 +111,10 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
   #pendingSuspend:
     | { escalateDelay?: number; escalateToDisable?: boolean }
     | undefined;
+  /** Every range is sent immediately, until optimize is changed */
+  #rangeRequestSender = new RangeRequestSender((range, resendRows) =>
+    this.sendRange(range, resendRows),
+  );
   #selectedRowsCount = 0;
   #session: SessionDataSourceOverrides | undefined;
   #sessionTableMessageColumn: string | undefined = undefined;
@@ -155,8 +156,6 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
     this.#pendingVisualLink = visualLink;
     this.#session = session;
     this.#sessionTableMessageColumn = sessionTableMessageColumn;
-    // this.rangeRequest = this.throttleRangeRequest;
-    this.rangeRequest = this.rawRangeRequest;
 
     if (autosubscribeColumns) {
       this.#autosubscribeColumns = autosubscribeColumns;
@@ -214,13 +213,16 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
 
     const { columns, ...dataSourceConfig } = combineFilters(this.config);
 
+    const range = this._range.withBuffer;
+    this.#rangeRequestSender.reset(range);
+
     // TODO and await response here
     this.server?.subscribe(
       {
         ...dataSourceConfig,
         bufferSize,
         columns: this.columns,
-        range: this._range.withBuffer,
+        range,
         table: this.table,
         title: this._title,
         viewport,
@@ -329,6 +331,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
       }
       this.server?.destroy(viewport);
       this.server = null;
+      this.#rangeRequestSender.reset();
       this.removeAllListeners();
       this.viewport = "";
       this.range = Range(0, 0);
@@ -537,17 +540,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
   set optimize(optimize: OptimizeStrategy) {
     if (optimize !== this.#optimize) {
       this.#optimize = optimize;
-      switch (optimize) {
-        case "none":
-          this.rangeRequest = this.rawRangeRequest;
-          break;
-        case "debounce":
-          this.rangeRequest = this.debounceRangeRequest;
-          break;
-        case "throttle":
-          this.rangeRequest = this.throttleRangeRequest;
-          break;
-      }
+      this.#rangeRequestSender.strategy = optimize;
       this.emit("optimize", optimize);
     }
   }
@@ -564,35 +557,22 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
     return this.#session;
   }
 
-  private rawRangeRequest: RangeRequest = (range) => {
+  rangeRequest(range: VuuRange) {
+    if (this.viewport && this.server) {
+      this.#rangeRequestSender.request(range);
+    }
+  }
+
+  private sendRange: SendRange = (range, resendRows) => {
     if (this.viewport && this.server) {
       this.server.send({
         viewport: this.viewport,
         type: "setViewRange",
         range: constrainRange(range, this.#maxRangeEnd, this.#maxRangeWidth),
+        ...(resendRows && { resendRows }),
       });
     }
   };
-
-  private debounceRangeRequest: RangeRequest = debounce((range: VuuRange) => {
-    if (this.viewport && this.server) {
-      this.server.send({
-        viewport: this.viewport,
-        type: "setViewRange",
-        range: constrainRange(range, this.#maxRangeEnd, this.#maxRangeWidth),
-      });
-    }
-  }, 50);
-
-  private throttleRangeRequest: RangeRequest = throttle((range: VuuRange) => {
-    if (this.viewport && this.server) {
-      this.server.send({
-        viewport: this.viewport,
-        type: "setViewRange",
-        range: constrainRange(range, this.#maxRangeEnd, this.#maxRangeWidth),
-      });
-    }
-  }, 80);
 
   get config() {
     return super.config;
