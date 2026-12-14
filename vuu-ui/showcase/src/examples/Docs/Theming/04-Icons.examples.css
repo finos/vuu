@@ -1,0 +1,22 @@
+.docs-iconGallery {
+  display: grid;
+  gap: var(--salt-spacing-100);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.docs-iconGallery-item {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-200);
+}
+
+.docs-limitBreached {
+  --vuu-icon-color: var(--salt-status-error-foreground-decorative);
+}
+
+[data-icon="docs-bell"] {
+  --vuu-icon-svg: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M8 1a4 4 0 0 0-4 4v3l-1.5 3h11L12 8V5a4 4 0 0 0-4-4zM6 12a2 2 0 0 0 4 0z"/></svg>');
+}
