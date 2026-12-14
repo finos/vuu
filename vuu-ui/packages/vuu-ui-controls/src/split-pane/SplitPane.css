@@ -48,6 +48,21 @@
   z-index: 1;
 }
 
+/* One of the panes has rendered nothing, e.g. a closed SidePanel */
+.vuuSplitPane-splitter:first-child,
+.vuuSplitPane-splitter:last-child {
+  display: none;
+}
+
+/*
+ * A SidePanel animates its width from or to 0, which min-width would prevent.
+ * !important because panes usually set min-width with an inline style.
+ */
+.vuuSplitPane-row > .saltSidePanel-enterAnimation,
+.vuuSplitPane-row > .saltSidePanel-exitAnimation {
+  min-width: 0 !important;
+}
+
 .vuuSplitPane-splitter::before {
   content: "";
   inset: 0;

@@ -1,22 +1,44 @@
-import { FlexItem } from "@salt-ds/core";
+import {
+  Button,
+  SidePanel,
+  SidePanelCloseButton,
+  SidePanelContent,
+  SidePanelHeader,
+  SidePanelProvider,
+  SidePanelTitle,
+  SidePanelTrigger,
+} from "@salt-ds/core";
 import {
   SplitPane,
   SplitPaneProps,
   SplitterMovedHandler,
 } from "@vuu-ui/vuu-ui-controls";
-import { CSSProperties, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 
-const paneStyle = (background: string): CSSProperties => ({
-  alignItems: "center",
-  background,
-  display: "flex",
-  justifyContent: "center",
-});
+const styles = `
+  .SplitPaneExample {
+    border: solid 1px lightgray;
+    height: 400px;
+    width: 600px;
+  }
+  .SplitPaneExample-pane {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+  }
+  .SplitPaneExample-fixed {
+    background: ivory;
+    flex-basis: 200px;
+  }
+  .SplitPaneExample-fill {
+    background: aliceblue;
+    flex: 1;
+  }
+`;
 
 const SplitPaneTemplate = ({
   direction = "row",
   onSplitterMoved,
-  style = { height: 400, width: 600 },
   ...props
 }: Partial<SplitPaneProps>) => {
   const [sizes, setSizes] = useState("");
@@ -29,23 +51,26 @@ const SplitPaneTemplate = ({
   );
   return (
     <>
+      <style>{styles}</style>
       <SplitPane
         {...props}
+        className="SplitPaneExample"
         data-testid="split-pane"
         direction={direction}
         onSplitterMoved={handleSplitterMoved}
-        style={{ border: "solid 1px lightgray", ...style }}
       >
-        <FlexItem basis="200px" data-testid="pane-1" style={paneStyle("ivory")}>
+        <div
+          className="SplitPaneExample-pane SplitPaneExample-fixed"
+          data-testid="pane-1"
+        >
           Pane 1
-        </FlexItem>
-        <FlexItem
+        </div>
+        <div
+          className="SplitPaneExample-pane SplitPaneExample-fill"
           data-testid="pane-2"
-          grow={1}
-          style={paneStyle("aliceblue")}
         >
           Pane 2
-        </FlexItem>
+        </div>
       </SplitPane>
       <input data-testid="sizes" readOnly value={sizes} />
     </>
@@ -61,62 +86,144 @@ export const SplitPaneWithGap = () => (
 );
 
 export const SplitPaneMinMaxSizes = () => (
-  <SplitPane
-    data-testid="split-pane"
-    style={{ border: "solid 1px lightgray", height: 400, width: 600 }}
-  >
-    <FlexItem
-      basis="200px"
-      data-testid="pane-1"
-      style={{ ...paneStyle("ivory"), minWidth: 100, maxWidth: 400 }}
-    >
-      min 100, max 400
-    </FlexItem>
-    <FlexItem
-      data-testid="pane-2"
-      grow={1}
-      style={{ ...paneStyle("aliceblue"), minWidth: 150 }}
-    >
-      min 150
-    </FlexItem>
-  </SplitPane>
+  <>
+    <style>{`
+      ${styles}
+      .SplitPaneMinMaxSizes-pane1 {
+        max-width: 400px;
+        min-width: 100px;
+      }
+      .SplitPaneMinMaxSizes-pane2 {
+        min-width: 150px;
+      }
+    `}</style>
+    <SplitPane className="SplitPaneExample" data-testid="split-pane">
+      <div
+        className="SplitPaneExample-pane SplitPaneExample-fixed SplitPaneMinMaxSizes-pane1"
+        data-testid="pane-1"
+      >
+        min 100, max 400
+      </div>
+      <div
+        className="SplitPaneExample-pane SplitPaneExample-fill SplitPaneMinMaxSizes-pane2"
+        data-testid="pane-2"
+      >
+        min 150
+      </div>
+    </SplitPane>
+  </>
 );
 
 export const NestedSplitPanes = () => (
-  <SplitPane style={{ height: 600, width: 800 }}>
-    <FlexItem basis="200px" style={paneStyle("ivory")}>
-      Navigation
-    </FlexItem>
-    <FlexItem grow={1} style={{ display: "flex" }}>
-      <SplitPane direction="column" style={{ flex: 1 }}>
-        <FlexItem grow={1} style={paneStyle("aliceblue")}>
-          Main
-        </FlexItem>
-        <FlexItem basis="150px" style={paneStyle("honeydew")}>
-          Details
-        </FlexItem>
-      </SplitPane>
-    </FlexItem>
-  </SplitPane>
+  <>
+    <style>{`
+      ${styles}
+      .NestedSplitPanes {
+        height: 600px;
+        width: 800px;
+      }
+      .NestedSplitPanes-content {
+        display: flex;
+        flex: 1;
+      }
+      .NestedSplitPanes-inner {
+        flex: 1;
+      }
+      .NestedSplitPanes-details {
+        background: honeydew;
+        flex-basis: 150px;
+      }
+    `}</style>
+    <SplitPane className="NestedSplitPanes">
+      <div className="SplitPaneExample-pane SplitPaneExample-fixed">
+        Navigation
+      </div>
+      <div className="NestedSplitPanes-content">
+        <SplitPane className="NestedSplitPanes-inner" direction="column">
+          <div className="SplitPaneExample-pane SplitPaneExample-fill">
+            Main
+          </div>
+          <div className="SplitPaneExample-pane NestedSplitPanes-details">
+            Details
+          </div>
+        </SplitPane>
+      </div>
+    </SplitPane>
+  </>
 );
 
 export const SplitPaneSingleChild = () => {
   const [showSecondPane, setShowSecondPane] = useState(true);
   return (
     <>
+      <style>{`
+        ${styles}
+        .SplitPaneSingleChild-pane1 {
+          flex-grow: 1;
+        }
+      `}</style>
       <button onClick={() => setShowSecondPane((show) => !show)}>
         Toggle second pane
       </button>
-      <SplitPane style={{ height: 400, width: 600 }}>
-        <FlexItem basis="200px" grow={1} style={paneStyle("ivory")}>
+      <SplitPane className="SplitPaneExample">
+        <div className="SplitPaneExample-pane SplitPaneExample-fixed SplitPaneSingleChild-pane1">
           Pane 1
-        </FlexItem>
+        </div>
         {showSecondPane ? (
-          <FlexItem grow={1} style={paneStyle("aliceblue")}>
+          <div className="SplitPaneExample-pane SplitPaneExample-fill">
             Pane 2
-          </FlexItem>
+          </div>
         ) : null}
       </SplitPane>
+    </>
+  );
+};
+
+/** The SidePanel animates open and closed, and is resized by the Splitter */
+export const SplitPaneWithSidePanel = () => (
+  <SidePanelProvider>
+    <style>{`
+      ${styles}
+      .SplitPaneWithSidePanel {
+        width: 800px;
+      }
+      .SplitPaneWithSidePanel-panel {
+        min-width: 200px;
+      }
+    `}</style>
+    <SplitPane
+      className="SplitPaneExample SplitPaneWithSidePanel"
+      data-testid="split-pane"
+    >
+      <div
+        className="SplitPaneExample-pane SplitPaneExample-fill"
+        data-testid="pane-1"
+      >
+        <SidePanelTrigger>
+          <Button>Toggle panel</Button>
+        </SidePanelTrigger>
+      </div>
+      <SidePanel className="SplitPaneWithSidePanel-panel" data-testid="pane-2">
+        <SidePanelHeader>
+          <SidePanelTitle>Details</SidePanelTitle>
+          <SidePanelCloseButton />
+        </SidePanelHeader>
+        <SidePanelContent>Content</SidePanelContent>
+      </SidePanel>
+    </SplitPane>
+  </SidePanelProvider>
+);
+
+export const SplitPaneChangeDirection = () => {
+  const [direction, setDirection] = useState<"row" | "column">("row");
+  return (
+    <>
+      <button
+        onClick={() => setDirection((d) => (d === "row" ? "column" : "row"))}
+      >
+        Change direction
+      </button>
+      <SplitPaneTemplate direction={direction} />
     </>
   );
 };

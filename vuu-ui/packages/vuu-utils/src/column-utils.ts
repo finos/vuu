@@ -1469,7 +1469,10 @@ export function applyWidthToColumns(
     if (totalMaxWidth < availableWidth) {
       return assignMaxWidthToAll(columns, defaultMaxWidth);
     } else if (totalMinWidth > availableWidth) {
-      return columns;
+      // no availableWidth means the table has not been measured yet
+      return availableWidth > 0
+        ? shrinkColumnsToMinWidth(columns, defaultMinWidth)
+        : columns;
     } else if (totalWidth > availableWidth) {
       return shrinkColumnsToFitAvailableSpace(
         columns,
@@ -1508,6 +1511,17 @@ const assignMaxWidthToAll = (
     }
   });
 };
+
+// A column may be narrower than the default minimum (e.g. the checkbox
+// column), never make it wider.
+const shrinkColumnsToMinWidth = (
+  columns: RuntimeColumnDescriptor[],
+  defaultMinWidth: number,
+) =>
+  columns.map((column) => {
+    const { minWidth = defaultMinWidth } = column;
+    return column.width > minWidth ? { ...column, width: minWidth } : column;
+  });
 
 const shrinkColumnsToFitAvailableSpace = (
   columns: RuntimeColumnDescriptor[],
