@@ -1,0 +1,15 @@
+/* Declared per mode, on the theme element, so a nested provider gets the value for its own mode. */
+.salt-theme.vuu-theme[data-mode="light"] {
+  --vuuRadioButton-borderColor: var(--vuu-color-gray-20);
+}
+
+.salt-theme.vuu-theme[data-mode="dark"] {
+  --vuuRadioButton-borderColor: var(--salt-palette-neutral);
+}
+
+.salt-theme.vuu-theme {
+  .saltRadioButtonIcon {
+    --salt-selectable-borderColor: var(--vuuRadioButton-borderColor);
+    --salt-selectable-borderColor-readonly: var(--vuuRadioButton-borderColor);
+  }
+}
