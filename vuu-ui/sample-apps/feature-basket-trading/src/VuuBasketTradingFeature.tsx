@@ -1,4 +1,5 @@
-import { FlexboxLayout, Stack } from "@vuu-ui/vuu-layout";
+import { FlexItem, StackLayout } from "@salt-ds/core";
+import { ContextPanelProvider } from "@vuu-ui/vuu-ui-controls";
 import { BasketTableEdit } from "./basket-table-edit";
 import { BasketTableLive } from "./basket-table-live";
 import { BasketToolbar } from "./basket-toolbar";
@@ -10,13 +11,15 @@ import "./VuuBasketTradingFeature.css";
 const classBase = "VuuBasketTradingFeature";
 
 export type BasketStatus = "design" | "on-market";
-const basketStatus: [BasketStatus, BasketStatus] = ["design", "on-market"];
 
-const VuuBasketTradingFeature = () => {
-  const basketTradingProps = useBasketTrading();
-  if (basketTradingProps === undefined) {
-    return null;
-  }
+export interface VuuBasketTradingFeatureProps {
+  /** Identifies the saved state of the feature, in a @vuu-ui/workspace. */
+  componentId?: string;
+}
+
+const VuuBasketTradingFeature = ({
+  componentId,
+}: VuuBasketTradingFeatureProps) => {
   const {
     basket,
     basketCount,
@@ -33,7 +36,7 @@ const VuuBasketTradingFeature = () => {
     onDropInstrument,
     onSendToMarket,
     onTakeOffMarket,
-  } = basketTradingProps;
+  } = useBasketTrading(componentId);
 
   if (
     basketCount === -1 ||
@@ -51,46 +54,40 @@ const VuuBasketTradingFeature = () => {
     );
   }
 
-  const activeTabIndex = basket?.status === "ON_MARKET" ? 1 : 0;
+  const basketStatus: BasketStatus =
+    basket?.status === "ON_MARKET" ? "on-market" : "design";
 
   return (
-    <>
-      <FlexboxLayout
-        className={classBase}
-        style={{ flexDirection: "column", height: "100%" }}
-      >
+    <ContextPanelProvider>
+      <StackLayout className={classBase} gap={0} style={{ height: "100%" }}>
         <BasketToolbar
           basket={basket}
           BasketSelectorProps={basketSelectorProps}
-          basketStatus={basketStatus[activeTabIndex]}
+          basketStatus={basketStatus}
           onCommit={onCommitBasketChange}
           onSendToMarket={onSendToMarket}
           onTakeOffMarket={onTakeOffMarket}
         />
-        <Stack
-          active={activeTabIndex}
-          className={`${classBase}-stack`}
-          showTabs={false}
-          style={{ flex: 1 }}
-        >
-          <BasketTableEdit
-            config={editConfig}
-            data-tab-title="Design"
-            contextMenuConfig={basketDesignContextMenuConfig}
-            dataSource={dataSourceBasketTradingConstituentJoin}
-            onConfigChange={onConfigChangeEdit}
-            onDrop={onDropInstrument}
-          />
-          <BasketTableLive
-            config={liveConfig}
-            data-tab-title="On Market"
-            dataSource={dataSourceBasketTradingConstituentJoin}
-            onConfigChange={onConfigChangeLive}
-          />
-        </Stack>
-      </FlexboxLayout>
+        <FlexItem grow={1} style={{ minHeight: 0 }}>
+          {basketStatus === "on-market" ? (
+            <BasketTableLive
+              config={liveConfig}
+              dataSource={dataSourceBasketTradingConstituentJoin}
+              onConfigChange={onConfigChangeLive}
+            />
+          ) : (
+            <BasketTableEdit
+              config={editConfig}
+              contextMenuConfig={basketDesignContextMenuConfig}
+              dataSource={dataSourceBasketTradingConstituentJoin}
+              onConfigChange={onConfigChangeEdit}
+              onDrop={onDropInstrument}
+            />
+          )}
+        </FlexItem>
+      </StackLayout>
       {dialog}
-    </>
+    </ContextPanelProvider>
   );
 };
 
