@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../../../../../../playwright/fixtures";
 
 const sizesOf = async (
@@ -130,6 +130,111 @@ test.describe("Given a SplitPane", () => {
       await expect(component.getByRole("separator")).toHaveCount(1);
       await component.getByRole("button").click();
       await expect(component.getByRole("separator")).toHaveCount(0);
+    });
+  });
+
+  test.describe("WHEN direction changes after panes have been resized", () => {
+    test("THEN panes fill the new cross axis", async ({ mount, page }) => {
+      const component = await mount(
+        "Controls/Containers/SplitPane/SplitPaneChangeDirection",
+      );
+      const pane1 = component.getByTestId("pane-1");
+      const pane2 = component.getByTestId("pane-2");
+      await component.getByRole("separator").focus();
+      await page.keyboard.press("Shift+ArrowRight");
+      expect((await sizesOf(pane1, pane2, "width"))[0]).toBeCloseTo(210, 0);
+
+      await component.getByRole("button").click();
+      const [w1, w2] = await sizesOf(pane1, pane2, "width");
+      expect(w1).toBeGreaterThan(590);
+      expect(w2).toBeCloseTo(w1, 0);
+    });
+  });
+
+  test.describe("WHEN a pane is a SidePanel", () => {
+    /** Width of the panel in every frame until it has settled */
+    const recordWidths = async (page: Page, action: () => Promise<void>) => {
+      const widths = page.evaluate(
+        () =>
+          new Promise<number[]>((resolve) => {
+            const widths: number[] = [];
+            const start = performance.now();
+            const record = () => {
+              const pane = document.querySelector('[data-testid="pane-2"]');
+              widths.push(pane?.getBoundingClientRect().width ?? 0);
+              if (performance.now() - start < 1500) {
+                requestAnimationFrame(record);
+              } else {
+                resolve(widths);
+              }
+            };
+            record();
+          }),
+      );
+      await action();
+      return widths;
+    };
+
+    const isBetween = (min: number, max: number) => (width: number) =>
+      width > min && width < max;
+
+    test("THEN there is a splitter only while the panel is open", async ({
+      mount,
+    }) => {
+      const component = await mount(
+        "Controls/Containers/SplitPane/SplitPaneWithSidePanel",
+      );
+      const splitter = component.getByRole("separator");
+      const trigger = component.getByRole("button", { name: "Toggle panel" });
+      await expect(splitter).toHaveCount(0);
+
+      await trigger.click();
+      await expect(splitter).toBeVisible();
+      // 800px wide, of which the panel takes 300px
+      await expect(splitter).toHaveAttribute("aria-valuenow", /^6[23]$/);
+
+      await trigger.click();
+      await expect(splitter).toHaveCount(0);
+    });
+
+    test("THEN it animates open, from less than its min width", async ({
+      mount,
+      page,
+    }) => {
+      const component = await mount(
+        "Controls/Containers/SplitPane/SplitPaneWithSidePanel",
+      );
+      const widths = await recordWidths(page, () =>
+        component.getByRole("button", { name: "Toggle panel" }).click(),
+      );
+      expect(widths.some(isBetween(1, 190))).toBe(true);
+      expect(widths.some(isBetween(210, 299))).toBe(true);
+      expect(widths.at(-1)).toBeCloseTo(300, 0);
+    });
+
+    test("THEN it animates closed after the splitter has been moved", async ({
+      mount,
+      page,
+    }) => {
+      const component = await mount(
+        "Controls/Containers/SplitPane/SplitPaneWithSidePanel",
+      );
+      const trigger = component.getByRole("button", { name: "Toggle panel" });
+      const pane1 = component.getByTestId("pane-1");
+      const pane2 = component.getByTestId("pane-2");
+      await recordWidths(page, () => trigger.click());
+      await component.getByRole("separator").focus();
+      for (let i = 0; i < 5; i++) {
+        await page.keyboard.press("Shift+ArrowLeft");
+      }
+      expect((await sizesOf(pane1, pane2, "width"))[1]).toBeCloseTo(350, 0);
+
+      const widths = await recordWidths(page, () => trigger.click());
+      expect(widths.some(isBetween(210, 340))).toBe(true);
+      expect(widths.some(isBetween(1, 190))).toBe(true);
+      await expect(pane2).toHaveCount(0);
+      // the other pane takes all the space
+      expect((await pane1.boundingBox())?.width).toBeGreaterThan(790);
     });
   });
 });

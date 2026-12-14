@@ -8,6 +8,8 @@ export type SplitPaneDirection = "row" | "column";
 export type SplitPaneSizes = [number, number];
 export type SplitterMovedHandler = (sizes: SplitPaneSizes) => void;
 
+type Dimension = "width" | "height";
+
 interface PaneMeasurements {
   size: number;
   minSize: number;
@@ -31,7 +33,7 @@ const parsePx = (value: string, defaultValue: number) =>
 
 const measurePane = (
   el: HTMLElement,
-  dimension: "width" | "height",
+  dimension: Dimension,
 ): PaneMeasurements => {
   const { [dimension]: size } = el.getBoundingClientRect();
   const style = getComputedStyle(el);
@@ -43,7 +45,8 @@ const measurePane = (
 };
 
 const getPanes = (root: HTMLElement | null) => {
-  // children are always rendered as [pane, splitter, pane]
+  // children are rendered as [pane, splitter, pane], except that a pane such as
+  // a closed SidePanel may render nothing
   const pane1 = root?.children[0] as HTMLElement | undefined;
   const pane2 = root?.children[2] as HTMLElement | undefined;
   if (pane1 && pane2) {
@@ -56,6 +59,21 @@ const toPercentage = ([size1, size2]: SplitPaneSizes) => {
   return total === 0 ? 0 : Math.round((size1 / total) * 100);
 };
 
+type PaneStyle = Pick<CSSStyleDeclaration, "flexBasis" | Dimension>;
+
+/**
+ * Size is set with width or height, not flex-basis, so that a pane can animate
+ * its own size, e.g. a SidePanel as it opens and closes.
+ */
+const setPaneSize = (
+  { style }: HTMLElement,
+  dimension: Dimension,
+  size: number,
+) => {
+  style.flexBasis = "auto";
+  style[dimension] = `${size}px`;
+};
+
 export const useSplitPane = ({
   direction,
   onSplitterMoved,
@@ -63,6 +81,8 @@ export const useSplitPane = ({
 }: SplitPaneHookProps) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const resizeStateRef = useRef<ResizeState | undefined>(undefined);
+  // Styles of the panes before they were resized
+  const paneStylesRef = useRef(new Map<HTMLElement, PaneStyle>());
   const [splitterPosition, setSplitterPosition] = useState<number | undefined>(
     undefined,
   );
@@ -71,17 +91,53 @@ export const useSplitPane = ({
   const hasSplitter = paneCount === 2;
 
   useLayoutEffect(() => {
-    const panes = hasSplitter ? getPanes(rootRef.current) : undefined;
-    if (panes) {
-      const [pane1, pane2] = panes;
-      setSplitterPosition(
-        toPercentage([
-          pane1.getBoundingClientRect()[dimension],
-          pane2.getBoundingClientRect()[dimension],
-        ]),
-      );
+    const { current: root } = rootRef;
+    if (root === null || !hasSplitter) {
+      return;
     }
+
+    const updateSplitterPosition = () => {
+      const panes = getPanes(root);
+      if (panes) {
+        const [pane1, pane2] = panes;
+        setSplitterPosition(
+          toPercentage([
+            pane1.getBoundingClientRect()[dimension],
+            pane2.getBoundingClientRect()[dimension],
+          ]),
+        );
+      }
+    };
+
+    const handleAnimationEnd = ({ target }: AnimationEvent) => {
+      if ((target as HTMLElement).parentElement === root) {
+        updateSplitterPosition();
+      }
+    };
+
+    updateSplitterPosition();
+
+    // A pane can add or remove its own element, without SplitPane rendering
+    const observer = new MutationObserver(updateSplitterPosition);
+    observer.observe(root, { childList: true });
+    root.addEventListener("animationend", handleAnimationEnd);
+    return () => {
+      observer.disconnect();
+      root.removeEventListener("animationend", handleAnimationEnd);
+    };
   }, [dimension, hasSplitter]);
+
+  // A size set along one axis must not be left behind when direction changes
+  // biome-ignore lint/correctness/useExhaustiveDependencies: cleanup must run when dimension changes
+  useLayoutEffect(() => {
+    const { current: paneStyles } = paneStylesRef;
+    return () => {
+      for (const [pane, paneStyle] of paneStyles) {
+        Object.assign(pane.style, paneStyle);
+      }
+      paneStyles.clear();
+    };
+  }, [dimension]);
 
   const beginResize = useCallback(() => {
     const panes = getPanes(rootRef.current);
@@ -91,6 +147,18 @@ export const useSplitPane = ({
         measurePane(pane1, dimension),
         measurePane(pane2, dimension),
       ];
+      const { current: paneStyles } = paneStylesRef;
+      for (const pane of panes) {
+        if (!paneStyles.has(pane)) {
+          const { flexBasis, height, width } = pane.style;
+          paneStyles.set(pane, { flexBasis, height, width });
+        }
+      }
+      for (const pane of paneStyles.keys()) {
+        if (!pane.isConnected) {
+          paneStyles.delete(pane);
+        }
+      }
       resizeStateRef.current = {
         panes,
         measurements,
@@ -106,26 +174,29 @@ export const useSplitPane = ({
    * position it occupied when resize began. Sizes are clamped to
    * respect min and max sizes of both panes.
    */
-  const resize = useCallback((distance: number) => {
-    const resizeState = resizeStateRef.current;
-    if (resizeState) {
-      const {
-        panes: [pane1, pane2],
-        measurements: [m1, m2],
-      } = resizeState;
-      const total = m1.size + m2.size;
-      const lowerBound = Math.max(m1.minSize, total - m2.maxSize);
-      const upperBound = Math.min(m1.maxSize, total - m2.minSize);
-      const size1 = Math.max(
-        lowerBound,
-        Math.min(upperBound, m1.size + distance),
-      );
-      const size2 = total - size1;
-      pane1.style.flexBasis = `${size1}px`;
-      pane2.style.flexBasis = `${size2}px`;
-      resizeState.sizes = [size1, size2];
-    }
-  }, []);
+  const resize = useCallback(
+    (distance: number) => {
+      const resizeState = resizeStateRef.current;
+      if (resizeState) {
+        const {
+          panes: [pane1, pane2],
+          measurements: [m1, m2],
+        } = resizeState;
+        const total = m1.size + m2.size;
+        const lowerBound = Math.max(m1.minSize, total - m2.maxSize);
+        const upperBound = Math.min(m1.maxSize, total - m2.minSize);
+        const size1 = Math.max(
+          lowerBound,
+          Math.min(upperBound, m1.size + distance),
+        );
+        const size2 = total - size1;
+        setPaneSize(pane1, dimension, size1);
+        setPaneSize(pane2, dimension, size2);
+        resizeState.sizes = [size1, size2];
+      }
+    },
+    [dimension],
+  );
 
   const endResize = useCallback(() => {
     const resizeState = resizeStateRef.current;
