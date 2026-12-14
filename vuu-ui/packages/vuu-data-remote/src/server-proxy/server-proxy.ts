@@ -945,7 +945,7 @@ export class ServerProxy {
           const viewport = viewports.get(body.viewPortId);
           if (viewport) {
             this.mapClientToServerViewport.delete(viewport.clientViewportId);
-            // do we need a destroy method on viewport ?
+            viewport.destroy();
             viewports.delete(body.viewPortId);
             this.removeViewportFromVisualLinks(body.viewPortId);
           }
@@ -1124,6 +1124,11 @@ export class ServerProxy {
               info(
                 `<=== CHANGE_VP_RANGE_REJECT<#${requestId}>`,
               );
+            // Server sends no rows after a reject. Logger is silent in
+            // production builds, this must be seen there too.
+            console.warn(
+              `[ServerProxy] CHANGE_VP_RANGE rejected, viewport ${body.viewPortId}, request ${requestId}: ${body.msg}`,
+            );
             viewport.rejectOperation(requestId, body.msg);
           }
         }
