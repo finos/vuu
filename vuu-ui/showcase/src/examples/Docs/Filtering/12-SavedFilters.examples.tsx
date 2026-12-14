@@ -35,23 +35,13 @@ const savedFilters: Record<string, FilterContainerFilterDescriptor[]> = {
   ],
 };
 
-const filterPillPermissions = {
-  allowClose: false,
-  allowEdit: false,
-  allowRemove: true,
-  allowRename: true,
-};
-
 const TableWithSavedFilters = () => {
   const dataSource = useInstruments();
   useApplyCurrentFilter(dataSource);
 
   return (
     <div className="docs-filter-layout">
-      <SavedFilterPanel
-        availableColumns={columns}
-        filterPillPermissions={filterPillPermissions}
-      />
+      <SavedFilterPanel availableColumns={columns} />
       <Table
         config={config}
         dataSource={dataSource}

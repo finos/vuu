@@ -12,12 +12,6 @@ import { FilterContainerProps } from "../filter-container/FilterContainer";
 
 const classBase = "vuuSavedFilterPanel";
 
-const defaultFilterPillPermissions: FilterPermissions = {
-  allowEdit: true,
-  allowRename: true,
-  allowRemove: true,
-};
-
 export interface SavedFilterPanelProps
   extends HTMLAttributes<HTMLDivElement>,
     Pick<FilterContainerProps, "filterProviderKey"> {
@@ -27,13 +21,18 @@ export interface SavedFilterPanelProps
    * displayed filters, e.g in tooltips
    */
   availableColumns?: ColumnDescriptor[];
+  /**
+   * Which items are in the menu of each filter pill: `allowRename` and
+   * `allowRemove`, both true by default. A saved filter cannot be closed or
+   * edited from its menu, so `allowClose` and `allowEdit` have no effect.
+   */
   filterPillPermissions?: FilterPermissions;
 }
 
 export const SavedFilterPanel = ({
   availableColumns,
   className,
-  filterPillPermissions = defaultFilterPillPermissions,
+  filterPillPermissions,
   filterProviderKey,
   ...htmlAttributes
 }: SavedFilterPanelProps) => {
@@ -44,15 +43,12 @@ export const SavedFilterPanel = ({
     window: targetWindow,
   });
 
-  const permissions = useMemo<FilterPermissions>(() => {
-    const {
-      allowClose = defaultFilterPillPermissions.allowClose,
-      allowEdit = defaultFilterPillPermissions.allowEdit,
-      allowRemove = defaultFilterPillPermissions.allowRename,
-      allowRename = defaultFilterPillPermissions.allowRename,
-    } = filterPillPermissions;
-    return { allowClose, allowEdit, allowRemove, allowRename };
-  }, [filterPillPermissions]);
+  const { allowRemove = true, allowRename = true } =
+    filterPillPermissions ?? {};
+  const permissions = useMemo<FilterPermissions>(
+    () => ({ allowClose: false, allowEdit: false, allowRemove, allowRename }),
+    [allowRemove, allowRename],
+  );
 
   const { onClickFilter, onFilterMenuAction, savedFilters } =
     useSavedFilterPanel({ availableColumns, filterProviderKey });

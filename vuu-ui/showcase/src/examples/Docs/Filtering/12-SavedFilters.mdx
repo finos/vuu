@@ -35,23 +35,13 @@ const savedFilters: Record<string, FilterContainerFilterDescriptor[]> = {
   ],
 };
 
-const filterPillPermissions = {
-  allowClose: false,
-  allowEdit: false,
-  allowRemove: true,
-  allowRename: true,
-};
-
 const TableWithSavedFilters = () => {
   const dataSource = useInstruments();
   useApplyCurrentFilter(dataSource);
 
   return (
     <div className="docs-filter-layout">
-      <SavedFilterPanel
-        availableColumns={columns}
-        filterPillPermissions={filterPillPermissions}
-      />
+      <SavedFilterPanel availableColumns={columns} />
       <Table
         config={config}
         dataSource={dataSource}
@@ -76,10 +66,8 @@ One saved filter at a time can be on. Changing the filter in a panel doesn't cha
 | Prop                    | Effect                                                                                        |
 | ----------------------- | --------------------------------------------------------------------------------------------- |
 | `availableColumns`      | The columns, so that the popup on each button shows labels and formatted values.              |
-| `filterPillPermissions` | Which items are in the menu: `allowRename`, `allowRemove`, `allowEdit` and `allowClose`.      |
+| `filterPillPermissions` | Which items are in the menu: `allowRename` and `allowRemove`. Both are `true` by default.     |
 | `filterProviderKey`     | Which filter set to show. It's `"GLOBAL"` by default.                                         |
-
-Set `allowEdit` and `allowClose` to `false`, as here. Both items are in the menu by default, but do nothing yet.
 
 ## Your own list
 

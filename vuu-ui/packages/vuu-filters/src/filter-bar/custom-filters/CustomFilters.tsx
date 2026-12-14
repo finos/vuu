@@ -148,6 +148,7 @@ export const CustomFilters = ({
         items.push(
           <FilterPill
             {...FilterPillProps}
+            allowClose={false}
             allowEdit={isEditableFilter(filter)}
             editing={renaming}
             columnsByName={columnsByName}
