@@ -263,3 +263,36 @@ test.describe("maxViewportRowLimit", () => {
     });
   });
 });
+
+test.describe("WHEN a table is made smaller than the size last measured", () => {
+  test("THEN its container does not need to scroll", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Table/Misc/TestTable", {
+      height: "100%",
+      rowCount: 10,
+      width: "100%",
+    });
+    const vuuTable = page.getByTestId("test-table");
+    await expect(vuuTable.getByRole("row").first()).toBeVisible();
+
+    const overflow = await vuuTable.evaluate((table) => {
+      const container = table.parentElement as HTMLElement;
+      const { clientHeight, clientWidth } = table;
+      container.style.overflow = "auto";
+      container.style.height = `${clientHeight - 50}px`;
+      container.style.width = `${clientWidth - 50}px`;
+      // Read immediately, before the table has measured its new size
+      return {
+        tableResized:
+          table.clientHeight === clientHeight - 50 &&
+          table.clientWidth === clientWidth - 50,
+        x: container.scrollWidth - container.clientWidth,
+        y: container.scrollHeight - container.clientHeight,
+      };
+    });
+
+    expect(overflow).toEqual({ tableResized: true, x: 0, y: 0 });
+  });
+});

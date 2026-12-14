@@ -36,9 +36,11 @@ export interface SplitPaneProps
    */
   align?: FlexAlignment | "stretch" | "baseline";
   /**
-   * Exactly two children, typically Salt `FlexItem` components. A Splitter
+   * Exactly two children, sized with CSS flex properties. A Splitter
    * will be rendered between them. A single child is also accepted (e.g. when
    * one pane is conditionally rendered), in which case no Splitter is rendered.
+   * Nor is it shown while a child renders nothing, so a Salt `SidePanel` can be
+   * used as a pane and will animate as it opens and closes.
    */
   children: ReactElement | [ReactNode, ReactNode];
   /**

@@ -371,6 +371,34 @@ describe("applyWidthToColumns", () => {
       expect(result).toEqual([{ name: "ID", label: "id", width: 300 }]);
     });
 
+    describe("WHEN total min widths exceed available size", () => {
+      const columns = [
+        { name: "ID", label: "id", width: 100 },
+        { name: "ID", label: "id", width: 120, minWidth: 80 },
+        { name: "ID", label: "id", width: 25 },
+      ] as RuntimeColumnDescriptor[];
+
+      it("THEN columns are assigned min width, narrower columns are unchanged", () => {
+        const result = applyWidthToColumns(columns, {
+          columnLayout: "fit",
+          availableWidth: 150,
+        });
+        expect(result).toEqual([
+          { name: "ID", label: "id", width: 50 },
+          { name: "ID", label: "id", width: 80, minWidth: 80 },
+          { name: "ID", label: "id", width: 25 },
+        ]);
+      });
+
+      it("THEN columns are unchanged when available size is not yet known", () => {
+        const result = applyWidthToColumns(columns, {
+          columnLayout: "fit",
+          availableWidth: 0,
+        });
+        expect(result).toEqual(columns);
+      });
+    });
+
     describe("WHEN available size exceeds total max widths", () => {
       it("THEN all columns are assigned max width", () => {
         const columns: Partial<RuntimeColumnDescriptor>[] = [

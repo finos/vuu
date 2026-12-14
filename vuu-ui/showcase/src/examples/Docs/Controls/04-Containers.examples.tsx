@@ -1,4 +1,4 @@
-import { Button, type ButtonProps, FlexItem, Tag, Text } from "@salt-ds/core";
+import { Button, type ButtonProps, Tag, Text } from "@salt-ds/core";
 import {
   MeasuredContainer,
   type MeasuredSize,
@@ -15,20 +15,23 @@ export const ResizablePanes = () => {
   const [sizes, setSizes] = useState<SplitPaneSizes>();
   return (
     <>
-      <SplitPane
-        onSplitterMoved={setSizes}
-        style={{ height: 160, width: "100%" }}
-      >
-        <FlexItem
-          basis="180px"
-          className="docs-pane"
-          style={{ minWidth: 120, maxWidth: 360 }}
-        >
-          Filters
-        </FlexItem>
-        <FlexItem className="docs-pane" grow={1}>
-          Orders
-        </FlexItem>
+      <style>{`
+        .ResizablePanes {
+          height: 160px;
+          width: 100%;
+        }
+        .ResizablePanes-filters {
+          flex-basis: 180px;
+          max-width: 360px;
+          min-width: 120px;
+        }
+        .ResizablePanes-orders {
+          flex: 1;
+        }
+      `}</style>
+      <SplitPane className="ResizablePanes" onSplitterMoved={setSizes}>
+        <div className="docs-pane ResizablePanes-filters">Filters</div>
+        <div className="docs-pane ResizablePanes-orders">Orders</div>
       </SplitPane>
       <Text aria-live="polite">
         {sizes ? sizes.map(Math.round).join(" and ") : "Drag the splitter"}

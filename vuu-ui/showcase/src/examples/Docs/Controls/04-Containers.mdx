@@ -17,20 +17,23 @@ export const ResizablePanes = () => {
   const [sizes, setSizes] = useState<SplitPaneSizes>();
   return (
     <>
-      <SplitPane
-        onSplitterMoved={setSizes}
-        style={{ height: 160, width: "100%" }}
-      >
-        <FlexItem
-          basis="180px"
-          className="docs-pane"
-          style={{ minWidth: 120, maxWidth: 360 }}
-        >
-          Filters
-        </FlexItem>
-        <FlexItem className="docs-pane" grow={1}>
-          Orders
-        </FlexItem>
+      <style>{`
+        .ResizablePanes {
+          height: 160px;
+          width: 100%;
+        }
+        .ResizablePanes-filters {
+          flex-basis: 180px;
+          max-width: 360px;
+          min-width: 120px;
+        }
+        .ResizablePanes-orders {
+          flex: 1;
+        }
+      `}</style>
+      <SplitPane className="ResizablePanes" onSplitterMoved={setSizes}>
+        <div className="docs-pane ResizablePanes-filters">Filters</div>
+        <div className="docs-pane ResizablePanes-orders">Orders</div>
       </SplitPane>
       <Text aria-live="polite">
         {sizes ? sizes.map(Math.round).join(" and ") : "Drag the splitter"}
@@ -42,11 +45,13 @@ export const ResizablePanes = () => {
 
 </LivePreview>
 
-The panes are its children, usually two Salt `FlexItem`s. More than two is an error. With only one there's no splitter, so you can leave a pane out when it's hidden.
+The panes are its children, usually two `div`s. More than two is an error. With only one there's no splitter, so you can leave a pane out when it's hidden.
 
-- **Starting size**: set `basis` on a pane, or let it `grow`.
-- **Limits**: set `minWidth` and `maxWidth` in pixels on a pane, and the splitter stops there.
+- **Starting size**: give a pane a `flex-basis`, or `flex: 1` to take the space that's left.
+- **Limits**: give a pane a `min-width` and `max-width` in pixels, and the splitter stops there.
 - **Saving the sizes**: `onSplitterMoved` gives both sizes in pixels when the user lets go.
+
+A Salt `SidePanel` can be a pane. Leave it in place and open and close it with its `SidePanelProvider`: it animates as usual, and the splitter is there only while it's open. Each time it opens it has its original width. To keep the width the user chose, save the size from `onSplitterMoved` and use it as the panel's CSS `width`. The `TableInSidePanel` example, under Table and Layout, does this.
 
 The splitter takes the keyboard focus. Arrow keys move it by 1 pixel, or 10 with Shift. Home and End move it as far as it goes.
 

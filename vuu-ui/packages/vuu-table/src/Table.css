@@ -24,6 +24,11 @@
 
   background: var(--table-background);
   font-family: var(--vuuTable-fontFamily, var(--salt-typography-fontFamily, sans-serif));
+  /*
+   * Content has the size last measured. While the table is being made smaller,
+   * that is larger than the table and must not cause an ancestor to scroll.
+   */
+  overflow: clip;
   position: relative;
   user-select: none;
 

@@ -77,7 +77,9 @@ function createParentAndChildOrders() {
   for (let j = 0; j < numberOfChildOrders; j++) {
     childOrderCount += 1;
 
-    const childOrderQuantity = Math.round(remainingQty / (childOrderCount - j));
+    const childOrderQuantity = Math.round(
+      remainingQty / (numberOfChildOrders - j),
+    );
     remainingQty -= childOrderQuantity;
     const childOrderStatus = statusValues[random(0, statusValues.length - 1)];
     const childFilledQty =
@@ -85,7 +87,7 @@ function createParentAndChildOrders() {
         ? childOrderQuantity
         : childOrderStatus === "NEW"
           ? 0
-          : childOrderQuantity - random(100, childOrderQuantity);
+          : childOrderQuantity - random(0, childOrderQuantity);
     const childOpenQty = childOrderQuantity - childFilledQty;
     const averagePrice = 0;
     const childIdAsInt = childOrderCount;
@@ -126,7 +128,7 @@ function createParentAndChildOrders() {
       algo,
       averagePrice,
       ccy,
-      childOrderCount,
+      numberOfChildOrders,
       exchange,
       filledQty,
       parentOrderId,
