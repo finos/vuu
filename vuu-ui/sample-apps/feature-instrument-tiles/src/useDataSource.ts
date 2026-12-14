@@ -51,8 +51,8 @@ export const useDataSource = ({
   );
 
   useEffect(() => {
-    console.log("subscribe to dataSource");
-    dataSource?.subscribe({ range: Range(0, count) }, datasourceMessageHandler);
+    dataSource.subscribe({ range: Range(0, count) }, datasourceMessageHandler);
+    return () => dataSource.unsubscribe();
   }, [dataSource, datasourceMessageHandler, count]);
 
   return data.current;

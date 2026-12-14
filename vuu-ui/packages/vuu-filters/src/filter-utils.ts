@@ -468,7 +468,7 @@ export const getNumericFilter = (
   return { column, op, value };
 };
 
-/** [column name, column label, value] */
+/** [column name, column label, value (with operator, unless "=")] */
 type FilterClauseList = Array<[string, string, string]>;
 
 const formatValueForDisplay = (
@@ -479,10 +479,22 @@ const formatValueForDisplay = (
     ? formatTemporalFilterValue(value, column)
     : value.toString();
 
+const formatClauseForDisplay = (
+  { op, value }: SingleValueFilterClause,
+  column?: ColumnDescriptor,
+) => {
+  const displayValue = column
+    ? formatValueForDisplay(value, column)
+    : value.toString();
+  return op === EQUALS ? displayValue : `${op} ${displayValue}`;
+};
+
 /**
  * Restructure a FilterContainerFilter into a list of [column name, column
  * label, value] tuples suitable for display in a text based control. The
- * label is the column label if it has one, otherwise the column name.
+ * label is the column label if it has one, otherwise the column name. The
+ * value is preceded by the operator, e.g. "> 500", unless that is "=". A
+ * between filter is shown as a range, e.g. "1000 - 2000".
  */
 export const getFilterClausesForDisplay = (
   filter?: FilterContainerFilter,
@@ -495,9 +507,13 @@ export const getFilterClausesForDisplay = (
     const column = columns.find((c) => c.name === filter.column);
     if (column) {
       const { name, label = name } = column;
-      clauses.push([name, label, formatValueForDisplay(filter.value, column)]);
+      clauses.push([name, label, formatClauseForDisplay(filter, column)]);
     } else {
-      clauses.push([filter.column, filter.column, filter.value.toString()]);
+      clauses.push([
+        filter.column,
+        filter.column,
+        formatClauseForDisplay(filter),
+      ]);
     }
   } else if (isBetweenFilter(filter)) {
     const [f1, f2] = filter.filters;

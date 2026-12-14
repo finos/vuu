@@ -139,10 +139,7 @@ The panel follows the current filter wherever it's changed, such as from [a cell
   <PanelWithSavedFilters />
 
 ```tsx
-const savedFilterPanelProps = {
-  availableColumns: columns,
-  filterPillPermissions: { allowClose: false, allowEdit: false },
-};
+const savedFilterPanelProps = { availableColumns: columns };
 
 const TableWithTabbedPanel = () => {
   const dataSource = useInstruments();
@@ -236,4 +233,4 @@ The list in the popup is `FilterDisplay`, which you can use on its own:
 <FilterDisplay columns={columns} filter={currentFilter.filter ?? undefined} />
 ```
 
-It shows the column and the value, but not the operator: `price > 500` appears as "Price 500". Where the operator matters, show the filter as text with `filterAsQuery` from `@vuu-ui/vuu-utils`.
+It shows the column, the operator and the value, so `price > 500` appears as "Price > 500". The operator is left out when it's `=`.

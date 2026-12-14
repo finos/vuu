@@ -1,15 +1,7 @@
-import { useIdMemo } from "@salt-ds/core";
-import { useSessionDataSource } from "@vuu-ui/vuu-data-react";
-import {
-  DataSource,
-  DataSourceConfig,
-  DataSourceFilter,
-  TableSchema,
-} from "@vuu-ui/vuu-data-types";
-import { useViewContext } from "@vuu-ui/vuu-layout";
-import { VuuRange } from "@vuu-ui/vuu-protocol-types";
+import { useData } from "@vuu-ui/core";
+import { DataSourceFilter, TableSchema } from "@vuu-ui/vuu-data-types";
 import { buildColumnMap, metadataKeys } from "@vuu-ui/vuu-utils";
-import { useCallback, useEffect, useMemo } from "react";
+import { useMemo } from "react";
 import { InstrumentTile } from "./InstrumentTile";
 import { InstrumentTileContainer } from "./InstrumentTileContainer";
 import { useDataSource } from "./useDataSource";
@@ -24,65 +16,37 @@ export interface InstrumentTilesFeatureProps {
 
 const { KEY } = metadataKeys;
 
+const instrumentKeys = ["AAA.L", "AAV.L", "ABB.MC", "ABK.N", "CDQ.L"];
+
+const filterSpec: DataSourceFilter = {
+  filter: `ric in [${instrumentKeys.map((i) => `"${i}"`).join(",")}]`,
+  filterStruct: {
+    op: "in",
+    column: "ric",
+    values: instrumentKeys,
+  },
+};
+
 const VuuInstrumentTilesFeature = ({
   instrumentPricesSchema,
 }: InstrumentTilesFeatureProps) => {
-  const { id, save, title } = useViewContext();
+  const { VuuDataSource } = useData();
 
-  const handleDataSourceConfigChange = useCallback(
-    (
-      config: DataSourceConfig | undefined,
-      _range: VuuRange,
-      confirmed?: boolean,
-    ) => {
-      if (confirmed !== false) {
-        save?.(config, "datasource-config");
-      }
-    },
-    [save],
+  const dataSource = useMemo(
+    () =>
+      new VuuDataSource({
+        bufferSize: 200,
+        table: instrumentPricesSchema.table,
+        columns: instrumentPricesSchema.columns.map((col) => col.name),
+        filterSpec,
+        title: "Instrument Tiles",
+      }),
+    [
+      VuuDataSource,
+      instrumentPricesSchema.columns,
+      instrumentPricesSchema.table,
+    ],
   );
-
-  const { getDataSource } = useSessionDataSource({
-    onConfigChange: handleDataSourceConfigChange,
-  });
-  const instrumentKeys = useMemo(
-    () => ["AAA.L", "AAV.L", "ABB.MC", "ABK.N", "CDQ.L"],
-    [],
-  );
-
-  const sessionKey = useIdMemo(id);
-
-  const filter: DataSourceFilter = useMemo(
-    () => ({
-      filter: `ric in [${instrumentKeys.map((i) => `"${i}"`).join(",")}]`,
-      filterStruct: {
-        op: "in",
-        column: "ric",
-        values: instrumentKeys,
-      },
-    }),
-
-    [instrumentKeys],
-  );
-
-  const dataSource: DataSource = useMemo(() => {
-    return getDataSource(sessionKey, {
-      bufferSize: 200,
-      viewport: id,
-      table: instrumentPricesSchema.table,
-      columns: instrumentPricesSchema.columns.map((col) => col.name),
-      filterSpec: filter,
-      title,
-    });
-  }, [
-    filter,
-    getDataSource,
-    id,
-    instrumentPricesSchema.columns,
-    instrumentPricesSchema.table,
-    sessionKey,
-    title,
-  ]);
 
   const instruments = useDataSource({
     dataSource,
@@ -93,13 +57,6 @@ const VuuInstrumentTilesFeature = ({
     () => buildColumnMap(dataSource.columns),
     [dataSource.columns],
   );
-
-  useEffect(() => {
-    dataSource.resume?.();
-    return () => {
-      dataSource.suspend?.();
-    };
-  }, [dataSource]);
 
   return (
     <div className={classBase}>

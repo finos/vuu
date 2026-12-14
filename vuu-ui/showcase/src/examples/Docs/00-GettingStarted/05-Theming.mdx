@@ -15,7 +15,6 @@ import "@vuu-ui/vuu-theme/index.css";
 
 root.render(
   <SaltProviderNext
-    accent="purple"
     corner="rounded"
     density="high"
     mode="light"
@@ -51,7 +50,8 @@ const [mode, setMode] = useState<"light" | "dark">("light");
 ```
 
 Every component follows the provider's density and mode, the `Table`'s row
-height included.
+height included. Dark mode needs a few extra lines of CSS for now, see
+[Making dark mode readable](../Theming/03-DensityModeAndSize.mdx#making-dark-mode-readable).
 
 A provider can be nested to change density for part of the page, such as a
 sign-in form that is easier to use at a lower density:
@@ -76,7 +76,9 @@ it overrides that component only, and leaving it alone keeps the theme:
 ```
 
 The Table's variables are listed in
-[Styling](../Table/08-Styling.mdx) and [Anatomy](../Table/07-Anatomy.mdx).
+[Styling](../Table/08-Styling.mdx) and [Anatomy](../Table/07-Anatomy.mdx), and
+the most useful of the others in
+[Component CSS variables](../Theming/02-ComponentVariables.mdx).
 
 ## Trying it in the showcase
 
@@ -85,3 +87,6 @@ Salt theme and no theme, and between densities and modes. The Compare tab shows
 them side by side, and the Theme page in the top bar browses every token in the
 Vuu theme. The [Salt examples](../../Salt/Index.mdx) show Salt components in the
 Vuu theme.
+
+To use your own brand's colours, style your own components to match, or add
+icons, see the [Theming and styling](../Theming/Index.mdx) guide.

@@ -1,0 +1,41 @@
+.docs-executions {
+  --vuuTable-background: var(--salt-container-secondary-background);
+  --vuuTableHeaderCell-background: var(--salt-container-tertiary-background);
+  --vuuTableRow-background-selected: var(--salt-status-info-background);
+}
+
+.docs-statTile {
+  --statTile-accent: var(
+    --docsStatTile-accent,
+    var(--salt-container-borderColor)
+  );
+
+  background: var(
+    --docsStatTile-background,
+    var(--salt-container-primary-background)
+  );
+  border-left: 4px solid var(--statTile-accent);
+  color: var(--salt-content-primary-foreground);
+  display: grid;
+  min-width: 130px;
+  padding: var(--docsStatTile-padding, var(--salt-spacing-200));
+}
+
+.docs-statTile-up {
+  --statTile-accent: var(
+    --docsStatTile-up-accent,
+    var(--salt-sentiment-positive-foreground-informative)
+  );
+}
+
+.docs-statTile-down {
+  --statTile-accent: var(
+    --docsStatTile-down-accent,
+    var(--salt-sentiment-negative-foreground-informative)
+  );
+}
+
+.docs-riskPage {
+  --docsStatTile-background: var(--salt-container-secondary-background);
+  --docsStatTile-down-accent: var(--salt-status-warning-foreground-decorative);
+}
