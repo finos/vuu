@@ -24,6 +24,11 @@ export class RuntimeVisualLink {
     this.#parentDataSource = parentDataSource;
 
     parentDataSource.on("row-selection", this.handleParentSelectEvent);
+
+    // rows may already be selected when the link is created
+    if (this.pickUniqueSelectedValues().length > 0) {
+      this.applyParentSelection();
+    }
   }
 
   destroy() {
@@ -39,6 +44,10 @@ export class RuntimeVisualLink {
   }
 
   handleParentSelectEvent: RowSelectionEventHandler = () => {
+    this.applyParentSelection();
+  };
+
+  private applyParentSelection() {
     if (this.#childDataSource) {
       const selectedValues = this.pickUniqueSelectedValues();
       if (selectedValues.length === 0) {
@@ -53,7 +62,7 @@ export class RuntimeVisualLink {
         };
       }
     }
-  };
+  }
 
   private pickUniqueSelectedValues() {
     const dataSource = this.#parentDataSource as TickingArrayDataSource;
