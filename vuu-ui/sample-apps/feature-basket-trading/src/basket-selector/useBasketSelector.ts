@@ -74,11 +74,6 @@ export const useBasketSelector = ({
           { name: "instanceId", width: 380 },
           { name: "basketId", width: 100, hidden: true },
           {
-            name: "name",
-            width: 200,
-            hidden: true,
-          },
-          {
             name: "basketName",
             width: 100,
             type: {

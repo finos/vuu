@@ -4,10 +4,12 @@ import {
   DataSourceSubscribeCallback,
   DataSourceRowWithBigint,
 } from "@vuu-ui/vuu-data-types";
-import { useViewContext } from "@vuu-ui/vuu-layout";
 import { NotificationType, useNotifications } from "@vuu-ui/vuu-notifications";
-import { VuuDataRow } from "@vuu-ui/vuu-protocol-types";
-import { TableConfig, TableConfigChangeHandler } from "@vuu-ui/vuu-table-types";
+import type {
+  DataRow,
+  TableConfig,
+  TableConfigChangeHandler,
+} from "@vuu-ui/vuu-table-types";
 import { type ColumnMap, metadataKeys, Range } from "@vuu-ui/vuu-utils";
 import { ReactElement, useCallback, useEffect, useMemo, useState } from "react";
 import type { BasketSelectorProps } from "./basket-selector";
@@ -17,7 +19,8 @@ import type { BasketChangeHandler } from "./basket-toolbar";
 import { NewBasketDialog } from "./new-basket-dialog/NewBasketDialog";
 import { type BasketCreatedHandler } from "./new-basket-dialog/useNewBasketDialog";
 import { useBasketTradingDataSources } from "./useBasketTradingDatasources";
-import { DragDropState } from "@vuu-ui/vuu-ui-controls";
+import type { DragDropState } from "@vuu-ui/vuu-ui-controls";
+import { usePanelState } from "./usePanelState";
 
 const { KEY } = metadataKeys;
 
@@ -54,16 +57,12 @@ type BasketState = {
   dialog?: ReactElement;
 };
 
-const NO_STATE = { basketInstanceId: undefined } as {
-  basketInstanceId: undefined;
-};
-
-export const useBasketTrading = () => {
-  const { load, save } = useViewContext();
+export const useBasketTrading = (componentId?: string) => {
+  const { load, save } = usePanelState(componentId);
   const { showNotification } = useNotifications();
 
   const editConfig = useMemo<TableConfig>(() => {
-    const config = load?.("basket-edit-table-config") as TableConfig;
+    const config = load<TableConfig>("basket-edit-table-config");
     return (
       config ?? {
         columns: defaultEditColumns,
@@ -73,7 +72,7 @@ export const useBasketTrading = () => {
   }, [load]);
 
   const liveConfig = useMemo<TableConfig>(() => {
-    const config = load?.("basket-live-table-config") as TableConfig;
+    const config = load<TableConfig>("basket-live-table-config");
     return (
       config ?? {
         columns: defaultLiveColumns,
@@ -82,14 +81,12 @@ export const useBasketTrading = () => {
     );
   }, [load]);
 
-  const basketInstanceId = useMemo<string | undefined>(() => {
-    const { basketInstanceId } =
-      load<{ basketInstanceId: string }>?.("basket-state") ?? NO_STATE;
-    return basketInstanceId;
-  }, [load]);
+  const basketInstanceId = useMemo(
+    () => load<{ basketInstanceId: string }>("basket-state")?.basketInstanceId,
+    [load],
+  );
 
   const {
-    basketConstituentMap,
     basketSchema,
     basketTradingMap,
     dataSourceBasketTradingControl,
@@ -123,8 +120,11 @@ export const useBasketTrading = () => {
       [basketTradingMap],
     );
 
-  useMemo(() => {
-    dataSourceBasketTradingControl?.subscribe(
+  useEffect(() => {
+    if (dataSourceBasketTradingControl === undefined) {
+      return;
+    }
+    dataSourceBasketTradingControl.subscribe(
       {
         range: Range(0, 1),
       },
@@ -132,9 +132,10 @@ export const useBasketTrading = () => {
     );
 
     // TEMP server is notsending TABLE_ROWS if size is zero
-    setTimeout(() => {
+    const timeout = setTimeout(() => {
       setBasketCount((count) => (count === -1 ? 0 : count));
     }, 800);
+    return () => clearTimeout(timeout);
   }, [dataSourceBasketTradingControl, handleMessageFromBasketTradingControl]);
 
   const handleCloseNewBasketPanel = useCallback(() => {
@@ -150,7 +151,7 @@ export const useBasketTrading = () => {
         dataSourceBasketTradingConstituentJoin &&
         dataSourceBasketTradingControl
       ) {
-        save?.({ basketInstanceId }, "basket-state");
+        save({ basketInstanceId }, "basket-state");
         const filter = { filter: `instanceId = "${basketInstanceId}"` };
         dataSourceBasketTradingConstituentJoin.filter = filter;
         dataSourceBasketTradingControl.filter = filter;
@@ -253,9 +254,9 @@ export const useBasketTrading = () => {
 
   const handleDropInstrument = useCallback(
     (dragDropState: DragDropState) => {
-      const constituentRow = dragDropState.payload as VuuDataRow;
-      if (constituentRow && basketConstituentMap) {
-        const ric = constituentRow[basketConstituentMap.ric] as string;
+      const constituentRow = dragDropState.payload as DataRow | null;
+      if (constituentRow) {
+        const ric = constituentRow.ric as string;
         dataSourceBasketTradingConstituentJoin
           ?.rpcRequest?.({
             params: { ric },
@@ -282,33 +283,22 @@ export const useBasketTrading = () => {
           });
       }
     },
-    [
-      basketConstituentMap,
-      dataSourceBasketTradingConstituentJoin,
-      showNotification,
-    ],
+    [dataSourceBasketTradingConstituentJoin, showNotification],
   );
 
   const handleConfigChangeEdit = useCallback<TableConfigChangeHandler>(
     (config) => {
-      save?.(config, "basket-edit-table-config");
+      save(config, "basket-edit-table-config");
     },
     [save],
   );
 
   const handleConfigChangeLive = useCallback<TableConfigChangeHandler>(
     (config) => {
-      save?.(config, "basket-live-table-config");
+      save(config, "basket-live-table-config");
     },
     [save],
   );
-
-  useEffect(() => {
-    dataSourceBasketTradingControl?.resume?.();
-    return () => {
-      dataSourceBasketTradingControl?.suspend?.();
-    };
-  }, [dataSourceBasketTradingControl]);
 
   return {
     ...basketState,

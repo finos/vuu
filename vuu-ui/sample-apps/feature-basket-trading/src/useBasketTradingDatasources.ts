@@ -1,37 +1,26 @@
-import { useViewContext } from "@vuu-ui/vuu-layout";
-import {
+import type {
   DataSource,
   DataSourceConfig,
   TableSchema,
 } from "@vuu-ui/vuu-data-types";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNotifications } from "@vuu-ui/vuu-notifications";
 import { useData } from "@vuu-ui/core";
-import { buildColumnMap, ColumnMap } from "@vuu-ui/vuu-utils";
-import { VuuRpcServiceRequest } from "@vuu-ui/vuu-protocol-types";
-import { useSessionDataSource } from "@vuu-ui/vuu-data-react";
-
-export type basketDataSourceKey =
-  | "data-source-basket"
-  | "data-source-basket-trading-control"
-  | "data-source-basket-trading-search"
-  | "data-source-basket-trading-constituent-join"
-  | "data-source-basket-constituent";
+import { buildColumnMap, type ColumnMap } from "@vuu-ui/vuu-utils";
+import type { VuuRpcServiceRequest } from "@vuu-ui/vuu-protocol-types";
 
 type BasketTableState = {
   basketSchema: TableSchema;
-  basketConstituentMap: ColumnMap;
-  basketConstituentSchema: TableSchema;
   basketTradingMap: ColumnMap;
-  basketTradingSchema: TableSchema;
-  basketTradingConstituentJoinSchema: TableSchema;
-  dataSourceBasketConstituents: DataSource;
   dataSourceBasketTradingControl: DataSource;
   dataSourceBasketTradingSearch: DataSource;
   dataSourceBasketTradingConstituentJoin: DataSource;
 };
 
 const module = "BASKET";
+const title = "Basket Trading";
+
+const columnNames = ({ columns }: TableSchema) => columns.map((c) => c.name);
 
 export const useBasketTradingDataSources = ({
   basketInstanceId,
@@ -40,96 +29,86 @@ export const useBasketTradingDataSources = ({
 }) => {
   const [basketState, setBasketState] = useState<BasketTableState>();
   const { showNotification } = useNotifications();
-  const { id, title } = useViewContext();
-  const { getServerAPI } = useData();
-  const { getDataSource } = useSessionDataSource();
+  const { getServerAPI, VuuDataSource } = useData();
 
-  useMemo(async () => {
-    const serverAPI = await getServerAPI();
-    const [
-      basketSchema,
-      basketConstituentSchema,
-      basketTradingSchema,
-      basketTradingConstituentJoinSchema,
-    ] = await Promise.all([
-      serverAPI.getTableSchema({ module, table: "basket" }),
-      serverAPI.getTableSchema({ module, table: "basketConstituent" }),
-      serverAPI.getTableSchema({ module, table: "basketTrading" }),
-      serverAPI.getTableSchema({
-        module,
-        table: "basketTradingConstituentJoin",
-      }),
-    ]);
+  useEffect(() => {
+    let disposed = false;
+    let dataSources: DataSource[] = [];
 
-    const filterSpec: DataSourceConfig["filterSpec"] = basketInstanceId
-      ? {
-          filter: `instanceId = "${basketInstanceId}"`,
-        }
-      : undefined;
+    const createDataSources = async () => {
+      const serverAPI = await getServerAPI();
+      const [
+        basketSchema,
+        basketTradingSchema,
+        basketTradingConstituentJoinSchema,
+      ] = await Promise.all([
+        serverAPI.getTableSchema({ module, table: "basket" }),
+        serverAPI.getTableSchema({ module, table: "basketTrading" }),
+        serverAPI.getTableSchema({
+          module,
+          table: "basketTradingConstituentJoin",
+        }),
+      ]);
 
-    const basketTradingControlKey = `data-source-basket-trading-control`;
-    const dataSourceBasketTradingControl = getDataSource(
-      basketTradingControlKey,
-      {
+      if (disposed) {
+        return;
+      }
+
+      const filterSpec: DataSourceConfig["filterSpec"] = basketInstanceId
+        ? {
+            filter: `instanceId = "${basketInstanceId}"`,
+          }
+        : undefined;
+
+      const dataSourceBasketTradingControl = new VuuDataSource({
         bufferSize: 0,
         filterSpec,
-        viewport: `${id}-${basketTradingControlKey}`,
         table: basketTradingSchema.table,
-        columns: basketTradingSchema.columns.map((col) => col.name),
+        columns: columnNames(basketTradingSchema),
         title,
-      },
-    );
+      });
 
-    const basketTradingSearchKey = `data-source-basket-trading-search`;
-    const dataSourceBasketTradingSearch = getDataSource(
-      basketTradingSearchKey,
-      {
+      const dataSourceBasketTradingSearch = new VuuDataSource({
         bufferSize: 100,
-        viewport: `${id}-${basketTradingSearchKey}`,
         table: basketTradingSchema.table,
-        columns: basketTradingSchema.columns.map((col) => col.name),
+        columns: columnNames(basketTradingSchema),
         title,
-      },
-    );
+      });
 
-    const basketTradingConstituentJoinKey = `data-source-basket-trading-constituent-join`;
-    const dataSourceBasketTradingConstituentJoin = getDataSource(
-      basketTradingConstituentJoinKey,
-      {
+      const dataSourceBasketTradingConstituentJoin = new VuuDataSource({
         bufferSize: 100,
         filterSpec,
-        viewport: `${id}-${basketTradingConstituentJoinKey}`,
         table: basketTradingConstituentJoinSchema.table,
-        columns: basketTradingConstituentJoinSchema.columns.map(
-          (col) => col.name,
-        ),
+        columns: columnNames(basketTradingConstituentJoinSchema),
         title,
-      },
-    );
+      });
 
-    const basketConstituentsKey = `data-source-basket-constituent`;
-    const dataSourceBasketConstituents = getDataSource(basketConstituentsKey, {
-      bufferSize: 100,
-      sort: { sortDefs: [{ column: "description", sortType: "A" }] },
-      viewport: `${id}-${basketConstituentsKey}`,
-      table: basketConstituentSchema.table,
-      columns: basketConstituentSchema.columns.map((col) => col.name),
-      title,
-    });
+      dataSources = [
+        dataSourceBasketTradingControl,
+        dataSourceBasketTradingSearch,
+        dataSourceBasketTradingConstituentJoin,
+      ];
 
-    setBasketState({
-      basketSchema,
-      basketConstituentMap: buildColumnMap(basketConstituentSchema.columns),
-      basketConstituentSchema,
-      basketTradingMap: buildColumnMap(dataSourceBasketTradingControl.columns),
-      basketTradingSchema,
-      basketTradingConstituentJoinSchema,
-      dataSourceBasketConstituents,
-      dataSourceBasketTradingControl,
-      dataSourceBasketTradingSearch,
-      dataSourceBasketTradingConstituentJoin,
-    });
-  }, [basketInstanceId, getDataSource, getServerAPI, id, title]);
+      setBasketState({
+        basketSchema,
+        basketTradingMap: buildColumnMap(
+          dataSourceBasketTradingControl.columns,
+        ),
+        dataSourceBasketTradingControl,
+        dataSourceBasketTradingSearch,
+        dataSourceBasketTradingConstituentJoin,
+      });
+    };
+
+    createDataSources();
+
+    return () => {
+      disposed = true;
+      for (const dataSource of dataSources) {
+        dataSource.unsubscribe();
+      }
+    };
+  }, [VuuDataSource, basketInstanceId, getServerAPI]);
 
   const handleSendToMarket = useCallback(
     (basketInstanceId: string) => {
@@ -177,9 +156,6 @@ export const useBasketTradingDataSources = ({
     [basketState, showNotification],
   );
 
-  // Note: we do not need to return the BasketConstituent dataSource, we just stash it
-  // in session state from where it will be used by the AddInstrument button in Col
-  // Header
   return {
     ...basketState,
     onSendToMarket: handleSendToMarket,
