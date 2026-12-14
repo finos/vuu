@@ -121,21 +121,6 @@ export class ViewportHarness {
     });
   }
 
-  /**
-   * Whether each range is already covered by a pending server request,
-   * keyed "from:to" so a failing diff names the range.
-   */
-  alreadyPending(...ranges: Array<[number, number]>) {
-    const result: Record<string, boolean> = {};
-    for (const [from, to] of ranges) {
-      result[`${from}:${to}`] = this.viewport["rangeRequestAlreadyPending"]({
-        from,
-        to,
-      });
-    }
-    return result;
-  }
-
   /** Read-only view of internal state. */
   state() {
     const dataWindow = this.viewport["dataWindow"];

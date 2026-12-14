@@ -189,7 +189,7 @@ describe("ArrayBackedMovingWindow", () => {
       movingWindow.setRowCount(100);
       applyUpdates(movingWindow, createTableRows("VP-001", 0, 40));
 
-      const [, clientRows] = movingWindow.setClientRange(5, 25);
+      const clientRows = movingWindow.setClientRange(5, 25);
       expect(clientRows.map((r) => r.rowIndex).sort((a, b) => a - b)).toEqual([
         5, 6, 7, 8, 9, 20, 21, 22, 23, 24,
       ]);
