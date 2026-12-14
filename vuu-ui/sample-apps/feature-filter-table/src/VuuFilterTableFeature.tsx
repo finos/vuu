@@ -15,6 +15,7 @@ import { DataSourceProvider } from "@vuu-ui/vuu-utils";
 import type { CSSProperties } from "react";
 import { AlsoApplied } from "./AlsoApplied";
 import { PanelSettingsMenu } from "./PanelSettingsMenu";
+import { RemoveLinkButton } from "./RemoveLinkButton";
 import {
   useFilterTableFeature,
   type VuuFilterTableFeatureProps,
@@ -109,6 +110,7 @@ const VuuFilterTableFeature = ({
                   columnSetModel={columnSetModel}
                 />
                 <TableFooterTray>
+                  <RemoveLinkButton dataSource={tableProps.dataSource} />
                   <DataSourceStats dataSource={tableProps.dataSource} />
                   <ColumnsAction columnSetModel={columnSetModel} />
                 </TableFooterTray>

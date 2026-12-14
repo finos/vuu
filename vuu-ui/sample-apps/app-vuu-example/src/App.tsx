@@ -16,12 +16,16 @@ import type { VuuUser } from "@vuu-ui/vuu-utils";
 import {
   assertComponentsRegistered,
   registerComponent,
+  setFeatureImporter,
 } from "@vuu-ui/vuu-utils";
 import { useMemo } from "react";
 import { getDefaultColumnConfig } from "./columnMetaData";
+import { importFeatureWithViewState } from "./importFeatureWithViewState";
 import { ConfirmSelectionPanel } from "./order-management/cancel-confirm-prompt/ConfirmSelectionPanel";
 
 import "./App.css";
+
+setFeatureImporter(importFeatureWithViewState);
 
 registerComponent("cancel-confirm", ConfirmSelectionPanel, "view");
 registerComponent("ColumnSettings", ColumnSettingsPanel, "view");

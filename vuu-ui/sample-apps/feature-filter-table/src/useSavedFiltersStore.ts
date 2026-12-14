@@ -1,6 +1,10 @@
-import { type JsonValue, usePersistedState } from "@vuu-ui/core";
+import {
+  type JsonValue,
+  useOptionalApplicationState,
+  usePersistedState,
+} from "@vuu-ui/core";
 import { WorkspaceContext } from "@vuu-ui/vuu-utils";
-import { useCallback, useContext } from "react";
+import { useContext, useMemo } from "react";
 
 const SAVED_FILTERS_KEY = "filters";
 
@@ -10,38 +14,37 @@ export interface SavedFiltersStore {
 }
 
 /**
- * Where the user's named filters are saved: inside a @vuu-ui/workspace panel,
- * in the application's saved state (@vuu-ui/core); otherwise in the vuu-shell
- * application settings.
+ * Where the user's named filters are saved: in the application's saved state
+ * (@vuu-ui/core) if it has any, otherwise in the application settings of the
+ * enclosing WorkspaceContext.
  */
-export const useSavedFiltersStore = (
-  inWorkspacePanel: boolean,
-): SavedFiltersStore => {
+export const useSavedFiltersStore = (): SavedFiltersStore => {
+  const hasApplicationState = useOptionalApplicationState() !== undefined;
   const persistedState = usePersistedState();
   const { getApplicationSettings, saveApplicationSettings } =
     useContext(WorkspaceContext);
 
-  const load = useCallback(
+  return useMemo(
     () =>
-      inWorkspacePanel
-        ? persistedState.load(SAVED_FILTERS_KEY)
-        : getApplicationSettings(SAVED_FILTERS_KEY),
-    [getApplicationSettings, inWorkspacePanel, persistedState],
+      hasApplicationState
+        ? {
+            load: () => persistedState.load(SAVED_FILTERS_KEY),
+            save: (savedFilters) =>
+              persistedState.save(savedFilters as JsonValue, SAVED_FILTERS_KEY),
+          }
+        : {
+            load: () => getApplicationSettings(SAVED_FILTERS_KEY),
+            save: (savedFilters) =>
+              saveApplicationSettings(
+                savedFilters as Parameters<typeof saveApplicationSettings>[0],
+                SAVED_FILTERS_KEY,
+              ),
+          },
+    [
+      getApplicationSettings,
+      hasApplicationState,
+      persistedState,
+      saveApplicationSettings,
+    ],
   );
-
-  const save = useCallback(
-    (savedFilters: unknown) => {
-      if (inWorkspacePanel) {
-        persistedState.save(savedFilters as JsonValue, SAVED_FILTERS_KEY);
-      } else {
-        saveApplicationSettings(
-          savedFilters as Parameters<typeof saveApplicationSettings>[0],
-          SAVED_FILTERS_KEY,
-        );
-      }
-    },
-    [inWorkspacePanel, persistedState, saveApplicationSettings],
-  );
-
-  return { load, save };
 };
