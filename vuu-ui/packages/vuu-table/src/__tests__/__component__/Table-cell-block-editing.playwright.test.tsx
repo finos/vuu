@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const EXAMPLE = "DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockEditing";
+const EXAMPLE =
+  "DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockEditing";
 
 /** The cell of a column in a data row; the first data row is 1. */
 const cell = (page: Page, row: number, column: string) =>
@@ -72,8 +73,7 @@ test.describe("Table cell block editing", () => {
       await expect(page.locator(".vuuCellBlock")).toBeFocused();
     });
 
-    const pending = (page: Page) =>
-      page.locator(".vuuTableInputCell-pending");
+    const pending = (page: Page) => page.locator(".vuuTableInputCell-pending");
 
     /** Selects lotSize of rows 1 to 3 and pastes text into the block. */
     const pasteIntoBlock = async (page: Page, text: string) => {
@@ -133,9 +133,7 @@ test.describe("Table cell block editing", () => {
       await expect(undoButton(page)).toBeEnabled();
 
       await page.keyboard.press("ControlOrMeta+z");
-      await expect
-        .poll(() => lotSizes(page, [1, 2, 3]))
-        .toEqual(before);
+      await expect.poll(() => lotSizes(page, [1, 2, 3])).toEqual(before);
     });
 
     test("an arrow key moves away from the block and sets a pasted value", async ({
@@ -220,12 +218,13 @@ test.describe("Table cell block editing", () => {
     await editMode(page);
     const isin = await cell(page, 1, "isin").textContent();
 
-    await selectCells(page, [1, "isin"], [2, "lotSize"]);
-    await page.keyboard.type("7");
+    // isin is unique, so not edited, but text, as exchange is
+    await selectCells(page, [1, "exchange"], [2, "isin"]);
+    await page.keyboard.type("X");
     await page.keyboard.press("Enter");
 
-    await expect(cellInput(page, 1, "lotSize")).toHaveValue("7");
-    await expect(cellInput(page, 2, "lotSize")).toHaveValue("7");
+    await expect(cellInput(page, 1, "exchange")).toHaveValue("X");
+    await expect(cellInput(page, 2, "exchange")).toHaveValue("X");
     await expect(cell(page, 1, "isin")).toHaveText(isin ?? "");
   });
 
@@ -375,7 +374,9 @@ test.describe("Table cell block editing", () => {
     mount,
     page,
   }) => {
-    await mount("DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockSelection");
+    await mount(
+      "DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockSelection",
+    );
     await editMode(page);
     const before = await lotSizes(page, [1, 2]);
 

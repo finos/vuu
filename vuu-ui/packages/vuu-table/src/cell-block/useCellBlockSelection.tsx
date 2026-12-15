@@ -162,9 +162,9 @@ export interface CellblockSelectionHookProps {
   allowCellBlockSelection?: boolean;
   /**
    * Ctrl (Cmd on a Mac) with a click, a drag or Enter adds cells to the
-   * selection. Otherwise the selection is a single block. A selection that
-   * starts from an editable cell is then limited to cells that can be edited
-   * together with it.
+   * selection. Otherwise the selection is a single block. The first cell
+   * selected then limits the selection to cells that can be edited together
+   * with it, whether or not they are editable.
    */
   allowMultiple?: boolean;
   /** True when the selection has a cell that can be edited. */
@@ -649,40 +649,31 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
   );
 
   /**
-   * The column that every editable cell added to cells has to be editable
-   * together with. A selection with no editable cell, so far, can have any
-   * cell added.
+   * The column that every cell added to cells has to match. An empty
+   * selection can have any cell added.
    */
   const getLimitColumn = useCallback((cells: SelectedCells | undefined) => {
-    const { allowMultiple, columns, isEditableColumn } = propsRef.current;
+    const { allowMultiple, columns } = propsRef.current;
     if (!allowMultiple) return undefined;
     const rows = Array.from(cells?.values() ?? []);
-    const selectedColumn = columns.find(
-      (column) =>
-        isEditableColumn(column) &&
-        rows.some((row) => row.columns.has(column.name)),
+    return columns.find((column) =>
+      rows.some((row) => row.columns.has(column.name)),
     );
-    return selectedColumn;
   }, []);
 
-  /** A cell that isn't edited, as it is read-only, is within any limit. */
   const isWithinLimit = useCallback(
     (limit: RuntimeColumnDescriptor | undefined, colIndex: number) => {
       if (limit === undefined) return true;
       const column = columnAt(colIndex);
-      return (
-        column === undefined ||
-        !propsRef.current.isEditableColumn(column) ||
-        canEditTogether(limit, column)
-      );
+      return column === undefined || canEditTogether(limit, column);
     },
     [columnAt],
   );
 
   /**
    * The furthest column a block from fromColIndex can extend to, towards
-   * toColIndex. The first editable column of the block, if limit is
-   * undefined, becomes the limit for the columns after it.
+   * toColIndex. If limit is undefined, the column of fromColIndex is the
+   * limit.
    */
   const reachColumn = useCallback(
     (
@@ -690,13 +681,11 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       fromColIndex: number,
       toColIndex: number,
     ) => {
+      if (!propsRef.current.allowMultiple) return toColIndex;
       let blockLimit = limit;
       const take = (colIndex: number) => {
         if (!isWithinLimit(blockLimit, colIndex)) return false;
-        const column = columnAt(colIndex);
-        if (column && propsRef.current.isEditableColumn(column)) {
-          blockLimit ??= column;
-        }
+        blockLimit ??= columnAt(colIndex);
         return true;
       };
       take(fromColIndex);

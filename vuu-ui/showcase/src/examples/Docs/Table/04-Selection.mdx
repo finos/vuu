@@ -286,7 +286,7 @@ An outline marks the cell added last, where the editor opens. A cell added while
 
 **Enter**, typing, pasting a single value and **Delete** apply to every selected cell, including those scrolled out of view. If the value is not valid for one of the columns, no cell is changed. A selection of several blocks or cells can't be copied. In a table being edited, **Ctrl**+click selects cells, not rows, so use `selectionModel="checkbox"` if users also need to select rows. See DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockEditing.
 
-While the table is being edited, the first editable cell selected decides which others can be selected with it, so that one value suits them all. Read-only cells can always be selected, as editing leaves them as they are. A block stops at the first column that doesn't match, and **Ctrl**+click on a cell that doesn't match does nothing. Rows are not limited. Columns match if they have the same:
+While the table is being edited, the first cell selected decides which others can be selected with it, so that one value suits them all. This holds for read-only cells too, which editing leaves as they are. A block stops at the first column that doesn't match, and **Ctrl**+click on a cell that doesn't match does nothing. Rows are not limited. Columns match if they have the same:
 
 - data type; whole numbers of any size match each other
 - editor, with the same list of values

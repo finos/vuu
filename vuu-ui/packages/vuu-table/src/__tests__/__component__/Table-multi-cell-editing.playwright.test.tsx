@@ -793,7 +793,7 @@ test.describe("Editing several cells of a table", () => {
 
       await cell(page, 1, "lotSize").click();
       await addCell(page, 3, "lotSize");
-      for (const column of ["exchange", "currency"]) {
+      for (const column of ["exchange", "ric"]) {
         await addCell(page, 2, column);
         await expect(selectedCells(page)).toHaveCount(2);
       }
@@ -812,9 +812,9 @@ test.describe("Editing several cells of a table", () => {
 
       await addCell(page, 4, "lotSize");
       await expect(selectedCells(page)).toHaveCount(3);
-      // read-only, so left as it is when the others are edited
+      // read-only text
       await addCell(page, 2, "isin");
-      await expect(selectedCells(page)).toHaveCount(4);
+      await expect(selectedCells(page)).toHaveCount(3);
     });
 
     test("Ctrl+click starts from the cell clicked if the focused cell can't go with it", async ({
@@ -845,14 +845,13 @@ test.describe("Editing several cells of a table", () => {
       ];
     };
 
-    // ric, the key, is after lotSize; isin, which is unique, before it
-    for (const [from, to, first, last] of [
-      ["lotSize", "ric", "lotSize", "ric"],
-      ["ric", "lotSize", "lotSize", "ric"],
-      // lotSize, the first editable column, limits the rest
-      ["ric", "exchange", "isin", "ric"],
-    ]) {
-      test(`read-only columns join a block, from ${from} to ${to}`, async ({
+    // ric, the key, is text, after lotSize; isin, before it, is text too
+    for (const [from, to, first, last, edited] of [
+      ["lotSize", "ric", "lotSize", "lotSize", ["lotSize"]],
+      ["ric", "lotSize", "ric", "ric", []],
+      ["exchange", "lotSize", "exchange", "isin", ["exchange"]],
+    ] as const) {
+      test(`read-only columns limit a block too, from ${from} to ${to}`, async ({
         mount,
         page,
       }) => {
@@ -863,7 +862,7 @@ test.describe("Editing several cells of a table", () => {
         const actual = await blockEdges(page);
         expect(Math.abs(actual[0] - expected[0])).toBeLessThan(2);
         expect(Math.abs(actual[1] - expected[1])).toBeLessThan(3);
-        expect(await editedColumns(page, 2)).toEqual(["lotSize"]);
+        expect(await editedColumns(page, 2)).toEqual(edited);
       });
     }
 
