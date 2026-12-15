@@ -286,6 +286,25 @@ An outline marks the cell added last, where the editor opens. A cell added while
 
 **Enter**, typing, pasting a single value and **Delete** apply to every selected cell, including those scrolled out of view. If the value is not valid for one of the columns, no cell is changed. A selection of several blocks or cells can't be copied. In a table being edited, **Ctrl**+click selects cells, not rows, so use `selectionModel="checkbox"` if users also need to select rows. See DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockEditing.
 
+While the table is being edited, the first cell selected decides which others can be selected with it, so that one value suits them all. A block stops at the first column that doesn't match, and **Ctrl**+click on a cell that doesn't match does nothing. Rows are not limited. Columns match if they have the same:
+
+- data type; whole numbers of any size match each other
+- editor, with the same list of values
+- validation rules
+
+Columns can match and still have different meanings, or differ and belong together. Give columns an `editGroup` to decide for yourself. Columns with the same `editGroup` are edited together, and never with any other column:
+
+```ts
+const columns: ColumnDescriptor[] = [
+  { name: "warning", serverDataType: "double", editGroup: "limits" },
+  { name: "hard", serverDataType: "double", editGroup: "limits" },
+  // text, as other columns are, but not to be edited with them
+  { name: "description", serverDataType: "string", editGroup: "description" },
+];
+```
+
+The value typed is still checked against the rules of each column. A block that starts from a read-only cell is not limited, so it can be copied, but can be edited only if its editable columns match.
+
 <LivePreview stacked>
   <CellBlockSelection />
 

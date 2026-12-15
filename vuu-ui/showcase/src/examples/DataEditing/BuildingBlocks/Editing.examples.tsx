@@ -549,6 +549,9 @@ export const EditableInstrumentsInlineEdit = () => (
  * as one change, and Escape discards it. Undo, or Ctrl+Z (Cmd+Z on a Mac),
  * reverts the latest change.
  *
+ * Only columns that can take the same value are selected together: currency,
+ * description and exchange are text, lotSize is a number.
+ *
  * tags=data-consumer
  */
 export const EditableInstrumentsCellBlockEditing = () => (

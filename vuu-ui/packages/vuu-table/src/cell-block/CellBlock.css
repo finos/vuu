@@ -169,3 +169,8 @@
   top: 0;
   width: 0;
 }
+
+/* The cell at the pointer can't be edited together with those selected */
+.vuuTable-cellNotAllowed .vuuTable-body * {
+  cursor: not-allowed !important;
+}

@@ -37,6 +37,7 @@ import {
 import type { FocusCell, FocusCellWhenRendered } from "../useCellFocus";
 import type { ScrollRequestHandler, ScrollingAPI } from "../useTableScroll";
 import { CellBlock } from "./CellBlock";
+import { canEditTogether } from "./edit-groups";
 import type { PendingCellEdit } from "./PendingCellEditContext";
 import {
   PosTuple,
@@ -147,11 +148,23 @@ type CellSelection = {
   multiple: boolean;
 };
 
+type MousePress = {
+  cell: HTMLDivElement;
+  dragged: boolean;
+  /** Ctrl (Cmd) was pressed: cells are added to the selection. */
+  multiple: boolean;
+  /** The cell can't be added to the selection. */
+  notAllowed?: boolean;
+  extendedCells?: SelectedCells;
+};
+
 export interface CellblockSelectionHookProps {
   allowCellBlockSelection?: boolean;
   /**
    * Ctrl (Cmd on a Mac) with a click, a drag or Enter adds cells to the
-   * selection. Otherwise the selection is a single block.
+   * selection. Otherwise the selection is a single block. A selection that
+   * starts from an editable cell is then limited to cells that can be edited
+   * together with it.
    */
   allowMultiple?: boolean;
   /** True when the selection has a cell that can be edited. */
@@ -626,6 +639,91 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
     [cellsOf],
   );
 
+  const columnAt = useCallback(
+    (colIndex: number) =>
+      propsRef.current.columns.find(
+        ({ ariaColIndex, hidden }) =>
+          ariaColIndex === colIndex && hidden !== true,
+      ),
+    [],
+  );
+
+  /**
+   * The column that every cell added to cells has to be editable together
+   * with. A selection with no editable cell, so far, can have any cell added.
+   */
+  const getLimitColumn = useCallback(
+    (cells: SelectedCells | undefined, startColIndex?: number) => {
+      const { allowMultiple, columns, isEditableColumn } = propsRef.current;
+      if (!allowMultiple) return undefined;
+      const rows = Array.from(cells?.values() ?? []);
+      const selectedColumn = columns.find(
+        (column) =>
+          isEditableColumn(column) &&
+          rows.some((row) => row.columns.has(column.name)),
+      );
+      if (selectedColumn || startColIndex === undefined) return selectedColumn;
+      const startColumn = columnAt(startColIndex);
+      return startColumn && isEditableColumn(startColumn)
+        ? startColumn
+        : undefined;
+    },
+    [columnAt],
+  );
+
+  const isWithinLimit = useCallback(
+    (limit: RuntimeColumnDescriptor | undefined, colIndex: number) => {
+      if (limit === undefined) return true;
+      const column = columnAt(colIndex);
+      return (
+        column !== undefined &&
+        propsRef.current.isEditableColumn(column) &&
+        canEditTogether(limit, column)
+      );
+    },
+    [columnAt],
+  );
+
+  /** The column that limits the block being selected. */
+  const limitColumnRef = useRef<RuntimeColumnDescriptor | undefined>(undefined);
+
+  /**
+   * The cell a block from startCell can extend to, in the row of cell: cell
+   * itself or, if a column before it is not within the limit, the cell before
+   * that column.
+   */
+  const limitEndCell = useCallback(
+    (cell: HTMLDivElement) => {
+      const { startCell } = stateRef.current;
+      const { current: limit } = limitColumnRef;
+      if (startCell === null || limit === undefined) return cell;
+      const [rowIndex, toColIndex] = getAriaCellPos(cell);
+      let [, colIndex] = getAriaCellPos(startCell);
+      const step = Math.sign(toColIndex - colIndex);
+      while (
+        colIndex !== toColIndex &&
+        isWithinLimit(limit, colIndex + step)
+      ) {
+        colIndex += step;
+      }
+      return colIndex === toColIndex
+        ? cell
+        : (getTableCellElement(propsRef.current.containerRef, [
+            rowIndex,
+            colIndex,
+          ]) as HTMLDivElement | null);
+    },
+    [isWithinLimit],
+  );
+
+  /** The cursor shows that the cell at the pointer can't be selected. */
+  const showNotAllowed = useCallback((notAllowed: boolean) => {
+    propsRef.current.containerRef.current?.classList.toggle(
+      "vuuTable-cellNotAllowed",
+      notAllowed,
+    );
+  }, []);
+
   /**
    * The cells a Ctrl+click or Ctrl+drag adds to. With nothing selected, that
    * is the focused cell.
@@ -751,13 +849,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
   }, []);
 
   /** The press that may start a drag. */
-  const pressRef = useRef<{
-    cell: HTMLDivElement;
-    dragged: boolean;
-    /** Ctrl (Cmd) was pressed: cells are added to the selection. */
-    multiple: boolean;
-    extendedCells?: SelectedCells;
-  }>(undefined);
+  const pressRef = useRef<MousePress | undefined>(undefined);
 
   handlersRef.current.mouseMove = useCallback((evt: MouseEvent) => {
     const { clientX: x, clientY: y } = evt;
@@ -767,17 +859,21 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         pointerTarget(evt),
         ".vuuTableCell, .vuuCellBlock",
       );
-      if (cell?.classList.contains("vuuTableCell")) {
-        setElementBox(cell, endBox);
-        stateRef.current.endCell = cell;
+      const endCell = cell?.classList.contains("vuuTableCell")
+        ? limitEndCell(cell)
+        : null;
+      if (endCell) {
+        setElementBox(endCell, endBox);
+        stateRef.current.endCell = endCell;
         updateCellBlockClassName(stateRef.current);
       }
     }
-  }, []);
+  }, [limitEndCell]);
 
   handlersRef.current.mouseUp = useCallback(() => {
     removeMouseListener("mouseMove");
     removeMouseListener("mouseUp");
+    showNotAllowed(false);
 
     const { current: press } = pressRef;
     const { current: state } = stateRef;
@@ -794,7 +890,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       moveFocusedCell(press.cell);
     }
     completeCellBlock(press?.extendedCells);
-  }, [completeCellBlock, moveFocusedCell, removeMouseListener]);
+  }, [completeCellBlock, moveFocusedCell, removeMouseListener, showNotAllowed]);
 
   const handleNativeMouseOver = useCallback((evt: MouseEvent) => {
     const cell = queryClosest<HTMLDivElement>(
@@ -803,15 +899,18 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
     );
     const { current: state } = stateRef;
     if (cell && selectingRef.current) {
-      state.endPos = getAriaCellPos(cell);
+      const endCell = limitEndCell(cell);
+      showNotAllowed(endCell !== cell);
+      if (endCell === null) return;
+      state.endPos = getAriaCellPos(endCell);
       state.endCell?.classList.remove("vuu-cellblock-end");
-      state.endCell = cell;
-      setElementBox(cell, state.endBox);
+      state.endCell = endCell;
+      setElementBox(endCell, state.endBox);
       updateCellBlockClassName(state);
 
-      cell.classList.add("vuu-cellblock-end");
+      endCell.classList.add("vuu-cellblock-end");
     }
-  }, []);
+  }, [limitEndCell, showNotAllowed]);
 
   const handleNativeMouseUp = useCallback(() => {
     window.removeEventListener("mouseover", handleNativeMouseOver);
@@ -832,10 +931,14 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         Math.abs(y - mouseStartY),
       );
 
-      if (press && distance > DRAG_THRESHOLD) {
+      if (press && !press.notAllowed && distance > DRAG_THRESHOLD) {
         press.dragged = true;
+        limitColumnRef.current = getLimitColumn(
+          press.extendedCells,
+          getAriaCellPos(press.cell)[1],
+        );
         if (press.multiple) {
-          press.extendedCells = getCellsToExtend() ?? new Map();
+          press.extendedCells ??= new Map();
           changeSelection({
             block: cellsOf(getTableCellBlock(press.cell, press.cell)),
             cells: press.extendedCells,
@@ -860,7 +963,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       addMouseListener,
       cellsOf,
       changeSelection,
-      getCellsToExtend,
+      getLimitColumn,
       handleNativeMouseOver,
       initializeStateRef,
       removeMouseListener,
@@ -876,7 +979,8 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
   const handlePress = useCallback(
     (evt: ReactMouseEvent, cell: HTMLDivElement, multiple: boolean) => {
       const { current: state } = stateRef;
-      pressRef.current = { cell, dragged: false, multiple };
+      const press: MousePress = { cell, dragged: false, multiple };
+      pressRef.current = press;
       state.mouseStartX = evt.clientX;
       state.mouseStartY = evt.clientY;
 
@@ -885,6 +989,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       addMouseListener("mouseUpPreDrag", mouseUpPreDrag);
       window.addEventListener("mouseover", handleNativeMouseOver);
       window.addEventListener("mouseup", handleNativeMouseUp);
+      return press;
     },
     [addMouseListener, handleNativeMouseOver, handleNativeMouseUp],
   );
@@ -908,10 +1013,24 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       const cell = cellAtPointer(evt);
       if (cell === undefined) return false;
       evt.preventDefault();
-      handlePress(evt, cell, true);
+      const press = handlePress(evt, cell, true);
+      const cells = getCellsToExtend();
+      if (isWithinLimit(getLimitColumn(cells), getAriaCellPos(cell)[1])) {
+        press.extendedCells = cells;
+      } else if (selectionRef.current) {
+        press.extendedCells = cells;
+        press.notAllowed = true;
+      }
+      // otherwise the selection starts from this cell, not the focused one
       return true;
     },
-    [allowMultiple, handlePress],
+    [
+      allowMultiple,
+      getCellsToExtend,
+      getLimitColumn,
+      handlePress,
+      isWithinLimit,
+    ],
   );
 
   const handleMouseDown = useCallback(
@@ -941,8 +1060,15 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         evt.preventDefault();
         evt.stopPropagation();
         if (!press.dragged) {
-          const cells = getCellsToExtend();
-          const { cell } = press;
+          const { cell, extendedCells: cells, notAllowed } = press;
+          const identity = identifyCell(cell);
+          if (
+            notAllowed &&
+            identity &&
+            !isCellSelected(cells, identity.rowKey, identity.columnName)
+          ) {
+            return;
+          }
           const isFocusedCell =
             selectionRef.current === undefined &&
             cell.contains(document.activeElement);
@@ -951,7 +1077,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         }
       }
     },
-    [getCellsToExtend, moveFocusedCell, toggleCell],
+    [identifyCell, moveFocusedCell, toggleCell],
   );
 
   /**
@@ -1018,7 +1144,12 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         rowCount,
       );
       const [rowIndex, colIndex] = end;
-      if (rowIndex <= headerCount) return;
+      if (
+        rowIndex <= headerCount ||
+        !isWithinLimit(getLimitColumn(base, anchor[1]), colIndex)
+      ) {
+        return;
+      }
 
       // Rows of the block may be scrolled out of view, and no longer loaded
       const rows = new Map(
@@ -1065,7 +1196,15 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         scrollToIndex(rowIndex - headerCount - 1);
       }
     },
-    [changeSelection, columnCount, moveFocusedCell, notifySelection, rowCount],
+    [
+      changeSelection,
+      columnCount,
+      getLimitColumn,
+      isWithinLimit,
+      moveFocusedCell,
+      notifySelection,
+      rowCount,
+    ],
   );
 
   const nativeKeyDownHandlerRef = useRef<NativeKeyboardHandler>(NullHandler);
@@ -1102,14 +1241,21 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
   );
 
   const handleNativeKeyDown = useCallback(
-    ({ key }: KeyboardEvent) => {
+    (evt: KeyboardEvent) => {
+      const { key } = evt;
       if (isArrowKey(key)) {
         const { endBox, endPos, startBox } = stateRef.current;
+        const nextCell = getNextCellPos(key, endPos, columnCount, rowCount);
+        if (!isWithinLimit(limitColumnRef.current, nextCell[1])) {
+          // the focused cell marks the end of the block, so stays too
+          evt.preventDefault();
+          evt.stopPropagation();
+          return;
+        }
         if (isNullCellBox(startBox)) {
           changeSelection(undefined);
           startCellBlock("keyboard");
         }
-        const nextCell = getNextCellPos(key, endPos, columnCount, rowCount);
         stateRef.current.endPos = nextCell;
         const cell = getTableCell(containerRef, nextCell);
         stateRef.current.endCell = cell as HTMLDivElement;
@@ -1117,7 +1263,14 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         updateCellBlockClassName(stateRef.current);
       }
     },
-    [changeSelection, columnCount, containerRef, rowCount, startCellBlock],
+    [
+      changeSelection,
+      columnCount,
+      containerRef,
+      isWithinLimit,
+      rowCount,
+      startCellBlock,
+    ],
   );
 
   const handleShiftKeyDown = useCallback(
@@ -1127,6 +1280,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       stateRef.current.startPos = startPos;
       stateRef.current.endPos = clone(startPos);
       stateRef.current.startCell = cell;
+      limitColumnRef.current = getLimitColumn(undefined, startPos[1]);
 
       nativeKeyDownHandlerRef.current = handleNativeKeyDown;
       window.addEventListener("keydown", handleNativeKeyDown, {
@@ -1138,7 +1292,12 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
 
       evt.preventDefault();
     },
-    [handleNativeKeyDown, handleNativeKeyUp, initializeStateRef],
+    [
+      getLimitColumn,
+      handleNativeKeyDown,
+      handleNativeKeyUp,
+      initializeStateRef,
+    ],
   );
 
   const handleKeyDown = useCallback(
@@ -1185,7 +1344,18 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
           !focusedCell.querySelector(".vuuCheckboxRowSelector")
         ) {
           evt.preventDefault();
-          toggleCell(focusedCell, selection?.cells);
+          const cells = selection?.cells;
+          const identity = identifyCell(focusedCell as HTMLDivElement);
+          if (
+            identity &&
+            (isCellSelected(cells, identity.rowKey, identity.columnName) ||
+              isWithinLimit(
+                getLimitColumn(cells),
+                getAriaCellPos(focusedCell as HTMLDivElement)[1],
+              ))
+          ) {
+            toggleCell(focusedCell, cells);
+          }
         }
       } else if (selection?.multiple && isCellTarget) {
         // the focused cell is not one of those selected
@@ -1199,8 +1369,52 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         }
       }
     },
-    [allowMultiple, clearCellBlock, handleShiftKeyDown, toggleCell],
+    [
+      allowMultiple,
+      clearCellBlock,
+      getLimitColumn,
+      handleShiftKeyDown,
+      identifyCell,
+      isWithinLimit,
+      toggleCell,
+    ],
   );
+
+  // While Ctrl (Cmd) is pressed, the cursor shows which cells can't be added
+  const limitsAddedCells = allowMultiple && selection !== undefined;
+  useEffect(() => {
+    const { current: container } = containerRef;
+    if (!limitsAddedCells || container === null) return;
+    const handleMouseMove = (evt: MouseEvent) => {
+      if (selectingRef.current) return;
+      const cell = queryClosest<HTMLDivElement>(evt.target, ".vuuTableCell");
+      showNotAllowed(
+        hasMultipleKey(evt) &&
+          cell !== null &&
+          cell.closest(".vuuTable-body") !== null &&
+          !isWithinLimit(
+            getLimitColumn(selectionRef.current?.cells),
+            getAriaCellPos(cell)[1],
+          ),
+      );
+    };
+    const handleKeyUp = () => {
+      if (!selectingRef.current) showNotAllowed(false);
+    };
+    container.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("keyup", handleKeyUp);
+    return () => {
+      container.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("keyup", handleKeyUp);
+      showNotAllowed(false);
+    };
+  }, [
+    containerRef,
+    getLimitColumn,
+    isWithinLimit,
+    limitsAddedCells,
+    showNotAllowed,
+  ]);
 
   const multiple = selection?.multiple === true;
   const cells = selection?.cells;

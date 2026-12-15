@@ -394,7 +394,7 @@ test.describe("Table cell block editing", () => {
     await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
     await page.getByLabel("Cell block editing").check();
 
-    await selectCells(page, [1, "currency"], [3, "lotSize"]);
+    await selectCells(page, [1, "currency"], [3, "currency"]);
     const currencies = [1, 2, 3].map((row) =>
       cell(page, row, "currency").getByRole("combobox"),
     );
@@ -403,9 +403,9 @@ test.describe("Table cell block editing", () => {
     const textSelected = page.locator(".vuuTableDropdownCell-textSelected");
     await expect(textSelected).toHaveCount(3);
 
-    await page.keyboard.type("5");
+    await page.keyboard.type("E");
     await expect(textSelected).toHaveCount(0);
-    for (const currency of currencies) await expect(currency).toHaveText("5");
+    for (const currency of currencies) await expect(currency).toHaveText("E");
 
     await page.keyboard.press("Escape");
     for (const [i, currency] of currencies.entries()) {

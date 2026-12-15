@@ -11,6 +11,7 @@ import {
   isDataValueEditable,
 } from "@vuu-ui/vuu-utils";
 import { type RefObject, useCallback } from "react";
+import { canEditTogether } from "./edit-groups";
 import { isCellSelected, type SelectedCells } from "./selected-cells";
 
 export interface RangeEditingHookProps {
@@ -67,16 +68,22 @@ export const useRangeEditing = ({
     [keyColumn, treeColumnName],
   );
 
-  /** The editable columns that have a selected cell. */
+  /**
+   * The editable columns that have a selected cell. None, if one value can't
+   * be set in all of them.
+   */
   const selectedColumns = useCallback(
     (cells: SelectedCells) => {
       const names = new Set<string>();
       for (const row of cells.values()) {
         for (const name of row.columns) names.add(name);
       }
-      return columns.filter(
+      const selected = columns.filter(
         (column) => names.has(column.name) && isEditableColumn(column),
       );
+      return selected.every((column) => canEditTogether(selected[0], column))
+        ? selected
+        : [];
     },
     [columns, isEditableColumn],
   );

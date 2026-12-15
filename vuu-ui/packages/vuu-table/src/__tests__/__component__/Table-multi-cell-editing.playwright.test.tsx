@@ -247,11 +247,9 @@ test.describe("Editing several cells of a table", () => {
     await mount(EXAMPLE);
     await editMode(page);
     const before = await lotSizes(page, [1, 3]);
-    const currency = await cellInput(page, 2, "currency").inputValue();
 
     await cell(page, 1, "lotSize").click();
     await addCell(page, 3, "lotSize");
-    await addCell(page, 2, "currency");
     await page.keyboard.type("abc");
     await page.keyboard.press("Enter");
     await expect(editor(page)).toHaveValue("abc");
@@ -259,7 +257,6 @@ test.describe("Editing several cells of a table", () => {
     await expect(undoButton(page)).toBeDisabled();
     await page.keyboard.press("Escape");
     expect(await lotSizes(page, [1, 3])).toEqual(before);
-    await expect(cellInput(page, 2, "currency")).toHaveValue(currency);
   });
 
   const textSelected = (page: Page) =>
@@ -393,11 +390,10 @@ test.describe("Editing several cells of a table", () => {
     await mount(EXAMPLE);
     await editMode(page);
 
-    // isin, between them, can't be edited
-    await drag(page, [2, "exchange"], [3, "lotSize"]);
+    await drag(page, [2, "exchange"], [3, "currency"]);
     await page.keyboard.type("5");
     const box = await page.locator(".vuuCellBlock-editor").boundingBox();
-    const target = await cell(page, 2, "exchange")
+    const target = await cell(page, 2, "currency")
       .locator(".vuuTableInputCell")
       .boundingBox();
     for (const key of ["x", "y", "width", "height"] as const) {
@@ -702,6 +698,161 @@ test.describe("Editing several cells of a table", () => {
       await expect
         .poll(() => page.evaluate(() => navigator.clipboard.readText()))
         .toBe(values.join("\n"));
+    });
+  });
+
+  /** The columns selected in a row, by whether typing shows in their cells. */
+  const editedColumns = async (page: Page, row: number) => {
+    await page.keyboard.press("Enter");
+    const fields = await page
+      .locator(
+        `[role="row"][aria-rowindex="${row + 1}"] [data-field]:has(.vuuTableInputCell-pending)`,
+      )
+      .evaluateAll((els) => els.map((el) => el.getAttribute("data-field")));
+    await page.keyboard.press("Escape");
+    return fields;
+  };
+
+  test.describe("columns that can't be edited together", () => {
+    test("a drag stops at them", async ({ mount, page }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+
+      // text columns, then isin, which can't be edited, and a number
+      await drag(page, [1, "currency"], [2, "lotSize"]);
+      expect(await editedColumns(page, 2)).toEqual([
+        "currency",
+        "description",
+        "exchange",
+      ]);
+      const block = await cellBlock(page).boundingBox();
+      const last = await cell(page, 1, "exchange").boundingBox();
+      expect(
+        Math.abs(
+          (block?.x ?? 0) +
+            (block?.width ?? 0) -
+            ((last?.x ?? 0) + (last?.width ?? 0)),
+        ),
+      ).toBeLessThan(2);
+
+      // the rows are not limited
+      await drag(page, [1, "lotSize"], [4, "currency"]);
+      expect(await editedColumns(page, 4)).toEqual(["lotSize"]);
+    });
+
+    test("the cursor shows that a drag goes no further", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      const from = await cell(page, 1, "lotSize").boundingBox();
+      const to = await cell(page, 2, "exchange").boundingBox();
+      if (from === null || to === null) throw Error("cells not visible");
+      const notAllowed = page.locator(".vuuTable-cellNotAllowed");
+
+      await page.mouse.move(from.x + 10, from.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(to.x + 10, to.y + 10, { steps: 10 });
+      await expect(notAllowed).toHaveCount(1);
+      await page.mouse.move(from.x + 10, to.y + 10, { steps: 10 });
+      await expect(notAllowed).toHaveCount(0);
+      await page.mouse.move(to.x + 10, to.y + 10, { steps: 10 });
+      await page.mouse.up();
+      await expect(notAllowed).toHaveCount(0);
+    });
+
+    test("Shift and the arrow keys stop at them", async ({ mount, page }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+
+      await cell(page, 1, "description").click();
+      for (let i = 0; i < 2; i++) {
+        // first from the cell, then from the block
+        await page.keyboard.down("Shift");
+        for (const key of ["ArrowDown", "ArrowRight", "ArrowRight"]) {
+          await page.keyboard.press(key);
+        }
+        await page.keyboard.up("Shift");
+        await expect(cellBlock(page)).toBeFocused();
+      }
+      expect(await editedColumns(page, 3)).toEqual(["description", "exchange"]);
+    });
+
+    test("Ctrl+click and Ctrl+Enter don't add them", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+
+      await cell(page, 1, "lotSize").click();
+      await addCell(page, 3, "lotSize");
+      for (const column of ["exchange", "isin", "bbg"]) {
+        await addCell(page, 2, column);
+        await expect(selectedCells(page)).toHaveCount(2);
+      }
+      await expect(cellBlock(page)).toBeFocused();
+
+      await page.keyboard.down("ControlOrMeta");
+      await cell(page, 2, "exchange").hover();
+      await expect(page.locator(".vuuTable-cellNotAllowed")).toHaveCount(1);
+      await page.keyboard.up("ControlOrMeta");
+      await expect(page.locator(".vuuTable-cellNotAllowed")).toHaveCount(0);
+
+      await page.keyboard.press("ArrowLeft");
+      await page.keyboard.press("ControlOrMeta+Enter");
+      await expect(selectedCells(page)).toHaveCount(2);
+
+      await addCell(page, 4, "lotSize");
+      await expect(selectedCells(page)).toHaveCount(3);
+    });
+
+    test("Ctrl+click starts from the cell clicked if the focused cell can't go with it", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+
+      await cell(page, 1, "currency").click();
+      await addCell(page, 2, "lotSize");
+      await expect(selectedCells(page)).toHaveCount(1);
+      await expect(cell(page, 2, "lotSize")).toHaveClass(
+        /vuuTableCell-selected/,
+      );
+    });
+
+    test("a block from a read-only cell is not limited, but can't be edited", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      const before = await lotSizes(page, [1, 2]);
+
+      // isin is between exchange and lotSize, so extend it both ways
+      await drag(page, [1, "ric"], [2, "exchange"]);
+      const block = await cellBlock(page).boundingBox();
+      const exchange = await cell(page, 1, "exchange").boundingBox();
+      expect(Math.abs((block?.x ?? 0) - (exchange?.x ?? -10))).toBeLessThan(2);
+      await page.keyboard.type("5");
+      await expect(editor(page)).toHaveCount(0);
+      expect(await lotSizes(page, [1, 2])).toEqual(before);
+    });
+
+    test("in View mode, a block is not limited", async ({ mount, page }) => {
+      await mount(EXAMPLE);
+      await drag(page, [1, "currency"], [2, "lotSize"]);
+      const block = await cellBlock(page).boundingBox();
+      const last = await cell(page, 1, "lotSize").boundingBox();
+      expect(
+        Math.abs(
+          (block?.x ?? 0) +
+            (block?.width ?? 0) -
+            ((last?.x ?? 0) + (last?.width ?? 0)),
+        ),
+      ).toBeLessThan(2);
     });
   });
 });
