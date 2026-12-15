@@ -10,7 +10,7 @@ import {
 
 # Styling
 
-The Table is styled with plain CSS and Salt design tokens, so it follows the active Salt theme, mode (light or dark) and density with no extra work. You can customize it at four levels:
+The Table is styled with plain CSS and Salt design tokens, so it follows the active Salt theme, mode (light or dark) and density with no extra work. You can customize it at these levels:
 
 | Level                                   | Mechanism                                   | Use for                                                   |
 | --------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
@@ -18,6 +18,7 @@ The Table is styled with plain CSS and Salt design tokens, so it follows the act
 | [Row class names](#row-class-names)     | `rowClassNameGenerators` in `TableConfig`   | Styling whole rows based on their data.                   |
 | [Column class names](#column-class-names) | `className` on a `ColumnDescriptor`       | Styling every cell (and the header) in a column.          |
 | [CSS custom properties](#css-custom-properties) | `--vuuTable*` variables               | Changing colors, padding and fonts for one table or a whole app. |
+| [Navigation and editing states](#navigation-and-editing-states) | `--vuuTableCell-*` and `--vuuCellBlock-*` variables | How the focused cell, selected cells and cells being edited look. |
 
 For styling individual cells based on their value, use a [cell renderer](./03-Formatting.mdx#cell-renderers).
 
@@ -364,14 +365,59 @@ export const CustomProperties = () => {
 | `--vuuTableRow-borderColor-selected`         | `--salt-selectable-borderColor-selected`    | Border color around a selected block when `rowSelectionBorder` is on. |
 | `--vuuTable-row-selection-borderRadius`      | `5px`                                       | Corner radius of the selection border.                            |
 | `--vuuTableCell-padding`                     | `0 11px 0 8px`                              | Padding of data cells.                                            |
-| `--vuuTableCell-outline`                     | `solid 2px --salt-focused-outlineColor`     | Outline of the focused cell.                                      |
+| `--vuuTableCell-outline`                     | `solid 2px --vuuTableCell-focus-outlineColor` | The whole outline of the focused cell. See [Navigation and editing states](#navigation-and-editing-states) to change only its color. |
 | `--vuuTablePinnedColumn-borderColor`         | `--salt-container-primary-borderColor`      | Border color at the edge of pinned columns.                       |
 | `--vuuTable-column-selected-borderColor`     | `--salt-selectable-borderColor-selected`    | Border color of a selected column header.                         |
 | `--vuuTable-pinnedRows-background`           | the table background                        | Background of the pinned rows area.                               |
 | `--vuuTable-pinnedDivider-color`             | `--salt-separable-primary-borderColor`      | Color of the divider below pinned rows.                           |
 | `--vuuTable-pinnedDivider-size`              | `2px`                                       | Thickness of the divider below pinned rows.                       |
 
-### CSS class names
+## Navigation and editing states
+
+The look of a cell as users move around the table, select cells and edit them comes from these custom properties. Like the others, each one defaults to a Salt token, and you can set it on your table's `className` or on `.vuuTable`.
+
+The states, in the order a user meets them:
+
+- **Focused**: the cell has keyboard focus, after a click or an arrow key. Editable cells and other cells have separate outline colors.
+- **Selected**: the cell is in a selected block or, in Edit mode, was added with **Ctrl**+click (**⌘**+click on a Mac).
+- **Being edited**: the user has pressed **Enter** or **F2**, or started typing. When several cells are edited together, their text shows as selected until the user types, and one dashed line goes around each group of adjacent cells.
+- **Edited**: the cell was changed in this edit session and not yet saved.
+- **Invalid** or **rejected**: the value typed isn't valid for the column, or the server rejected it.
+
+| Custom property                              | Default                                       | Description                                                       |
+| -------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------- |
+| `--vuuTableCell-focus-outlineColor`          | `--salt-focused-outlineColor`                 | Outline of the focused cell, where it can't be edited.            |
+| `--vuuTableCell-editable-focus-outlineColor` | `--salt-editable-borderColor-active`          | Outline of the focused editable cell, and, in a selection of several cells, of the cell where the editor opens. |
+| `--vuuTableCell-contextOpen-outlineColor`    | `--vuuTableCell-focus-outlineColor`           | Outline of the cell whose context menu is open.                   |
+| `--vuuCellBlock-background`                  | `rgb(0 189 255 / 30%)`                        | Fill of selected cells.                                           |
+| `--vuuCellBlock-borderColor`                 | `rgb(0 0 255 / 30%)`                          | Border of a selected block.                                       |
+| `--vuuTableCell-editing-background`          | the input's own background                    | Background of a cell, or of each cell, being edited.              |
+| `--vuuTableCell-editing-outlineColor`        | `--salt-editable-borderColor-active`          | Outline of cells being edited, and of a block being edited.       |
+| `--vuuTableCell-editing-outlineStyle`        | `dashed`                                      | Style of that outline. Use a different style from the focus outline, so that users can tell editing from focus. |
+| `--vuuTableCell-textSelected-background`     | `Highlight`                                   | Background of the text that typing will replace, when several cells are edited together. |
+| `--vuuTableCell-textSelected-color`          | `HighlightText`                               | Color of that text.                                               |
+| `--vuuTableInputCell-edited-color`           | `--salt-editable-borderColor`                 | Marker at the left of a cell changed in this edit session.        |
+| `--vuuTableCell-error-color`                 | `--salt-status-error-foreground-informative`  | Outline and border of a cell with an invalid value.               |
+| `--vuuTableCell-warning-color`               | `--salt-status-warning-foreground-informative` | Outline and border of a cell whose value the server rejected.    |
+
+Here, cells being edited get a pale yellow background and a dotted outline, and selected cells a lighter fill:
+
+```css
+.my-limits-table {
+  --vuuCellBlock-background: var(--salt-selectable-background-selected);
+  --vuuCellBlock-borderColor: var(--salt-selectable-borderColor-selected);
+  --vuuTableCell-editing-background: var(--salt-status-warning-background);
+  --vuuTableCell-editing-outlineStyle: dotted;
+}
+```
+
+```tsx
+<Table allowCellBlockEditing className="my-limits-table" config={config} dataSource={dataSource} />
+```
+
+To try the states, open DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockEditing: click **Edit**, select some cells, then press **Enter** and type.
+
+## CSS class names
 
 To style parts of the Table not covered by custom properties, target these class names. Keep selectors scoped to your own class, so that they don't affect other tables.
 
@@ -390,6 +436,11 @@ To style parts of the Table not covered by custom properties, target these class
 | `.vuuTable-pinnedRows`         | The area above the body that holds pinned rows.                 |
 | `.vuuTableRow-pinned`          | A pinned row.                                                   |
 | `.vuuTable-pinnedDivider`      | The divider below the pinned rows.                              |
+| `.vuuTableCell-editable`       | A cell that can be edited, in a table being edited.             |
+| `.vuuTableCell-selected`       | A selected cell, in a selection of several cells.               |
+| `.vuuCellBlock`                | The selected block, drawn over its cells.                       |
+| `.vuuTableInputCell-edited`    | The input of a cell changed in this edit session.               |
+| `.vuuTableInputCell-error`     | The input of a cell with an invalid value.                      |
 
 ### Best practices
 

@@ -1,3 +1,17 @@
+/*
+ * CSS API, set on the Table or an ancestor:
+ *   --vuuTableCell-editing-background    background of a cell being edited,
+ *                                        the input's own background
+ *   --vuuTableCell-textSelected-background  text to be replaced, in a cell
+ *                                        edited with others, Highlight
+ *   --vuuTableCell-textSelected-color    HighlightText
+ *   --vuuTableCell-error-color           invalid value,
+ *                                        --salt-status-error-foreground-informative
+ *   --vuuTableCell-warning-color         value the server rejected,
+ *                                        --salt-status-warning-foreground-informative
+ *   --vuuTableInputCell-edited-color     marker of a cell changed in the
+ *                                        edit session, --salt-editable-borderColor
+ */
 .vuuTableCell.vuuTableCell-editable {
   .vuuTableInputCell.saltInput-primary {
     --salt-focused-outlineStyle: none;
@@ -11,6 +25,10 @@
 .vuuTableInputCell {
   --edit-indicator-color: var(--salt-editable-borderColor);
 }
+.vuuTableInputCell.vuuEditing,
+.vuuTableInputCell-pending {
+  --saltInput-background: var(--vuuTableCell-editing-background);
+}
 .vuuTableInputCell-icon {
   --vuu-icon-height: 13px;
   --vuu-icon-left: 0;
@@ -20,7 +38,7 @@
   cursor: pointer;
 }
 .vuuTableInputCell-error.saltInput-bordered.saltInput {
-  border-color: var(--salt-status-error-foreground-informative);
+  border-color: var(--vuuTableCell-error-color, var(--salt-status-error-foreground-informative));
   .saltInput-startAdornmentContainer {
     .vuuTableInputCell-icon {
       --vuu-icon-color: var(--salt-status-error-bold-background);
@@ -33,7 +51,7 @@
   }
 }
 .vuuTableInputCell-warning.saltInput-bordered.saltInput {
-  border-color: var(--salt-status-warning-foreground-informative);
+  border-color: var(--vuuTableCell-warning-color, var(--salt-status-warning-foreground-informative));
   .saltInput-startAdornmentContainer {
     .vuuTableInputCell-icon {
       --vuu-icon-color: var(--salt-status-warning-bold-background);
@@ -57,14 +75,14 @@
 }
 
 .vuuTableInputCell-error {
-  --edit-indicator-color: var(--salt-status-error-foreground-informative);
-  outline: var(--vuuTableCell-outline, solid var(--salt-status-error-foreground-informative) 2px);
+  --edit-indicator-color: var(--vuuTableCell-error-color, var(--salt-status-error-foreground-informative));
+  outline: var(--vuuTableCell-outline, solid var(--vuuTableCell-error-color, var(--salt-status-error-foreground-informative)) 2px);
   outline-offset: -2px;
 }
 
 .vuuTableInputCell-warning {
-  --edit-indicator-color: var(--salt-status-warning-foreground-informative);
-  outline: var(--vuuTableCell-outline, solid var(--salt-status-warning-foreground-informative) 2px);
+  --edit-indicator-color: var(--vuuTableCell-warning-color, var(--salt-status-warning-foreground-informative));
+  outline: var(--vuuTableCell-outline, solid var(--vuuTableCell-warning-color, var(--salt-status-warning-foreground-informative)) 2px);
   outline-offset: -2px;
 }
 
@@ -72,8 +90,8 @@
    so looks selected. Only the input that
    has focus can show a real selection. */
 .vuuTableInputCell-textSelected .saltInput-input:not(:placeholder-shown) {
-  background-color: Highlight;
-  color: HighlightText;
+  background-color: var(--vuuTableCell-textSelected-background, Highlight);
+  color: var(--vuuTableCell-textSelected-color, HighlightText);
   field-sizing: content;
   flex: 0 1 auto;
   height: auto;
