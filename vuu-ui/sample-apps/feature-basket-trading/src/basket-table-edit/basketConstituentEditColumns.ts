@@ -1,3 +1,5 @@
+// Registers the dropdown-cell renderer.
+import "@vuu-ui/vuu-table-extras";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 
 const editable = true;
