@@ -5,6 +5,7 @@ import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import { type MouseEvent, useCallback } from "react";
 import { applyHighlighting } from "../applyHighlighting";
+import { useSelectedCellClassName } from "../cell-block/CellSelectionContext";
 import { useCell } from "../useCell";
 
 import tableCellCss from "./TableCell.css";
@@ -35,6 +36,7 @@ export const TableTreeCell = ({
   });
 
   const { className, style } = useCell(column, classBase);
+  const selectedClassName = useSelectedCellClassName(dataRow, column);
   const { ariaColIndex, name, valueFormatter } = column;
   const { isExpanded, isLeaf } = dataRow;
 
@@ -49,7 +51,7 @@ export const TableTreeCell = ({
     // biome-ignore lint/a11y/useKeyWithClickEvents: the table handles the keyboard, Shift+ArrowLeft/Right toggle the row
     <div
       aria-colindex={ariaColIndex}
-      className={cx(className, "vuuTableCell", "vuuTableTreeCell")}
+      className={cx(className, selectedClassName, "vuuTableCell", "vuuTableTreeCell")}
       data-field={name}
       role="cell"
       style={style}

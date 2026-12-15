@@ -15,6 +15,7 @@ import type {
 import { isDataValueEditable } from "@vuu-ui/vuu-utils";
 import { type MouseEventHandler, memo, useCallback } from "react";
 import { applyHighlighting } from "../applyHighlighting";
+import { useSelectedCellClassName } from "../cell-block/CellSelectionContext";
 import { useCell } from "../useCell";
 
 import tableCellCss from "./TableCell.css";
@@ -62,6 +63,7 @@ export const TableCell = memo(function TableCell({
   const stagedEditSession = useEditSession();
 
   const { className, style } = useCell(column, classBase, false);
+  const selectedClassName = useSelectedCellClassName(dataRow, column);
   const { ariaColIndex, CellRenderer, name, valueFormatter } = column;
   const isInsertRow = isInsertingRow(stagedEditSession, dataRow);
   const isInsertOnly =
@@ -129,7 +131,7 @@ export const TableCell = memo(function TableCell({
   return (
     <div
       aria-colindex={ariaColIndex}
-      className={cx(className, {
+      className={cx(className, selectedClassName, {
         [`${classBase}-editable`]: isInsertOnly && isInsertRow,
       })}
       data-field={name}

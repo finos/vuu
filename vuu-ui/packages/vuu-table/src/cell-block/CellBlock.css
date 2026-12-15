@@ -1,6 +1,22 @@
+/*
+ * CSS API, set on the Table or an ancestor:
+ *   --vuuCellBlock-background        fill of selected cells, rgb(0 189 255 / 30%)
+ *   --vuuCellBlock-borderColor       border of a selected block, rgb(0 0 255 / 30%)
+ *   --vuuTableCell-editing-outlineColor  outline of cells being edited,
+ *                                    --salt-editable-borderColor-active
+ *   --vuuTableCell-editing-outlineStyle  dashed
+ *   --vuuTableCell-editing-background    background of the editor
+ *   --vuuTableCell-editable-focus-outlineColor  where the editor opens in a
+ *                                    selection of several cells,
+ *                                    --salt-editable-borderColor-active
+ */
+.vuuCellBlock,
+.vuuTableCell-selected::after {
+  background-color: var(--vuuCellBlock-background, rgb(0 189 255 / 30%));
+}
+
 .vuuCellBlock {
-  background-color: rgb(0 189 255 / 30%);
-  border: solid rgb(0 0 255 / 30%) 1px;
+  border: solid var(--vuuCellBlock-borderColor, rgb(0 0 255 / 30%)) 1px;
   position: absolute;
 
   bottom: anchor(--cellblock-start bottom);
@@ -8,9 +24,18 @@
   right: anchor(--cellblock-start right);
   top: anchor(--cellblock-start top);
 
-  /* inside the edge, so the sticky header can't cover it */
-  &:focus-visible {
-    outline-offset: calc(-1 * var(--salt-focused-outlineWidth, 2px));
+  /* The fill and border show that the block is selected. While it is, it has
+     focus. */
+  &:focus {
+    outline: none;
+  }
+
+  /* A single block is outlined while it is edited. In any other selection,
+     its cells draw the outline. */
+  &[data-editing="true"]:not([data-multiple="true"]) {
+    border-color: transparent;
+    outline: var(--vuuTableCell-editing-outlineStyle, dashed) var(--vuuTableCell-editing-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+    outline-offset: -2px;
   }
 
   &.cellblock-direction-n {
@@ -92,15 +117,72 @@
 }
 
 .vuuCellBlock-editor.saltInput {
+  --saltInput-background: var(--vuuTableCell-editing-background);
   --saltInput-height: var(--vuu-table-embedded-control-height, 100%);
   --saltInput-minHeight: var(--saltInput-height);
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--row-height, 100%);
-  max-height: 100%;
+  top: var(--cellblock-editor-top, 0);
+  left: var(--cellblock-editor-left, 0);
+  height: var(--cellblock-editor-height, 100%);
+  min-width: 0;
+  width: var(--cellblock-editor-width, 100%);
   .saltInput-input {
-    text-align: right;
+    text-align: var(--cellblock-editor-textAlign, left);
   }
+}
+
+/* A selection that is not a single block is highlighted cell by cell. The
+   block marks where the editor opens. */
+.vuuTableCell-selected:not(.vuuPinLeft, .vuuPinRight) {
+  position: relative;
+}
+.vuuTableCell-selected::after {
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* While they are edited, each group of adjacent cells is outlined */
+.vuuTableCell-selected-top::after {
+  border-top: var(--vuuTableCell-editing-outlineStyle, dashed) var(--vuuTableCell-editing-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+}
+.vuuTableCell-selected-right::after {
+  border-right: var(--vuuTableCell-editing-outlineStyle, dashed) var(--vuuTableCell-editing-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+}
+.vuuTableCell-selected-bottom::after {
+  border-bottom: var(--vuuTableCell-editing-outlineStyle, dashed) var(--vuuTableCell-editing-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+}
+.vuuTableCell-selected-left::after {
+  border-left: var(--vuuTableCell-editing-outlineStyle, dashed) var(--vuuTableCell-editing-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+}
+
+.vuuTable:not(.vuu-cellblock-select-in-progress-mouse) .vuuCellBlock[data-multiple="true"] {
+  background-color: transparent;
+  border-color: transparent;
+
+  /* where the editor opens; cells being edited have an outline of their own */
+  &:focus:not([data-editing="true"]) {
+    outline: solid var(--vuuTableCell-editable-focus-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+    outline-offset: -2px;
+  }
+}
+
+/* Its rows are scrolled out of view. It keeps focus, so is not hidden. */
+.vuuCellBlock.vuuCellBlock-outOfView {
+  bottom: auto;
+  height: 0;
+  left: 0;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  right: auto;
+  top: 0;
+  width: 0;
+}
+
+/* The cell at the pointer can't be edited together with those selected */
+.vuuTable-cellNotAllowed .vuuTable-body * {
+  cursor: not-allowed !important;
 }

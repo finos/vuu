@@ -4,7 +4,7 @@ import {
   getAriaColIndex,
   getAriaRowIndex,
 } from "@vuu-ui/vuu-utils";
-import { getAriaCellPos, getCellText } from "../table-dom-utils";
+import { dataCellQuery, getCellText } from "../table-dom-utils";
 
 export type TableCellBlock = {
   columnRange: VuuRange;
@@ -146,43 +146,19 @@ export const updateCellBlockClassName = (state: RefState) => {
   }
 };
 
-export const getTextFromCells = (
-  startCell: HTMLDivElement,
-  endCell: HTMLDivElement,
+/** The text of the rendered cells of cellBlock, by row and column index. */
+export const getBlockText = (
+  container: HTMLElement,
+  { columnRange, rowRange }: TableCellBlock,
 ) => {
-  const tableBody = queryClosest<HTMLDivElement>(
-    startCell,
-    ".vuuTable-body",
-    true,
-  );
-  const [startRow, startCol] = getAriaCellPos(startCell);
-  const [endRow, endCol] = getAriaCellPos(endCell);
-
-  const rowRange = {
-    from: Math.min(startRow, endRow),
-    to: Math.max(startRow, endRow),
-  };
-
-  const colRange = {
-    from: Math.min(startCol, endCol),
-    to: Math.max(startCol, endCol),
-  };
-
-  const results: string[][] = [];
+  const rows: (string | undefined)[][] = [];
   for (let rowIdx = rowRange.from; rowIdx <= rowRange.to; rowIdx++) {
-    const row = tableBody.querySelector(
-      `.vuuTableRow[aria-rowindex='${rowIdx}']`,
-    );
-    const rowData = [];
-    for (let colIdx = colRange.from; colIdx <= colRange.to; colIdx++) {
-      const cell = row?.querySelector(
-        `.vuuTableCell[aria-colindex='${colIdx}']`,
-      );
-      if (cell) {
-        rowData.push(getCellText(cell));
-      }
+    const row: (string | undefined)[] = [];
+    for (let colIdx = columnRange.from; colIdx <= columnRange.to; colIdx++) {
+      const cell = container.querySelector(dataCellQuery(rowIdx, colIdx));
+      row.push(cell ? getCellText(cell) : undefined);
     }
-    results.push(rowData);
+    rows.push(row);
   }
-  return results.map((r) => r.join("\t")).join("\n");
+  return rows;
 };

@@ -63,6 +63,11 @@ export interface TableEditSession {
    * of changes.
    */
   undoLastChange?(): Promise<RpcResult>;
+  /**
+   * The value last committed to a cell in this session, by an edit or an
+   * undo; undefined if there is none. Only a staged edit session knows it.
+   */
+  getCommittedValue?(key: string, columnName: string): EditValue | undefined;
   isCellEdited(key: string, columnName: string): boolean;
   on<E extends keyof TableEditSessionEvents>(
     event: E,

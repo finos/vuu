@@ -269,13 +269,28 @@ See [Styling](./08-Styling.mdx) for the CSS custom properties that control selec
 Set `allowCellBlockSelection` to let users select a rectangular block of cells, like in a spreadsheet:
 
 - **Mouse**: press on a cell and drag.
-- **Keyboard**: focus a cell, hold **Shift** and press the arrow keys.
+- **Keyboard**: focus a cell, hold **Shift** and press the arrow keys. With a block selected, by mouse or keyboard, this extends or reduces it.
 
-Press **⌘**+**C** to copy the block to the clipboard as tab-separated text, ready to paste into a spreadsheet. `onSelectCellBlock` gives you the row and column ranges of the block.
+Press **⌘**+**C** to copy the block to the clipboard as tab-separated text, ready to paste into a spreadsheet. **Escape** clears the selection, and so does sorting, filtering or grouping. `onSelectCellBlock` gives you an array of the selected blocks, each with its row and column ranges. There is one block, unless the table is being edited (see below).
 
 Cell block selection is separate from row selection. In this example, row selection is turned off with `selectionModel="none"`, so a click doesn't select the row.
 
-In a table that is being edited (inside a `DataEditingProvider`), set `allowCellBlockEditing` to let users edit a block too; it is off by default, and it turns on `allowCellBlockSelection`. Type a value and press **Enter** to set every editable cell of the block to it; cells that can't be edited are left as they are. So are cells of a column whose values must differ from row to row: mark such a column `unique: true` in its `ColumnDescriptor`. The data source's key column is always treated as unique. In an `EditSession`, the edit is one change: **Ctrl**+**Z** (**⌘**+**Z** on a Mac) undoes it, and `useCanUndo` tells you when there is a change to undo. See Table/Editing/EditableInstrumentsCellBlockEditing.
+In a table that is being edited (inside a `DataEditingProvider`), set `allowCellBlockEditing` to let users edit a block too; it is off by default, and it turns on `allowCellBlockSelection`. Press **Enter** or **F2** to edit the block: the text of every editable cell is selected, to show which cells will change. Type a value, with or without pressing **Enter** first, and every one of those cells shows it as you type. **Enter**, **Tab** or a click elsewhere sets the value; **Escape** restores the cells. A block with a cell that can't be edited can't be edited at all. Nor can one with a cell of a column whose values must differ from row to row: mark such a column `unique: true` in its `ColumnDescriptor`. The data source's key column is always treated as unique. In an `EditSession`, the edit is one change: **Ctrl**+**Z** (**⌘**+**Z** on a Mac) undoes it, and `useCanUndo` tells you when there is a change to undo.
+
+While the table is being edited, `allowCellBlockEditing` also lets users select cells that are not next to each other, to set them all to one value:
+
+- **Mouse**: **Ctrl**+click (**⌘**+click on a Mac) adds a cell to the selection, starting from the focused cell, or removes it. **Ctrl**+drag adds a block.
+- **Keyboard**: **Ctrl**+**Enter** (**⌘**+**Enter**) adds the focused cell or removes it. The arrow keys then move focus and keep the selection. To add a block, select it with **Shift** and the arrow keys, then press **Ctrl**+**Enter**: the block is kept, and you can move on to add more cells.
+
+An outline marks the cell added last, where the editor opens. A cell added while the selection is being edited joins the edit.
+
+**Enter**, typing, pasting a single value and **Delete** apply to every selected cell, including those scrolled out of view. If the value is not valid for one of the columns, no cell is changed. A selection of several blocks or cells can't be copied. In a table being edited, **Ctrl**+click selects cells, not rows, so use `selectionModel="checkbox"` if users also need to select rows. See DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockEditing.
+
+While the table is being edited, a selection that starts from an editable cell keeps to that cell's column, so that one value suits every cell. A block stops at the edge of the column, and **Ctrl**+click on a cell of another column does nothing. Rows are not limited.
+
+A selection that starts from a cell that can't be edited is not limited, so it can be copied, but it can't be edited. Nor can any selection with such a cell in it.
+
+To change how selected cells and cells being edited look, see [Navigation and editing states](./08-Styling.mdx#navigation-and-editing-states).
 
 <LivePreview stacked>
   <CellBlockSelection />
@@ -289,7 +304,7 @@ export const CellBlockSelection = () => {
   );
   const dataSource = useStockDataSource();
 
-  const handleSelectCellBlock: TableProps["onSelectCellBlock"] = (block) => {
+  const handleSelectCellBlock: TableProps["onSelectCellBlock"] = ([block]) => {
     setCellBlock(JSON.stringify(block));
   };
 

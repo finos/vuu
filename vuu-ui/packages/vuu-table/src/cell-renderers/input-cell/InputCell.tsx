@@ -13,7 +13,7 @@ import {
 } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 
-import { usePendingCellValue } from "../../cell-block/PendingCellValueContext";
+import { usePendingCellEdit } from "../../cell-block/PendingCellEditContext";
 import inputCellCss from "./InputCell.css";
 import { type InputCellHookProps, useInputCell } from "./useInputCell";
 
@@ -64,14 +64,11 @@ export const InputCell = ({
   });
 
   // TODO can this move into useEdtableText ?
-  const editRejectedMessage = getVuuEditMessage(
-    dataRow,
-    column,
-    previousValue,
-  );
-  const errorMessage = warningMessage ?? editRejectedMessage;
-  // A value pasted into a cell block, not yet committed
-  const pendingValue = usePendingCellValue(dataRow, column);
+  const editRejectedMessage = getVuuEditMessage(dataRow, column, previousValue);
+  // An edit of several cells together, not yet committed
+  const pendingEdit = usePendingCellEdit(dataRow, column);
+  const invalidMessage = pendingEdit?.error ?? warningMessage;
+  const errorMessage = invalidMessage ?? editRejectedMessage;
 
   const endAdornment =
     errorMessage && align === "left" ? (
@@ -93,11 +90,13 @@ export const InputCell = ({
       bordered
       className={cx(classBase, className, {
         [`${classBase}-edited`]: editedDuringCurrentSession === true,
-        [`${classBase}-error`]: warningMessage !== undefined,
+        [`${classBase}-error`]: invalidMessage !== undefined,
         [`${classBase}-warning`]:
-          warningMessage === undefined && editRejectedMessage !== undefined,
+          invalidMessage === undefined && editRejectedMessage !== undefined,
         vuuEditing: editing,
-        [`${classBase}-pending`]: pendingValue !== undefined,
+        [`${classBase}-pending`]: pendingEdit !== undefined,
+        [`${classBase}-textSelected`]:
+          pendingEdit !== undefined && pendingEdit.value === undefined,
       })}
       endAdornment={endAdornment}
       inputProps={{
@@ -108,7 +107,9 @@ export const InputCell = ({
       }}
       readOnly={readOnly}
       startAdornment={startAdornment}
-      {...(pendingValue !== undefined ? { value: pendingValue } : undefined)}
+      {...(pendingEdit?.value !== undefined
+        ? { value: pendingEdit.value }
+        : undefined)}
     />
   );
 };

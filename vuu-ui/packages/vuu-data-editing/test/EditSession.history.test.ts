@@ -119,6 +119,31 @@ describe("EditSession change history", () => {
     expect(editSession.canUndo).toBe(false);
   });
 
+  it("knows the value last committed to a cell, by an edit or an undo", async () => {
+    const { editCell, editSession } = await setup();
+    const committed = () => editSession.getCommittedValue("r1", "qty");
+    expect(committed()).toBeUndefined();
+
+    await editSession.commit("r1", "qty", 10, 20, true);
+    await editSession.commit("r1", "qty", 20, null, true);
+    expect(committed()).toBeNull();
+    await editSession.undoLastChange();
+    expect(committed()).toBe(20);
+
+    editCell.mockResolvedValueOnce({
+      errorMessage: "rejected",
+      type: "ERROR_RESULT",
+    });
+    await editSession.commit("r1", "qty", 20, 30, true);
+    expect(committed()).toBe(20);
+
+    await editSession.undoRowChange("r1", "editCell");
+    expect(committed()).toBe(10);
+
+    await editSession.end();
+    expect(committed()).toBeUndefined();
+  });
+
   it("starts each session with no history", async () => {
     const { editSession } = await setup();
     await editSession.commit("r1", "qty", 10, 20, true);

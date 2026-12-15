@@ -11,6 +11,7 @@ import {
   registerComponent,
 } from "@vuu-ui/vuu-utils";
 import { useEditRowReadOnly } from "@vuu-ui/vuu-data-editing";
+import { usePendingCellEdit } from "@vuu-ui/vuu-table";
 import cx from "clsx";
 import { Dropdown, Option } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
@@ -57,6 +58,8 @@ export const DropdownCell = memo(
     const dataValue = dataRow[column.name] as string | number;
     const readOnly = useEditRowReadOnly(dataRow);
     const { values } = useLookupValues(column, dataValue);
+    // An edit of several cells together, not yet committed
+    const pendingEdit = usePendingCellEdit(dataRow, column);
     const valueRef = useRef<ListOption>(undefined);
     const buttonRef = useRef<HTMLButtonElement>(null);
     // Characters typed while closed, replayed once the list is open
@@ -179,6 +182,9 @@ export const DropdownCell = memo(
       <Dropdown<ListOption>
         className={cx(classBase, {
           [`${classBase}-edited`]: editedDuringCurrentSession === true,
+          [`${classBase}-pending`]: pendingEdit !== undefined,
+          [`${classBase}-textSelected`]:
+            pendingEdit !== undefined && pendingEdit.value === undefined,
         })}
         data-icon="triangle-down"
         onClick={handleClick}
@@ -190,7 +196,8 @@ export const DropdownCell = memo(
         readOnly={readOnly}
         ref={buttonRef}
         selected={selectedOption ? [selectedOption] : []}
-        value={selectedOption?.label}
+        validationStatus={pendingEdit?.error ? "error" : undefined}
+        value={pendingEdit?.value ?? selectedOption?.label}
         valueToString={optionToString}
       >
         {values.map((listOption, i) => (

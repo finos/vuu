@@ -9,6 +9,7 @@ import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import { MouseEvent, useCallback } from "react";
+import { useSelectedCellClassName } from "../cell-block/CellSelectionContext";
 import { useCell } from "../useCell";
 
 import tableCellCss from "./TableCell.css";
@@ -42,6 +43,7 @@ export const TableGroupCell = ({
   const icon = getGroupIcon(columns, dataRow);
   const adornment = getGroupAdornment(columns, dataRow);
   const { className, style } = useCell(column, classBase);
+  const selectedClassName = useSelectedCellClassName(dataRow, column);
 
   const handleClick = useCallback(
     (evt: MouseEvent<HTMLDivElement>) => {
@@ -59,7 +61,7 @@ export const TableGroupCell = ({
   return (
     <div
       aria-colindex={1}
-      className={cx(className, "vuuTableCell")}
+      className={cx(className, selectedClassName, "vuuTableCell")}
       role="cell"
       style={style}
       onClick={isLeafNode ? undefined : handleClick}

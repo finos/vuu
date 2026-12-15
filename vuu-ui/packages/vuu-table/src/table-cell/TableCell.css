@@ -1,3 +1,22 @@
+/*
+ * CSS API, set on the Table or an ancestor:
+ *   --vuuTableCell-padding            padding of a cell, 0 11px 0 8px
+ *   --vuuTableCell-padding-editable   padding of an editable cell, 0 1px 0 2px
+ *   --vuuTableCell-focus-outlineColor outline of the focused cell,
+ *                                     --salt-focused-outlineColor
+ *   --vuuTableCell-outline            the whole outline of the focused cell,
+ *                                     overriding the color above
+ *   --vuuTableCell-editable-focus-outlineColor  outline of a focused
+ *                                     editable cell,
+ *                                     --salt-editable-borderColor-active
+ *   --vuuTableCell-editing-outlineColor  outline of a cell being edited,
+ *                                     --salt-editable-borderColor-active
+ *   --vuuTableCell-editing-outlineStyle  dashed
+ *   --vuuTableCell-error-color        outline of an invalid value,
+ *                                     --salt-status-error-borderColor
+ *   --vuuTableCell-contextOpen-outlineColor  outline of the cell whose
+ *                                     context menu is open
+ */
 .vuuTableCell {
   border-right-color: var(--cell-borderColor);
   border-right-style: solid;
@@ -12,11 +31,9 @@
   text-overflow: ellipsis;
   vertical-align: top;
 
-
-    &:has(.vuuCheckboxRowSelector) {
-      text-overflow: unset;
-    }
-
+  &:has(.vuuCheckboxRowSelector) {
+    text-overflow: unset;
+  }
 }
 
 .vuuTableCell-right {
@@ -40,26 +57,22 @@
   border-bottom: none;
   .saltInput-bordered {
     border-color: transparent;
-    outline: solid var(--salt-editable-borderColor-active) 2px;
+    outline: solid var(--vuuTableCell-editable-focus-outlineColor, var(--salt-editable-borderColor-active)) 2px;
     outline-offset: -1px;
   }
 
-    .saltInput-bordered.vuuEditing{
-      outline: dashed var(--salt-editable-borderColor-active) 2px;
-      outline-offset: -1px;
-    }
+  .saltInput-bordered.vuuEditing {
+    outline: var(--vuuTableCell-editing-outlineStyle, dashed) var(--vuuTableCell-editing-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+    outline-offset: -1px;
+  }
 
-    .vuuTableInputCell-error.saltInput-bordered {
-        outline: dashed var(--salt-status-error-borderColor) 2px;
-    }
-
+  .vuuTableInputCell-error.saltInput-bordered {
+    outline: dashed var(--vuuTableCell-error-color, var(--salt-status-error-borderColor)) 2px;
+  }
 }
 
 .vuuTableRow-selected .vuuTableCell:not(.vuuTableCell-editable):focus {
-  outline: var(
-    --vuuTableCell-outline,
-    solid var(--salt-focused-outlineColor) 2px
-  );
+  outline: var(--vuuTableCell-outline, solid var(--vuuTableCell-focus-outlineColor, var(--salt-focused-outlineColor)) 2px);
 
   &:has(.vuuCheckboxRowSelector) {
     outline: none;
@@ -70,10 +83,7 @@
    non-editable cells are too. */
 .vuuTable-cellNavigation .vuuTableCell:not(.vuuTableCell-editable):focus,
 .vuuTable-editable .vuuTableCell:not(.vuuTableCell-editable):focus {
-  outline: var(
-    --vuuTableCell-outline,
-    solid var(--salt-focused-outlineColor) 2px
-  );
+  outline: var(--vuuTableCell-outline, solid var(--vuuTableCell-focus-outlineColor, var(--salt-focused-outlineColor)) 2px);
   outline-offset: -2px;
 
   &:has(.vuuCheckboxRowSelector) {
@@ -86,8 +96,5 @@
 } */
 
 .vuuTableCell.ContextOpen {
-  outline: var(
-    --vuuTableCell-outline,
-    solid var(--vuuTableCell-contextOpen-outlineColor, var(--salt-focused-outlineColor)) 2px
-  );
+  outline: var(--vuuTableCell-outline, solid var(--vuuTableCell-contextOpen-outlineColor, var(--vuuTableCell-focus-outlineColor, var(--salt-focused-outlineColor))) 2px);
 }

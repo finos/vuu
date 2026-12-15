@@ -28,7 +28,7 @@ Because of virtualization, only the rows and columns in or near the viewport are
 
 The Table is a single tab stop. When users **Tab** into the Table for the first time, focus goes to the first column header. If there are no headers, it goes to the first data cell. From there, users move with the arrow keys. If they **Tab** away and back again, focus returns to the last cell they visited.
 
-The row containing the focused cell is highlighted with the hover background (`--vuuTableRow-background-highlighted`). Focused column headers, and focused cells in a selected row, also get a 2px outline in the Salt focus color (`--salt-focused-outlineColor`). Other data cells get no outline by default. See [Known limitations](#known-limitations) for a one-line CSS fix.
+The row containing the focused cell is highlighted with the hover background (`--vuuTableRow-background-highlighted`). With cell navigation, the focused cell also gets a 2px outline, in `--vuuTableCell-focus-outlineColor` (by default the Salt focus color), or in `--vuuTableCell-editable-focus-outlineColor` if it can be edited. Focused column headers are outlined too. See [Navigation and editing states](./08-Styling.mdx#navigation-and-editing-states).
 
 Set `disableFocus` to remove the Table from the tab order entirely. This is only appropriate when the Table is purely decorative or another control drives it, for example a list of results that the user navigates from a search box.
 
@@ -113,6 +113,9 @@ The Table scrolls automatically to keep the focused cell or highlighted row in v
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Enter** or **Space**    | Selects the highlighted row, exactly as a click would. Depending on the [selection model](./04-Selection.mdx), pressing it again on a selected row deselects it. It also calls `onRowClick`. |
 | **Shift+Arrow keys**      | With `allowCellBlockSelection`, extends a block of selected cells from the focused cell. See [Cell block selection](./04-Selection.mdx#cell-block-selection). |
+| **Ctrl+Enter** / **Cmd+Enter** | In a table being edited, with `allowCellBlockEditing`, adds the focused cell to the selected cells, or removes it. In a block just selected with **Shift** and the arrow keys, keeps the block instead. The arrow keys then keep the selection. |
+| **Enter** or **F2**       | With cells selected in a table being edited, and `allowCellBlockEditing`, edits them together: the text of each is selected, and typing replaces it in all of them. **Enter** or **Tab** then sets the value. |
+| **Escape**                | Discards an edit of the selected cells. Otherwise, with cells selected, clears the selection.                                    |
 | **Cmd+C**                 | With a cell block selected, copies it to the clipboard as tab-separated text.                                                  |
 
 ### Column headers
@@ -218,11 +221,11 @@ export const LabelledTable = () => {
 
 ## Known limitations
 
-- A focused data cell has no focus outline unless its row is selected. Only the row highlight shows where focus is, which may not be enough for WCAG 2.4.7 (Focus Visible). Add this rule to your app's CSS to outline the focused cell:
+- With `navigationStyle="row"`, a focused data cell has no focus outline unless its row is selected. Only the row highlight shows where focus is, which may not be enough for WCAG 2.4.7 (Focus Visible). Add this rule to your app's CSS to outline the focused cell:
 
   ```css
   .vuuTable .vuuTableCell:focus-visible {
-    outline: solid 2px var(--salt-focused-outlineColor);
+    outline: solid 2px var(--vuuTableCell-focus-outlineColor, var(--salt-focused-outlineColor));
     outline-offset: -2px;
   }
   ```

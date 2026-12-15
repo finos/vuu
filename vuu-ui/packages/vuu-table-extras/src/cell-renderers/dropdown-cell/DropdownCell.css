@@ -25,8 +25,7 @@
 
 /* A read-only Dropdown in an editable cell, as in a deleted row, looks like a
    read-only InputCell: the read-only border and no chevron. */
-.vuuTableCell-editable
-  .vuuTableDropdownCell.saltDropdown[aria-readonly="true"] {
+.vuuTableCell-editable .vuuTableDropdownCell.saltDropdown[aria-readonly="true"] {
   border-color: var(--salt-editable-borderColor-readonly);
   cursor: default;
 
@@ -43,12 +42,20 @@
 .vuuTableCell:focus {
   .vuuTableDropdownCell.saltDropdown {
     border-color: transparent;
-    outline: solid var(--salt-editable-borderColor-active) 2px;
+    outline: solid var(--vuuTableCell-editable-focus-outlineColor, var(--salt-editable-borderColor-active)) 2px;
     outline-offset: -1px;
   }
   .vuuTableDropdownCell[aria-expanded="true"] {
-    outline-style: dashed;
+    outline: var(--vuuTableCell-editing-outlineStyle, dashed) var(--vuuTableCell-editing-outlineColor, var(--salt-editable-borderColor-active)) 2px;
   }
+}
+
+/* The text of a cell edited together with others will be replaced by typing,
+   so looks selected, as in an InputCell. */
+.vuuTableDropdownCell-textSelected .saltDropdown-content {
+  background-color: var(--vuuTableCell-textSelected-background, Highlight);
+  color: var(--vuuTableCell-textSelected-color, HighlightText);
+  flex: 0 1 auto;
 }
 
 /* .vuuTableCell:focus .vuuTableInputCell.saltInput-primary,
@@ -56,3 +63,9 @@
   border: solid 2px var(--salt-focused-outlineColor);
   padding: 0 3px;
 } */
+
+/* While it is edited */
+.vuuTableDropdownCell.saltDropdown[aria-expanded="true"],
+.vuuTableDropdownCell-pending.saltDropdown {
+  background: var(--vuuTableCell-editing-background, var(--dropdown-background));
+}

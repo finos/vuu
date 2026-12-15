@@ -54,7 +54,8 @@ import { useTable } from "./useTable";
 import { ScrollingAPI } from "./useTableScroll";
 
 import tableCss from "./Table.css";
-import { PendingCellValueProvider } from "./cell-block/PendingCellValueContext";
+import { CellSelectionProvider } from "./cell-block/CellSelectionContext";
+import { PendingCellEditProvider } from "./cell-block/PendingCellEditContext";
 
 const classBase = "vuuTable";
 
@@ -127,8 +128,10 @@ export interface TableProps extends Omit<
   allowCellBlockSelection?: boolean;
   /**
    * In a table that is being edited, allow a value to be typed into a block
-   * of cells and set on every cell of the block. Implies
-   * allowCellBlockSelection. Default is false.
+   * of cells and set on every cell of the block. Ctrl (Cmd on a Mac) with a
+   * click, a drag or Enter adds cells to the block, so that one value can be
+   * set on any number of cells. Implies allowCellBlockSelection. Default is
+   * false.
    */
   allowCellBlockEditing?: boolean;
   /**
@@ -273,8 +276,10 @@ export interface TableProps extends Omit<
    *   to extend selection block.
    *
    * This callback is invoked when mouse is released or shift key released.
+   * With allowCellBlockEditing, cells can be added to the selection or removed
+   * from it, so it may be several blocks, or none.
    */
-  onSelectCellBlock?: (cellBlock: TableCellBlock) => void;
+  onSelectCellBlock?: (cellBlocks: TableCellBlock[]) => void;
 
   onSelectionChange?: SelectionChangeHandler;
   /**
@@ -462,11 +467,12 @@ const TableCore = ({
     onRowClick,
     onSortColumn,
     onToggleGroup,
-    pendingCellValue,
+    getPendingCellEdit,
     pinnedRows: pinnedRowsModel,
     rowClassNameGenerator,
     scrollLimitInEffect,
     scrollProps,
+    selectedCells,
     tableAttributes,
     tableBodyRef,
     tableConfig,
@@ -544,7 +550,7 @@ const TableCore = ({
       menuActionHandler={handleColumnAction}
       rowActionHandlers={rowActionHandlers}
     >
-      <PendingCellValueProvider value={pendingCellValue}>
+      <PendingCellEditProvider value={getPendingCellEdit}>
       {showPaginationControls !== true ? (
         <div
           className={`${classBase}-scrollbarContainer`}
@@ -659,6 +665,7 @@ const TableCore = ({
                   rowCount={dataSource.size}
                 />
               ) : null}
+              <CellSelectionProvider value={selectedCells}>
               {getRowsInRenderOrder(dataRows).map(
                 ({
                   dataRow,
@@ -709,6 +716,7 @@ const TableCore = ({
                   );
                 },
               )}
+              </CellSelectionProvider>
               {/* 
                 The focusCellPlaceholder allows us to deal with the situation where a cell 
                 that has focus is scrolled out of the viewport. That cell, along with the 
@@ -744,7 +752,7 @@ const TableCore = ({
       />
       {draggableRow}
       {copiedTooltip}
-      </PendingCellValueProvider>
+      </PendingCellEditProvider>
     </TableProvider>
   );
 };
