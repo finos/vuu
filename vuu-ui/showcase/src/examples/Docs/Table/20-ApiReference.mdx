@@ -175,7 +175,6 @@ See [Formatting and renderers](./03-Formatting.mdx).
 | `allowColumnHeaderMenu` | `false`                                      |         | Removes the menu button from this column header.                                    |
 | `selected`              | `boolean`                                    |         | Shows the column in a selected style. This is visual only.                          |
 | `editable`              | `boolean \| { insert: boolean; update: boolean }` |    | Lets users edit values in this column. See the editing examples in the showcase.    |
-| `editGroup`             | `string`                            |               | With `allowCellBlockEditing`, columns with the same `editGroup` can be edited together, and not with other columns. Without it, columns can be edited together if their data type, editor and rules match. See [Cell block selection](./04-Selection.mdx#cell-block-selection). |
 
 `aggregate`, `locked` and `removeable` are declared on `ColumnDescriptor` but have no effect yet. Set aggregations on the data source instead (see [DataSource configuration](#datasource-configuration)).
 

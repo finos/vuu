@@ -1,9 +1,6 @@
 import { type CellChange, useTableEditSession } from "@vuu-ui/vuu-data-editing";
 import type { EditValue } from "@vuu-ui/vuu-data-types";
-import type {
-  RpcResult,
-  VuuRowDataItemType,
-} from "@vuu-ui/vuu-protocol-types";
+import type { RpcResult, VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import type { DataRow, RuntimeColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import {
   dataDescriptorTypeToVuuRowDataItemType,
@@ -11,7 +8,6 @@ import {
   isDataValueEditable,
 } from "@vuu-ui/vuu-utils";
 import { type RefObject, useCallback } from "react";
-import { canEditTogether } from "./edit-groups";
 import { isCellSelected, type SelectedCells } from "./selected-cells";
 
 export interface RangeEditingHookProps {
@@ -47,9 +43,9 @@ const typedValue = (
 };
 
 /**
- * Edits every editable cell of a cell selection as one change: sets each to
- * the same value, or clears each. Cells of unique columns, the key column
- * among them, and of the tree column are left as they are.
+ * Edits every cell of a cell selection as one change: sets each to the same
+ * value, or clears each. A selection with a cell of a unique column, the key
+ * column among them, or of the tree column, can't be edited.
  */
 export const useRangeEditing = ({
   columns,
@@ -69,8 +65,8 @@ export const useRangeEditing = ({
   );
 
   /**
-   * The editable columns that have a selected cell. None, if one value can't
-   * be set in all of them.
+   * The columns that have a selected cell. None, if any of them can't be
+   * edited.
    */
   const selectedColumns = useCallback(
     (cells: SelectedCells) => {
@@ -78,24 +74,20 @@ export const useRangeEditing = ({
       for (const row of cells.values()) {
         for (const name of row.columns) names.add(name);
       }
-      const selected = columns.filter(
-        (column) => names.has(column.name) && isEditableColumn(column),
-      );
-      return selected.every((column) => canEditTogether(selected[0], column))
-        ? selected
-        : [];
+      const selected = columns.filter((column) => names.has(column.name));
+      return selected.every(isEditableColumn) ? selected : [];
     },
     [columns, isEditableColumn],
   );
 
-  /** True when the selection has a cell that can be edited. */
+  /** True when every cell of the selection can be edited. */
   const isRangeEditable = useCallback(
     (cells: SelectedCells) =>
       editSession !== undefined && selectedColumns(cells).length > 0,
     [editSession, selectedColumns],
   );
 
-  /** True when the selection has a cell that can be cleared. */
+  /** True when every cell of the selection can be edited, and one cleared. */
   const isRangeClearable = useCallback(
     (cells: SelectedCells) =>
       editSession !== undefined &&
@@ -158,11 +150,7 @@ export const useRangeEditing = ({
 
   /** True when an edit of the selection sets the cell. */
   const isRangeCell = useCallback(
-    (
-      cells: SelectedCells,
-      dataRow: DataRow,
-      column: RuntimeColumnDescriptor,
-    ) =>
+    (cells: SelectedCells, dataRow: DataRow, column: RuntimeColumnDescriptor) =>
       isCellSelected(cells, dataRow.key, column.name) &&
       isEditableColumn(column),
     [isEditableColumn],

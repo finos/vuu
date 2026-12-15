@@ -549,8 +549,9 @@ export const EditableInstrumentsInlineEdit = () => (
  * as one change, and Escape discards it. Undo, or Ctrl+Z (Cmd+Z on a Mac),
  * reverts the latest change.
  *
- * Only columns that can take the same value are selected together: currency,
- * description and exchange are text, lotSize is a number.
+ * A selection that starts from an editable cell keeps to its column. One that
+ * starts from a read-only cell, such as ric or isin, can be copied, not
+ * edited.
  *
  * tags=data-consumer
  */

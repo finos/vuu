@@ -388,14 +388,11 @@ test.describe("Editing several cells of a table", () => {
     });
   }
 
-  test("the editor covers one cell, also in a block of several columns", async ({
-    mount,
-    page,
-  }) => {
+  test("the editor covers one cell of a block", async ({ mount, page }) => {
     await mount(EXAMPLE);
     await editMode(page);
 
-    await drag(page, [2, "exchange"], [3, "currency"]);
+    await drag(page, [2, "currency"], [3, "currency"]);
     await page.keyboard.type("5");
     const box = await page.locator(".vuuCellBlock-editor").boundingBox();
     const target = await cell(page, 2, "currency")
@@ -718,20 +715,15 @@ test.describe("Editing several cells of a table", () => {
     return fields;
   };
 
-  test.describe("columns that can't be edited together", () => {
-    test("a drag stops at them", async ({ mount, page }) => {
+  test.describe("a selection started in an editable cell", () => {
+    test("a drag keeps to its column", async ({ mount, page }) => {
       await mount(EXAMPLE);
       await editMode(page);
 
-      // text columns, isin, which is read-only, then a number
       await drag(page, [1, "currency"], [2, "lotSize"]);
-      expect(await editedColumns(page, 2)).toEqual([
-        "currency",
-        "description",
-        "exchange",
-      ]);
+      expect(await editedColumns(page, 2)).toEqual(["currency"]);
       const block = await cellBlock(page).boundingBox();
-      const last = await cell(page, 1, "isin").boundingBox();
+      const last = await cell(page, 1, "currency").boundingBox();
       expect(
         Math.abs(
           (block?.x ?? 0) +
@@ -767,7 +759,10 @@ test.describe("Editing several cells of a table", () => {
       await expect(notAllowed).toHaveCount(0);
     });
 
-    test("Shift and the arrow keys stop at them", async ({ mount, page }) => {
+    test("Shift and the arrow keys keep to its column", async ({
+      mount,
+      page,
+    }) => {
       await mount(EXAMPLE);
       await editMode(page);
 
@@ -781,10 +776,10 @@ test.describe("Editing several cells of a table", () => {
         await page.keyboard.up("Shift");
         await expect(cellBlock(page)).toBeFocused();
       }
-      expect(await editedColumns(page, 3)).toEqual(["description", "exchange"]);
+      expect(await editedColumns(page, 3)).toEqual(["description"]);
     });
 
-    test("Ctrl+click and Ctrl+Enter don't add them", async ({
+    test("Ctrl+click and Ctrl+Enter add cells of its column only", async ({
       mount,
       page,
     }) => {
@@ -817,7 +812,7 @@ test.describe("Editing several cells of a table", () => {
       await expect(selectedCells(page)).toHaveCount(3);
     });
 
-    test("Ctrl+click starts from the cell clicked if the focused cell can't go with it", async ({
+    test("Ctrl+click starts from the cell clicked if the focused cell is in another column", async ({
       mount,
       page,
     }) => {
@@ -845,16 +840,14 @@ test.describe("Editing several cells of a table", () => {
       ];
     };
 
-    // ric, the key, is text, after lotSize; isin, before it, is text too
+    // ric, the key, is after lotSize
     for (const [from, to, first, last, edited] of [
       ["lotSize", "ric", "lotSize", "lotSize", ["lotSize"]],
-      ["ric", "lotSize", "ric", "ric", []],
-      ["exchange", "lotSize", "exchange", "isin", ["exchange"]],
+      // from a read-only cell, not limited, but not edited either
+      ["ric", "lotSize", "lotSize", "ric", []],
+      ["ric", "exchange", "exchange", "ric", []],
     ] as const) {
-      test(`read-only columns limit a block too, from ${from} to ${to}`, async ({
-        mount,
-        page,
-      }) => {
+      test(`a drag from ${from} to ${to}`, async ({ mount, page }) => {
         await mount(EXAMPLE);
         await editMode(page);
         await drag(page, [1, from], [2, to]);
@@ -865,6 +858,21 @@ test.describe("Editing several cells of a table", () => {
         expect(await editedColumns(page, 2)).toEqual(edited);
       });
     }
+
+    test("Ctrl+click adds any cell to a selection with a read-only cell", async ({
+      mount,
+      page,
+    }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+
+      await cell(page, 1, "ric").click();
+      await addCell(page, 2, "lotSize");
+      await addCell(page, 3, "currency");
+      await expect(selectedCells(page)).toHaveCount(3);
+      await page.keyboard.type("5");
+      await expect(editor(page)).toHaveCount(0);
+    });
 
     test("in View mode, a block is not limited", async ({ mount, page }) => {
       await mount(EXAMPLE);

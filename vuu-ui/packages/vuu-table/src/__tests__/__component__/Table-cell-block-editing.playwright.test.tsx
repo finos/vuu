@@ -210,23 +210,32 @@ test.describe("Table cell block editing", () => {
     await expect(undoButton(page)).toBeDisabled();
   });
 
-  test("cells that can't be edited are left as they are", async ({
-    mount,
-    page,
-  }) => {
-    await mount(EXAMPLE);
-    await editMode(page);
-    const isin = await cell(page, 1, "isin").textContent();
+  const noEditor = (page: Page) =>
+    expect(
+      page.getByRole("textbox", { name: "Value for the selected cells" }),
+    ).toHaveCount(0);
 
-    // isin is unique, so not edited, but text, as exchange is
-    await selectCells(page, [1, "exchange"], [2, "isin"]);
-    await page.keyboard.type("X");
-    await page.keyboard.press("Enter");
+  for (const [name, from, to, column] of [
+    ["isin, which is unique", "isin", "exchange", "exchange"],
+    ["ric, the key", "ric", "lotSize", "lotSize"],
+    ["bbg, which is unique", "bbg", "currency", "currency"],
+  ] as const) {
+    test(`a block with ${name} can't be edited`, async ({ mount, page }) => {
+      await mount(EXAMPLE);
+      await editMode(page);
+      const before = await Promise.all(
+        [1, 2].map((row) => cellInput(page, row, column).inputValue()),
+      );
 
-    await expect(cellInput(page, 1, "exchange")).toHaveValue("X");
-    await expect(cellInput(page, 2, "exchange")).toHaveValue("X");
-    await expect(cell(page, 1, "isin")).toHaveText(isin ?? "");
-  });
+      await selectCells(page, [1, from], [2, to]);
+      await page.keyboard.type("7");
+      await noEditor(page);
+      await page.keyboard.press("Enter");
+      for (const [i, row] of [1, 2].entries()) {
+        await expect(cellInput(page, row, column)).toHaveValue(before[i]);
+      }
+    });
+  }
 
   test("Escape closes the editor without editing", async ({ mount, page }) => {
     await mount(EXAMPLE);
@@ -325,49 +334,6 @@ test.describe("Table cell block editing", () => {
       page.getByRole("textbox", { name: "Value for the selected cells" }),
     ).toHaveValue("A");
     expect(await page.locator(".vuuCellBlock").boundingBox()).toEqual(block);
-  });
-
-  test("ric, the key, is left as it is", async ({ mount, page }) => {
-    await mount(EXAMPLE);
-    await editMode(page);
-    const rics = await Promise.all(
-      [1, 2].map((row) => cell(page, row, "ric").textContent()),
-    );
-
-    await selectCells(page, [1, "lotSize"], [2, "ric"]);
-    await page.keyboard.type("8");
-    await page.keyboard.press("Enter");
-    await expect(cellInput(page, 1, "lotSize")).toHaveValue("8");
-    await expect(cellInput(page, 2, "lotSize")).toHaveValue("8");
-    for (const [i, row] of [1, 2].entries()) {
-      await expect(cell(page, row, "ric")).toHaveText(rics[i] ?? "");
-    }
-
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.down("Shift");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.up("Shift");
-    await page.keyboard.type("X");
-    await expect(
-      page.getByRole("textbox", { name: "Value for the selected cells" }),
-    ).toHaveCount(0);
-  });
-
-  test("a unique column is left as it is", async ({ mount, page }) => {
-    await mount(EXAMPLE);
-    await editMode(page);
-    const bbgs = await Promise.all(
-      [1, 2].map((row) => cellInput(page, row, "bbg").inputValue()),
-    );
-
-    await selectCells(page, [1, "bbg"], [2, "currency"]);
-    await page.keyboard.type("XYZ");
-    await page.keyboard.press("Enter");
-    await expect(cellInput(page, 1, "currency")).toHaveValue("XYZ");
-    await expect(cellInput(page, 2, "currency")).toHaveValue("XYZ");
-    for (const [i, row] of [1, 2].entries()) {
-      await expect(cellInput(page, row, "bbg")).toHaveValue(bbgs[i]);
-    }
   });
 
   test("without allowCellBlockEditing, a block is selected but not edited", async ({

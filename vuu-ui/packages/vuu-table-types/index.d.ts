@@ -354,13 +354,6 @@ export interface ColumnDescriptor extends DataValueDescriptor {
    */
   colHeaderContentRenderer?: string;
   colHeaderLabelRenderer?: string;
-  /**
-   * With cell block editing, cells of several columns can be edited together
-   * if the columns have the same data type, editor and validation rules. Give
-   * columns the same editGroup to edit them together even if these differ, or
-   * a column an editGroup of its own to keep it apart.
-   */
-  editGroup?: string;
   /** Whether this column should be included in file/CSV exports. Defaults to true. */
   exportable?: boolean;
   /** Formats a raw value for CSV export; optionally receives row context. Return value is still CSV-escaped. */

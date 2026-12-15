@@ -275,7 +275,7 @@ Press **⌘**+**C** to copy the block to the clipboard as tab-separated text, re
 
 Cell block selection is separate from row selection. In this example, row selection is turned off with `selectionModel="none"`, so a click doesn't select the row.
 
-In a table that is being edited (inside a `DataEditingProvider`), set `allowCellBlockEditing` to let users edit a block too; it is off by default, and it turns on `allowCellBlockSelection`. Press **Enter** or **F2** to edit the block: the text of every editable cell is selected, to show which cells will change. Type a value, with or without pressing **Enter** first, and every one of those cells shows it as you type. **Enter**, **Tab** or a click elsewhere sets the value; **Escape** restores the cells. Cells that can't be edited are left as they are. So are cells of a column whose values must differ from row to row: mark such a column `unique: true` in its `ColumnDescriptor`. The data source's key column is always treated as unique. In an `EditSession`, the edit is one change: **Ctrl**+**Z** (**⌘**+**Z** on a Mac) undoes it, and `useCanUndo` tells you when there is a change to undo.
+In a table that is being edited (inside a `DataEditingProvider`), set `allowCellBlockEditing` to let users edit a block too; it is off by default, and it turns on `allowCellBlockSelection`. Press **Enter** or **F2** to edit the block: the text of every editable cell is selected, to show which cells will change. Type a value, with or without pressing **Enter** first, and every one of those cells shows it as you type. **Enter**, **Tab** or a click elsewhere sets the value; **Escape** restores the cells. A block with a cell that can't be edited can't be edited at all. Nor can one with a cell of a column whose values must differ from row to row: mark such a column `unique: true` in its `ColumnDescriptor`. The data source's key column is always treated as unique. In an `EditSession`, the edit is one change: **Ctrl**+**Z** (**⌘**+**Z** on a Mac) undoes it, and `useCanUndo` tells you when there is a change to undo.
 
 While the table is being edited, `allowCellBlockEditing` also lets users select cells that are not next to each other, to set them all to one value:
 
@@ -286,24 +286,9 @@ An outline marks the cell added last, where the editor opens. A cell added while
 
 **Enter**, typing, pasting a single value and **Delete** apply to every selected cell, including those scrolled out of view. If the value is not valid for one of the columns, no cell is changed. A selection of several blocks or cells can't be copied. In a table being edited, **Ctrl**+click selects cells, not rows, so use `selectionModel="checkbox"` if users also need to select rows. See DataEditing/BuildingBlocks/Editing/EditableInstrumentsCellBlockEditing.
 
-While the table is being edited, the first cell selected decides which others can be selected with it, so that one value suits them all. This holds for read-only cells too, which editing leaves as they are. A block stops at the first column that doesn't match, and **Ctrl**+click on a cell that doesn't match does nothing. Rows are not limited. Columns match if they have the same:
+While the table is being edited, a selection that starts from an editable cell keeps to that cell's column, so that one value suits every cell. A block stops at the edge of the column, and **Ctrl**+click on a cell of another column does nothing. Rows are not limited.
 
-- data type; whole numbers of any size match each other
-- editor, with the same list of values
-- validation rules
-
-Columns can match and still have different meanings, or differ and belong together. Give columns an `editGroup` to decide for yourself. Columns with the same `editGroup` are edited together, and never with any other column:
-
-```ts
-const columns: ColumnDescriptor[] = [
-  { name: "warning", serverDataType: "double", editGroup: "limits" },
-  { name: "hard", serverDataType: "double", editGroup: "limits" },
-  // text, as other columns are, but not to be edited with them
-  { name: "description", serverDataType: "string", editGroup: "description" },
-];
-```
-
-The value typed is still checked against the rules of each column. To copy a block of columns that don't match, select it in View mode.
+A selection that starts from a cell that can't be edited is not limited, so it can be copied, but it can't be edited. Nor can any selection with such a cell in it.
 
 <LivePreview stacked>
   <CellBlockSelection />
