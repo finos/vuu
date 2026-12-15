@@ -378,21 +378,21 @@ The look of a cell as users move around the table, select cells and edit them co
 
 The states, in the order a user meets them:
 
-- **Focused**: the cell has keyboard focus, after a click or an arrow key. Editable cells and other cells have separate outline colors.
+- **Focused**: the cell has keyboard focus, after a click or an arrow key. A read-only cell gets an outline. An editable cell holds an edit control, an input or a dropdown, and the outline goes on that control rather than on the cell.
 - **Selected**: the cell is in a selected block or, in Edit mode, was added with **Ctrl**+click (**⌘**+click on a Mac).
-- **Being edited**: the user has pressed **Enter** or **F2**, or started typing. When several cells are edited together, their text shows as selected until the user types, and one dashed line goes around each group of adjacent cells.
+- **Being edited**: the user has pressed **Enter** or **F2**, or started typing, in a text cell. A dropdown cell has no editing state: it is focused, or its list is open, and its open list is styled as being edited. When several cells are edited together, dropdown cells among them, their text shows as selected until the user types, and one dashed line goes around each group of adjacent cells.
 - **Edited**: the cell was changed in this edit session and not yet saved.
 - **Invalid** or **rejected**: the value typed isn't valid for the column, or the server rejected it.
 
 | Custom property                              | Default                                       | Description                                                       |
 | -------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------- |
-| `--vuuTableCell-focus-outlineColor`          | `--salt-focused-outlineColor`                 | Outline of the focused cell, where it can't be edited.            |
-| `--vuuTableCell-editable-focus-outlineColor` | `--salt-editable-borderColor-active`          | Outline of the focused editable cell, and, in a selection of several cells, of the cell where the editor opens. |
+| `--vuuTableCell-focus-outlineColor`          | `--salt-focused-outlineColor`                 | Outline of the focused read-only cell.                            |
+| `--vuuTableCell-editable-focus-outlineColor` | `--salt-editable-borderColor-active`          | Outline of the edit control in the focused editable cell, and, in a selection of several cells, of the cell where the editor opens. |
 | `--vuuTableCell-contextOpen-outlineColor`    | `--vuuTableCell-focus-outlineColor`           | Outline of the cell whose context menu is open.                   |
 | `--vuuCellBlock-background`                  | `rgb(0 189 255 / 30%)`                        | Fill of selected cells.                                           |
 | `--vuuCellBlock-borderColor`                 | `rgb(0 0 255 / 30%)`                          | Border of a selected block.                                       |
-| `--vuuTableCell-editing-background`          | the input's own background                    | Background of a cell, or of each cell, being edited.              |
-| `--vuuTableCell-editing-outlineColor`        | `--salt-editable-borderColor-active`          | Outline of cells being edited, and of a block being edited.       |
+| `--vuuTableCell-editing-background`          | the input's own background                    | Background of a text cell being edited, of a dropdown cell with its list open, and of each cell when several are edited together. |
+| `--vuuTableCell-editing-outlineColor`        | `--salt-editable-borderColor-active`          | Outline of a text cell being edited, of a dropdown cell with its list open, and of a block being edited. |
 | `--vuuTableCell-editing-outlineStyle`        | `dashed`                                      | Style of that outline. Use a different style from the focus outline, so that users can tell editing from focus. |
 | `--vuuTableCell-textSelected-background`     | `Highlight`                                   | Background of the text that typing will replace, when several cells are edited together. |
 | `--vuuTableCell-textSelected-color`          | `HighlightText`                               | Color of that text.                                               |
