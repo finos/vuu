@@ -280,7 +280,7 @@ In a table that is being edited (inside a `DataEditingProvider`), set `allowCell
 While the table is being edited, `allowCellBlockEditing` also lets users select cells that are not next to each other, to set them all to one value:
 
 - **Mouse**: **Ctrl**+click (**⌘**+click on a Mac) adds a cell to the selection, starting from the focused cell, or removes it. **Ctrl**+drag adds a block.
-- **Keyboard**: **Ctrl**+**Enter** (**⌘**+**Enter**) adds the focused cell or removes it. The arrow keys then move focus and keep the selection.
+- **Keyboard**: **Ctrl**+**Enter** (**⌘**+**Enter**) adds the focused cell or removes it. The arrow keys then move focus and keep the selection. To add a block, select it with **Shift** and the arrow keys, then press **Ctrl**+**Enter**: the block is kept, and you can move on to add more cells.
 
 An outline marks the cell added last, where the editor opens. A cell added while the selection is being edited joins the edit.
 

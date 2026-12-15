@@ -1363,6 +1363,21 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
           const identity = identifyCell(focusedCell as HTMLDivElement);
           if (
             identity &&
+            selection &&
+            countSelectedCells(selection.block) > 1 &&
+            isCellSelected(
+              selection.block,
+              identity.rowKey,
+              identity.columnName,
+            )
+          ) {
+            // At the end of a block just selected, as with Shift and the
+            // arrow keys, the block is kept, so that more cells can be added
+            if (!selection.multiple) {
+              changeSelection({ ...selection, multiple: true });
+            }
+          } else if (
+            identity &&
             (isCellSelected(cells, identity.rowKey, identity.columnName) ||
               isWithinLimit(
                 getLimitColumn(cells),

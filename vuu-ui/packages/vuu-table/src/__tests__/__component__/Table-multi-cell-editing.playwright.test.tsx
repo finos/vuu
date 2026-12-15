@@ -181,6 +181,32 @@ test.describe("Editing several cells of a table", () => {
     await expect(cell(page, 2, "lotSize")).toHaveClass(/vuuTableCell-selected/);
   });
 
+  test("Ctrl+Enter at the end of a block keeps it, to add more cells", async ({
+    mount,
+    page,
+  }) => {
+    await mount(EXAMPLE);
+    await editMode(page);
+
+    await cell(page, 1, "lotSize").click();
+    await page.keyboard.down("Shift");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.up("Shift");
+    await page.keyboard.press("ControlOrMeta+Enter");
+    await expect(selectedCells(page)).toHaveCount(3);
+
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ControlOrMeta+Enter");
+    await expect(selectedCells(page)).toHaveCount(4);
+    for (const row of [1, 2, 3, 5]) {
+      await expect(cell(page, row, "lotSize")).toHaveClass(
+        /vuuTableCell-selected/,
+      );
+    }
+  });
+
   test("typing in a cell that is not selected edits that cell only", async ({
     mount,
     page,
