@@ -64,14 +64,11 @@ export const InputCell = ({
   });
 
   // TODO can this move into useEdtableText ?
-  const editRejectedMessage = getVuuEditMessage(
-    dataRow,
-    column,
-    previousValue,
-  );
-  const errorMessage = warningMessage ?? editRejectedMessage;
+  const editRejectedMessage = getVuuEditMessage(dataRow, column, previousValue);
   // An edit of several cells together, not yet committed
   const pendingEdit = usePendingCellEdit(dataRow, column);
+  const invalidMessage = pendingEdit?.error ?? warningMessage;
+  const errorMessage = invalidMessage ?? editRejectedMessage;
 
   const endAdornment =
     errorMessage && align === "left" ? (
@@ -93,9 +90,9 @@ export const InputCell = ({
       bordered
       className={cx(classBase, className, {
         [`${classBase}-edited`]: editedDuringCurrentSession === true,
-        [`${classBase}-error`]: warningMessage !== undefined,
+        [`${classBase}-error`]: invalidMessage !== undefined,
         [`${classBase}-warning`]:
-          warningMessage === undefined && editRejectedMessage !== undefined,
+          invalidMessage === undefined && editRejectedMessage !== undefined,
         vuuEditing: editing,
         [`${classBase}-pending`]: pendingEdit !== undefined,
         [`${classBase}-textSelected`]:

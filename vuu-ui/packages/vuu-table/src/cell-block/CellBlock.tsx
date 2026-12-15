@@ -66,7 +66,7 @@ export interface CellBlockProps
  * An edit that is not yet committed. Enter starts one with no value, pasting
  * one with the pasted value. Typing opens the editor.
  */
-type CellBlockEdit = PendingCellEdit & { editor?: true; error?: string };
+type CellBlockEdit = PendingCellEdit & { editor?: true };
 
 /**
  * Pasted text that is a single value, without the line break a value
@@ -135,7 +135,7 @@ export const CellBlock = forwardRef<HTMLDivElement, CellBlockProps>(
         }
         editRef.current = edit;
         setEdit(edit);
-        onPendingChange?.(edit && { value: edit.value });
+        onPendingChange?.(edit && { error: edit.error, value: edit.value });
       },
       [onEditStart, onPendingChange],
     );

@@ -196,6 +196,7 @@ export const DropdownCell = memo(
         readOnly={readOnly}
         ref={buttonRef}
         selected={selectedOption ? [selectedOption] : []}
+        validationStatus={pendingEdit?.error ? "error" : undefined}
         value={pendingEdit?.value ?? selectedOption?.label}
         valueToString={optionToString}
       >

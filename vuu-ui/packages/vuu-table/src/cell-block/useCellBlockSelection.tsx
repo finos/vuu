@@ -649,42 +649,68 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
   );
 
   /**
-   * The column that every cell added to cells has to be editable together
-   * with. A selection with no editable cell, so far, can have any cell added.
+   * The column that every editable cell added to cells has to be editable
+   * together with. A selection with no editable cell, so far, can have any
+   * cell added.
    */
-  const getLimitColumn = useCallback(
-    (cells: SelectedCells | undefined, startColIndex?: number) => {
-      const { allowMultiple, columns, isEditableColumn } = propsRef.current;
-      if (!allowMultiple) return undefined;
-      const rows = Array.from(cells?.values() ?? []);
-      const selectedColumn = columns.find(
-        (column) =>
-          isEditableColumn(column) &&
-          rows.some((row) => row.columns.has(column.name)),
-      );
-      if (selectedColumn || startColIndex === undefined) return selectedColumn;
-      const startColumn = columnAt(startColIndex);
-      return startColumn && isEditableColumn(startColumn)
-        ? startColumn
-        : undefined;
-    },
-    [columnAt],
-  );
+  const getLimitColumn = useCallback((cells: SelectedCells | undefined) => {
+    const { allowMultiple, columns, isEditableColumn } = propsRef.current;
+    if (!allowMultiple) return undefined;
+    const rows = Array.from(cells?.values() ?? []);
+    const selectedColumn = columns.find(
+      (column) =>
+        isEditableColumn(column) &&
+        rows.some((row) => row.columns.has(column.name)),
+    );
+    return selectedColumn;
+  }, []);
 
+  /** A cell that isn't edited, as it is read-only, is within any limit. */
   const isWithinLimit = useCallback(
     (limit: RuntimeColumnDescriptor | undefined, colIndex: number) => {
       if (limit === undefined) return true;
       const column = columnAt(colIndex);
       return (
-        column !== undefined &&
-        propsRef.current.isEditableColumn(column) &&
+        column === undefined ||
+        !propsRef.current.isEditableColumn(column) ||
         canEditTogether(limit, column)
       );
     },
     [columnAt],
   );
 
-  /** The column that limits the block being selected. */
+  /**
+   * The furthest column a block from fromColIndex can extend to, towards
+   * toColIndex. The first editable column of the block, if limit is
+   * undefined, becomes the limit for the columns after it.
+   */
+  const reachColumn = useCallback(
+    (
+      limit: RuntimeColumnDescriptor | undefined,
+      fromColIndex: number,
+      toColIndex: number,
+    ) => {
+      let blockLimit = limit;
+      const take = (colIndex: number) => {
+        if (!isWithinLimit(blockLimit, colIndex)) return false;
+        const column = columnAt(colIndex);
+        if (column && propsRef.current.isEditableColumn(column)) {
+          blockLimit ??= column;
+        }
+        return true;
+      };
+      take(fromColIndex);
+      const step = Math.sign(toColIndex - fromColIndex);
+      let colIndex = fromColIndex;
+      while (colIndex !== toColIndex && take(colIndex + step)) {
+        colIndex += step;
+      }
+      return colIndex;
+    },
+    [columnAt, isWithinLimit],
+  );
+
+  /** The column that limits the block being selected, set by other cells. */
   const limitColumnRef = useRef<RuntimeColumnDescriptor | undefined>(undefined);
 
   /**
@@ -695,17 +721,13 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
   const limitEndCell = useCallback(
     (cell: HTMLDivElement) => {
       const { startCell } = stateRef.current;
-      const { current: limit } = limitColumnRef;
-      if (startCell === null || limit === undefined) return cell;
+      if (startCell === null) return cell;
       const [rowIndex, toColIndex] = getAriaCellPos(cell);
-      let [, colIndex] = getAriaCellPos(startCell);
-      const step = Math.sign(toColIndex - colIndex);
-      while (
-        colIndex !== toColIndex &&
-        isWithinLimit(limit, colIndex + step)
-      ) {
-        colIndex += step;
-      }
+      const colIndex = reachColumn(
+        limitColumnRef.current,
+        getAriaCellPos(startCell)[1],
+        toColIndex,
+      );
       return colIndex === toColIndex
         ? cell
         : (getTableCellElement(propsRef.current.containerRef, [
@@ -713,7 +735,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
             colIndex,
           ]) as HTMLDivElement | null);
     },
-    [isWithinLimit],
+    [reachColumn],
   );
 
   /** The cursor shows that the cell at the pointer can't be selected. */
@@ -851,24 +873,29 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
   /** The press that may start a drag. */
   const pressRef = useRef<MousePress | undefined>(undefined);
 
-  handlersRef.current.mouseMove = useCallback((evt: MouseEvent) => {
-    const { clientX: x, clientY: y } = evt;
-    const { endBox, startBox } = stateRef.current;
-    if (outsideBox(startBox, x, y) && outsideBox(endBox, x, y)) {
-      const cell = queryClosest<HTMLDivElement>(
-        pointerTarget(evt),
-        ".vuuTableCell, .vuuCellBlock",
-      );
-      const endCell = cell?.classList.contains("vuuTableCell")
-        ? limitEndCell(cell)
-        : null;
-      if (endCell) {
-        setElementBox(endCell, endBox);
-        stateRef.current.endCell = endCell;
-        updateCellBlockClassName(stateRef.current);
+  handlersRef.current.mouseMove = useCallback(
+    (evt: MouseEvent) => {
+      const { clientX: x, clientY: y } = evt;
+      const { endBox, startBox } = stateRef.current;
+      if (outsideBox(startBox, x, y) && outsideBox(endBox, x, y)) {
+        const cell = queryClosest<HTMLDivElement>(
+          pointerTarget(evt),
+          ".vuuTableCell, .vuuCellBlock",
+        );
+        const endCell = cell?.classList.contains("vuuTableCell")
+          ? limitEndCell(cell)
+          : null;
+        if (endCell) {
+          setElementBox(endCell, endBox);
+          stateRef.current.endCell?.classList.remove("vuu-cellblock-end");
+          stateRef.current.endCell = endCell;
+          endCell.classList.add("vuu-cellblock-end");
+          updateCellBlockClassName(stateRef.current);
+        }
       }
-    }
-  }, [limitEndCell]);
+    },
+    [limitEndCell],
+  );
 
   handlersRef.current.mouseUp = useCallback(() => {
     removeMouseListener("mouseMove");
@@ -892,25 +919,28 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
     completeCellBlock(press?.extendedCells);
   }, [completeCellBlock, moveFocusedCell, removeMouseListener, showNotAllowed]);
 
-  const handleNativeMouseOver = useCallback((evt: MouseEvent) => {
-    const cell = queryClosest<HTMLDivElement>(
-      pointerTarget(evt),
-      ".vuuTableCell",
-    );
-    const { current: state } = stateRef;
-    if (cell && selectingRef.current) {
-      const endCell = limitEndCell(cell);
-      showNotAllowed(endCell !== cell);
-      if (endCell === null) return;
-      state.endPos = getAriaCellPos(endCell);
-      state.endCell?.classList.remove("vuu-cellblock-end");
-      state.endCell = endCell;
-      setElementBox(endCell, state.endBox);
-      updateCellBlockClassName(state);
+  const handleNativeMouseOver = useCallback(
+    (evt: MouseEvent) => {
+      const cell = queryClosest<HTMLDivElement>(
+        pointerTarget(evt),
+        ".vuuTableCell",
+      );
+      const { current: state } = stateRef;
+      if (cell && selectingRef.current) {
+        const endCell = limitEndCell(cell);
+        showNotAllowed(endCell !== cell);
+        if (endCell === null) return;
+        state.endPos = getAriaCellPos(endCell);
+        state.endCell?.classList.remove("vuu-cellblock-end");
+        state.endCell = endCell;
+        setElementBox(endCell, state.endBox);
+        updateCellBlockClassName(state);
 
-      endCell.classList.add("vuu-cellblock-end");
-    }
-  }, [limitEndCell, showNotAllowed]);
+        endCell.classList.add("vuu-cellblock-end");
+      }
+    },
+    [limitEndCell, showNotAllowed],
+  );
 
   const handleNativeMouseUp = useCallback(() => {
     window.removeEventListener("mouseover", handleNativeMouseOver);
@@ -933,10 +963,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
 
       if (press && !press.notAllowed && distance > DRAG_THRESHOLD) {
         press.dragged = true;
-        limitColumnRef.current = getLimitColumn(
-          press.extendedCells,
-          getAriaCellPos(press.cell)[1],
-        );
+        limitColumnRef.current = getLimitColumn(press.extendedCells);
         if (press.multiple) {
           press.extendedCells ??= new Map();
           changeSelection({
@@ -1146,7 +1173,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       const [rowIndex, colIndex] = end;
       if (
         rowIndex <= headerCount ||
-        !isWithinLimit(getLimitColumn(base, anchor[1]), colIndex)
+        reachColumn(getLimitColumn(base), anchor[1], colIndex) !== colIndex
       ) {
         return;
       }
@@ -1200,9 +1227,9 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       changeSelection,
       columnCount,
       getLimitColumn,
-      isWithinLimit,
       moveFocusedCell,
       notifySelection,
+      reachColumn,
       rowCount,
     ],
   );
@@ -1216,13 +1243,9 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
         const table = queryClosest<HTMLDivElement>(startCell, ".vuuTable");
         table?.classList.remove("vuu-cellblock-select-in-progress-keyboard");
 
-        window.removeEventListener(
-          "keydown",
-          nativeKeyDownHandlerRef.current,
-          {
-            capture: true,
-          },
-        );
+        window.removeEventListener("keydown", nativeKeyDownHandlerRef.current, {
+          capture: true,
+        });
         window.removeEventListener("keyup", handleNativeKeyUp, {
           capture: true,
         });
@@ -1244,9 +1267,13 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
     (evt: KeyboardEvent) => {
       const { key } = evt;
       if (isArrowKey(key)) {
-        const { endBox, endPos, startBox } = stateRef.current;
+        const { endBox, endPos, startBox, startPos } = stateRef.current;
         const nextCell = getNextCellPos(key, endPos, columnCount, rowCount);
-        if (!isWithinLimit(limitColumnRef.current, nextCell[1])) {
+        const fromColIndex = isNullCellBox(startBox) ? endPos[1] : startPos[1];
+        if (
+          reachColumn(limitColumnRef.current, fromColIndex, nextCell[1]) !==
+          nextCell[1]
+        ) {
           // the focused cell marks the end of the block, so stays too
           evt.preventDefault();
           evt.stopPropagation();
@@ -1267,7 +1294,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       changeSelection,
       columnCount,
       containerRef,
-      isWithinLimit,
+      reachColumn,
       rowCount,
       startCellBlock,
     ],
@@ -1280,7 +1307,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
       stateRef.current.startPos = startPos;
       stateRef.current.endPos = clone(startPos);
       stateRef.current.startCell = cell;
-      limitColumnRef.current = getLimitColumn(undefined, startPos[1]);
+      limitColumnRef.current = undefined;
 
       nativeKeyDownHandlerRef.current = handleNativeKeyDown;
       window.addEventListener("keydown", handleNativeKeyDown, {
@@ -1292,12 +1319,7 @@ export const useCellBlockSelection = (props: CellblockSelectionHookProps) => {
 
       evt.preventDefault();
     },
-    [
-      getLimitColumn,
-      handleNativeKeyDown,
-      handleNativeKeyUp,
-      initializeStateRef,
-    ],
+    [handleNativeKeyDown, handleNativeKeyUp, initializeStateRef],
   );
 
   const handleKeyDown = useCallback(

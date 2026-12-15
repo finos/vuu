@@ -8,6 +8,8 @@ export interface PendingCellEdit {
    * each cell shows its own value as selected text, to be replaced by typing.
    */
   value?: string;
+  /** Why the value was rejected. Each cell shows it, as none is changed. */
+  error?: string;
 }
 
 /** The pending edit of a cell, if it is one of those the edit will set. */
