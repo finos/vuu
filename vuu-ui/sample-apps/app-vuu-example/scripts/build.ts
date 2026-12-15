@@ -104,8 +104,7 @@ async function main() {
     features.push({
       title: description ?? name,
       name,
-      // Feature bundles are imported by shell code in a shared chunk at the
-      // root of outDir, css is fetched relative to the page.
+      // Both urls are relative to the page.
       url: `./${folder}/index.js`,
       css: css[0] && `./${css[0]}`,
       ...vuu,

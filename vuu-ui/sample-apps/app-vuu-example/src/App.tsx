@@ -1,117 +1,154 @@
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
-import { FlexboxLayout, StackLayout } from "@vuu-ui/vuu-layout";
+import { type Accent, SaltProviderNext } from "@salt-ds/core";
 import {
-  FeatureAndLayoutProvider,
-  LeftNav,
-  LocalPersistenceManager,
-  PersistenceProvider,
-  SettingsSchema,
-  Shell,
-  ShellContextProvider,
-  ShellLayoutProps,
-} from "@vuu-ui/vuu-shell";
-import { ColumnSettingsPanel } from "@vuu-ui/vuu-table-extras";
-import { DragDropProvider } from "@vuu-ui/vuu-ui-controls";
+  ApplicationStateProvider,
+  createPortalPersistenceService,
+  LocalStoragePersistenceBackend,
+  PortalPersistenceProvider,
+} from "@vuu-ui/core";
+import {
+  useLostConnection,
+  VuuDataSourceProvider,
+} from "@vuu-ui/vuu-data-react";
+import { ConnectionManager } from "@vuu-ui/vuu-data-remote";
+import {
+  NotificationsProvider,
+  useServerNotifications,
+} from "@vuu-ui/vuu-notifications";
+import { DragDropProvider, ModalProvider } from "@vuu-ui/vuu-ui-controls";
 import type { VuuUser } from "@vuu-ui/vuu-utils";
 import {
-  assertComponentsRegistered,
   registerComponent,
-  setFeatureImporter,
+  ShellContext,
+  VuuShellLocation,
 } from "@vuu-ui/vuu-utils";
+import {
+  createWorkspaceComponentRegistries,
+  emptyWorkspaceSnapshot,
+  LocalWorkspacePersistenceService,
+  WorkspaceHost,
+  WorkspaceProvider,
+} from "@vuu-ui/workspace";
 import { useMemo } from "react";
+import { AppContextPanel } from "./AppContextPanel";
+import { AppNav } from "./AppNav";
+import { AppToolbar } from "./AppToolbar";
 import { getDefaultColumnConfig } from "./columnMetaData";
-import { importFeatureWithViewState } from "./importFeatureWithViewState";
+import { featurePanelRegistration } from "./FeaturePanel";
 import { ConfirmSelectionPanel } from "./order-management/cancel-confirm-prompt/ConfirmSelectionPanel";
+import { useThemeMode } from "./useThemeMode";
 
 import "./App.css";
 
-setFeatureImporter(importFeatureWithViewState);
+const APPLICATION_ID = "app-vuu-example";
+const APPLICATION_VERSION = 1;
 
+// The server names this component when it asks for confirmation of an
+// operation on selected rows.
 registerComponent("cancel-confirm", ConfirmSelectionPanel, "view");
-registerComponent("ColumnSettings", ColumnSettingsPanel, "view");
 
-assertComponentsRegistered([
-  { componentName: "Flexbox", component: FlexboxLayout },
-  { componentName: "Stack", component: StackLayout },
+// The vuu-theme defines a purple accent, which Salt's Accent type omits.
+const vuuPurple = "purple" as Accent;
+
+const registries = createWorkspaceComponentRegistries([
+  featurePanelRegistration,
 ]);
 
-const userSettingsSchema: SettingsSchema = {
-  properties: [
-    {
-      name: "themeMode",
-      label: "Mode",
-      values: ["light", "dark"],
-      defaultValue: "light",
-      type: "string",
-    },
-    {
-      name: "showAppStatusBar",
-      label: "Show Application Status Bar",
-      defaultValue: false,
-      type: "boolean",
-    },
-  ],
+const dragSources = {
+  "basket-instruments": { dropTargets: "basket-constituents" },
 };
 
-const defaultWebsocketUrl = (ssl: boolean) =>
-  `${ssl ? "wss" : "ws"}://${location.hostname}:8090/websocket`;
+const shellContext = { getDefaultColumnConfig };
 
-const {
-  ssl,
-  websocketUrl: serverUrl = defaultWebsocketUrl(ssl),
-  features,
-} = await vuuConfig;
-
-const dynamicFeatures = Object.values(features);
+/** Reports a lost connection, and messages sent by the server. */
+const ServerNotifications = () => {
+  useLostConnection();
+  useServerNotifications(ConnectionManager);
+  return null;
+};
 
 export const App = ({
   logout,
-  user,
+  user: { username },
 }: {
   logout: () => void;
   user: VuuUser;
 }) => {
-  const dragSource = useMemo(
-    () => ({
-      "basket-instruments": { dropTargets: "basket-constituents" },
-    }),
-    [],
-  );
+  const { themeMode, toggleThemeMode } = useThemeMode(username);
 
-  const localPersistenceManager = useMemo(
-    () => new LocalPersistenceManager(user.username),
-    [user.username],
+  const workspacePersistence = useMemo(
+    () =>
+      new LocalWorkspacePersistenceService({
+        applicationId: APPLICATION_ID,
+        applicationNamespace: APPLICATION_ID,
+        userId: username,
+      }),
+    [username],
   );
-
-  const ShellLayoutProps = useMemo<ShellLayoutProps>(
-    () => ({
-      SidePanelProps: {
-        children: <LeftNav />,
-        sizeOpen: 240,
-      },
-      layoutTemplateId: "full-height",
-    }),
-    [],
+  const persistence = useMemo(
+    () =>
+      createPortalPersistenceService({
+        backend: new LocalStoragePersistenceBackend({
+          portalId: APPLICATION_ID,
+        }),
+        user: username,
+      }),
+    [username],
+  );
+  const applicationState = useMemo(
+    () => persistence.getStore(APPLICATION_ID, APPLICATION_VERSION),
+    [persistence],
   );
 
   return (
-    <PersistenceProvider persistenceManager={localPersistenceManager}>
-      <DragDropProvider dragSources={dragSource}>
-        <ShellContextProvider value={{ getDefaultColumnConfig }}>
-          <VuuDataSourceProvider>
-            <FeatureAndLayoutProvider dynamicFeatures={dynamicFeatures}>
-              <Shell
-                shellLayoutProps={ShellLayoutProps}
-                className="App"
-                logout={logout}
-                serverUrl={serverUrl}
-                user={user}
-                userSettingsSchema={userSettingsSchema}
-              />
-            </FeatureAndLayoutProvider>
-          </VuuDataSourceProvider>
-        </ShellContextProvider>
-      </DragDropProvider>
-    </PersistenceProvider>
+    <SaltProviderNext
+      accent={vuuPurple}
+      corner="rounded"
+      density="high"
+      mode={themeMode}
+      theme="vuu-theme"
+    >
+      <PortalPersistenceProvider service={persistence}>
+        <ApplicationStateProvider store={applicationState}>
+          <NotificationsProvider>
+            <ModalProvider>
+              <ShellContext.Provider value={shellContext}>
+                <VuuDataSourceProvider>
+                  <DragDropProvider dragSources={dragSources}>
+                    <WorkspaceProvider
+                      componentRenderers={registries.renderers}
+                      defaultWorkspace={emptyWorkspaceSnapshot}
+                      persistenceService={workspacePersistence}
+                      settingsCodecs={registries.settingsCodecs}
+                      userId={username}
+                    >
+                      <ServerNotifications />
+                      <AppContextPanel>
+                        <AppNav />
+                        {/* The id places the lost connection notice. */}
+                        <main
+                          className="vuuApp-main"
+                          id={VuuShellLocation.WorkspaceContainer}
+                        >
+                          <WorkspaceHost
+                            tabBarActions={
+                              <AppToolbar
+                                logout={logout}
+                                onToggleThemeMode={toggleThemeMode}
+                                themeMode={themeMode}
+                                username={username}
+                              />
+                            }
+                          />
+                        </main>
+                      </AppContextPanel>
+                    </WorkspaceProvider>
+                  </DragDropProvider>
+                </VuuDataSourceProvider>
+              </ShellContext.Provider>
+            </ModalProvider>
+          </NotificationsProvider>
+        </ApplicationStateProvider>
+      </PortalPersistenceProvider>
+    </SaltProviderNext>
   );
 };

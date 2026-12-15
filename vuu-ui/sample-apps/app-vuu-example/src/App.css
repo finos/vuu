@@ -1,60 +1,104 @@
 body {
-  padding: 0;
   margin: 0;
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden;
-}
-
-.ToolbarField .Input {
-  border: solid 1px #ccc;
-  height: 28px;
-  padding: 0 8px;
-}
-
-.DragIcon.dragging {
-  background-color: orange !important;
 }
 
 .vuuApp {
-  background-color: green;
+  background: var(--salt-container-primary-background);
+  color: var(--salt-content-primary-foreground);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
 }
 
-.ToolbarField > svg {
-  fill: var(--spectrum-global-color-static-gray-600);
-  width: 18px;
-  height: 18px;
+.vuuApp-main {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-.vuHeaderCell {
-  text-transform: uppercase;
+/* The tab bar is the top of the page, it needs no space above. */
+.vuuApp-main .vuuWorkspaceHost.vuu-workspace-tabs {
+  padding: 0;
 }
 
-.vuDialog {
-  margin-top: 20%;
-}
-
-.vuDialog {
-  --vuuView-flex-direction: row;
-  --vuuView-flex-wrap: wrap;
-}
-
-.vuDialog .Grid {
-  --hw-grid-flex-size: 1 1 auto;
-}
-
-/** Temp, until we create Toolbar */
-.vuuToolbarProxy {
+.vuuApp-panelMessage {
   align-items: center;
   display: flex;
-  gap: 12px;
-  height: var(--vuuToolbarProxy-height, 32px);
+  height: 100%;
+  justify-content: center;
 }
 
-.vuuToolbarProxy > [data-align="end"] {
-  margin-left: auto;
-}
-
-.vuuToolbarProxy-vertical {
+.vuuAppNav {
+  background: var(--salt-container-secondary-background);
+  border-right: var(--salt-size-border) solid var(--salt-separable-tertiary-borderColor);
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
   flex-direction: column;
+  gap: var(--salt-spacing-200);
+  padding: var(--salt-spacing-200);
+  width: 280px;
+}
+
+.vuuAppNav-collapsed {
+  align-items: center;
+  padding: var(--salt-spacing-200) 0;
+  width: 48px;
+}
+
+.vuuAppNav-header {
+  align-items: center;
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+}
+
+.vuuAppNav-views {
+  flex: none;
+  width: 100%;
+
+  .saltToggleButton {
+    flex: 1;
+    letter-spacing: normal;
+    padding: 0 var(--salt-spacing-50);
+    text-transform: none;
+  }
+}
+
+.vuuAppNav-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.vuuAppNav-heading {
+  display: block;
+  padding: var(--salt-spacing-150) var(--salt-spacing-100) var(--salt-spacing-50);
+}
+
+.vuuAppNav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vuuAppNav-item {
+  align-items: center;
+  display: flex;
+}
+
+.vuuAppNav-item .vuuAppNav-itemButton {
+  flex: 1;
+  font-weight: var(--salt-text-fontWeight);
+  justify-content: flex-start;
+  min-width: 0;
+  text-transform: none;
+}
+
+.vuuAppNav-item[draggable="true"] .vuuAppNav-itemButton {
+  cursor: grab;
+}
+
+.vuuAppNav-item .vuuAppNav-itemButton[aria-current="true"] {
+  box-shadow: inset 2px 0 0 var(--salt-accent-borderColor);
+  font-weight: var(--salt-text-fontWeight-strong);
 }

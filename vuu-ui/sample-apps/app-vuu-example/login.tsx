@@ -1,13 +1,11 @@
-import { SaltProviderNext } from "@salt-ds/core";
-import { LoginPanel } from "@vuu-ui/vuu-shell";
-import { createRoot } from "react-dom/client";
+import { type Accent, SaltProviderNext } from "@salt-ds/core";
 import { VuuAuthProvider } from "@vuu-ui/vuu-data-remote";
+import { createRoot } from "react-dom/client";
+import { LoginPanel } from "./src/LoginPanel";
 
 import "@vuu-ui/vuu-icons/index.css";
 import "@vuu-ui/vuu-theme/index.css";
 import "./login.css";
-
-import { Accent } from "@salt-ds/core";
 
 const vuuPurple = "purple" as Accent;
 
@@ -21,9 +19,9 @@ if (container) {
       accent={vuuPurple}
       corner="rounded"
       theme="vuu-theme"
-      density="high"
+      density="low"
     >
-      <LoginPanel onSubmit={authProvider.login} />
+      <LoginPanel onLogin={authProvider.login} />
     </SaltProviderNext>,
   );
 }
