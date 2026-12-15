@@ -28,7 +28,7 @@ Because of virtualization, only the rows and columns in or near the viewport are
 
 The Table is a single tab stop. When users **Tab** into the Table for the first time, focus goes to the first column header. If there are no headers, it goes to the first data cell. From there, users move with the arrow keys. If they **Tab** away and back again, focus returns to the last cell they visited.
 
-The row containing the focused cell is highlighted with the hover background (`--vuuTableRow-background-highlighted`). With cell navigation, the focused cell also gets a 2px outline, in `--vuuTableCell-focus-outlineColor` (by default the Salt focus color), or in `--vuuTableCell-editable-focus-outlineColor` if it can be edited. Focused column headers are outlined too. See [Navigation and editing states](./08-Styling.mdx#navigation-and-editing-states).
+The row containing the focused cell is highlighted with the hover background (`--vuuTableRow-background-highlighted`). With cell navigation, a focused read-only cell also gets a 2px outline, in `--vuuTableCell-focus-outlineColor` (by default the Salt focus color). An editable cell has no outline of its own: the outline goes on the input or dropdown in it, in `--vuuTableCell-editable-focus-outlineColor`. Focused column headers are outlined too. See [Navigation and editing states](./08-Styling.mdx#navigation-and-editing-states).
 
 Set `disableFocus` to remove the Table from the tab order entirely. This is only appropriate when the Table is purely decorative or another control drives it, for example a list of results that the user navigates from a search box.
 

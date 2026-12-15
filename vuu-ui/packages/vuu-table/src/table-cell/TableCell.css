@@ -2,12 +2,14 @@
  * CSS API, set on the Table or an ancestor:
  *   --vuuTableCell-padding            padding of a cell, 0 11px 0 8px
  *   --vuuTableCell-padding-editable   padding of an editable cell, 0 1px 0 2px
- *   --vuuTableCell-focus-outlineColor outline of the focused cell,
- *                                     --salt-focused-outlineColor
- *   --vuuTableCell-outline            the whole outline of the focused cell,
- *                                     overriding the color above
- *   --vuuTableCell-editable-focus-outlineColor  outline of a focused
- *                                     editable cell,
+ *   --vuuTableCell-focus-outlineColor outline of the focused read-only
+ *                                     cell, --salt-focused-outlineColor
+ *   --vuuTableCell-outline            the whole outline of the focused
+ *                                     read-only cell, overriding the color
+ *                                     above
+ *   --vuuTableCell-editable-focus-outlineColor  outline of the input in a
+ *                                     focused editable cell, which has no
+ *                                     outline of its own,
  *                                     --salt-editable-borderColor-active
  *   --vuuTableCell-editing-outlineColor  outline of a cell being edited,
  *                                     --salt-editable-borderColor-active
@@ -79,8 +81,8 @@
   }
 }
 /* With cell navigation, the focused cell is outlined. In a table with
-   editable cells, focused editable cells are outlined, so focused
-   non-editable cells are too. */
+   editable cells, the input or dropdown of a focused editable cell is
+   outlined, so focused non-editable cells are too. */
 .vuuTable-cellNavigation .vuuTableCell:not(.vuuTableCell-editable):focus,
 .vuuTable-editable .vuuTableCell:not(.vuuTableCell-editable):focus {
   outline: var(--vuuTableCell-outline, solid var(--vuuTableCell-focus-outlineColor, var(--salt-focused-outlineColor)) 2px);
