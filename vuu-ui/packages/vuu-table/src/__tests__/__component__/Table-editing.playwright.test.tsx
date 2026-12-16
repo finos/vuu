@@ -1868,6 +1868,25 @@ test.describe("editOptions clickAction", () => {
       await expect(listbox).not.toBeVisible();
       await table.assertCellIsFocused(cell);
     });
+
+    test("a click on a dropdown cell that has focus opens the dropdown", async ({
+      mount,
+      page,
+    }) => {
+      await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable");
+      await page.getByText("Click to edit").click();
+      const table = new PwTable(page);
+      const cell = table.locateCell(3, 3);
+      const listbox = page.getByRole("listbox");
+      await cell.click();
+      await expect(listbox).toBeVisible();
+      await page.keyboard.press("Escape");
+      await table.assertCellIsFocused(cell);
+
+      await cell.click();
+      await table.assertCellIsFocused(cell, "combobox");
+      await expect(listbox).toBeVisible();
+    });
   });
 });
 

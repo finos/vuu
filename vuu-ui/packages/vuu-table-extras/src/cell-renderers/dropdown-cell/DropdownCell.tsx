@@ -175,12 +175,26 @@ export const DropdownCell = memo(
       }
     }, [open]);
 
+    // A press is under way: the click that follows opens the list
+    const pressedRef = useRef(false);
+    const handleMouseDown = useCallback(() => {
+      pressedRef.current = true;
+      (targetWindow ?? window).addEventListener(
+        "mouseup",
+        () => {
+          pressedRef.current = false;
+        },
+        { capture: true, once: true },
+      );
+    }, [targetWindow]);
+
     // Focus moved in from the enclosing cell (Enter) opens the list, as Enter
-    // on an InputCell enters edit mode.
+    // on an InputCell enters edit mode. Focus given by a press does not.
     const handleFocus = useCallback<FocusEventHandler<HTMLButtonElement>>(
       (e) => {
         const source = e.relatedTarget as HTMLElement | null;
         if (
+          !pressedRef.current &&
           source?.classList.contains("vuuTableCell") &&
           source.contains(e.target)
         ) {
@@ -203,6 +217,7 @@ export const DropdownCell = memo(
         onClick={handleClick}
         onFocus={handleFocus}
         onKeyDownCapture={handleKeyDown}
+        onMouseDown={handleMouseDown}
         onOpenChange={handleOpenChange}
         onSelectionChange={handleSelectionChange}
         open={open}
