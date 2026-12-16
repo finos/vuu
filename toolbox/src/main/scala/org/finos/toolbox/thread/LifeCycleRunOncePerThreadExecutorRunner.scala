@@ -34,10 +34,11 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
   private final val workQueue = new LinkedBlockingQueue[Runnable]()
   private val selfRef = this
   private final val setOfWork = new ConcurrentSkipListSet[WorkItem[T]]()
+  private val logEvery = new LogAtFrequency(5_000)
   private val coordinatorErrorLogFrequency = new LogAtFrequency(5_000)
 
   override def doStart(): Unit = {
-    logger.debug(s"Starting up executor runner [$name]...")
+    logger.info(s"[$name] Starting up executor runner...")
     retryExecutor = Some(new ResubmitExecutor[T](name, countOfThreads, countOfThreads, 1000, TimeUnit.SECONDS, workQueue){
       override def newCallable(r: FutureTask[T], t: Throwable): Callable[T] = {
         selfRef.newCallable(r)
@@ -66,11 +67,11 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
 
             removedWork.foreach(item => {
               setOfWork.remove(item)
-              logger.debug("Removed work item from viewport threadpool:" + item)
+              logger.trace(s"[$name] Removed work item from viewport threadpool: $item")
             })
 
             addedWork.foreach(item => {
-              logger.debug("Adding:" + item)
+              logger.trace(s"[$name] Adding: $item")
               setOfWork.add(item)
             })
 
@@ -79,7 +80,9 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
                 addedWork.foreach(work => {
                   executor.submit(new Callable[T] {
                     override def call(): T = {
-                      logger.debug("Adding work to vp threadpool.." + work)
+                      if (logEvery.shouldLog()) {
+                        logger.debug(s"[$name] Adding work to vp threadpool.. $work")
+                      }
                       work.doWork()
                     }
                   })
@@ -121,7 +124,7 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
         executor.shutdown()
       case None => //all good
     }
-    logger.debug(s"[$name] is exiting....")
+    logger.info(s"[$name] is exiting....")
   }
 
   override def doInitialize(): Unit = {}

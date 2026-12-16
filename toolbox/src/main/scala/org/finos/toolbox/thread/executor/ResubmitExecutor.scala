@@ -44,7 +44,7 @@ abstract class ResubmitExecutor[T](name: String, corePoolSize: Int, maxPoolSize:
             if (shouldResubmit(futureTask, t)) {
               retry(futureTask, t)
               if (logEvery.shouldLog()) {
-                logger.debug("Finished runnable:" + futureTask.get() + " resubmitting...")
+                logger.debug(s"[$name] Finished runnable: ${futureTask.get()}, resubmitting...")
               }
             }
           case _ => //Nothing to do
