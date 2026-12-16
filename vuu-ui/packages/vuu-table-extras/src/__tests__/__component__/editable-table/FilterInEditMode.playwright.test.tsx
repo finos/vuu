@@ -74,6 +74,25 @@ test.describe("filter in Edit mode", () => {
     await expect.poll(() => rowCount(page)).toBe(gbp);
   });
 
+  test("inside a FilterProvider, a session begun with no filter holds every row and follows the filter", async ({
+    mount,
+    page,
+  }) => {
+    await mount(EXAMPLE);
+    const { all, gbp } = await countRows(page);
+    await chooseCurrency(page, "All");
+    await expect.poll(() => rowCount(page)).toBe(all);
+
+    await startEditing(page);
+    await expect.poll(() => rowCount(page)).toBe(all);
+
+    await chooseCurrency(page, "GBP");
+    await expect.poll(() => rowCount(page)).toBe(gbp);
+
+    await chooseCurrency(page, "All");
+    await expect.poll(() => rowCount(page)).toBe(all);
+  });
+
   test("an edited row stays visible after the filter changes, until Cancel", async ({
     mount,
     page,

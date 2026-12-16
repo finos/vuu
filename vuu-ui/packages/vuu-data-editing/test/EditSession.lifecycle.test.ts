@@ -506,13 +506,102 @@ describe("EditSession lifecycle", () => {
   });
 
   describe("with createCopySource", () => {
+    /** Reports its size as soon as it is subscribed. */
     const copySource = () => {
       const source = {
-        subscribe: vi.fn(),
+        subscribe: vi.fn<DataSource["subscribe"]>(async (_props, callback) => {
+          callback({
+            clientViewportId: "copy",
+            mode: "size-only",
+            size: 10,
+            type: "viewport-update",
+          });
+        }),
         unsubscribe: vi.fn(),
       };
       return source as typeof source & DataSource;
     };
+
+    it("an All session is copied once the copy source has reported its size", async () => {
+      let callback: Parameters<DataSource["subscribe"]>[1] | undefined;
+      const source = {
+        subscribe: vi.fn<DataSource["subscribe"]>(async (_props, cb) => {
+          callback = cb;
+        }),
+        unsubscribe: vi.fn(),
+      } as unknown as DataSource;
+      editSession = new EditSession({
+        createCopySource: () => source,
+        dataSource: new MockDataSource(
+          endEdit,
+          createSession,
+        ) as unknown as DataSource,
+      });
+
+      const begin = editSession.begin();
+      await vi.waitFor(() => expect(callback).toBeDefined());
+      expect(createSession).not.toHaveBeenCalled();
+
+      callback?.({
+        clientViewportId: "copy",
+        mode: "size-only",
+        size: 0,
+        type: "viewport-update",
+      });
+      await begin;
+      expect(createSession).toHaveBeenCalledWith(
+        "All",
+        "edit",
+        undefined,
+        source,
+      );
+    });
+
+    it("begin fails, and the copy source is released, when it fails to subscribe", async () => {
+      const source = {
+        subscribe: vi.fn<DataSource["subscribe"]>(async (_props, callback) => {
+          callback({ clientViewportId: "copy", type: "subscribe-failed" });
+        }),
+        unsubscribe: vi.fn(),
+      };
+      editSession = new EditSession({
+        createCopySource: () => source as unknown as DataSource,
+        dataSource: new MockDataSource(
+          endEdit,
+          createSession,
+        ) as unknown as DataSource,
+      });
+
+      await expect(editSession.begin()).rejects.toThrow("subscribe failed");
+      expect(createSession).not.toHaveBeenCalled();
+      expect(source.unsubscribe).toHaveBeenCalledTimes(1);
+      expect(editSession.copySource).toBeUndefined();
+    });
+
+    it("the source as copy source is neither subscribed nor unsubscribed", async () => {
+      const dataSource = Object.assign(
+        new MockDataSource(endEdit, createSession),
+        { subscribe: vi.fn(), unsubscribe: vi.fn() },
+      ) as unknown as DataSource;
+      editSession = new EditSession({
+        createCopySource: () => dataSource,
+        dataSource,
+      });
+
+      await editSession.begin();
+      expect(createSession).toHaveBeenCalledWith(
+        "All",
+        "edit",
+        undefined,
+        dataSource,
+      );
+      expect(editSession.copySource).toBe(dataSource);
+
+      await editSession.end();
+      expect(dataSource.subscribe).not.toHaveBeenCalled();
+      expect(dataSource.unsubscribe).not.toHaveBeenCalled();
+      expect(editSession.copySource).toBeUndefined();
+    });
 
     it("an All session is copied from a copy source, subscribed while the session is active", async () => {
       const source = copySource();

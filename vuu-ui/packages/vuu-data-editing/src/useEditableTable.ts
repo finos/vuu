@@ -115,19 +115,22 @@ export const useEditableTable = ({
   }, [VuuDataSource, columns, dataSourceProp, table]);
 
   // Inside a FilterProvider, the session copies every row of the source
-  // table, from a viewport without the source's filter.
+  // table: from the source itself when it has no filter or groupBy, else
+  // from a new viewport without them.
   const createCopySource = useMemo(() => {
     const { table } = sourceDataSource;
     if (editFiltering && table) {
       return () =>
-        new VuuDataSource({
-          ...sourceDataSource.config,
-          aggregations: [],
-          filterSpec: NoFilter,
-          groupBy: [],
-          session: sourceDataSource.session,
-          table,
-        });
+        !sourceDataSource.filter.filter && !sourceDataSource.groupBy?.length
+          ? sourceDataSource
+          : new VuuDataSource({
+              ...sourceDataSource.config,
+              aggregations: [],
+              filterSpec: NoFilter,
+              groupBy: [],
+              session: sourceDataSource.session,
+              table,
+            });
     }
   }, [VuuDataSource, editFiltering, sourceDataSource]);
 

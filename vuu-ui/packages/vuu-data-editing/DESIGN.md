@@ -203,11 +203,20 @@ data source is the one `Table` and `useChartOptions` suspend and resume, and
 ownership of the session.
 
 `EditSession` takes a `createCopySource` factory. In `begin`, for `All` only, it
-builds the copy source and subscribes it with `NULL_RANGE`, so it holds an
-unfiltered viewport but sends no rows. The copy source is passed to the
-session APIs with no overrides, so the source's own session config applies. It
-is exposed as `copySource` and released when `begin` fails or the session ends.
-`Selected` and `Empty` sessions never build one.
+calls the factory. The copy source is passed to the session APIs with no
+overrides, so the source's own session config applies. It is exposed as
+`copySource` and released when `begin` fails or the session ends. `Selected`
+and `Empty` sessions never build one.
+
+A new copy source is subscribed with `NULL_RANGE`, so it holds an unfiltered
+viewport but sends no rows. The server copies an `All` session table from the
+viewport's keys, which it builds when the viewport first runs, not when it is
+created. So `begin` waits for the copy source's first size update, which the
+server sends after that first run, even when the size is 0, before sending
+`createSessionTable`.
+
+The factory may return the source data source itself. It is already
+subscribed, so `EditSession` neither subscribes nor unsubscribes it.
 
 ### Opt-in
 
@@ -215,8 +224,10 @@ is exposed as `copySource` and released when `begin` fails or the session ends.
 `FilterProvider` renders it. The flag lives here rather than in
 `@vuu-ui/vuu-filters` because `vuu-filters` already depends on this package.
 `useEditableTable` supplies `createCopySource` only when the flag is set and
-the source has a `table`: a data source from `useData().VuuDataSource`, with
-the source's config minus filter, aggregations and grouping, on the same
+the source has a `table`. When the session begins, it returns the source itself
+if that has no filter or `groupBy`, as its rows are already all the rows.
+Otherwise it returns a data source from `useData().VuuDataSource`, with the
+source's config minus filter, aggregations and grouping, on the same
 `session`.
 
 ### Mirroring the filter
