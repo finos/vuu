@@ -25,7 +25,12 @@ import {
 } from "@vuu-ui/vuu-data-test";
 import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import type { VuuRowDataItemType, VuuTable } from "@vuu-ui/vuu-protocol-types";
-import { BulkEditPanel, InputCell, Table } from "@vuu-ui/vuu-table";
+import {
+  BulkEditPanel,
+  InputCell,
+  Table,
+  type TableProps,
+} from "@vuu-ui/vuu-table";
 import {
   CsvUpload,
   type CsvUploadPreviewResult,
@@ -395,12 +400,14 @@ const EditableInstrumentsTemplate = ({
   allowCellBlockSelection,
   copyOption,
   height = 320,
+  navigationStyle,
   showInlineAddRow = false,
 }: {
   allowCellBlockEditing?: boolean;
   allowCellBlockSelection?: boolean;
   copyOption?: CopyOption;
   height?: number;
+  navigationStyle?: TableProps["navigationStyle"];
   showInlineAddRow?: boolean;
 }) => {
   const [editMode, setEditMode] = useState<EditMode>("view");
@@ -519,6 +526,7 @@ const EditableInstrumentsTemplate = ({
             }
             renderBufferSize={10}
             isRowSelectable={isEditSessionReady ? isRowSelectable : undefined}
+            navigationStyle={navigationStyle}
             selectionModel={editMode === "edit" ? "checkbox" : "none"}
           />
         </DataEditingProvider>
@@ -546,10 +554,15 @@ const EditableInstrumentsTemplate = ({
 };
 
 /** tags=data-consumer */
-export const EditableInstrumentsInlineEdit = () => (
+export const EditableInstrumentsInlineEdit = ({
+  navigationStyle,
+}: Pick<TableProps, "navigationStyle">) => (
   <LocalDataSourceProvider>
     <NotificationsProvider>
-      <EditableInstrumentsTemplate copyOption="All" />
+      <EditableInstrumentsTemplate
+        copyOption="All"
+        navigationStyle={navigationStyle}
+      />
     </NotificationsProvider>
   </LocalDataSourceProvider>
 );

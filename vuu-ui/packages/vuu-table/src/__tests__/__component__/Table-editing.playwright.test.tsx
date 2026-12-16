@@ -2637,6 +2637,48 @@ test.describe("Edit conflicts", () => {
   });
 });
 
+test.describe("navigationStyle row", () => {
+  // In View mode a click highlights a row, arrow keys move the highlight.
+  // In Edit mode arrow keys move focus between editable cells.
+  const highlightedRow = (page: Page) =>
+    page.locator(".vuuTableRow-highlighted").getAttribute("aria-rowindex");
+
+  test("arrow keys move the highlighted row in View mode, between editable cells in Edit mode", async ({
+    mount,
+    page,
+  }) => {
+    await mount(
+      "DataEditing/BuildingBlocks/Editing/EditableInstrumentsInlineEdit",
+      { navigationStyle: "row" },
+    );
+    const table = new PwTable(page);
+
+    await table.locateCell(3, 2).click();
+    await expect.poll(() => highlightedRow(page)).toBe("3");
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => highlightedRow(page)).toBe("4");
+
+    await page.getByRole("radio", { name: "Edit" }).click();
+    await expect(page.getByRole("columnheader", { name: "undo" })).toBeVisible();
+    // column 1 is the checkbox column, bbg (2) and currency (3) are editable
+    await table.locateCell(3, 2).click();
+    await table.assertCellIsFocused(3, 2);
+    await page.keyboard.press("ArrowDown");
+    await table.assertCellIsFocused(4, 2);
+    await page.keyboard.press("ArrowRight");
+    await table.assertCellIsFocused(4, 3);
+    await page.keyboard.press("ArrowLeft");
+    await table.assertCellIsFocused(4, 2);
+
+    await page.getByRole("radio", { name: "View" }).click();
+    await expect(page.getByRole("columnheader", { name: "undo" })).toHaveCount(0);
+    await table.locateCell(3, 2).click();
+    await expect.poll(() => highlightedRow(page)).toBe("3");
+    await page.keyboard.press("ArrowDown");
+    await expect.poll(() => highlightedRow(page)).toBe("4");
+  });
+});
+
 // ---------------------------------------------------------------------------
 // Inline editing (session-based) — EditableInstrumentsInlineEdit
 // ---------------------------------------------------------------------------

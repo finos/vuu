@@ -62,7 +62,7 @@ import { useRangeEditing } from "./cell-block/useRangeEditing";
 import type { GetPendingCellEdit } from "./cell-block/PendingCellEditContext";
 import { isSelectOperation, usePinnedRows } from "./pinned-rows/usePinnedRows";
 import { CellFocusState } from "./CellFocusState";
-import type { TableProps } from "./Table";
+import type { TableNavigationStyle, TableProps } from "./Table";
 import { updateTableConfig } from "./table-config";
 import { useDataSource } from "./table-data-source/useDataSource";
 import {
@@ -210,6 +210,11 @@ export const useTable = ({
   }, [config]);
 
   const editSession = useEditSession();
+  // Row navigation moves between editable cells while editing
+  const activeNavigationStyle: TableNavigationStyle =
+    navigationStyle === "row" && editSession?.inEditMode
+      ? "editable-cell"
+      : navigationStyle;
 
   // state is mutated, so make every component gets a fresh copy
   const initialState = useMemo(() => new CellFocusState(), []);
@@ -782,12 +787,12 @@ export const useTable = ({
     disableFocus,
     editableCellsOnly:
       editSession?.inEditMode === true ||
-      (navigationStyle === "editable-cell" && hasEditableColumns),
+      (activeNavigationStyle === "editable-cell" && hasEditableColumns),
     focusCell,
     focusCellWhenRendered,
     headerCount: headerState.count,
     highlightedIndex: highlightedIndexProp,
-    navigationStyle,
+    navigationStyle: activeNavigationStyle,
     pinnedRowCount,
     requestScroll,
     rowCount,
@@ -1219,6 +1224,7 @@ export const useTable = ({
     allRowsSelected,
     copiedTooltip,
     "aria-rowcount": Math.max(0, headerState.count) + dataSource.size,
+    activeNavigationStyle,
     cellBlock,
     columns,
     dataRows,

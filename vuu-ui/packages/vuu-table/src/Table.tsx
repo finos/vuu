@@ -235,7 +235,8 @@ export interface TableProps extends Omit<
    * Determines bahaviour of keyboard navigation , either row focused or cell focused.
    * `editable-cell` is cell navigation that moves only between editable cells,
    * when the table has editable columns. `cell` does the same only while an edit
-   * session is in progress.
+   * session is in progress. While an edit session is in progress, `row`
+   * navigation is `editable-cell` navigation.
    * `tree` is a specialised navigation behaviour only useful where table is being
    * used to present purely grouped data (see TreeTable)
    */
@@ -441,6 +442,7 @@ const TableCore = ({
 }) => {
   const id = useId(idProp);
   const {
+    activeNavigationStyle,
     allRowsSelected,
     cellBlock,
     columnHeaderState,
@@ -599,7 +601,8 @@ const TableCore = ({
           {...tableProps}
           className={cx(`${classBase}-table`, {
             [`${classBase}-cellNavigation`]:
-              navigationStyle === "cell" || navigationStyle === "editable-cell",
+              activeNavigationStyle === "cell" ||
+              activeNavigationStyle === "editable-cell",
             [`${classBase}-editing`]: editSessionInProgress,
             [`${classBase}-editable`]: hasEditableColumns,
           })}
