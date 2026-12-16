@@ -29,9 +29,25 @@ registerComponent("icon-button-cell", IconButtonCell, "cell-renderer", {
   userCanAssign: false,
 });
 
+/** Applies each edit after a delay, as a server round trip would. */
+class DelayedEditSession extends DirectEditSession {
+  constructor(
+    dataSource: DataSource,
+    private delay: number,
+  ) {
+    super({ dataSource });
+  }
+
+  async commit(...args: Parameters<DirectEditSession["commit"]>) {
+    await new Promise((resolve) => setTimeout(resolve, this.delay));
+    return super.commit(...args);
+  }
+}
+
 const TableTemplate = ({
   allowCellBlockEditing,
   columns: columnProps,
+  commitDelay = 0,
   dataSource: dataSourceProp,
   editOptions,
   getDefaultColumnConfig,
@@ -52,6 +68,8 @@ const TableTemplate = ({
     | "width"
   >
 > & {
+  /** Milliseconds before each edit is applied. */
+  commitDelay?: number;
   getDefaultColumnConfig?: DefaultColumnConfiguration;
   columns?: ColumnDescriptor[];
   tableName?: VuuTableName;
@@ -79,8 +97,11 @@ const TableTemplate = ({
 
   // Cells only commit edits through an edit session
   const editSession = useMemo(
-    () => new DirectEditSession({ dataSource }),
-    [dataSource],
+    () =>
+      commitDelay > 0
+        ? new DelayedEditSession(dataSource, commitDelay)
+        : new DirectEditSession({ dataSource }),
+    [commitDelay, dataSource],
   );
 
   return (
@@ -117,8 +138,13 @@ const defaultEditableString: DataValueType = {
  * With cell block editing on, drag across cells, or use Shift and the arrow
  * keys, to select a block of cells, then type a value to set it on every
  * editable cell of the block.
+ *
+ * commitDelay delays each edit, as a server round trip would.
  */
-export const EditableTable = ({ width }: Pick<TableProps, "width">) => {
+export const EditableTable = ({
+  commitDelay,
+  width,
+}: Pick<TableProps, "width"> & { commitDelay?: number }) => {
   const [clickToEdit, setClickToEdit] = useState(false);
   const [cellBlockEditing, setCellBlockEditing] = useState(false);
   const [showCopiedTooltip, setShowCopiedTooltip] = useState(true);
@@ -206,6 +232,7 @@ export const EditableTable = ({ width }: Pick<TableProps, "width">) => {
         </div>
         <TableTemplate
           allowCellBlockEditing={cellBlockEditing}
+          commitDelay={commitDelay}
           editOptions={{
             clickAction: clickToEdit ? "edit" : "focus",
             showCopiedTooltip,

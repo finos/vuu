@@ -1871,6 +1871,76 @@ test.describe("editOptions clickAction", () => {
   });
 });
 
+test.describe("choosing a dropdown option with the mouse", () => {
+  // currency (column 3) is a dropdown cell. Edits are applied after a delay,
+  // as a server round trip would take.
+  const COMMIT_DELAY = 500;
+
+  for (const clickAction of ["focus", "edit"]) {
+    test.describe(`clickAction ${clickAction}`, () => {
+      /** Opens the dropdown in row 3 and clicks an option not chosen. */
+      const chooseOption = async (
+        mount: (name: string, props?: object) => Promise<unknown>,
+        page: Page,
+      ) => {
+        await mount("DataEditing/BuildingBlocks/TableEditing/EditableTable", {
+          commitDelay: COMMIT_DELAY,
+        });
+        if (clickAction === "edit") {
+          await page.getByText("Click to edit").click();
+        }
+        const table = new PwTable(page);
+        const cell = table.locateCell(3, 3);
+        if (clickAction === "edit") {
+          await cell.click();
+        } else {
+          await cell.dblclick();
+        }
+        const listbox = page.getByRole("listbox");
+        await expect(listbox).toBeVisible();
+        const value = (await cell.textContent()) ?? "";
+        await listbox
+          .getByRole("option")
+          .filter({ hasNotText: value })
+          .first()
+          .click();
+        return { cell, listbox, table };
+      };
+
+      test("the list closes and the cell has focus, before the edit is applied", async ({
+        mount,
+        page,
+      }) => {
+        const { cell, listbox, table } = await chooseOption(mount, page);
+        await expect(listbox).not.toBeVisible({ timeout: COMMIT_DELAY / 2 });
+        await table.assertCellIsFocused(cell);
+      });
+
+      test("once the edit is applied, focus moves down one row", async ({
+        mount,
+        page,
+      }) => {
+        const { table } = await chooseOption(mount, page);
+        await table.assertCellIsFocused(4, 3);
+        await page.waitForTimeout(COMMIT_DELAY);
+        await table.assertCellIsFocused(4, 3);
+      });
+
+      test("focus moved on before the edit is applied stays where it is", async ({
+        mount,
+        page,
+      }) => {
+        const { listbox, table } = await chooseOption(mount, page);
+        await expect(listbox).not.toBeVisible();
+        await page.keyboard.press("ArrowRight");
+        await table.assertCellIsFocused(3, 5);
+        await page.waitForTimeout(COMMIT_DELAY * 2);
+        await table.assertCellIsFocused(3, 5);
+      });
+    });
+  }
+});
+
 test.describe("Backspace and Delete on a focused cell", () => {
   for (const key of ["Backspace", "Delete"]) {
     test(`${key} clears the value and starts editing, Escape restores it`, async ({

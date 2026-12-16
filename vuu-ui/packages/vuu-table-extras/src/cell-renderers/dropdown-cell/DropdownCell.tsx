@@ -72,18 +72,29 @@ export const DropdownCell = memo(
     // The Dropdown has focus only while open. Closing it, other than by
     // moving focus elsewhere, returns focus to the enclosing cell. A commit
     // then moves focus on from the cell.
+    const focusCellOnCloseRef = useRef(false);
     const handleOpenChange = useCallback((isOpen: boolean) => {
       if (isOpen === false) {
         setOpen(false);
-        const { current: button } = buttonRef;
+        focusCellOnCloseRef.current =
+          buttonRef.current === document.activeElement;
+      }
+    }, []);
+
+    // Focus moves to the cell once the list has closed: while it is open,
+    // the Dropdown takes focus back.
+    useEffect(() => {
+      const { current: button } = buttonRef;
+      if (!open && focusCellOnCloseRef.current) {
+        focusCellOnCloseRef.current = false;
         if (button && button === document.activeElement) {
           queryClosest<HTMLElement>(button, ".vuuTableCell")?.focus();
         }
       }
-    }, []);
+    }, [open]);
 
     const handleSelectionChange = useCallback(
-      async (evt: SyntheticEvent, [selectedOption]: ListOption[]) => {
+      async (_evt: SyntheticEvent, [selectedOption]: ListOption[]) => {
         if (selectedOption) {
           // Note, we do not setState locally when a selection is made, we just send the update
           // to the server. We rely on the update coming back in from a server response which
@@ -98,9 +109,11 @@ export const DropdownCell = memo(
             },
             "commit",
           );
-          if (isRpcSuccess(response)) {
-            // TODO this should be done in TableCell
-            dispatchCustomEvent(evt.target as HTMLElement, "vuu-commit");
+          // Dispatched from the Dropdown, not the option chosen: the list is
+          // outside the cell, and may have closed by now.
+          const { current: button } = buttonRef;
+          if (isRpcSuccess(response) && button) {
+            dispatchCustomEvent(button, "vuu-commit");
           }
         }
       },
