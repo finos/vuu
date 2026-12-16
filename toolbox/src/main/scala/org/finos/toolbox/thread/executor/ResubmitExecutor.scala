@@ -10,6 +10,7 @@ import java.util
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.{BlockingQueue, Callable, FutureTask, ThreadPoolExecutor}
 import scala.concurrent.duration.TimeUnit
+import scala.util.control.NonFatal
 
 /**
  * This is a java executor implementation, which will automatically resubmit the existing job into the queue
@@ -20,6 +21,7 @@ abstract class ResubmitExecutor[T](name: String, corePoolSize: Int, maxPoolSize:
                        workQueue: BlockingQueue[Runnable])(using clock: Clock) extends ThreadPoolExecutor(corePoolSize, maxPoolSize, keepAliveTime, timeUnit, workQueue, new NamedThreadFactory(name)) with StrictLogging {
 
   private val logEvery = new LogAtFrequency(5_000)
+  private val errorLogEvery = new LogAtFrequency(5_000)
   private val shuttingDown = new AtomicBoolean(false)
 
   override def shutdown(): Unit = {
@@ -35,15 +37,24 @@ abstract class ResubmitExecutor[T](name: String, corePoolSize: Int, maxPoolSize:
   override def afterExecute(r: Runnable, t: Throwable): Unit = {
     super.afterExecute(r, t)
 
-    if(!shuttingDown.get()){
-      val futureTask = r.asInstanceOf[FutureTask[T]]
-      if(shouldResubmit(futureTask, t)){
-        retry(futureTask, t)
-        if(logEvery.shouldLog()){
-          logger.debug("Finished runnable:" + futureTask.get() + " resubmitting...")
+    if (!shuttingDown.get()) {
+      try {
+        r match {
+          case futureTask: FutureTask[T @unchecked] if !futureTask.isCancelled =>
+            if (shouldResubmit(futureTask, t)) {
+              retry(futureTask, t)
+              if (logEvery.shouldLog()) {
+                logger.debug(s"[$name] Finished runnable: ${futureTask.get()}, resubmitting...")
+              }
+            }
+          case _ => //Nothing to do
         }
+      } catch {
+        case NonFatal(e) =>
+          if (errorLogEvery.shouldLog()) {
+            logger.error(s"[$name] Exception in afterExecute; task will not be resubmitted", e)
+          }
       }
-
     }
   }
 
