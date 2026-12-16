@@ -2,11 +2,13 @@ package org.finos.toolbox.thread
 
 import com.typesafe.scalalogging.StrictLogging
 import org.finos.toolbox.lifecycle.LifecycleContainer
+import org.finos.toolbox.logging.LogAtFrequency
 import org.finos.toolbox.thread.executor.ResubmitExecutor
 import org.finos.toolbox.time.Clock
 
 import java.util.concurrent.{Callable, ConcurrentSkipListSet, FutureTask, LinkedBlockingQueue, TimeUnit}
 import scala.jdk.CollectionConverters.CollectionHasAsScala
+import scala.util.control.NonFatal
 
 trait WorkItem[T] extends Comparable[WorkItem[T]]{
   def doWork(): T
@@ -32,6 +34,7 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
   private final val workQueue = new LinkedBlockingQueue[Runnable]()
   private val selfRef = this
   private final val setOfWork = new ConcurrentSkipListSet[WorkItem[T]]()
+  private val coordinatorErrorLogFrequency = new LogAtFrequency(5_000)
 
   override def doStart(): Unit = {
     logger.debug(s"Starting up executor runner [$name]...")
@@ -50,47 +53,61 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
     runInBackground()
   }
 
-  override protected def getRunnable(): Runnable = {
+  override protected def getRunnable: Runnable = {
     () => {
-
-        while (true) {
+      try {
+        while (isRunning) {
           val start = clock.now()
 
-          val workList = generateWorkFunc()
-          val addedWork = workList.filter(!setOfWork.contains(_))
-          val removedWork = CollectionHasAsScala(setOfWork).asScala.filter(item => !workList.contains(item))
+          try {
+            val workList = generateWorkFunc()
+            val addedWork = workList.filter(!setOfWork.contains(_))
+            val removedWork = CollectionHasAsScala(setOfWork).asScala.filter(item => !workList.contains(item))
 
-          removedWork.foreach( item => {
-            setOfWork.remove(item)
-            logger.debug("Removed work item from viewport threadpool:" + item)
-          })
+            removedWork.foreach(item => {
+              setOfWork.remove(item)
+              logger.debug("Removed work item from viewport threadpool:" + item)
+            })
 
-          addedWork.foreach(item => {
-            logger.debug("Adding:" + item)
-            setOfWork.add(item)
-          })
+            addedWork.foreach(item => {
+              logger.debug("Adding:" + item)
+              setOfWork.add(item)
+            })
 
-          retryExecutor match {
-            case Some(executor) =>
-              addedWork.foreach(work => {
-                executor.submit(new Callable[T] {
-                  override def call(): T = {
-                    logger.debug("Adding work to vp threadpool.." + work)
-                    work.doWork()
-                  }
+            retryExecutor match {
+              case Some(executor) =>
+                addedWork.foreach(work => {
+                  executor.submit(new Callable[T] {
+                    override def call(): T = {
+                      logger.debug("Adding work to vp threadpool.." + work)
+                      work.doWork()
+                    }
+                  })
                 })
-              })
-            case None =>
+              case None =>
+            }
+          } catch {
+            case int: InterruptedException => throw int
+            case NonFatal(e) =>
+              if (coordinatorErrorLogFrequency.shouldLog()) {
+                logger.error(s"[$name] threw an exception in coordinator loop", e)
+              }
           }
 
           val end = clock.now()
 
           doMinCycleTime(start, end)
           if (Thread.interrupted()) {
-            //shouldContinue.set(false)
-            logger.debug(s"[$name] interrupted or run once, going to exit")
+            requestStop()
+            logger.debug(s"[$name] interrupted, going to exit")
           }
+        }
+      } catch {
+        case _: InterruptedException =>
+          requestStop()
+          logger.debug(s"[$name] interrupted, going to exit")
       }
+      logger.debug(s"[$name] coordinator is exiting")
     }
   }
 
@@ -98,6 +115,7 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
   def newWorkItem(r: FutureTask[T]): WorkItem[T]
 
   override def doStop(): Unit = {
+    super.doStop()
     retryExecutor match {
       case Some(executor) =>
         executor.shutdown()

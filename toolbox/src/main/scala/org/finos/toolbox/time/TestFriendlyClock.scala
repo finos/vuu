@@ -1,15 +1,19 @@
 package org.finos.toolbox.time
 
-class TestFriendlyClock(start: Long) extends Clock{
+import java.util.concurrent.atomic.AtomicLong
 
-  @volatile private var currentTime = start
+class TestFriendlyClock(start: Long) extends Clock {
 
-  def advanceBy(m: Long) = {
-    currentTime += m
+  private val currentTime = new AtomicLong(start)
+
+  def advanceBy(m: Long): Unit = {
+    currentTime.addAndGet(m)
   }
 
-  override def now(): Long = currentTime
+  override def now(): Long = currentTime.get()
 
   override def sleep(millis: Long): Unit = {
-    currentTime += millis}
+    currentTime.addAndGet(millis)
+  }
+
 }
