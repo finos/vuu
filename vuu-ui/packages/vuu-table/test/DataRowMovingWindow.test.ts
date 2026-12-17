@@ -98,6 +98,33 @@ describe("DataRowMovingWindow", () => {
   });
 
   // prettier-ignore
+  describe("getByKey", () => {
+    it("returns the row with the key, when the window is part filled", () => {
+      movingWindow.setRowCount(100);
+      const row0 = DataRow([0, 0, false, false, 1, 0, "key-100", 0, 0, false, 100]);
+      const row1 = DataRow([1, 1, false, false, 1, 0, "key-101", 0, 0, false, 101]);
+      movingWindow.add(row0);
+      movingWindow.add(row1);
+      expect(movingWindow.getByKey("key-101")).to.equal(row1);
+    });
+
+    it("returns undefined for a key that is not loaded, when the window is part filled", () => {
+      movingWindow.setRowCount(100);
+      movingWindow.add(DataRow([0, 0, false, false, 1, 0, "key-100", 0, 0, false, 100]));
+      movingWindow.add(DataRow([1, 1, false, false, 1, 0, "key-101", 0, 0, false, 101]));
+      expect(movingWindow.getByKey("key-not-loaded")).to.equal(undefined);
+    });
+
+    it("returns undefined for a key that is not loaded, when the window is full", () => {
+      movingWindow.setRowCount(100);
+      for (let i = 0; i < 10; i++) {
+        movingWindow.add(DataRow([i, i, false, false, 1, 0, `key-${i}`, 0, 0, false, 100 + i]));
+      }
+      expect(movingWindow.getByKey("key-not-loaded")).to.equal(undefined);
+    });
+  });
+
+  // prettier-ignore
   describe("setRowCount", () => {
     it("starts at 0", () => {
       expect(movingWindow.rowCount).toEqual(0);

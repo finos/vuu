@@ -39,7 +39,8 @@ export class DataRowMovingWindow {
   }
 
   getByKey(key: string) {
-    return this.data.find((row) => row.key === key);
+    // data has empty slots for rows that have not been received yet
+    return this.data.find((row) => row?.key === key);
   }
 
   isWithinRange(index: number) {
