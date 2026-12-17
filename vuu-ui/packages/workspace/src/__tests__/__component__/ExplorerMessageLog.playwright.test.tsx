@@ -1,37 +1,46 @@
 import type { Locator } from "@playwright/test";
 import { expect, test } from "../../../../../playwright/fixtures";
 
-const messageList = (component: Locator) =>
-  component.getByRole("listbox", { name: /^Messages, / });
+/** The message rows, top to bottom. */
+const messageRows = (component: Locator) =>
+  component.locator(
+    '.vuuMessageLog-list .vuuTableRow:has(.vuuTableCell[data-field="type"])',
+  );
 
-const messageTypes = (component: Locator) =>
-  messageList(component)
-    .getByRole("option")
-    .locator(".vuuMessageLogRow-type")
-    .allTextContents();
+const messageTypes = async (component: Locator) => {
+  const rows = await messageRows(component).evaluateAll((rows) =>
+    rows
+      .map((row) => ({
+        top: row.getBoundingClientRect().top,
+        type: row.querySelector('[data-field="type"]')?.textContent ?? "",
+      }))
+      .sort((a, b) => a.top - b.top),
+  );
+  return rows.map(({ type }) => type);
+};
 
 test.describe("Explorer message log", () => {
   test("lists a table's messages, oldest first", async ({ mount }) => {
     const component = await mount("VuuExplorer/MessageLog/MessageLog");
-    await expect(messageList(component).getByRole("option")).toHaveCount(9);
+    await expect(messageRows(component)).toHaveCount(9);
     const types = await messageTypes(component);
-    expect(types[0]).toContain("CREATE_VP");
-    expect(types.at(-1)).toContain("RPC_RESPONSE");
+    expect(types[0]).toEqual("CREATE_VP");
+    expect(types.at(-1)).toEqual("RPC_RESPONSE");
     await expect(component.getByText("9 of 9 messages")).toBeVisible();
-    await expect(component.getByText("No such RPC").first()).toBeVisible();
+    await expect(
+      messageRows(component).filter({ hasText: "No such RPC" }),
+    ).toHaveClass(/vuuMessageLogRow-error/);
   });
 
-  test("shows the newest first from the Time header", async ({ mount }) => {
+  test("shows the newest first, sorted by time", async ({ mount }) => {
     const component = await mount("VuuExplorer/MessageLog/MessageLog");
-    await component
-      .getByRole("button", { name: /^Time, oldest first/ })
-      .click();
-    await expect(
-      component.getByRole("listbox", { name: "Messages, newest first" }),
-    ).toBeVisible();
-    const types = await messageTypes(component);
-    expect(types[0]).toContain("RPC_RESPONSE");
-    expect(types.at(-1)).toContain("CREATE_VP");
+    const time = component.getByRole("columnheader", { name: /^Time/ });
+    await time.click();
+    await time.click();
+    await expect
+      .poll(async () => (await messageTypes(component))[0])
+      .toEqual("RPC_RESPONSE");
+    expect((await messageTypes(component)).at(-1)).toEqual("CREATE_VP");
   });
 
   test("filters by kind and by text", async ({ mount }) => {
@@ -42,14 +51,13 @@ test.describe("Explorer message log", () => {
     await component
       .getByRole("combobox", { name: "Filter messages" })
       .fill("dir:out");
-    await expect(messageList(component).getByRole("option")).toHaveCount(3);
+    await expect(messageRows(component)).toHaveCount(3);
     await expect(component.getByText("3 of 9 messages")).toBeVisible();
   });
 
   test("shows a message, and goes to its reply", async ({ mount }) => {
     const component = await mount("VuuExplorer/MessageLog/MessageLog");
-    await messageList(component)
-      .getByRole("option")
+    await messageRows(component)
       .filter({ hasText: "CHANGE_VP_RANGE" })
       .filter({ hasNotText: "SUCCESS" })
       .click();
@@ -66,8 +74,7 @@ test.describe("Explorer message log", () => {
 
   test("decodes rows, marking the values that changed", async ({ mount }) => {
     const component = await mount("VuuExplorer/MessageLog/MessageLog");
-    await messageList(component)
-      .getByRole("option")
+    await messageRows(component)
       .filter({ hasText: "TABLE_ROW" })
       .last()
       .click();
@@ -84,8 +91,7 @@ test.describe("Explorer message log", () => {
     mount,
   }) => {
     const component = await mount("VuuExplorer/MessageLog/MessageLog");
-    await messageList(component)
-      .getByRole("option")
+    await messageRows(component)
       .filter({ hasText: "TABLE_ROW" })
       .first()
       .click();

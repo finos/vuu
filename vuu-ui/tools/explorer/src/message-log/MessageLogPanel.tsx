@@ -1,57 +1,22 @@
 import { Button, Pill, PillGroup, Switch, Text } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import { Icon } from "@vuu-ui/vuu-ui-controls";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { exportJson } from "./exportJson";
 import { FilterInput } from "./FilterInput";
 import { type MessageLogClient, messageLog } from "./MessageLogClient";
 import { MessageDetail } from "./MessageDetail";
 import { type Category, categories } from "./model/describeMessage";
-import {
-  formatDecimal,
-  formatMs,
-  formatNumber,
-  formatTime,
-} from "./model/format";
+import { formatDecimal, formatNumber, formatTime } from "./model/format";
 import type { StoredMessage } from "./model/MessageStore";
 import { compileFilter, FilteredMessages } from "./model/messageFilter";
 import { toSecond } from "./model/TrafficSeries";
-import { VirtualRows } from "./VirtualRows";
+import { MessageTable } from "./MessageTable";
 
 import messageLogCss from "./MessageLog.css";
 
 /** Heartbeats name no viewport, so a table never has any. */
 const kinds = categories.filter((category) => category !== "Heartbeat");
-
-const MessageRow = ({ message }: { message: StoredMessage }) => {
-  const { direction, error, replyMs, summary, time, type } = message;
-  return (
-    <>
-      <span className="vuuMessageLogCode vuuMessageLogRow-time">
-        {formatTime(time, true)}
-      </span>
-      <span
-        className={`vuuMessageLogCode vuuMessageLogRow-type${error ? " vuuMessageLogError" : ""}`}
-      >
-        <span
-          aria-label={direction === "in" ? "Received" : "Sent"}
-          className={`vuuMessageLogArrow-${direction}`}
-          role="img"
-        >
-          {direction === "in" ? "↓" : "↑"}
-        </span>{" "}
-        {type}
-      </span>
-      <span className={error ? "vuuMessageLogError" : undefined}>
-        {direction === "in" ? (error ?? summary) : summary}
-      </span>
-      <span className="vuuMessageLogRow-number">
-        {replyMs === undefined ? null : formatMs(replyMs)}
-      </span>
-    </>
-  );
-};
 
 export interface MessageLogPanelProps {
   /** The data source's viewport id, which is the request id of its CREATE_VP. */
@@ -89,7 +54,6 @@ export const MessageLogPanel = ({
   }>();
   /** Messages up to this key were cleared from this panel. */
   const [clearedTo, setClearedTo] = useState(-1);
-  const [newestFirst, setNewestFirst] = useState(false);
   const [, setRowValuesChanged] = useState(0);
   const rowValuesSince =
     viewport === undefined ? undefined : client.rowValuesSince(viewport.table);
@@ -215,33 +179,12 @@ export const MessageLogPanel = ({
         ))}
       </PillGroup>
       <div className="vuuMessageLog-list">
-        <div className="vuuMessageLogRow vuuMessageLogRow-header">
-          <button
-            aria-label={
-              newestFirst
-                ? "Time, newest first. Show oldest first"
-                : "Time, oldest first. Show newest first"
-            }
-            className="vuuMessageLogSort"
-            onClick={() => setNewestFirst(!newestFirst)}
-            type="button"
-          >
-            Time
-            <Icon name={newestFirst ? "arrow-down" : "arrow-up"} size={12} />
-          </button>
-          <span>Type</span>
-          <span>Summary</span>
-          <span className="vuuMessageLogRow-number">Reply</span>
-        </div>
         {messages.length > 0 ? (
-          <VirtualRows
-            aria-label={
-              newestFirst ? "Messages, newest first" : "Messages, oldest first"
+          <MessageTable
+            messages={messages}
+            onSelect={(key) =>
+              setSelected(key === undefined ? undefined : store.get(key))
             }
-            items={messages}
-            newestFirst={newestFirst}
-            onSelect={setSelected}
-            renderRow={(message) => <MessageRow message={message} />}
             selectedKey={selected?.key}
           />
         ) : (
