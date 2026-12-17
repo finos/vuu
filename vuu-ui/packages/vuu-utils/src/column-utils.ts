@@ -154,7 +154,7 @@ export const isValidColumnAlignment = (v: string): v is ColumnAlignment =>
   v === "left" || v === "right";
 
 export const isValidPinLocation = (v: string): v is PinLocation =>
-  isValidColumnAlignment(v) || v === "floating" || v === "";
+  v === "left" || v === "right";
 
 export type CalculatedColumn = {
   name: string;
