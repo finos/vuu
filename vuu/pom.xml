@@ -44,6 +44,10 @@
             <version>${vuu.scala.logging.version}</version>
             <exclusions>
                 <exclusion>
+                    <groupId>com.typesafe.scala-logging</groupId>
+                    <artifactId>scala2-macros_2.13</artifactId>
+                </exclusion>
+                <exclusion>
                     <groupId>org.scala-lang</groupId>
                     <artifactId>scala3-library_3</artifactId>
                 </exclusion>
@@ -112,15 +116,6 @@
         </dependency>
 
         <!--        End Jackson       -->
-
-        <!--        SLF4J       -->
-
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-        </dependency>
-
-        <!--        End SLF4J       -->
 
         <dependency>
             <groupId>org.antlr</groupId>
