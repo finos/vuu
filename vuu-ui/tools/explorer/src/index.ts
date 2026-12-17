@@ -7,3 +7,4 @@ export {
   KeycloakClientError,
   type KeycloakClientFailure,
 } from "./keycloakClientCheck";
+export { MessageLogClient, MessageLogPanel } from "./message-log";

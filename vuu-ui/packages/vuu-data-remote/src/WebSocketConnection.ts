@@ -12,6 +12,7 @@ import {
   isLoginErrorMessage,
   logger,
 } from "@vuu-ui/vuu-utils";
+import type { ConnectionInspector } from "./inspector-hook";
 
 export type ConnectionPhase =
   | "initial-connection"
@@ -114,6 +115,9 @@ export class WebSocketConnection extends EventEmitter<WebSocketConnectionEvents>
 
   #connectionTimeout;
   #deferredOpen?: DeferredPromise;
+  /** Set by the inspector script, when the worker includes it. */
+  #inspector = (globalThis as { vuuInspector?: ConnectionInspector })
+    .vuuInspector;
   #protocols;
   #url;
   #ws?: WebSocket;
@@ -161,6 +165,7 @@ export class WebSocketConnection extends EventEmitter<WebSocketConnectionEvents>
       connectionStatus !== "reconnecting"
     ) {
       this.#connectionStatus = connectionStatus;
+      this.#inspector?.connectionStatus(this.#url, connectionStatus);
       this.emit("connection-status", this.#connectionStatus);
     }
   }
@@ -241,6 +246,7 @@ export class WebSocketConnection extends EventEmitter<WebSocketConnectionEvents>
 
   private receive = (evt: MessageEvent) => {
     if (isLoginErrorMessage(evt.data)) {
+      this.#inspector?.received(evt.data);
       console.warn(`[WebSocketConnection] closed because of login issue`);
       if (this.#deferredOpen) {
         console.warn(`... and we have a deferred connection`);
@@ -253,6 +259,7 @@ export class WebSocketConnection extends EventEmitter<WebSocketConnectionEvents>
       this.close(evt.data);
     } else {
       const vuuMessageFromServer = parseWebSocketMessage(evt.data);
+      this.#inspector?.received(evt.data, vuuMessageFromServer);
 
       if (debugEnabled) {
         if (vuuMessageFromServer.body.type !== "HB") {
@@ -284,7 +291,11 @@ export class WebSocketConnection extends EventEmitter<WebSocketConnectionEvents>
         `===> CHANGE_VP_RANGE<#${msg.requestId}> ${msg.body.from}-${msg.body.to}`,
       );
     }
-    this.#ws?.send(JSON.stringify(msg));
+    if (this.#ws) {
+      const text = JSON.stringify(msg);
+      this.#ws.send(text);
+      this.#inspector?.sent(text, msg);
+    }
   };
 
   close(reason: WebSocketConnectionCloseReason = "shutdown") {

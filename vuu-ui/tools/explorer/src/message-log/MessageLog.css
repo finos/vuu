@@ -1,0 +1,319 @@
+/* The log needs more room than the column settings */
+.vuuExplorerContextPanel:has(.vuuMessageLog) {
+  width: 540px;
+}
+
+.vuuMessageLog {
+  --vuuMessageLog-separator: var(--salt-size-border) solid var(--salt-separable-tertiary-borderColor);
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  position: absolute;
+}
+
+.vuuMessageLog-status {
+  align-items: center;
+  border-bottom: var(--vuuMessageLog-separator);
+  display: flex;
+  flex: none;
+  gap: var(--salt-spacing-100);
+  padding: var(--salt-spacing-75) var(--salt-spacing-150);
+}
+
+.vuuMessageLog-capture {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: var(--salt-spacing-75);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.vuuMessageLog-secondary {
+  color: var(--salt-content-secondary-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vuuMessageLog-dot {
+  background: var(--salt-status-success-foreground-decorative);
+  border-radius: 50%;
+  flex: none;
+  height: 8px;
+  width: 8px;
+}
+
+.vuuMessageLog-dot-paused {
+  background: var(--salt-status-warning-foreground-decorative);
+}
+
+.vuuMessageLog-filter {
+  flex: none;
+  padding: var(--salt-spacing-75) var(--salt-spacing-150) 0;
+}
+
+.vuuMessageLogFilter-term {
+  flex: 1;
+  font-family: var(--salt-text-code-fontFamily);
+}
+
+.vuuMessageLogFilter-help {
+  color: var(--salt-content-secondary-foreground);
+}
+
+.vuuMessageLog-kinds {
+  flex: none;
+  flex-wrap: wrap;
+  padding: var(--salt-spacing-75) var(--salt-spacing-150);
+}
+
+.vuuMessageLog-count {
+  color: var(--salt-content-secondary-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.vuuMessageLog-list {
+  border-top: var(--vuuMessageLog-separator);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 120px;
+}
+
+.vuuMessageLogRows {
+  flex: 1;
+  min-height: 0;
+}
+
+.vuuMessageLogRows-scroller {
+  height: 100%;
+  overflow: hidden auto;
+  overflow-anchor: none;
+
+  & > div {
+    position: relative;
+  }
+
+  &:focus-visible {
+    outline: var(--salt-focused-outline);
+    outline-offset: -2px;
+  }
+}
+
+.vuuMessageLogRow {
+  align-items: center;
+  border-bottom: var(--vuuMessageLog-separator);
+  column-gap: var(--salt-spacing-100);
+  cursor: default;
+  display: grid;
+  grid-template-columns: 19% 35% minmax(0, 1fr) 13%;
+  height: 24px;
+  padding: 0 var(--salt-spacing-150);
+  width: 100%;
+
+  & > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.vuuMessageLogRows .vuuMessageLogRow {
+  position: absolute;
+}
+
+.vuuMessageLogRows .vuuMessageLogRow:hover {
+  background: var(--salt-actionable-subtle-background-hover);
+}
+
+.vuuMessageLogRow[aria-selected="true"] {
+  background: var(--salt-actionable-subtle-background-active);
+}
+
+.vuuMessageLogRow-header {
+  color: var(--salt-content-secondary-foreground);
+  flex: none;
+}
+
+/* The Time header, which changes the order */
+.vuuMessageLogSort {
+  align-items: center;
+  background: none;
+  border: none;
+  border-radius: var(--salt-palette-corner-weak, 4px);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: var(--salt-spacing-50);
+  justify-self: start;
+  margin-left: calc(-1 * var(--salt-spacing-50));
+  padding: 0 var(--salt-spacing-50);
+
+  &:hover {
+    background: var(--salt-actionable-subtle-background-hover);
+    color: var(--salt-content-primary-foreground);
+  }
+
+  &:focus-visible {
+    outline: var(--salt-focused-outline);
+  }
+}
+
+.vuuMessageLogRow-time {
+  color: var(--salt-content-secondary-foreground);
+}
+
+.vuuMessageLogRow-number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Values that line up when read down a column */
+.vuuMessageLogCode {
+  font-variant-numeric: tabular-nums;
+}
+
+.vuuMessageLogError {
+  color: var(--salt-status-error-foreground-informative);
+}
+
+.vuuMessageLogArrow-in,
+.vuuMessageLogArrow-out {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: var(--salt-text-fontWeight-strong);
+  line-height: 1;
+  text-align: center;
+  width: 14px;
+}
+
+.vuuMessageLogArrow-in {
+  color: var(--salt-status-info-foreground-informative);
+}
+
+.vuuMessageLogArrow-out {
+  color: var(--salt-status-success-foreground-informative);
+}
+
+.vuuMessageLog-empty,
+.vuuMessageLog-hint {
+  padding: var(--salt-spacing-200) var(--salt-spacing-150);
+}
+
+.vuuMessageLog-hint {
+  border-top: var(--vuuMessageLog-separator);
+  flex: none;
+}
+
+.vuuMessageLogDetail {
+  border-top: var(--vuuMessageLog-separator);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 344px;
+}
+
+.vuuMessageLogDetail-header {
+  align-items: center;
+  column-gap: var(--salt-spacing-100);
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  padding: var(--salt-spacing-75) var(--salt-spacing-150) 0;
+
+  & .saltTabs {
+    flex-basis: 100%;
+  }
+}
+
+.vuuMessageLogDetail-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  min-height: 0;
+  overflow: auto;
+  padding: var(--salt-spacing-100) var(--salt-spacing-150);
+
+  /* Raw JSON, monospace so its indentation lines up */
+  & pre {
+    font-family: var(--salt-text-code-fontFamily);
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+}
+
+.vuuMessageLogFields {
+  column-gap: var(--salt-spacing-150);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0;
+  row-gap: var(--salt-spacing-50);
+
+  & > div {
+    display: contents;
+  }
+
+  & dt {
+    color: var(--salt-content-secondary-foreground);
+  }
+
+  & dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.vuuMessageLogDetail-pair {
+  align-self: flex-start;
+}
+
+.vuuMessageLogDetail-noText {
+  border: var(--salt-size-border) dashed var(--salt-separable-secondary-borderColor);
+  border-radius: var(--salt-palette-corner-weak, 4px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--salt-spacing-75);
+  padding: var(--salt-spacing-100);
+}
+
+.vuuMessageLogDetail-rowsTitle {
+  display: flex;
+  gap: var(--salt-spacing-150);
+  justify-content: space-between;
+  margin-bottom: var(--salt-spacing-50);
+}
+
+.vuuMessageLogDetail-rowsTable {
+  overflow-x: auto;
+}
+
+.vuuMessageLogKey-changed::before,
+.vuuMessageLogCell-changed {
+  background: color-mix(in srgb, var(--salt-status-warning-foreground-decorative) 22%, transparent);
+}
+
+.vuuMessageLogKey-changed::before {
+  content: "";
+  display: inline-block;
+  height: 10px;
+  margin-right: var(--salt-spacing-50);
+  width: 10px;
+}
+
+.vuuMessageLogDetail-footer,
+.vuuMessageLog-footer {
+  align-items: center;
+  border-top: var(--vuuMessageLog-separator);
+  display: flex;
+  flex: none;
+  gap: var(--salt-spacing-100);
+  padding: var(--salt-spacing-75) var(--salt-spacing-150);
+}
+
+.vuuMessageLog-footer > .saltText {
+  flex: 1;
+}

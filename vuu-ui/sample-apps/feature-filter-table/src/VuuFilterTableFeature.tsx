@@ -67,6 +67,7 @@ const ColumnsAction = ({
 
 const VuuFilterTableFeature = ({
   componentId,
+  footerActions,
   tableSchema,
   title,
 }: VuuFilterTableFeatureProps) => {
@@ -128,6 +129,7 @@ const VuuFilterTableFeature = ({
                     columnSetModel={columnSetModel}
                     title={tableName}
                   />
+                  {footerActions}
                 </TableFooterTray>
               </TableFooter>
             ) : null}
