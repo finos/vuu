@@ -107,7 +107,7 @@ takes its place. In a form, `editor` picks the field control (see
 | `"temporal-input-cell"` | `@vuu-ui/vuu-table` | dates and times |
 | `{ name: "dropdown-cell", values }` | `@vuu-ui/vuu-table-extras` | a fixed list of values |
 | `{ name: "dropdown-cell", lookup }` | `@vuu-ui/vuu-table-extras` | values from a lookup table (see [Lookups](./06-Lookups.mdx)) |
-| `{ name: "typeahead", minCharacterCountToTriggerSuggestions }` | forms only | suggestions from values already in the table (see [Typeahead](#typeahead)) |
+| `{ name: "typeahead", allowFreeText, minCharacterCountToTriggerSuggestions }` | `@vuu-ui/vuu-table-extras` | string values, with suggestions from values already in the column (see [Typeahead](#typeahead)) |
 
 Import the package that registers a cell editor before you use it by name.
 
@@ -423,9 +423,9 @@ validated, saved and cancelled exactly like an `EditField`.
 
 #### Typeahead
 
-A typeahead suggests values already in the table. That suits codes, not free
-text, so it is used only when a descriptor asks for it. Forms use it; table
-cells edit the column as plain text:
+A typeahead suggests values already in the column, from the server's
+typeahead service. That suits codes, not free text, so it is used only when a
+descriptor asks for it:
 
 ```ts
 // Few distinct values: suggestions show on focus, like a dropdown
@@ -433,12 +433,40 @@ cells edit the column as plain text:
 
 // Many distinct values: the user types the first characters
 { name: "orderId", editor: { name: "typeahead", minCharacterCountToTriggerSuggestions: 2 } }
+
+// Any text, with existing values suggested
+{ name: "exchange", editor: { name: "typeahead", allowFreeText: true } }
 ```
 
-Suggestions come from the data source of the enclosing `DataSourceProvider`,
-so they respect its filter. Inside a `FilterProvider` they come from the
-whole table during an edit session, so the user can choose
-a value the filter hides. See [Filtering while editing](./11-FilteringWhileEditing.mdx).
+In a table cell, the column is edited with `typeahead-cell`, registered by
+`@vuu-ui/vuu-table-extras`. It behaves like the default input cell: typing
+starts editing, Enter or Tab commits and Escape restores the value. While the
+list of suggestions is open, Enter or a click commits the highlighted
+suggestion, and Escape closes the list and keeps the text.
+
+- **`allowFreeText`** (default `false`): without it, a typed value is
+  committed only if the column already has it. A value that differs only in
+  case is committed in the column's case; any other value shows an error and
+  is not committed. With it, any text is committed.
+- The server returns at most 10 suggestions, and the check uses them, so a
+  valid value that is not among the first 10 matches of what was typed is
+  refused. Prefer a dropdown with a [lookup](./06-Lookups.mdx) where every
+  value must be reachable.
+- The server suggests values for string columns only. A typeahead on any
+  other column is edited in the default input cell.
+- Several typeahead cells edited together (`allowCellBlockEditing`) take the
+  typed text as it is, without suggestions or the check.
+
+In a form, the field is a `VuuTypeaheadInput`. Forms don't read
+`allowFreeText` yet: a form field accepts any text.
+
+Suggestions come from the table's data source, or, in a form, from the data
+source of the enclosing `DataSourceProvider`, so they respect its filter.
+Inside a `FilterProvider` they come from the whole table during an edit
+session, in cells and forms, so the user can choose a value the filter hides.
+See [Filtering while editing](./11-FilteringWhileEditing.mdx).
+
+The showcase example is **Data Editing › Editable Table › Typeahead Editors**.
 
 #### Choosing the fields
 
