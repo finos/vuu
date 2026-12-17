@@ -262,7 +262,7 @@ const TypeaheadEditorsTemplate = () => {
 /**
  * Pattern 3b. Typeahead editors. As text is typed in currency or exchange,
  * values already in the column are suggested. Currency commits only one of
- * them; exchange, with `allowFreeText`, commits any text.
+ * them; exchange, with allowFreeText, commits any text.
  */
 export const TypeaheadEditors = () => (
   <LocalDataSourceProvider>
