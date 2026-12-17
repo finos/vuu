@@ -72,10 +72,11 @@ still in the session and is saved or cancelled with the others.
 
 ## Suggestions in Edit mode
 
-A `typeahead` edit control suggests values from the whole table during an
-edit session, not just the filtered rows, so the user can choose a value
-that the current filter hides. This applies to forms, including the create
-form, wherever the control is built for editing.
+A `typeahead` editor suggests values from the whole table during an edit
+session, not just the filtered rows, so the user can choose a value that the
+current filter hides. This applies to table cells and to forms, including the
+create form. In a cell without `allowFreeText`, the same values decide what
+can be committed, so a value the filter hides is accepted.
 
 Filter controls are unchanged: their suggestions come from the filtered table.
 
@@ -86,9 +87,6 @@ Filter controls are unchanged: their suggestions come from the filtered table.
 - A session table with its own columns (see
   [Divergent edit tables](./08-DivergentEditTables.mdx)) doesn't take the
   table's filter, since it may name columns the edit table doesn't have.
-- Table cells have no typeahead editor. A column with `editor: { name:
-  "typeahead" }` is edited as plain text in a cell, with suggestions only in
-  forms.
 
 The showcase example is **Data Editing › Editable Table › Filter In Edit
 Mode**. See `DESIGN.md` in `@vuu-ui/vuu-data-editing` for the details.

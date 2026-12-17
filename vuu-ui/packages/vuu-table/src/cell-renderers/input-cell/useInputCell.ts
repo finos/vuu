@@ -48,7 +48,17 @@ export interface InputCellHookProps<
     value: string,
     throwIfInvalid: boolean,
   ) => VuuRowDataItemType | undefined;
+  /**
+   * Checks typed text before it is committed, after the column's own
+   * validation. Resolves with the value to commit, which may differ from the
+   * text (e.g. in case), or a message saying why it can't be committed. Not
+   * called for an empty optional value, or a value passed to commitValue.
+   */
+  checkValue?: (value: string) => Promise<CheckValueResult>;
 }
+
+export type CheckValueResult =
+  { ok: true; value: string } | { ok: false; message: string };
 
 type EditState = {
   editing: boolean;
@@ -100,6 +110,7 @@ export const useInputCell = <T extends string | number | boolean = string>({
   type = "string",
   formatValue = stringValueOf,
   parseValue: parseValueProp,
+  checkValue,
 }: InputCellHookProps<T>) => {
   const parseValue = useCallback(
     (value: string, throwIfInvalid: boolean) =>
@@ -132,103 +143,130 @@ export const useInputCell = <T extends string | number | boolean = string>({
     }
   }, [formatValue, value]);
 
-  const commit = useCallback(async () => {
-    const { value } = editState;
-    const { current: initialValue } = initialValueRef;
-    // an optional cell that was empty had no value: null
-    const previousValue =
-      column?.required === false && initialValue.trim() === ""
-        ? null
-        : parseValue(initialValue, false);
-    const isEmptyOptional = column?.required === false && value.trim() === "";
-    const result = isEmptyOptional
-      ? undefined
-      : column.clientSideEditValidationCheck?.(value, "*");
-    if (result?.ok === false) {
-      hasUnresolvedErrorRef.current = true;
-      setEditState((state) => ({
-        ...state,
-        message: result?.messages?.join(","),
-      }));
-      await onEdit?.(
-        {
-          editType: "commit",
-          isValid: false,
-          previousValue,
-          value,
-        },
-        "commit",
-      );
-      return false;
-    } else {
-      //save initial value,it could be reset by time async operation completes
-      try {
-        const typedValue = isEmptyOptional
+  /**
+   * Commits value, by default the text being edited. A value that is already
+   * known to be valid, e.g. one chosen from a list, skips checkValue.
+   */
+  const commit = useCallback(
+    async (valueToCommit = editState.value, skipCheck = false) => {
+      let value = valueToCommit;
+      const { current: initialValue } = initialValueRef;
+      // an optional cell that was empty had no value: null
+      const previousValue =
+        column?.required === false && initialValue.trim() === ""
           ? null
-          : (parseValue(value, true) as VuuRowDataItemType);
-        const response = await onEdit?.(
+          : parseValue(initialValue, false);
+      const isEmptyOptional = column?.required === false && value.trim() === "";
+      const result = isEmptyOptional
+        ? undefined
+        : column.clientSideEditValidationCheck?.(value, "*");
+      const checked =
+        result?.ok === false || isEmptyOptional || skipCheck
+          ? undefined
+          : await checkValue?.(value);
+      if (checked?.ok === false) {
+        hasUnresolvedErrorRef.current = true;
+        setEditState((state) => ({ ...state, message: checked.message }));
+        await onEdit?.(
           {
             editType: "commit",
-            isValid: true,
+            isValid: false,
             previousValue,
-            value: typedValue,
+            value,
           },
           "commit",
         );
-        if (isRpcSuccess(response)) {
-          isDirtyRef.current = false;
-          hasUnresolvedErrorRef.current = false;
-          setEditState(({ previousValue, value }) => ({
-            editing: false,
-            previousValue:
-              previousValue === value
-                ? undefined
-                : previousValue === undefined
-                  ? initialValue
-                  : previousValue,
+        return false;
+      } else if (checked?.ok) {
+        value = checked.value;
+      }
+      if (result?.ok === false) {
+        hasUnresolvedErrorRef.current = true;
+        setEditState((state) => ({
+          ...state,
+          message: result?.messages?.join(","),
+        }));
+        await onEdit?.(
+          {
+            editType: "commit",
+            isValid: false,
+            previousValue,
             value,
-          }));
-        } else if (isRpcError(response)) {
-          hasUnresolvedErrorRef.current = true;
-          setEditState((state) => ({
-            ...state,
-            message: response.errorMessage,
-          }));
-          return false;
-        }
-        initialValueRef.current = value;
-        return true;
-      } catch (e) {
-        if (e instanceof DataValidationError) {
-          hasUnresolvedErrorRef.current = true;
-          const { actualType, expectedType, message } = e;
-          if (column) {
-            const { name, label = name } = column;
-            const message = `${label} is a ${expectedType} value, data entered is ${actualType} `;
+          },
+          "commit",
+        );
+        return false;
+      } else {
+        //save initial value,it could be reset by time async operation completes
+        try {
+          const typedValue = isEmptyOptional
+            ? null
+            : (parseValue(value, true) as VuuRowDataItemType);
+          const response = await onEdit?.(
+            {
+              editType: "commit",
+              isValid: true,
+              previousValue,
+              value: typedValue,
+            },
+            "commit",
+          );
+          if (isRpcSuccess(response)) {
+            isDirtyRef.current = false;
+            hasUnresolvedErrorRef.current = false;
+            setEditState(({ previousValue }) => ({
+              editing: false,
+              previousValue:
+                previousValue === value
+                  ? undefined
+                  : previousValue === undefined
+                    ? initialValue
+                    : previousValue,
+              value,
+            }));
+          } else if (isRpcError(response)) {
+            hasUnresolvedErrorRef.current = true;
             setEditState((state) => ({
               ...state,
-              message,
+              message: response.errorMessage,
             }));
-            await onEdit?.(
-              {
-                editType: "commit",
-                isValid: false,
-                previousValue,
-                value,
-              },
-              "commit",
-            );
-          } else {
-            setEditState((state) => ({
-              ...state,
-              message,
-            }));
+            return false;
+          }
+          initialValueRef.current = value;
+          return true;
+        } catch (e) {
+          if (e instanceof DataValidationError) {
+            hasUnresolvedErrorRef.current = true;
+            const { actualType, expectedType, message } = e;
+            if (column) {
+              const { name, label = name } = column;
+              const message = `${label} is a ${expectedType} value, data entered is ${actualType} `;
+              setEditState((state) => ({
+                ...state,
+                message,
+              }));
+              await onEdit?.(
+                {
+                  editType: "commit",
+                  isValid: false,
+                  previousValue,
+                  value,
+                },
+                "commit",
+              );
+            } else {
+              setEditState((state) => ({
+                ...state,
+                message,
+              }));
+            }
           }
         }
       }
-    }
-    return false;
-  }, [column, editState, onEdit, parseValue]);
+      return false;
+    },
+    [checkValue, column, editState.value, onEdit, parseValue],
+  );
 
   /**
    * Depending on the current state (editing or not, dirty or not) activation will either be
@@ -340,6 +378,25 @@ export const useInputCell = <T extends string | number | boolean = string>({
     }
   }, [commit, editState]);
 
+  /**
+   * Commits a value chosen rather than typed, e.g. from a list of
+   * suggestions, then moves focus on as a commit by Enter does. A value
+   * unchanged leaves edit state, focus returning to the cell.
+   */
+  const commitValue = useCallback(
+    async (input: HTMLInputElement, value: string) => {
+      setEditState((state) => ({ ...state, value }));
+      if (value === initialValueRef.current) {
+        isDirtyRef.current = false;
+        setEditState((state) => ({ ...state, editing: false }));
+        focusCell(input);
+      } else if (await commit(value, true)) {
+        dispatchCustomEvent(input, "vuu-commit");
+      }
+    },
+    [commit],
+  );
+
   const handleChange = useCallback<FormEventHandler>(
     (evt) => {
       const { value } = evt.target as HTMLInputElement;
@@ -378,6 +435,7 @@ export const useInputCell = <T extends string | number | boolean = string>({
   // );
 
   return {
+    commitValue,
     editing: editState.editing,
     inputProps: {
       onBlur: handleBlur,

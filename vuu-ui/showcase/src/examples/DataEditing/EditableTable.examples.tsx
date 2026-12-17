@@ -234,6 +234,46 @@ export const CustomEditors = () => (
   </LocalDataSourceProvider>
 );
 
+// currency lists its values like a dropdown and takes only those, exchange any text
+const typeaheadEditorsConfig = withColumnEditOptions(
+  {
+    currency: {
+      editable: true,
+      editor: { name: "typeahead", minCharacterCountToTriggerSuggestions: 0 },
+    },
+    description: { editable: true },
+    exchange: {
+      editable: true,
+      editor: { name: "typeahead", allowFreeText: true },
+    },
+  },
+  false,
+);
+
+const TypeaheadEditorsTemplate = () => {
+  const dataSource = useInstrumentsDataSource();
+  return (
+    <div style={{ height: 400, width: 900 }}>
+      <EditableTableContainer
+        config={typeaheadEditorsConfig}
+        dataSource={dataSource}
+      />
+    </div>
+  );
+};
+
+/**
+ * Pattern 3b. Typeahead editors. As text is typed in currency or exchange,
+ * values already in the column are suggested. Currency lists its values as
+ * soon as it is edited, like a dropdown, and commits only one of them;
+ * exchange, with allowFreeText, commits any text.
+ */
+export const TypeaheadEditors = () => (
+  <LocalDataSourceProvider>
+    <TypeaheadEditorsTemplate />
+  </LocalDataSourceProvider>
+);
+
 const DirectEditTemplate = () => {
   const dataSource = useInstrumentsDataSource();
   return (
@@ -739,7 +779,8 @@ export const ConfirmSubmitFunction = () => (
 
 const ALL_CURRENCIES = "All";
 
-// currency suggests the values in the table, in the form for new rows
+// currency suggests the values in the table, in its cells and in the form
+// for new rows
 const filterInEditModeConfig = withColumnEditOptions({
   ric: { editable: { insert: true, update: false } },
   currency: { editor: { name: "typeahead" } },
@@ -786,9 +827,10 @@ const FilterInEditModeTemplate = () => {
  * Pattern 15. The filter can be changed in Edit mode too. Inside a
  * `FilterProvider`, the edit session holds every row, not just those that
  * pass the filter, and its filter follows the table's. Rows changed in the
- * session stay visible until Save or Cancel, and currency, in the form for
- * new rows, suggests values outside the filter. Without a `FilterProvider`,
- * Edit mode keeps the rows, and the filter, it started with.
+ * session stay visible until Save or Cancel, and currency, in its cells and
+ * in the form for new rows, suggests values outside the filter. Without a
+ * `FilterProvider`, Edit mode keeps the rows, and the filter, it started
+ * with.
  */
 export const FilterInEditMode = ({
   filterProvider = true,

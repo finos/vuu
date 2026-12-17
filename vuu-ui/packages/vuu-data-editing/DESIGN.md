@@ -248,6 +248,11 @@ source through `DataSourceProvider`, so `useTypeaheadSuggestions` queries the
 unfiltered viewport. Otherwise it renders its children unchanged. Filter
 controls aren't wrapped: their suggestions stay those of the filtered table.
 
+`TypeaheadCell` in `@vuu-ui/vuu-table-extras` reads the copy source with
+`useEditSuggestionsSource` and passes it to `useTypeaheadSuggestions`, falling
+back to the table's own data source. The same suggestions check a typed value
+before commit unless the editor has `allowFreeText`.
+
 ## Row operations lifecycle (add, delete, undo)
 
 ### Added row tracking

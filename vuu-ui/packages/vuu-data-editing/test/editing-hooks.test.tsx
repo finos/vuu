@@ -106,6 +106,11 @@ describe("getEditableColumns", () => {
           serverDataType: "double",
         },
         { editor: { name: "typeahead" }, name: "ric" },
+        {
+          editor: { name: "typeahead" },
+          name: "lotSize",
+          serverDataType: "int",
+        },
       ],
       isEditing: true,
     });
@@ -116,8 +121,12 @@ describe("getEditableColumns", () => {
         renderer: { name: "dropdown-cell", values: ["1", "2"] },
       },
     });
-    // typeahead has no cell editor
-    expect(result[1].type).toBeUndefined();
+    expect(result[1].type).toEqual({
+      name: "string",
+      renderer: { name: "typeahead-cell" },
+    });
+    // the server suggests values of string columns only
+    expect(result[2].type).toBeUndefined();
   });
 
   it("shows the value, not the editor, of a column that cannot be edited", () => {

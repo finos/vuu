@@ -113,9 +113,11 @@ export const narrowEditable = (
 };
 
 /**
- * The cell renderer used to edit a value. Typeahead has no cell editor, so
- * it is left to the default input-cell. A column that can be neither
- * inserted nor updated shows its value, not an editor.
+ * The cell renderer used to edit a value. A typeahead is edited in a
+ * typeahead-cell, given the editor's options. The server suggests values of
+ * string columns only, so a typeahead on any other column is left to the
+ * default input-cell. A column that can be neither inserted nor updated
+ * shows its value, not an editor.
  */
 const withEditor = (
   column: ColumnDescriptor,
@@ -123,7 +125,8 @@ const withEditor = (
 ): ColumnDescriptor => {
   if (
     editor === undefined ||
-    editor.name === "typeahead" ||
+    (editor.name === "typeahead" &&
+      (column.serverDataType ?? typeName(column)) !== "string") ||
     (!isDataValueEditable(column, "insert") &&
       !isDataValueEditable(column, "update"))
   ) {
@@ -133,7 +136,10 @@ const withEditor = (
     ...column,
     type: {
       name: typeName(column),
-      renderer: editor,
+      renderer:
+        editor.name === "typeahead"
+          ? { ...editor, name: "typeahead-cell" }
+          : editor,
     } as DataValueTypeDescriptor,
   };
 };
