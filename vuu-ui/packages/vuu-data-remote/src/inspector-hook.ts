@@ -60,9 +60,13 @@ export const getEnabledInspector = () => enabledInspector;
 export const offerWorkerToInspector = (worker: Worker) => {
   const workerId = nextWorkerId++;
 
-  const connect = ({ data, source }: MessageEvent) => {
+  const connect = (evt: MessageEvent) => {
+    const { data } = evt;
+    // only from this page: an inspector is the page itself, or an extension
+    // content script, which posts as the page
     if (
-      source === window &&
+      evt.origin === window.location.origin &&
+      evt.source === window &&
       data?.type === "vuu-inspector-connect" &&
       (data.workerId === undefined || data.workerId === workerId)
     ) {
