@@ -22,7 +22,12 @@ import { KeycloakSignInPanel } from "./KeycloakSignInPanel";
 import { canSignInHere, createKeycloakSignIn } from "./keycloakSignIn";
 import { LoginPanel } from "./LoginPanel";
 import { clearLogin, loadLogin, saveLogin } from "./loginCookie";
+import { messageLog } from "./message-log";
 import { ServerField } from "./ServerField";
+
+// The message log needs the inspector in the worker, which production builds
+// leave out unless asked for.
+import "@vuu-ui/vuu-data-remote/inspector";
 
 import "@vuu-ui/vuu-icons/index.css";
 import "@vuu-ui/vuu-theme/index.css";
@@ -271,6 +276,9 @@ const Explorer = ({ servers }: ExplorerConfig) => {
     </SaltProviderNext>
   );
 };
+
+// Before connecting, so the log has every message
+messageLog.start();
 
 const config = await loadConfig();
 const container = document.getElementById("root");

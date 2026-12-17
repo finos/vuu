@@ -5,17 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const WORKER_ENTRY = "src/worker.ts";
+const INSPECTOR_ENTRY = "src/inspector/inspector-worker.ts";
 const OUTPUT_FILE = "src/inlined-worker.js";
 
-/**
- * Bundles the web worker in the current package (src/worker.ts) into a
- * single classic script and writes it to src/inlined-worker.js as an
- * exported string, so it can be loaded via a Blob url at runtime.
- */
-export const buildWorker = async (
-  _packageName?: string,
-  workerFile = WORKER_ENTRY,
-) => {
+/** Bundles a worker script into a single classic script. */
+const bundleWorker = async (entry: string) => {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "vuu-worker-"));
   try {
     const compiler = rspack({
@@ -23,7 +17,7 @@ export const buildWorker = async (
       mode: "production",
       target: "webworker",
       devtool: false,
-      entry: path.resolve(workerFile),
+      entry: path.resolve(entry),
       output: {
         path: tmpDir,
         filename: "worker.js",
@@ -80,14 +74,29 @@ export const buildWorker = async (
       throw Error(stats.toString({ all: false, errors: true }));
     }
 
-    const source = await fs.readFile(path.join(tmpDir, "worker.js"), "utf8");
-    await fs.writeFile(
-      path.resolve(OUTPUT_FILE),
-      `export const workerSourceCode = ${JSON.stringify(source)};\n`,
-    );
+    return await fs.readFile(path.join(tmpDir, "worker.js"), "utf8");
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
   }
+};
+
+/**
+ * Bundles the web worker in the current package (src/worker.ts), and the
+ * Vuu Inspector script that runs ahead of it when the inspector is included,
+ * and writes both to src/inlined-worker.js as exported strings, so they can be
+ * loaded via a Blob url at runtime.
+ */
+export const buildWorker = async () => {
+  const [workerSource, inspectorSource] = await Promise.all([
+    bundleWorker(WORKER_ENTRY),
+    bundleWorker(INSPECTOR_ENTRY),
+  ]);
+  await fs.writeFile(
+    path.resolve(OUTPUT_FILE),
+    `export const workerSourceCode = ${JSON.stringify(workerSource)};
+export const inspectorSourceCode = ${JSON.stringify(`${inspectorSource}\n`)};
+`,
+  );
 };
 
 if (
