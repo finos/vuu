@@ -135,7 +135,16 @@ test.describe("TableSchemaViewer", () => {
     expect(new Set(types)).toEqual(new Set(["boolean"]));
   });
 
-  test("shows the JSON and copies it", async ({ context, mount, page }) => {
+  test("shows the JSON and copies it", async ({
+    browserName,
+    context,
+    mount,
+    page,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "clipboard permissions are Chromium only",
+    );
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await mount(story("SchemaViewer"));
     await viewer(page).getByRole("radio", { name: "JSON" }).click();
