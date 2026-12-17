@@ -444,6 +444,12 @@ starts editing, Enter or Tab commits and Escape restores the value. While the
 list of suggestions is open, Enter or a click commits the highlighted
 suggestion, and Escape closes the list and keeps the text.
 
+With `minCharacterCountToTriggerSuggestions: 0`, suited to a column with few
+distinct values, the cell behaves like a dropdown. It shows a caret, and
+starting an edit (Enter, a double-click, or a click with `clickAction:
+"edit"`) lists the column's values with the current one highlighted. Typing
+narrows the list.
+
 - **`allowFreeText`** (default `false`): without it, a typed value is
   committed only if the column already has it. A value that differs only in
   case is committed in the column's case; any other value shows an error and

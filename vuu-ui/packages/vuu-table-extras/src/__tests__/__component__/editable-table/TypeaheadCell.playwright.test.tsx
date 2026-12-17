@@ -131,6 +131,66 @@ test.describe("TypeaheadCell", () => {
   });
 });
 
+test.describe("TypeaheadCell with minCharacterCountToTriggerSuggestions 0", () => {
+  test.beforeEach(async ({ mount, page }) => {
+    await mount(EXAMPLE);
+    await startEditing(page);
+  });
+
+  test("shows a caret, as a dropdown does", async ({ page }) => {
+    await expect(
+      cell(page, 1, "currency").locator(".vuuTableTypeaheadCell-caret"),
+    ).toBeVisible();
+    await expect(
+      cell(page, 1, "exchange").locator(".vuuTableTypeaheadCell-caret"),
+    ).toHaveCount(0);
+  });
+
+  test("Enter lists every value with the current one highlighted; Enter keeps it", async ({
+    page,
+  }) => {
+    const before = await input(page, 1, "currency").inputValue();
+    await cell(page, 1, "currency").click();
+    await page.keyboard.press("Enter");
+
+    for (const currency of ["CAD", "EUR", "GBP", "GBX", "USD"]) {
+      await expect(page.getByRole("option", { name: currency })).toBeVisible();
+    }
+    const activeId = await input(page, 1, "currency").getAttribute(
+      "aria-activedescendant",
+    );
+    await expect(page.locator(`[id="${activeId}"]`)).toHaveText(before);
+
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await expect(input(page, 1, "currency")).toHaveValue(before);
+    await expect(cell(page, 1, "currency")).toBeFocused();
+  });
+
+  test("a double-click lists every value; a click on one commits it", async ({
+    page,
+  }) => {
+    const currency = await otherCurrency(page, 1);
+    await cell(page, 1, "currency").dblclick();
+    await expect(page.getByRole("option", { name: "CAD" })).toBeVisible();
+    await page.getByRole("option", { name: currency }).click();
+
+    await expect(input(page, 1, "currency")).toHaveValue(currency);
+    await expect(cell(page, 2, "currency")).toBeFocused();
+  });
+
+  test("text typed narrows the values listed", async ({ page }) => {
+    await cell(page, 1, "currency").click();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("option", { name: "CAD" })).toBeVisible();
+
+    await page.keyboard.press("Backspace");
+    await page.keyboard.type("G");
+    await expect(page.getByRole("option", { name: "GBP" })).toBeVisible();
+    await expect(page.getByRole("option", { name: "CAD" })).toHaveCount(0);
+  });
+});
+
 test.describe("TypeaheadCell inside a FilterProvider", () => {
   test("suggests values the filter hides", async ({ mount, page }) => {
     await mount("DataEditing/EditableTable/FilterInEditMode");

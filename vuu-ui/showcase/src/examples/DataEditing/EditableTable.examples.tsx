@@ -234,10 +234,13 @@ export const CustomEditors = () => (
   </LocalDataSourceProvider>
 );
 
-// currency takes only the values in the table, exchange any text
+// currency lists its values like a dropdown and takes only those, exchange any text
 const typeaheadEditorsConfig = withColumnEditOptions(
   {
-    currency: { editable: true, editor: { name: "typeahead" } },
+    currency: {
+      editable: true,
+      editor: { name: "typeahead", minCharacterCountToTriggerSuggestions: 0 },
+    },
     description: { editable: true },
     exchange: {
       editable: true,
@@ -261,8 +264,9 @@ const TypeaheadEditorsTemplate = () => {
 
 /**
  * Pattern 3b. Typeahead editors. As text is typed in currency or exchange,
- * values already in the column are suggested. Currency commits only one of
- * them; exchange, with allowFreeText, commits any text.
+ * values already in the column are suggested. Currency lists its values as
+ * soon as it is edited, like a dropdown, and commits only one of them;
+ * exchange, with allowFreeText, commits any text.
  */
 export const TypeaheadEditors = () => (
   <LocalDataSourceProvider>

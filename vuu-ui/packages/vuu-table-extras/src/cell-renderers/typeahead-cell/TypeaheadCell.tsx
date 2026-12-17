@@ -60,7 +60,9 @@ const getTypeaheadOptions = ({
 
 /**
  * Edits a string value as an InputCell does, suggesting values already in
- * the column as text is typed. Suggestions come from the edit session's
+ * the column as text is typed. With minCharacterCountToTriggerSuggestions
+ * 0, it opens like a dropdown: starting an edit lists the column's values
+ * before any text is typed. Suggestions come from the edit session's
  * unfiltered viewport where it has one, so they include values outside the
  * table's filter, otherwise from the table's own data source. Unless the
  * column's editor sets allowFreeText, typed text is committed only if it is
@@ -117,7 +119,7 @@ export const TypeaheadCell = ({
     commitValue,
     editing,
     inputProps: { onBlur, onFocus, onKeyDown },
-    onChange,
+    onChange: onInputChange,
     previousValue = "",
     value,
     warningMessage,
@@ -132,20 +134,43 @@ export const TypeaheadCell = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
+  // Whether text has been typed since the edit began
+  const [typed, setTyped] = useState(false);
+  const listOnEdit = minCharacterCountToTriggerSuggestions === 0;
 
-  // Suggestions follow the text while it is edited
+  const onChange = useCallback<typeof onInputChange>(
+    (e) => {
+      setTyped(true);
+      onInputChange(e);
+    },
+    [onInputChange],
+  );
+
+  useEffect(() => {
+    if (!editing) {
+      setTyped(false);
+    } else if (listOnEdit) {
+      setOpen(true);
+    }
+  }, [editing, listOnEdit]);
+
+  /**
+   * Suggestions follow the text typed. Until text is typed, an edit that
+   * lists values on edit suggests all of them.
+   */
+  const searchText = listOnEdit && !typed ? "" : value;
   useEffect(() => {
     if (
       !editing ||
       table === undefined ||
-      value.length < minCharacterCountToTriggerSuggestions
+      searchText.length < minCharacterCountToTriggerSuggestions
     ) {
       setSuggestions([]);
       return;
     }
     let current = true;
     getSuggestions(
-      value ? [table, column.name, value] : [table, column.name],
+      searchText ? [table, column.name, searchText] : [table, column.name],
     ).then((values) => {
       if (current) {
         setSuggestions(values === false ? [] : values);
@@ -159,8 +184,8 @@ export const TypeaheadCell = ({
     editing,
     getSuggestions,
     minCharacterCountToTriggerSuggestions,
+    searchText,
     table,
-    value,
   ]);
 
   const handleOpenChange = useCallback((isOpen: boolean) => {
@@ -212,15 +237,22 @@ export const TypeaheadCell = ({
     }
   }, []);
 
+  /**
+   * Until text is typed, the current value is the selected option, so the
+   * list opens with it highlighted. Choosing it again deselects it, which
+   * keeps the value.
+   */
+  const selected = editing && !typed && value ? [value] : NO_SELECTION;
+
   const handleSelectionChange = useCallback(
-    (_evt: SyntheticEvent, [selected]: string[]) => {
+    (_evt: SyntheticEvent, [newSelected = value]: string[]) => {
       const { current: input } = inputRef;
       setOpen(false);
-      if (input && selected !== undefined) {
-        commitValue(input, selected);
+      if (input) {
+        commitValue(input, newSelected);
       }
     },
-    [commitValue],
+    [commitValue, value],
   );
 
   const editRejectedMessage = getVuuEditMessage(dataRow, column, previousValue);
@@ -238,6 +270,12 @@ export const TypeaheadCell = ({
     </Tooltip>
   ) : undefined;
 
+  // A cell that lists its values on edit shows a caret, as a dropdown does
+  const caret =
+    listOnEdit && !readOnly ? (
+      <span aria-hidden className={`${classBase}-caret`} />
+    ) : undefined;
+
   return (
     <ComboBox
       bordered
@@ -251,7 +289,14 @@ export const TypeaheadCell = ({
         [`${classBase}-textSelected`]:
           pendingEdit !== undefined && pendingEdit.value === undefined,
       })}
-      endAdornment={errorAdornment}
+      endAdornment={
+        errorAdornment || caret ? (
+          <>
+            {errorAdornment}
+            {caret}
+          </>
+        ) : undefined
+      }
       inputProps={{
         "aria-invalid": errorMessage ? true : undefined,
         "aria-label": column.label ?? column.name,
@@ -267,7 +312,7 @@ export const TypeaheadCell = ({
       open={editing && open}
       readOnly={readOnly}
       selectOnTab={false}
-      selected={NO_SELECTION}
+      selected={selected}
       value={pendingEdit?.value ?? value}
     >
       {suggestions.map((suggestion) => (

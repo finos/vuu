@@ -20,6 +20,23 @@
 .vuuTableTypeaheadCell-pending {
   --saltPillInput-background: var(--vuuTableCell-editing-background);
 }
+/* Salt's options button would show only while there are suggestions; a cell
+   that lists its values on edit shows a caret instead. */
+.vuuTableTypeaheadCell .saltPillInput-endAdornmentContainer > .saltButton {
+  display: none;
+}
+
+.vuuTableTypeaheadCell-caret {
+  --vuu-icon-size: 10px;
+  background-color: var(--salt-content-primary-foreground);
+  flex: none;
+  height: var(--vuu-icon-size);
+  mask: var(--vuu-svg-triangle-down) center center / var(--vuu-icon-size) var(--vuu-icon-size);
+  mask-repeat: no-repeat;
+  pointer-events: none;
+  width: var(--vuu-icon-size);
+}
+
 .vuuTableTypeaheadCell-icon {
   --vuu-icon-height: 13px;
   --vuu-icon-left: 0;
