@@ -144,6 +144,9 @@ export class TickingArrayDataSource extends ArrayDataSource {
     subscribeProps: DataSourceSubscribeProps,
     callback: DataSourceSubscribeCallback,
   ) {
+    if (this.status === "unsubscribed") {
+      this.#vuuModule?.registerDataSource(this);
+    }
     const subscription = super.subscribe(subscribeProps, callback);
     // if (subscribeProps.range) {
     //   this.#updateGenerator?.setRange(subscribeProps.range);
@@ -154,11 +157,6 @@ export class TickingArrayDataSource extends ArrayDataSource {
     }
 
     return subscription;
-  }
-
-  unsubscribe() {
-    super.unsubscribe();
-    this.#table = undefined;
   }
 
   set links(links: LinkDescriptorWithLabel[] | undefined) {
