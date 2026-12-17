@@ -29,7 +29,9 @@ const countRows = async (page: Page) => {
 const suggestCurrencies = async (page: Page) => {
   await countRows(page);
   await page.getByRole("button", { name: "New" }).click();
-  const currency = page.getByRole("combobox", { name: "currency" });
+  const currency = page
+    .getByTestId("create-form")
+    .getByRole("combobox", { name: "currency" });
   await currency.click();
   await currency.press("U");
 };
@@ -57,7 +59,9 @@ test.describe("currency suggestions in the form for a new row", () => {
     await expect.poll(() => rowCount(page)).toBeLessThan(all);
 
     await page.getByRole("button", { name: "New" }).click();
-    const currency = page.getByRole("combobox", { name: "currency" });
+    const currency = page
+      .getByTestId("create-form")
+      .getByRole("combobox", { name: "currency" });
     await currency.click();
     await currency.press("U");
     await expect(page.getByRole("option", { name: "USD" })).toBeVisible();
@@ -127,7 +131,7 @@ test.describe("filter in Edit mode", () => {
     await startEditing(page);
     const firstRow = page.locator(".vuuTable-body").getByRole("row").first();
     const ric = (await firstRow.getByRole("cell").first().textContent()) ?? "";
-    const currency = firstRow.getByRole("textbox", { name: "currency" });
+    const currency = firstRow.getByRole("combobox", { name: "currency" });
     await currency.fill("USD");
     await currency.press("Enter");
     await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();

@@ -193,6 +193,12 @@ export declare type DataEditable =
 export interface TypeaheadEditor {
   name: "typeahead";
   /**
+   * Allows a value that is not one of the suggestions. Without it, a value
+   * typed in a table cell is committed only if the column has it already.
+   * @default false
+   */
+  allowFreeText?: boolean;
+  /**
    * 0 shows suggestions on focus, like a dropdown. Use 1 or more for columns
    * with many distinct values, so the user must type first.
    * @default 1

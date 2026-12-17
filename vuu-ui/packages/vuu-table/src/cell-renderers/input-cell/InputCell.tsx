@@ -48,6 +48,7 @@ export const InputCell = ({
   const { align = "left" } = column;
 
   const {
+    commitValue: _commitValue,
     editing,
     inputProps,
     warningMessage,

@@ -1,4 +1,8 @@
-import { SuggestionFetcher, TableSchemaTable } from "@vuu-ui/vuu-data-types";
+import type {
+  DataSource,
+  SuggestionFetcher,
+  TableSchemaTable,
+} from "@vuu-ui/vuu-data-types";
 import {
   TypeaheadParams,
   VuuRpcServiceRequest,
@@ -18,8 +22,14 @@ export const getTypeaheadParams = (
   return [table, column];
 };
 
-export const useTypeaheadSuggestions = () => {
-  const dataSource = useDataSource(false);
+/**
+ * Fetches typeahead suggestions through a viewport: the data source passed,
+ * otherwise the one from DataSourceProvider. The server takes the values from
+ * the viewport's rows, so a filtered viewport suggests filtered values.
+ */
+export const useTypeaheadSuggestions = (dataSourceProp?: DataSource) => {
+  const contextDataSource = useDataSource(false);
+  const dataSource = dataSourceProp ?? contextDataSource;
   return useCallback<SuggestionFetcher>(
     async ([{ module, table }, column, starts]: TypeaheadParams) => {
       if (dataSource === undefined) {

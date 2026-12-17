@@ -1,0 +1,82 @@
+/*
+ * Styled as an InputCell, through the same CSS API (see InputCell.css).
+ * The ComboBox is a Salt PillInput, so its parts have saltPillInput classes.
+ */
+.vuuTableCell.vuuTableCell-editable {
+  .vuuTableTypeaheadCell.saltPillInput {
+    --salt-focused-outlineStyle: none;
+    --saltPillInput-minHeight: var(--vuu-table-embedded-control-height);
+    border-radius: 2px;
+    font-weight: 500;
+    height: var(--vuu-table-embedded-control-height);
+    min-height: var(--vuu-table-embedded-control-height);
+  }
+}
+
+.vuuTableTypeaheadCell {
+  --edit-indicator-color: var(--salt-editable-borderColor);
+}
+.vuuTableTypeaheadCell.vuuEditing,
+.vuuTableTypeaheadCell-pending {
+  --saltPillInput-background: var(--vuuTableCell-editing-background);
+}
+.vuuTableTypeaheadCell-icon {
+  --vuu-icon-height: 13px;
+  --vuu-icon-left: 0;
+  --vuu-icon-size: 15px;
+  --vuu-icon-width: 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.vuuTableCell-right .vuuTableTypeaheadCell .saltPillInput-input {
+  text-align: right;
+}
+
+.vuuTableTypeaheadCell-edited {
+  border-left: solid var(--vuuTableInputCell-edited-color, var(--edit-indicator-color)) 4px !important;
+}
+
+.vuuTableTypeaheadCell-error.saltPillInput-bordered {
+  --edit-indicator-color: var(--vuuTableCell-error-color, var(--salt-status-error-foreground-informative));
+  border-color: var(--vuuTableCell-error-color, var(--salt-status-error-foreground-informative));
+  .vuuTableTypeaheadCell-icon {
+    --vuu-icon-color: var(--salt-status-error-bold-background);
+  }
+}
+
+.vuuTableTypeaheadCell-warning.saltPillInput-bordered {
+  --edit-indicator-color: var(--vuuTableCell-warning-color, var(--salt-status-warning-foreground-informative));
+  border-color: var(--vuuTableCell-warning-color, var(--salt-status-warning-foreground-informative));
+  .vuuTableTypeaheadCell-icon {
+    --vuu-icon-color: var(--salt-status-warning-bold-background);
+  }
+}
+
+/* The text of a cell edited together with others will be replaced by typing,
+   so looks selected, as in an InputCell. */
+.vuuTableTypeaheadCell-textSelected .saltPillInput-input:not(:placeholder-shown) {
+  background-color: var(--vuuTableCell-textSelected-background, Highlight);
+  color: var(--vuuTableCell-textSelected-color, HighlightText);
+  field-sizing: content;
+  flex: 0 1 auto;
+  height: auto;
+  width: auto;
+}
+
+/* Focus is shown on the cell's input, as on an InputCell: solid while the
+   cell has focus, dashed while editing. */
+.vuuTableCell-editable:focus-within,
+.vuuTableCell:focus {
+  .vuuTableTypeaheadCell.saltPillInput-bordered {
+    border-color: transparent;
+    outline: solid var(--vuuTableCell-editable-focus-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+    outline-offset: -1px;
+  }
+  .vuuTableTypeaheadCell.saltPillInput-bordered.vuuEditing {
+    outline: var(--vuuTableCell-editing-outlineStyle, dashed) var(--vuuTableCell-editing-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+  }
+  .vuuTableTypeaheadCell-error.saltPillInput-bordered {
+    outline: dashed var(--vuuTableCell-error-color, var(--salt-status-error-borderColor)) 2px;
+  }
+}
