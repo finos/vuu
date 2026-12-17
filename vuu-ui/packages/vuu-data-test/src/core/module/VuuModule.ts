@@ -73,6 +73,9 @@ export interface IVuuModule<T extends string = string> {
     config?: DataSourceConfig & { session?: SessionDataSourceOverrides },
   ) => DataSourceBase<DataSourceRowWithBigint>;
   getTableSchema: (tableName: string) => TableSchema | undefined;
+  registerDataSource: (
+    dataSource: DataSourceBase<DataSourceRowWithBigint>,
+  ) => void;
 }
 
 export type SessionTableMap = Record<string, Table>;
@@ -210,6 +213,10 @@ export abstract class VuuModule<T extends string = string>
   #sessionTableMap: SessionTableMap = {};
   #tableServices: Record<T, RpcService[] | undefined> | undefined;
   #subscriptionMap: Map<string, Subscription[]> = new Map();
+  #dataSourceTableNames = new WeakMap<
+    DataSourceBase<DataSourceRowWithBigint>,
+    string
+  >();
 
   constructor(
     name: string,
@@ -526,14 +533,51 @@ export abstract class VuuModule<T extends string = string>
         vuuModule,
       });
 
-    dataSource.on("subscribed", this.handlePostSubscribeActivities);
-    dataSource.on("unsubscribed", this.unregisterViewport);
+    this.#dataSourceTableNames.set(dataSource, tableName);
+    this.registerDataSource(dataSource);
 
+    return dataSource;
+  };
+
+  /**
+   * Registers a data source created by this module, so RPCs can find it by
+   * viewport id, and listens for its subscribe and unsubscribe. Unsubscribe
+   * removes the registration and all listeners, so a data source subscribed
+   * again after an unsubscribe calls this again.
+   */
+  registerDataSource = (
+    dataSource: DataSourceBase<DataSourceRowWithBigint>,
+  ) => {
+    const tableName = this.#dataSourceTableNames.get(dataSource);
+    if (tableName === undefined) {
+      throw Error(
+        "[VuuModule] registerDataSource, data source not created by this module",
+      );
+    }
+    dataSource.on("subscribed", (message) => {
+      // subscribe may assign a different viewport id
+      this.registerSubscription(tableName, dataSource);
+      this.handlePostSubscribeActivities(message);
+    });
+    dataSource.on("unsubscribed", this.unregisterViewport);
+    this.registerSubscription(tableName, dataSource);
+  };
+
+  private registerSubscription(
+    tableName: string,
+    dataSource: DataSourceBase<DataSourceRowWithBigint>,
+  ) {
+    const viewportId = dataSource.viewport as string;
     const existingSubscriptions = this.#subscriptionMap.get(tableName);
+    if (existingSubscriptions?.some((s) => s.viewportId === viewportId)) {
+      return;
+    }
     const subscription = {
-      viewportId: dataSource.viewport as string,
+      viewportId,
       dataSource,
-      sessionTableName: sessionTable ? tableName : undefined,
+      sessionTableName: this.#sessionTableMap[tableName]
+        ? tableName
+        : undefined,
       sourceTableName: this.#sessionSourceTableMap[tableName],
     };
     if (existingSubscriptions) {
@@ -541,9 +585,7 @@ export abstract class VuuModule<T extends string = string>
     } else {
       this.#subscriptionMap.set(tableName, [subscription]);
     }
-
-    return dataSource;
-  };
+  }
 
   /**
    * For a session table created from a blueprint, the blueprint's services,
