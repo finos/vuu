@@ -106,22 +106,23 @@ export class MessageLogClient {
     window.postMessage(message, "/");
   }
 
-  #handleWindowMessage = ({
-    data,
-    ports,
-    source,
-  }: MessageEvent<InspectorAvailable | InspectorPort | { type?: string }>) => {
-    if (source !== window) return;
-    if (data?.type === "vuu-inspector-available") {
-      const { workerId } = data as InspectorAvailable;
-      if (!this.#requested.has(workerId)) {
+  #handleWindowMessage = (
+    evt: MessageEvent<InspectorAvailable | InspectorPort | { type?: string }>,
+  ) => {
+    const { data, ports } = evt;
+    // only from this page
+    if (evt.origin === window.location.origin && evt.source === window) {
+      if (data?.type === "vuu-inspector-available") {
+        const { workerId } = data as InspectorAvailable;
+        if (!this.#requested.has(workerId)) {
+          this.#requested.add(workerId);
+          this.#post({ type: "vuu-inspector-connect", workerId });
+        }
+      } else if (data?.type === "vuu-inspector-port" && ports[0]) {
+        const { workerId } = data as InspectorPort;
         this.#requested.add(workerId);
-        this.#post({ type: "vuu-inspector-connect", workerId });
+        this.#connect(workerId, ports[0]);
       }
-    } else if (data?.type === "vuu-inspector-port" && ports[0]) {
-      const { workerId } = data as InspectorPort;
-      this.#requested.add(workerId);
-      this.#connect(workerId, ports[0]);
     }
   };
 
