@@ -76,101 +76,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The table of messages takes the room the detail leaves */
 .vuuMessageLog-list {
+  --vuuMeasuredContainer-flex: 1 1 auto;
   border-top: var(--vuuMessageLog-separator);
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 120px;
-}
-
-.vuuMessageLogRows {
-  flex: 1;
-  min-height: 0;
-}
-
-.vuuMessageLogRows-scroller {
-  height: 100%;
-  overflow: hidden auto;
-  overflow-anchor: none;
-
-  & > div {
-    position: relative;
-  }
-
-  &:focus-visible {
-    outline: var(--salt-focused-outline);
-    outline-offset: -2px;
-  }
-}
-
-.vuuMessageLogRow {
-  align-items: center;
-  border-bottom: var(--vuuMessageLog-separator);
-  column-gap: var(--salt-spacing-100);
-  cursor: default;
-  display: grid;
-  grid-template-columns: 19% 35% minmax(0, 1fr) 13%;
-  height: 24px;
-  padding: 0 var(--salt-spacing-150);
-  width: 100%;
-
-  & > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-}
-
-.vuuMessageLogRows .vuuMessageLogRow {
-  position: absolute;
-}
-
-.vuuMessageLogRows .vuuMessageLogRow:hover {
-  background: var(--salt-actionable-subtle-background-hover);
-}
-
-.vuuMessageLogRow[aria-selected="true"] {
-  background: var(--salt-actionable-subtle-background-active);
-}
-
-.vuuMessageLogRow-header {
-  color: var(--salt-content-secondary-foreground);
-  flex: none;
-}
-
-/* The Time header, which changes the order */
-.vuuMessageLogSort {
-  align-items: center;
-  background: none;
-  border: none;
-  border-radius: var(--salt-palette-corner-weak, 4px);
-  color: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  font: inherit;
-  gap: var(--salt-spacing-50);
-  justify-self: start;
-  margin-left: calc(-1 * var(--salt-spacing-50));
-  padding: 0 var(--salt-spacing-50);
-
-  &:hover {
-    background: var(--salt-actionable-subtle-background-hover);
-    color: var(--salt-content-primary-foreground);
-  }
-
-  &:focus-visible {
-    outline: var(--salt-focused-outline);
-  }
-}
-
-.vuuMessageLogRow-time {
-  color: var(--salt-content-secondary-foreground);
-}
-
-.vuuMessageLogRow-number {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
 
 /* Values that line up when read down a column */
@@ -182,22 +95,32 @@
   color: var(--salt-status-error-foreground-informative);
 }
 
-.vuuMessageLogArrow-in,
-.vuuMessageLogArrow-out {
-  display: inline-block;
-  font-size: 15px;
-  font-weight: var(--salt-text-fontWeight-strong);
-  line-height: 1;
-  text-align: center;
-  width: 14px;
+/* The direction of a message, ahead of its type */
+.vuuMessageLogRow-in,
+.vuuMessageLogRow-out {
+  & .vuuTableCell[data-field="type"]::before {
+    display: inline-block;
+    font-size: 15px;
+    font-weight: var(--salt-text-fontWeight-strong);
+    line-height: 1;
+    margin-right: var(--salt-spacing-50);
+    text-align: center;
+    width: 14px;
+  }
 }
 
-.vuuMessageLogArrow-in {
+.vuuMessageLogRow-in .vuuTableCell[data-field="type"]::before {
   color: var(--salt-status-info-foreground-informative);
+  content: "↓" / "Received";
 }
 
-.vuuMessageLogArrow-out {
+.vuuMessageLogRow-out .vuuTableCell[data-field="type"]::before {
   color: var(--salt-status-success-foreground-informative);
+  content: "↑" / "Sent";
+}
+
+.vuuMessageLogRow-error .vuuTableCell:is([data-field="type"], [data-field="summary"]) {
+  color: var(--salt-status-error-foreground-informative);
 }
 
 .vuuMessageLog-empty,
