@@ -115,7 +115,9 @@ export const useEditableTable = ({
   }, [VuuDataSource, columns, dataSourceProp, table]);
 
   // Inside a FilterProvider, the session copies every row of the source
-  // table, from a viewport without the source's filter.
+  // table from a new viewport without filter or groupBy. Typeahead
+  // suggestions come from it while the session is active, so they are not
+  // limited by a filter applied during the session.
   const createCopySource = useMemo(() => {
     const { table } = sourceDataSource;
     if (editFiltering && table) {

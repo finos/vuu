@@ -1,6 +1,7 @@
 import {
   Button,
   StackLayout,
+  Switch,
   Tab,
   TabBar,
   TabList,
@@ -24,7 +25,12 @@ import {
 } from "@vuu-ui/vuu-data-test";
 import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import type { VuuRowDataItemType, VuuTable } from "@vuu-ui/vuu-protocol-types";
-import { BulkEditPanel, InputCell, Table } from "@vuu-ui/vuu-table";
+import {
+  BulkEditPanel,
+  InputCell,
+  Table,
+  type TableProps,
+} from "@vuu-ui/vuu-table";
 import {
   CsvUpload,
   type CsvUploadPreviewResult,
@@ -125,6 +131,7 @@ const editToolbarStyle = {
 const EditTableTemplate = ({
   editableType,
   filterColumn,
+  showClickToEdit = false,
   showInlineAddRow = false,
   testId = "",
   vuuTable,
@@ -135,11 +142,14 @@ const EditTableTemplate = ({
 > & {
   editableType?: DataValueTypeDescriptor;
   filterColumn?: string;
+  /** Show a switch between the table's clickAction focus and edit. */
+  showClickToEdit?: boolean;
   showInlineAddRow?: boolean;
   testId?: string;
   vuuTable: VuuTable;
 }) => {
   const [editMode, setEditMode] = useState<EditMode>("view");
+  const [clickToEdit, setClickToEdit] = useState(false);
   const [filterValue, setFilterValue] = useState("");
   const [keyFilterValue, setKeyFilterValue] = useState("");
   const { VuuDataSource } = useData();
@@ -323,6 +333,13 @@ const EditTableTemplate = ({
             />
           </DataSourceProvider>
         ) : null}
+        {showClickToEdit ? (
+          <Switch
+            checked={clickToEdit}
+            label="Click to edit"
+            onChange={(e) => setClickToEdit(e.target.checked)}
+          />
+        ) : null}
       </Toolbar>
       <div style={{ flex: "1 1 auto" }}>
         <DataEditingProvider editSession={editSession}>
@@ -335,6 +352,7 @@ const EditTableTemplate = ({
             customHeader={
               editMode === "edit" && showInlineAddRow ? InlineAddRow : undefined
             }
+            editOptions={{ clickAction: clickToEdit ? "edit" : "focus" }}
             renderBufferSize={10}
             selectionModel="none"
           />
@@ -363,7 +381,7 @@ const EditTableTemplate = ({
 export const EditableInstruments = () => {
   return (
     <>
-      <EditTableTemplate testId="-1" vuuTable={INSTRUMENTS} />
+      <EditTableTemplate showClickToEdit testId="-1" vuuTable={INSTRUMENTS} />
     </>
   );
 };
@@ -382,12 +400,14 @@ const EditableInstrumentsTemplate = ({
   allowCellBlockSelection,
   copyOption,
   height = 320,
+  navigationStyle,
   showInlineAddRow = false,
 }: {
   allowCellBlockEditing?: boolean;
   allowCellBlockSelection?: boolean;
   copyOption?: CopyOption;
   height?: number;
+  navigationStyle?: TableProps["navigationStyle"];
   showInlineAddRow?: boolean;
 }) => {
   const [editMode, setEditMode] = useState<EditMode>("view");
@@ -506,6 +526,7 @@ const EditableInstrumentsTemplate = ({
             }
             renderBufferSize={10}
             isRowSelectable={isEditSessionReady ? isRowSelectable : undefined}
+            navigationStyle={navigationStyle}
             selectionModel={editMode === "edit" ? "checkbox" : "none"}
           />
         </DataEditingProvider>
@@ -533,10 +554,15 @@ const EditableInstrumentsTemplate = ({
 };
 
 /** tags=data-consumer */
-export const EditableInstrumentsInlineEdit = () => (
+export const EditableInstrumentsInlineEdit = ({
+  navigationStyle,
+}: Pick<TableProps, "navigationStyle">) => (
   <LocalDataSourceProvider>
     <NotificationsProvider>
-      <EditableInstrumentsTemplate copyOption="All" />
+      <EditableInstrumentsTemplate
+        copyOption="All"
+        navigationStyle={navigationStyle}
+      />
     </NotificationsProvider>
   </LocalDataSourceProvider>
 );

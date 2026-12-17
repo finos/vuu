@@ -44,9 +44,11 @@ export type EditSessionApi = "createSessionDataSource" | "beginEditSession";
 
 export type EditSessionConstructorProps = {
   /**
-   * Creates a viewport on the source table without its filter. When given,
+   * Returns a data source on the source table without its filter. When given,
    * an "All" session copies every row, not just those that pass the filter.
-   * The viewport is subscribed while the session is active.
+   * A new data source is subscribed while the session is active. It may
+   * return the source data source itself, when that has no filter, which is
+   * already subscribed.
    */
   createCopySource?: () => DataSource;
   dataSource: DataSource;
@@ -827,7 +829,7 @@ export class EditSession
       try {
         const sourceDataSource = this.#sourceTableDataSource;
         const copyFrom =
-          copyOption === "All" ? this.#subscribeCopySource() : undefined;
+          copyOption === "All" ? await this.#subscribeCopySource() : undefined;
         // no overrides, so the source's own session config applies
         const copyFromArgs = copyFrom ? ([undefined, copyFrom] as const) : [];
         const sessionDataSource =
@@ -919,12 +921,30 @@ export class EditSession
     return this.#copySource;
   }
 
-  #subscribeCopySource() {
+  /**
+   * Subscribes a new copy source and resolves once the server has built its
+   * keys, which an "All" session table is copied from. Its first size update,
+   * sent even when the size is 0, follows that.
+   */
+  async #subscribeCopySource() {
     const copySource = this.#createCopySource?.();
     if (copySource) {
-      // no rows are rendered from it, only its keys are used
-      void copySource.subscribe({ range: NULL_RANGE }, () => undefined);
       this.#copySource = copySource;
+      // no rows are rendered from it, only its keys are used
+      await new Promise<void>((resolve, reject) => {
+        copySource
+          .subscribe({ range: NULL_RANGE }, (message) => {
+            if (
+              message.type === "viewport-update" &&
+              message.size !== undefined
+            ) {
+              resolve();
+            } else if (message.type === "subscribe-failed") {
+              reject(new Error("[EditSession] copy source subscribe failed"));
+            }
+          })
+          ?.catch(reject);
+      });
     }
     return copySource;
   }

@@ -203,11 +203,17 @@ data source is the one `Table` and `useChartOptions` suspend and resume, and
 ownership of the session.
 
 `EditSession` takes a `createCopySource` factory. In `begin`, for `All` only, it
-builds the copy source and subscribes it with `NULL_RANGE`, so it holds an
-unfiltered viewport but sends no rows. The copy source is passed to the
-session APIs with no overrides, so the source's own session config applies. It
-is exposed as `copySource` and released when `begin` fails or the session ends.
-`Selected` and `Empty` sessions never build one.
+calls the factory. The copy source is passed to the session APIs with no
+overrides, so the source's own session config applies. It is exposed as
+`copySource` and released when `begin` fails or the session ends. `Selected`
+and `Empty` sessions never build one.
+
+A new copy source is subscribed with `NULL_RANGE`, so it holds an unfiltered
+viewport but sends no rows. The server copies an `All` session table from the
+viewport's keys, which it builds when the viewport first runs, not when it is
+created. So `begin` waits for the copy source's first size update, which the
+server sends after that first run, even when the size is 0, before sending
+`createSessionTable`.
 
 ### Opt-in
 
@@ -217,7 +223,9 @@ is exposed as `copySource` and released when `begin` fails or the session ends.
 `useEditableTable` supplies `createCopySource` only when the flag is set and
 the source has a `table`: a data source from `useData().VuuDataSource`, with
 the source's config minus filter, aggregations and grouping, on the same
-`session`.
+`session`. It is created even when the source has no filter, because a filter
+applied during the session would otherwise limit the typeahead suggestions
+that `EditSuggestionsProvider` takes from the copy source.
 
 ### Mirroring the filter
 
