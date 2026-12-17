@@ -122,6 +122,10 @@ export const EntityLimitsPage = ({ openDepth = 3 }: EntityLimitsPageProps) => {
         <div className="TraderLimits-header">
           <Text styleAs="h2">Entity limits</Text>
         </div>
+        <Text>
+          The Vuu server does not support tree tables yet. Run against a Vuu
+          server, this table shows the entities as a flat set of rows.
+        </Text>
         {saveError.banner}
         <EditableTableContainer
           dataSource={dataSource}
