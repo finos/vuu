@@ -1,0 +1,66 @@
+/*
+ * TableSettings CSS API
+ *
+ * --vuuTableSettings-background       default: --salt-container-primary-background
+ * --vuuTableSettings-separator-color  default: --salt-separable-tertiary-borderColor
+ */
+.vuuTableSettings {
+  background: var(--vuuTableSettings-background, var(--salt-container-primary-background));
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+
+  .vuuTableSettings-fields {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--salt-spacing-300);
+    min-height: 0;
+    overflow: auto;
+    padding: var(--salt-spacing-300);
+  }
+
+  .vuuTableSettings-footer {
+    align-items: center;
+    border-top: 1px solid var(--vuuTableSettings-separator-color, var(--salt-separable-tertiary-borderColor));
+    display: flex;
+    flex: 0 0 auto;
+    gap: var(--salt-spacing-100);
+    justify-content: flex-end;
+    padding: var(--salt-spacing-200) var(--salt-spacing-300);
+  }
+
+  .vuuTableSettings-section {
+    border-bottom: 1px solid var(--vuuTableSettings-separator-color, var(--salt-separable-tertiary-borderColor));
+    display: flex;
+    flex-direction: column;
+    gap: var(--salt-spacing-100);
+    padding-bottom: var(--salt-spacing-300);
+  }
+
+  /* A switch fills the row: its label on the left, the switch on the right. */
+  .vuuTableSettings-section .saltSwitch {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .vuuTableSettings-sectionTitle {
+    color: var(--salt-content-secondary-foreground);
+    font-size: var(--salt-text-label-fontSize);
+    font-weight: var(--salt-text-label-fontWeight-strong);
+    margin: 0;
+  }
+
+
+
+  /* Labels stay on one line in a narrow context panel. */
+  .saltToggleButton {
+    white-space: nowrap;
+  }
+
+  .vuuTableSettings-width {
+    max-width: 160px;
+  }
+}

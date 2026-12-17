@@ -73,7 +73,7 @@ const stringCellRenderers: CellRendererDescriptor[] = [
 
 const booleanCellRenderers: CellRendererDescriptor[] = [];
 
-const getAvailableCellRenderers = (
+export const getAvailableCellRenderers = (
   column: ColumnDescriptor,
 ): CellRendererDescriptor[] => {
   const serverDataType = getServerDataType(column);

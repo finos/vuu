@@ -20,6 +20,7 @@ import {
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ConnectionStatusPill } from "./ConnectionStatusPill";
 import { ExplorerContextPanel } from "./ExplorerContextPanel";
+import { ExplorerDataFormatting } from "./ExplorerDataFormatting";
 import { ExplorerNav } from "./ExplorerNav";
 import { ExplorerStart } from "./ExplorerStart";
 import { type ColourMode, ExplorerUserMenu } from "./ExplorerUserMenu";
@@ -207,60 +208,62 @@ export const ExplorerShell = ({
       <PortalPersistenceProvider service={persistence}>
         <ApplicationStateProvider store={applicationState}>
           <SavedStateProvider applications={savedStateApplications}>
-            <NotificationsProvider>
-              <WorkspaceProvider
-                componentRenderers={registries.renderers}
-                defaultWorkspace={startingWorkspace.snapshot}
-                persistenceService={workspacePersistence}
-                settingsCodecs={registries.settingsCodecs}
-                userId={username}
-              >
-                <SavedStateWorkspaces />
-                <div className="vuuExplorer">
-                  <ExplorerContextPanel>
-                    <ExplorerNav
-                      footer={
-                        <>
-                          {websocketUrl ? (
-                            <ConnectionStatusPill
-                              label={serverLabel}
-                              url={websocketUrl}
-                            />
-                          ) : null}
-                          <ExplorerUserMenu {...userMenuProps} />
-                          {version ? (
-                            <Text
-                              className="vuuExplorerNav-version"
-                              color="secondary"
-                              styleAs="label"
-                            >
-                              Version {version}
-                            </Text>
-                          ) : null}
-                        </>
-                      }
-                      railFooter={
-                        <>
-                          {websocketUrl ? (
-                            <ConnectionStatusPill
-                              compact
-                              label={serverLabel}
-                              url={websocketUrl}
-                            />
-                          ) : null}
-                          <ExplorerUserMenu {...userMenuProps} compact />
-                        </>
-                      }
-                    />
-                    <main className="vuuExplorer-main">
-                      <Suspense fallback={null}>
-                        <WorkspaceHost startContent={<ExplorerStart />} />
-                      </Suspense>
-                    </main>
-                  </ExplorerContextPanel>
-                </div>
-              </WorkspaceProvider>
-            </NotificationsProvider>
+            <ExplorerDataFormatting>
+              <NotificationsProvider>
+                <WorkspaceProvider
+                  componentRenderers={registries.renderers}
+                  defaultWorkspace={startingWorkspace.snapshot}
+                  persistenceService={workspacePersistence}
+                  settingsCodecs={registries.settingsCodecs}
+                  userId={username}
+                >
+                  <SavedStateWorkspaces />
+                  <div className="vuuExplorer">
+                    <ExplorerContextPanel>
+                      <ExplorerNav
+                        footer={
+                          <>
+                            {websocketUrl ? (
+                              <ConnectionStatusPill
+                                label={serverLabel}
+                                url={websocketUrl}
+                              />
+                            ) : null}
+                            <ExplorerUserMenu {...userMenuProps} />
+                            {version ? (
+                              <Text
+                                className="vuuExplorerNav-version"
+                                color="secondary"
+                                styleAs="label"
+                              >
+                                Version {version}
+                              </Text>
+                            ) : null}
+                          </>
+                        }
+                        railFooter={
+                          <>
+                            {websocketUrl ? (
+                              <ConnectionStatusPill
+                                compact
+                                label={serverLabel}
+                                url={websocketUrl}
+                              />
+                            ) : null}
+                            <ExplorerUserMenu {...userMenuProps} compact />
+                          </>
+                        }
+                      />
+                      <main className="vuuExplorer-main">
+                        <Suspense fallback={null}>
+                          <WorkspaceHost startContent={<ExplorerStart />} />
+                        </Suspense>
+                      </main>
+                    </ExplorerContextPanel>
+                  </div>
+                </WorkspaceProvider>
+              </NotificationsProvider>
+            </ExplorerDataFormatting>
           </SavedStateProvider>
         </ApplicationStateProvider>
       </PortalPersistenceProvider>

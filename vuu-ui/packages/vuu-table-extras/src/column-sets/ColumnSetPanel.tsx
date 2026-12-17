@@ -19,6 +19,8 @@ import cx from "clsx";
 import {
   type HTMLAttributes,
   type KeyboardEvent,
+  type MouseEvent,
+  useEffect,
   useId,
   useState,
   useSyncExternalStore,
@@ -33,6 +35,8 @@ import {
 } from "../tabbed-config-panel/TabbedConfigPanel";
 import { type ColumnSetModel, getColumnSetNameError } from "./ColumnSetModel";
 import { ColumnSetNamePrompt, DeleteColumnSetPrompt } from "./ColumnSetPrompts";
+import { ColumnSettingsForm } from "./ColumnSettingsForm";
+import { MultiColumnSettingsForm } from "./MultiColumnSettingsForm";
 import { QuickFilterPicker } from "./QuickFilterPicker";
 import { useColumnSetsState } from "./useColumnSetModel";
 
@@ -77,6 +81,10 @@ export interface ColumnSetPanelProps
  *   and a menu renames, duplicates or deletes the set in view.
  * - Edits are made to the set in view: Save keeps them, Revert restores the
  *   set as last saved. 'Save as new…' saves what is in view as another set.
+ * - Column settings, a tab beside the columns, sets a column's label,
+ *   width, alignment, pin and formatting. Clicking a column name opens it.
+ *   Ctrl/Cmd or Shift click selects several columns, to set what they
+ *   share together.
  *
  * Styled with:
  *
@@ -108,6 +116,64 @@ export const ColumnSetPanel = ({
   const labelId = useId();
 
   const [prompt, setPrompt] = useState<PromptType>();
+  const [tab, setTab] = useState("columns");
+  const [settingsColumns, setSettingsColumns] = useState<string[]>();
+  const columnsInSettings =
+    settingsColumns && settingsColumns.length > 0
+      ? settingsColumns
+      : selectedColumns.slice(0, 1).map(({ name }) => name);
+  // Columns selected in the list, with Ctrl/Cmd or Shift click, to edit
+  // together.
+  const [marked, setMarked] = useState<string[]>([]);
+  const [anchor, setAnchor] = useState<string>();
+
+  // The columns whose settings are shown are highlighted in the table.
+  const highlighted =
+    tab === "column-settings" ? columnsInSettings.join("\t") : "";
+  useEffect(() => {
+    columnSetModel.highlightColumns(highlighted ? highlighted.split("\t") : []);
+  }, [columnSetModel, highlighted]);
+  useEffect(() => () => columnSetModel.highlightColumns([]), [columnSetModel]);
+
+  const openColumnSettings = (names: string[]) => {
+    setSettingsColumns(names);
+    setTab("column-settings");
+  };
+
+  /** The column names in list order: those in view, then the others. */
+  const listOrder = () => {
+    const inView = selectedColumns.map(({ name }) => name);
+    return inView.concat(
+      columnModel.allColumns
+        .map(({ name }) => name)
+        .filter((name) => !inView.includes(name)),
+    );
+  };
+
+  const handleClickColumn = (name: string, evt: MouseEvent) => {
+    if (evt.shiftKey && anchor) {
+      const order = listOrder();
+      const [from, to] = [order.indexOf(anchor), order.indexOf(name)].sort(
+        (a, b) => a - b,
+      );
+      const range = order.slice(from, to + 1);
+      setMarked((current) => [
+        ...current,
+        ...range.filter((n) => !current.includes(n)),
+      ]);
+    } else if (evt.metaKey || evt.ctrlKey) {
+      setMarked((current) =>
+        current.includes(name)
+          ? current.filter((n) => n !== name)
+          : current.concat(name),
+      );
+      setAnchor(name);
+    } else {
+      setMarked([]);
+      setAnchor(name);
+      openColumnSettings([name]);
+    }
+  };
   const [newName, setNewName] = useState("");
   const newNameError = newName.trim()
     ? getColumnSetNameError(newName, columnSets)
@@ -140,6 +206,8 @@ export const ColumnSetPanel = ({
     <ColumnPicker
       className={`${classBase}-columnPicker`}
       columnModel={columnModel}
+      markedColumns={marked}
+      onClickColumn={handleClickColumn}
       onSelectionChange={onSelectionChange}
       selected={selected}
     />
@@ -269,7 +337,9 @@ export const ColumnSetPanel = ({
         </>
       );
     } else if (columnSets.length === 0) {
-      return (
+      // Column settings apply wherever a column is shown; with no set,
+      // there is nothing for that tab to save.
+      return tab === "column-settings" ? null : (
         <Button
           appearance="bordered"
           onClick={() => setPrompt("save-as")}
@@ -312,21 +382,49 @@ export const ColumnSetPanel = ({
 
   const closePrompt = () => setPrompt(undefined);
 
+  const footer = renderFooter();
+
   return (
     <div {...htmlAttributes} className={cx(classBase, className)}>
       {renderSetBar()}
-      {quickFilters ? (
-        <div className={`${classBase}-lists`}>
-          <TabbedConfigPanel
-            defaultValue="columns"
-            tabListLabel="Columns and quick filters"
+      <div className={`${classBase}-lists`}>
+        <TabbedConfigPanel
+          onChange={setTab}
+          tabListLabel={
+            quickFilters ? "Columns, quick filters and settings" : "Columns"
+          }
+          value={tab}
+        >
+          <ConfigPanelTab
+            label={`Columns · ${selectedColumns.length}`}
+            value="columns"
           >
-            <ConfigPanelTab
-              label={`Columns · ${selectedColumns.length}`}
-              value="columns"
-            >
+            <div className={`${classBase}-columnsTab`}>
+              {marked.length > 0 ? (
+                <div className={`${classBase}-selection`} role="status">
+                  <span className={`${classBase}-selectionCount`}>
+                    {plural(marked.length, "column")} selected
+                  </span>
+                  <Button
+                    appearance="solid"
+                    onClick={() => openColumnSettings(marked)}
+                    sentiment="accented"
+                  >
+                    Edit settings
+                  </Button>
+                  <Button
+                    appearance="transparent"
+                    onClick={() => setMarked([])}
+                    sentiment="neutral"
+                  >
+                    Clear
+                  </Button>
+                </div>
+              ) : null}
               {columnPicker}
-            </ConfigPanelTab>
+            </div>
+          </ConfigPanelTab>
+          {quickFilters ? (
             <ConfigPanelTab
               label={`Quick filters · ${quickFilterCount}`}
               value="quick-filters"
@@ -336,12 +434,32 @@ export const ColumnSetPanel = ({
                 selectedColumns={selectedColumns}
               />
             </ConfigPanelTab>
-          </TabbedConfigPanel>
-        </div>
-      ) : (
-        <div className={`${classBase}-lists`}>{columnPicker}</div>
-      )}
-      <div className={`${classBase}-footer`}>{renderFooter()}</div>
+          ) : null}
+          <ConfigPanelTab
+            className={`${classBase}-settingsTab`}
+            disabled={columnsInSettings.length === 0}
+            label="Column settings"
+            value="column-settings"
+          >
+            {columnsInSettings.length > 1 ? (
+              <MultiColumnSettingsForm
+                columnNames={columnsInSettings}
+                columnSetModel={columnSetModel}
+                onChangeColumns={setSettingsColumns}
+                selectedColumns={selectedColumns}
+              />
+            ) : columnsInSettings.length === 1 ? (
+              <ColumnSettingsForm
+                columnName={columnsInSettings[0]}
+                columnSetModel={columnSetModel}
+                onChangeColumn={(name) => setSettingsColumns([name])}
+                selectedColumns={selectedColumns}
+              />
+            ) : null}
+          </ConfigPanelTab>
+        </TabbedConfigPanel>
+      </div>
+      {footer ? <div className={`${classBase}-footer`}>{footer}</div> : null}
       {prompt === "save-as" ? (
         <ColumnSetNamePrompt
           confirmLabel="Save"

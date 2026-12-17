@@ -207,8 +207,9 @@ workspace; select it in the side panel to open it again.
 ## Column sets
 
 A column set is a named choice of columns, in order, for a table panel, with
-the fields shown as quick filters in the filter bar. **Columns**, at the foot of a
-table panel, opens the Columns panel. Its **Columns** tab picks the columns
+the fields shown as quick filters in the filter bar. The **Columns** icon, at
+the foot of a table panel, opens the Columns panel, the one place to choose
+columns and quick filter fields. Its **Columns** tab picks the columns
 in view; its **Quick filters** tab picks the quick filter fields, which need
 not be columns (they are marked *filter only*). By default only the columns in
 view are offered as quick filters; clear **Only columns in view** to offer every

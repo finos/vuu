@@ -29,8 +29,10 @@
   grid-area: panel-start;
 }
 
-/* Beside Columns, the row count is a line of text, as wide as its text. */
+/* Beside Columns, the row count is a line of text, as wide as its text, on
+   the footer's own surface, so the footer's top line runs on above it. */
 .vuuFilterTableFeature .vuuTableFooterTray .vuuDatasourceStats {
+  --vuuDatasourceStats-background: transparent;
   display: flex;
   padding: 0;
 }
@@ -72,4 +74,22 @@
   --saltButton-minWidth: calc(var(--salt-size-base) - 4px);
   --saltButton-padding: 0;
   border-radius: 999px;
+}
+
+/* The table schema, in a dialog with room for its columns and JSON. */
+.vuuFilterTablePanelSettings-schemaDialog {
+  height: 85vh;
+  width: min(1100px, 90vw);
+}
+
+.vuuFilterTablePanelSettings-schemaContent {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+
+  .vuuTableSchemaViewer {
+    border: 1px solid var(--salt-separable-tertiary-borderColor);
+    flex: 1 1 auto;
+  }
 }
