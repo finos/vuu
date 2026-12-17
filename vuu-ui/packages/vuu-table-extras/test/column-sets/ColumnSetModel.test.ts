@@ -582,3 +582,162 @@ describe("ColumnModel.replaceSelectedColumns", () => {
     });
   });
 });
+
+describe("column settings", () => {
+  const bid = (columnModel: ColumnModel) =>
+    columnModel.selectedColumns.find(({ name }) => name === "bid");
+
+  it("apply wherever the column is shown, by default", () => {
+    const { columnModel, columnSetModel, onChange } = createModels(twoSets);
+    expect(columnSetModel.getColumnSettingsScope("bid")).toBe("always");
+    columnSetModel.updateColumn({ name: "bid", label: "Bid price" });
+    expect(bid(columnModel)?.label).toBe("Bid price");
+    expect(columnSetModel.state.columnSettings).toEqual({
+      bid: { label: "Bid price" },
+    });
+    expect(onChange).toHaveBeenLastCalledWith(
+      columnSetModel.state,
+      "column-settings",
+    );
+    expect(columnSetModel.isModified).toBe(false);
+  });
+
+  it("apply to a column not in view, shown when it is", () => {
+    const { columnModel, columnSetModel } = createModels(twoSets);
+    columnSetModel.updateColumn({ name: "pe", width: 60 });
+    columnSetModel.setActiveColumnSet("Screening");
+    expect(
+      columnModel.selectedColumns.find(({ name }) => name === "pe")?.width,
+    ).toBe(60);
+  });
+
+  it("kept to the set in view, change it and enable Save and Revert", () => {
+    const { columnModel, columnSetModel } = createModels(twoSets);
+    columnSetModel.setColumnSettingsScope("bid", "column-set");
+    expect(columnSetModel.getColumnSettingsScope("bid")).toBe("column-set");
+    columnSetModel.updateColumn({ name: "bid", label: "Bid (watch)" });
+    expect(bid(columnModel)?.label).toBe("Bid (watch)");
+    expect(columnSetModel.state.columnSettings).toBeUndefined();
+    expect(columnSetModel.isModified).toBe(true);
+
+    columnSetModel.save();
+    expect(columnSetModel.isModified).toBe(false);
+    expect(columnSetModel.activeColumnSet?.columnSettings).toEqual({
+      bid: { label: "Bid (watch)" },
+    });
+  });
+
+  it("kept to a set, are not shown with another set", () => {
+    const { columnModel, columnSetModel } = createModels(twoSets);
+    columnSetModel.updateColumn({ name: "ric", label: "RIC" });
+    columnSetModel.setColumnSettingsScope("ric", "column-set");
+    columnSetModel.updateColumn({ name: "ric", label: "Watch RIC" });
+    columnSetModel.setActiveColumnSet("Screening");
+    expect(columnModel.selectedColumns[0].label).toBe("RIC");
+    columnSetModel.setActiveColumnSet("Watchlist");
+    expect(columnModel.selectedColumns[0].label).toBe("Watch RIC");
+  });
+
+  it("back to Always, show the column's own settings again", () => {
+    const { columnModel, columnSetModel } = createModels(twoSets);
+    columnSetModel.setColumnSettingsScope("bid", "column-set");
+    columnSetModel.updateColumn({ name: "bid", label: "Bid (watch)" });
+    columnSetModel.setColumnSettingsScope("bid", "always");
+    expect(bid(columnModel)?.label).toBeUndefined();
+    expect(columnSetModel.activeColumnSet?.columnSettings).toBeUndefined();
+  });
+
+  it("Revert restores the set's saved column settings", () => {
+    const { columnModel, columnSetModel } = createModels(twoSets);
+    columnSetModel.setColumnSettingsScope("bid", "column-set");
+    columnSetModel.updateColumn({ name: "bid", width: 80 });
+    columnSetModel.revertToSaved();
+    expect(columnSetModel.isModified).toBe(false);
+    expect(columnSetModel.getColumnSettingsScope("bid")).toBe("always");
+    expect(bid(columnModel)?.width).toBeUndefined();
+  });
+
+  it("getActiveColumnSetColumns applies both", () => {
+    const state: ColumnSetsState = {
+      ...twoSets,
+      columnSettings: { bid: { label: "Bid" }, ask: { label: "Ask" } },
+      columnSets: [
+        { ...twoSets.columnSets[0], columnSettings: { ask: { width: 70 } } },
+        twoSets.columnSets[1],
+      ],
+    };
+    const columns = getActiveColumnSetColumns(state, allColumns);
+    expect(columns?.find(({ name }) => name === "bid")).toEqual({
+      name: "bid",
+      label: "Bid",
+    });
+    expect(columns?.find(({ name }) => name === "ask")).toEqual({
+      name: "ask",
+      width: 70,
+    });
+  });
+});
+
+describe("updateColumns", () => {
+  it("changes several columns in one change", () => {
+    const { columnModel, columnSetModel, onChange } = createModels(twoSets);
+    onChange.mockClear();
+    columnSetModel.updateColumns([
+      { name: "bid", width: 70 },
+      { name: "ask", width: 70 },
+    ]);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(
+      columnModel.selectedColumns
+        .filter(({ name }) => name === "bid" || name === "ask")
+        .map(({ width }) => width),
+    ).toEqual([70, 70]);
+  });
+
+  it("keeps each column's settings where they belong", () => {
+    const { columnModel, columnSetModel } = createModels(twoSets);
+    columnSetModel.setColumnSettingsScope(["bid"], "column-set");
+    columnSetModel.updateColumns([
+      { name: "bid", align: "left" },
+      { name: "ask", align: "left" },
+    ]);
+    expect(columnSetModel.activeColumnSet?.columnSettings).toEqual({
+      bid: { align: "left" },
+    });
+    expect(columnSetModel.state.columnSettings).toEqual({
+      ask: { align: "left" },
+    });
+    expect(columnSetModel.isModified).toBe(true);
+    columnSetModel.setActiveColumnSet("Screening");
+    columnSetModel.setActiveColumnSet("Watchlist");
+    expect(
+      columnModel.selectedColumns.find(({ name }) => name === "bid")?.align,
+    ).toBe("left");
+  });
+
+  it("sets the scope of several columns", () => {
+    const { columnSetModel } = createModels(twoSets);
+    columnSetModel.setColumnSettingsScope(["bid", "ask"], "column-set");
+    expect(columnSetModel.getColumnSettingsScope("bid")).toBe("column-set");
+    expect(columnSetModel.getColumnSettingsScope("ask")).toBe("column-set");
+    columnSetModel.setColumnSettingsScope(["bid", "ask"], "always");
+    expect(columnSetModel.activeColumnSet?.columnSettings).toBeUndefined();
+  });
+});
+
+describe("highlightColumns", () => {
+  it("marks the columns selected, without making it a setting", () => {
+    const { columnModel, columnSetModel } = createModels(twoSets);
+    columnSetModel.highlightColumns(["bid"]);
+    expect(
+      columnModel.selectedColumns
+        .filter(({ selected }) => selected)
+        .map(({ name }) => name),
+    ).toEqual(["bid"]);
+    expect(columnSetModel.state.columnSettings).toBeUndefined();
+    columnSetModel.highlightColumns([]);
+    expect(columnModel.selectedColumns.some(({ selected }) => selected)).toBe(
+      false,
+    );
+  });
+});

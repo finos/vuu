@@ -21,6 +21,7 @@ import {
   type ForwardedRef,
   forwardRef,
   type HTMLAttributes,
+  type MouseEvent,
   type MouseEventHandler,
   type ReactNode,
   type RefCallback,
@@ -71,6 +72,15 @@ export interface ItemPickerProps
    */
   itemTypeName?: ItemTypeName;
   /**
+   * Invoked when the label of an item is clicked. With it, each label is a
+   * link-styled button, e.g. to open the item's settings.
+   */
+  onClickItemLabel?: (name: string, evt: MouseEvent<HTMLButtonElement>) => void;
+  /**
+   * Names of items to show as marked, e.g. those selected to edit together.
+   */
+  markedItems?: readonly string[];
+  /**
    * Order of the selected and available lists. Default
    * "v-selected-available", selected items first.
    */
@@ -101,11 +111,41 @@ const useSorting = (id: string, index: number) => {
   };
 };
 
+/**
+ * The label of an item: text or, with onClick, a link-styled button.
+ */
+const ItemLabel = ({
+  label,
+  onClick,
+}: {
+  label: ReactNode;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
+}) =>
+  onClick ? (
+    <button
+      className={`${classBase}-textButton`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick(e);
+      }}
+      type="button"
+    >
+      <span className={`${classBase}-text`}>{label}</span>
+      <Icon className={`${classBase}-textButtonIcon`} name="chevron-right" />
+    </button>
+  ) : (
+    <span className={`${classBase}-text`}>{label}</span>
+  );
+
 export interface SelectedListItemProps extends OptionProps {
   /** Shown after the label, before the remove button. */
   children?: ReactNode;
   index: number;
   item: ItemDescriptor;
+  /** Shown as marked, e.g. selected to edit with others. */
+  marked?: boolean;
+  /** With it, the label is a button. */
+  onClickLabel?: MouseEventHandler<HTMLButtonElement>;
   onRemove: MouseEventHandler<HTMLButtonElement>;
   searchPattern?: Lowercase<string>;
 }
@@ -120,6 +160,8 @@ export const ItemPickerSelectedListItem = ({
   className: classNameProp,
   index,
   item,
+  marked = false,
+  onClickLabel,
   onRemove,
   searchPattern = "",
   ...optionProps
@@ -141,7 +183,10 @@ export const ItemPickerSelectedListItem = ({
   return (
     <Option
       {...optionProps}
-      className={cx(classNameProp, classBaseListItem)}
+      className={cx(classNameProp, classBaseListItem, {
+        [`${classBaseListItem}-marked`]: marked,
+      })}
+      data-marked={marked || undefined}
       data-name={item.name}
       ref={ref}
     >
@@ -153,7 +198,7 @@ export const ItemPickerSelectedListItem = ({
         size={16}
       />
       {item.icon ? <Icon name={item.icon} key="icon" /> : null}
-      <span className={`${classBase}-text`}>{valueWithHighlighting}</span>
+      <ItemLabel label={valueWithHighlighting} onClick={onClickLabel} />
       {children}
       <IconButton
         className={`${classBaseListItem}-action`}
@@ -172,6 +217,10 @@ export interface AvailableListItemProps extends OptionProps {
   children?: ReactNode;
   index: number;
   item: ItemDescriptor;
+  /** Shown as marked, e.g. selected to edit with others. */
+  marked?: boolean;
+  /** With it, the label is a button. */
+  onClickLabel?: MouseEventHandler<HTMLButtonElement>;
   onAdd: MouseEventHandler<HTMLButtonElement>;
   searchPattern?: Lowercase<string>;
 }
@@ -186,7 +235,9 @@ export const ItemPickerAvailableListItem = ({
   className: classNameProp,
   index,
   item,
+  marked = false,
   onAdd,
+  onClickLabel,
   searchPattern = "",
   disabled,
   ...optionProps
@@ -197,11 +248,14 @@ export const ItemPickerAvailableListItem = ({
   return (
     <Option
       {...optionProps}
-      className={cx(classNameProp, classBaseListItem)}
+      className={cx(classNameProp, classBaseListItem, {
+        [`${classBaseListItem}-marked`]: marked,
+      })}
+      data-marked={marked || undefined}
       data-name={item.name}
       disabled={disabled}
     >
-      <span className={`${classBase}-text`}>{valueWithHighlighting}</span>
+      <ItemLabel label={valueWithHighlighting} onClick={onClickLabel} />
       {children}
       <IconButton
         className={`${classBaseListItem}-action`}
@@ -243,6 +297,8 @@ export const ItemPicker = forwardRef(function ItemPicker(
     layout = "v-selected-available",
     selectedItems,
     maxSelections,
+    markedItems,
+    onClickItemLabel,
     onSelectedItemsChange,
     onSelectionChange,
     selected = NO_SELECTION,
@@ -323,6 +379,12 @@ export const ItemPicker = forwardRef(function ItemPicker(
               item={item}
               index={index}
               key={item.name}
+              marked={markedItems?.includes(item.name)}
+              onClickLabel={
+                onClickItemLabel
+                  ? (evt) => onClickItemLabel(item.name, evt)
+                  : undefined
+              }
               onRemove={onRemoveItemFromSelectedList}
               searchPattern={searchText.toLowerCase() as Lowercase<string>}
               value={item}
@@ -350,6 +412,12 @@ export const ItemPicker = forwardRef(function ItemPicker(
             index={index}
             key={item.name}
             onAdd={onAddItemToSelectedList}
+            marked={markedItems?.includes(item.name)}
+            onClickLabel={
+              onClickItemLabel
+                ? (evt) => onClickItemLabel(item.name, evt)
+                : undefined
+            }
             searchPattern={searchText.toLowerCase() as Lowercase<string>}
             value={item}
             disabled={selectedItemsCount === maxSelections}

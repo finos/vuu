@@ -5,6 +5,7 @@ export * from "./cell-edit-validators";
 export * from "./cell-renderers";
 export * from "./column-expression-input";
 export * from "./column-formatting-settings";
+export * from "./data-formatting-defaults";
 export {
   ColumnChangeSource,
   type ColumnDisplayActionHandler,
@@ -108,3 +109,14 @@ export {
   type ConfirmSubmitPromptProps,
 } from "./editable-table/ConfirmSubmitPrompt";
 export * from "./table-editor";
+export {
+  TableSchemaViewer,
+  type TableSchemaView,
+  type TableSchemaViewerProps,
+} from "./table-schema-viewer/TableSchemaViewer";
+export {
+  TableSettings,
+  type TableSettingsProps,
+  TableSettingsSection,
+  type TableSettingsSectionProps,
+} from "./table-settings/TableSettings";

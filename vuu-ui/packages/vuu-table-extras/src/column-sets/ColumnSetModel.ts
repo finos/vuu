@@ -4,6 +4,7 @@ import {
   ColumnChangeSource,
   type ColumnModel,
   type ColumnsChangeHandler,
+  SelectedColumnChangeType,
 } from "@vuu-ui/vuu-table";
 
 /**
@@ -28,7 +29,75 @@ export interface ColumnSet {
    * restores these. Undefined when they match quickFilterColumns.
    */
   savedQuickFilterColumns?: string[];
+  /**
+   * Column settings kept to this set, by column name. They replace the
+   * column's own settings while the set is in view.
+   */
+  columnSettings?: ColumnSettingsByName;
+  /**
+   * The set's column settings at the last explicit save. Revert to saved
+   * restores these. Undefined when they match columnSettings.
+   */
+  savedColumnSettings?: ColumnSettingsByName;
 }
+
+/** The settings of a column a user can change in the Column settings tab. */
+export type ColumnSettings = Pick<
+  ColumnDescriptor,
+  "align" | "label" | "pin" | "type" | "width"
+>;
+
+export type ColumnSettingsByName = Record<string, ColumnSettings>;
+
+/** Whether a column's settings apply wherever it is shown, or only in the set in view. */
+export type ColumnSettingsScope = "always" | "column-set";
+
+const COLUMN_SETTINGS_KEYS = [
+  "align",
+  "label",
+  "pin",
+  "type",
+  "width",
+] as const satisfies readonly (keyof ColumnSettings)[];
+
+/** The settings of a column, those it has a value for. */
+export const getColumnSettings = (column: ColumnDescriptor): ColumnSettings => {
+  const settings: ColumnSettings = {};
+  for (const key of COLUMN_SETTINGS_KEYS) {
+    if (column[key] !== undefined) {
+      Object.assign(settings, { [key]: column[key] });
+    }
+  }
+  return settings;
+};
+
+/** The column with these settings in place of its own. */
+const withColumnSettings = <T extends ColumnDescriptor>(
+  column: T,
+  settings: ColumnSettings,
+): T => {
+  const updated = { ...column, ...settings };
+  for (const key of COLUMN_SETTINGS_KEYS) {
+    if (settings[key] === undefined) delete updated[key];
+  }
+  return updated;
+};
+
+/**
+ * Each column with the settings it has in settingsByName, if any, in place
+ * of its own.
+ */
+export const applyColumnSettings = <T extends ColumnDescriptor>(
+  columns: readonly T[],
+  settingsByName?: ColumnSettingsByName,
+): T[] =>
+  settingsByName
+    ? columns.map((column) =>
+        settingsByName[column.name]
+          ? withColumnSettings(column, settingsByName[column.name])
+          : column,
+      )
+    : columns.slice();
 
 /**
  * Everything a host needs to persist, to restore the column sets of a grid.
@@ -37,10 +106,17 @@ export interface ColumnSetsState {
   columnSets: ColumnSet[];
   /** Name of the column set in view, if any. */
   activeColumnSet?: string;
+  /**
+   * Column settings that apply wherever the column is shown, unless the set
+   * in view has its own, by column name.
+   */
+  columnSettings?: ColumnSettingsByName;
 }
 
 export type ColumnSetsChangeReason =
   | "activated"
+  /** The settings of a column changed, those that apply wherever it is shown. */
+  | "column-settings"
   | "created"
   | "deleted"
   | "edited"
@@ -67,19 +143,24 @@ const columnNames = (columns: readonly ColumnDescriptor[]) =>
   columns.map(({ name }) => name);
 
 /**
- * The columns of the active column set, as descriptors from availableColumns.
- * A host uses this to configure the Table with the column set in view.
- * Returns undefined if no column set is active.
+ * The columns of the active column set, as descriptors from availableColumns
+ * with the column settings of the state and of the set applied. A host uses
+ * this to configure the Table with the column set in view. Returns undefined
+ * if no column set is active.
  */
 export const getActiveColumnSetColumns = (
-  { activeColumnSet, columnSets }: ColumnSetsState,
+  { activeColumnSet, columnSets, columnSettings }: ColumnSetsState,
   availableColumns: readonly ColumnDescriptor[],
 ): ColumnDescriptor[] | undefined => {
   const columnSet = columnSets.find(({ name }) => name === activeColumnSet);
   if (columnSet) {
-    return columnSet.columns
+    const columns = columnSet.columns
       .map((name) => availableColumns.find((col) => col.name === name))
       .filter((col): col is ColumnDescriptor => col !== undefined);
+    return applyColumnSettings(
+      applyColumnSettings(columns, columnSettings),
+      columnSet.columnSettings,
+    );
   }
 };
 
@@ -131,16 +212,37 @@ const sameColumnSets = (a: readonly ColumnSet[], b: readonly ColumnSet[]) =>
 const savedQuickFilterColumns = (columnSet: ColumnSet) =>
   columnSet.savedQuickFilterColumns ?? columnSet.quickFilterColumns;
 
-/** A set as saved: its columns and quick filter fields are those last saved. */
+const savedColumnSettings = (columnSet: ColumnSet) =>
+  columnSet.savedColumnSettings ?? columnSet.columnSettings;
+
+const sameSettings = (a?: ColumnSettingsByName, b?: ColumnSettingsByName) =>
+  JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
+
+const sameDescriptors = (
+  a: readonly ColumnDescriptor[],
+  b: readonly ColumnDescriptor[],
+) => a.length === b.length && a.every((column, i) => column === b[i]);
+
+/**
+ * A set as saved: its columns, quick filter fields and column settings are
+ * those last saved.
+ */
 const asSaved = ({
   name,
   columns,
+  columnSettings,
   quickFilterColumns,
-}: Pick<ColumnSet, "name" | "columns" | "quickFilterColumns">): ColumnSet => ({
+}: Pick<
+  ColumnSet,
+  "name" | "columns" | "columnSettings" | "quickFilterColumns"
+>): ColumnSet => ({
   name,
   columns,
   savedColumns: columns,
   ...(quickFilterColumns ? { quickFilterColumns } : {}),
+  ...(columnSettings && Object.keys(columnSettings).length > 0
+    ? { columnSettings }
+    : {}),
 });
 
 /** What was in view when a new set was begun, restored if it is abandoned. */
@@ -165,6 +267,9 @@ interface InViewBeforeNew {
  *   cancelNewColumnSet.
  * - Filter values belong to the grid, not the column set, so are unaffected
  *   by a change of column set.
+ * - A column's settings apply wherever it is shown, unless the set in view
+ *   keeps its own (setColumnSettingsScope). Those are saved and reverted
+ *   with the set.
  *
  * The model holds no storage. The host provides the initial state and
  * persists the state passed to change listeners.
@@ -172,6 +277,8 @@ interface InViewBeforeNew {
 export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   #columnModel: ColumnModel;
   #connected = false;
+  /** Columns highlighted in the table. */
+  #highlighted: readonly string[] = [];
   /** Set while a new column set is begun but not yet saved. */
   #inViewBeforeNew: InViewBeforeNew | undefined;
   /** The quick filter fields in view while no set is active. */
@@ -184,11 +291,10 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   ) {
     super();
     this.#columnModel = columnModel;
-    this.#state = state.columnSets.some(
-      ({ name }) => name === state.activeColumnSet,
-    )
+    const { activeColumnSet, ...rest } = state;
+    this.#state = state.columnSets.some(({ name }) => name === activeColumnSet)
       ? state
-      : { columnSets: state.columnSets };
+      : rest;
     this.connect();
   }
 
@@ -252,15 +358,132 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
   }
 
   /**
-   * True if the columns or quick filter fields of the active set differ from
-   * those last saved.
+   * True if the columns, quick filter fields or column settings of the
+   * active set differ from those last saved.
    */
   get isModified() {
     const columnSet = this.activeColumnSet;
     return columnSet
       ? itemsOrOrderChanged(columnSet.columns, columnSet.savedColumns) ||
-          columnSet.savedQuickFilterColumns !== undefined
+          columnSet.savedQuickFilterColumns !== undefined ||
+          columnSet.savedColumnSettings !== undefined
       : false;
+  }
+
+  /**
+   * The column named, as shown: in view, its descriptor in the Table,
+   * otherwise as it would be shown with the set in view.
+   */
+  getColumn(name: string): ColumnDescriptor | undefined {
+    return (
+      this.#columnModel.selectedColumns.find((col) => col.name === name) ??
+      this.#getDescriptors([name])[0]
+    );
+  }
+
+  /**
+   * Whether the settings of the column named apply wherever it is shown, or
+   * only in the set in view.
+   */
+  getColumnSettingsScope(name: string): ColumnSettingsScope {
+    return this.activeColumnSet?.columnSettings?.[name]
+      ? "column-set"
+      : "always";
+  }
+
+  /**
+   * Keep the settings of the columns named to the set in view, or apply
+   * their own settings again. Kept to the set, a column starts with the
+   * settings it has. Does nothing with no set in view.
+   */
+  setColumnSettingsScope(names: string | string[], scope: ColumnSettingsScope) {
+    const columnSet = this.activeColumnSet;
+    const changing = ([] as string[])
+      .concat(names)
+      .filter((name) => scope !== this.getColumnSettingsScope(name));
+    if (columnSet && changing.length > 0) {
+      const columnSettings = { ...columnSet.columnSettings };
+      for (const name of changing) {
+        const column = this.getColumn(name);
+        if (scope === "column-set" && column) {
+          columnSettings[name] = getColumnSettings(column);
+        } else {
+          delete columnSettings[name];
+        }
+      }
+      this.#updateSetColumnSettings(columnSet, columnSettings);
+      this.#showColumns(
+        columnNames(this.#columnModel.selectedColumns),
+        ColumnChangeSource.ColumnSettings,
+      );
+    }
+  }
+
+  /**
+   * Change the settings of a column. They apply wherever the column is
+   * shown or, if its settings are kept to the set in view, only there.
+   */
+  updateColumn(column: ColumnDescriptor) {
+    this.updateColumns([column]);
+  }
+
+  /**
+   * Change the settings of several columns, as one change. Each column's
+   * settings apply wherever it is shown or, if kept to the set in view,
+   * only there.
+   */
+  updateColumns(columns: readonly ColumnDescriptor[]) {
+    const columnSet = this.activeColumnSet;
+    const keptToSet = (name: string) =>
+      columnSet !== undefined &&
+      this.getColumnSettingsScope(name) === "column-set";
+    const inSet = columns.filter(({ name }) => keptToSet(name));
+    const always = columns.filter(({ name }) => !keptToSet(name));
+
+    if (columnSet && inSet.length > 0) {
+      const columnSettings = { ...columnSet.columnSettings };
+      for (const column of inSet) {
+        columnSettings[column.name] = getColumnSettings(column);
+      }
+      this.#updateSetColumnSettings(columnSet, columnSettings);
+    }
+
+    if (always.length > 0) {
+      const columnSettings = { ...this.#state.columnSettings };
+      let allColumns = this.#columnModel.allColumns;
+      for (const column of always) {
+        const { name } = column;
+        if (!allColumns.some((col) => col.name === name)) {
+          throw Error(`[ColumnSetModel] no column named '${name}'`);
+        }
+        const settings = getColumnSettings(column);
+        columnSettings[name] = settings;
+        allColumns = allColumns.map((col) =>
+          col.name === name ? withColumnSettings(col, settings) : col,
+        );
+      }
+      this.#columnModel.allColumns = allColumns;
+      this.setState({ ...this.#state, columnSettings }, "column-settings");
+    }
+
+    this.#showColumns(
+      columnNames(this.#columnModel.selectedColumns),
+      ColumnChangeSource.ColumnSettings,
+    );
+  }
+
+  /**
+   * Highlight the columns named in the table, e.g. while their settings
+   * are shown. The highlight is not a setting and is not saved.
+   */
+  highlightColumns(names: readonly string[]) {
+    if (itemsOrOrderChanged(this.#highlighted, names)) {
+      this.#highlighted = names;
+      this.#showColumns(
+        columnNames(this.#columnModel.selectedColumns),
+        ColumnChangeSource.ColumnSettings,
+      );
+    }
   }
 
   /**
@@ -285,10 +508,7 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
       };
       this.#quickFilterColumns = [];
       this.setState({ columnSets: this.#state.columnSets }, "new");
-      this.#columnModel.replaceSelectedColumns(
-        columnNames(this.#columnModel.allColumns),
-        ColumnChangeSource.ColumnSet,
-      );
+      this.#showColumns(columnNames(this.#columnModel.allColumns));
     }
   }
 
@@ -308,17 +528,11 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
           { ...this.#state, activeColumnSet: columnSet.name },
           "new",
         );
-        this.#columnModel.replaceSelectedColumns(
-          columnSet.columns,
-          ColumnChangeSource.ColumnSet,
-        );
+        this.#showColumns(columnSet.columns);
       } else {
         this.#quickFilterColumns = inView.quickFilterColumns;
         this.setState(this.#state, "new");
-        this.#columnModel.replaceSelectedColumns(
-          inView.columns,
-          ColumnChangeSource.ColumnSet,
-        );
+        this.#showColumns(inView.columns);
       }
     }
   }
@@ -350,10 +564,7 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
     this.#inViewBeforeNew = undefined;
     if (name !== this.#state.activeColumnSet) {
       this.setState({ ...this.#state, activeColumnSet: name }, "activated");
-      this.#columnModel.replaceSelectedColumns(
-        columnSet.columns,
-        ColumnChangeSource.ColumnSet,
-      );
+      this.#showColumns(columnSet.columns);
     }
   }
 
@@ -369,6 +580,7 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
     const columnSet = asSaved({
       name: name.trim(),
       columns: columnNames(this.#columnModel.selectedColumns),
+      columnSettings: this.activeColumnSet?.columnSettings,
       quickFilterColumns: this.quickFilterColumns,
     });
     this.#inViewBeforeNew = undefined;
@@ -393,6 +605,7 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
     const copy = asSaved({
       name: getColumnSetCopyName(name, this.#state.columnSets),
       columns: columnSet.columns,
+      columnSettings: columnSet.columnSettings,
       quickFilterColumns: columnSet.quickFilterColumns,
     });
     this.#inViewBeforeNew = undefined;
@@ -403,10 +616,7 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
       },
       "created",
     );
-    this.#columnModel.replaceSelectedColumns(
-      copy.columns,
-      ColumnChangeSource.ColumnSet,
-    );
+    this.#showColumns(copy.columns);
     return copy.name;
   }
 
@@ -423,17 +633,8 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
     const { activeColumnSet } = this.#state;
     const active = columnSets.find(({ name }) => name === activeColumnSet);
     this.setState({ columnSets, activeColumnSet: active?.name }, "updated");
-    if (
-      active &&
-      itemsOrOrderChanged(
-        active.columns,
-        columnNames(this.#columnModel.selectedColumns),
-      )
-    ) {
-      this.#columnModel.replaceSelectedColumns(
-        active.columns,
-        ColumnChangeSource.ColumnSet,
-      );
+    if (active) {
+      this.#showColumns(active.columns);
     }
   }
 
@@ -480,14 +681,12 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
         asSaved({
           ...columnSet,
           columns: columnSet.savedColumns,
+          columnSettings: savedColumnSettings(columnSet),
           quickFilterColumns: savedQuickFilterColumns(columnSet),
         }),
         "reverted",
       );
-      this.#columnModel.replaceSelectedColumns(
-        columnSet.savedColumns,
-        ColumnChangeSource.ColumnSet,
-      );
+      this.#showColumns(columnSet.savedColumns);
     }
   }
 
@@ -523,6 +722,79 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
     }
   };
 
+  /** The named columns, with their settings and those of the set in view. */
+  #getDescriptors(names: readonly string[]) {
+    const columns = names
+      .map((name) =>
+        this.#columnModel.allColumns.find((col) => col.name === name),
+      )
+      .filter((col): col is ColumnDescriptor => col !== undefined);
+    return applyColumnSettings(columns, this.activeColumnSet?.columnSettings);
+  }
+
+  /**
+   * Show the named columns, with their settings and those of the set in
+   * view, unless they are shown already.
+   */
+  #showColumns(
+    names: readonly string[],
+    source: ColumnChangeSource = ColumnChangeSource.ColumnSet,
+  ) {
+    const selected = this.#columnModel.selectedColumns;
+    const columns = this.#getDescriptors(names).map((descriptor) => {
+      const { selected: _, ...rest } = descriptor;
+      const column: ColumnDescriptor = this.#highlighted.includes(
+        descriptor.name,
+      )
+        ? { ...rest, selected: true }
+        : rest;
+      return (
+        selected.find(
+          (col) =>
+            col.name === column.name &&
+            JSON.stringify(col) === JSON.stringify(column),
+        ) ?? column
+      );
+    });
+    if (!sameDescriptors(selected, columns)) {
+      const updated = columns.filter((column, i) => column !== selected[i]);
+      this.#columnModel.setSelectedColumns(
+        columns,
+        source,
+        source === ColumnChangeSource.ColumnSettings &&
+          updated.length === 1 &&
+          !itemsOrOrderChanged(columnNames(selected), names)
+          ? {
+              type: SelectedColumnChangeType.ColumnUpdated,
+              column: updated[0],
+            }
+          : { type: SelectedColumnChangeType.ColumnsReplaced },
+      );
+    }
+  }
+
+  #updateSetColumnSettings(
+    columnSet: ColumnSet,
+    columnSettings: ColumnSettingsByName,
+  ) {
+    const saved = savedColumnSettings(columnSet);
+    const {
+      columnSettings: _,
+      savedColumnSettings: __,
+      ...rest
+    } = columnSet;
+    this.updateColumnSet(
+      {
+        ...rest,
+        ...(Object.keys(columnSettings).length > 0 ? { columnSettings } : {}),
+        ...(sameSettings(saved, columnSettings)
+          ? {}
+          : { savedColumnSettings: saved ?? {} }),
+      },
+      "edited",
+    );
+  }
+
   private updateColumnSet(
     columnSet: ColumnSet,
     reason: ColumnSetsChangeReason,
@@ -538,11 +810,23 @@ export class ColumnSetModel extends EventEmitter<ColumnSetEvents> {
     );
   }
 
+  /**
+   * The column settings carry over unless state has its own. An undefined
+   * activeColumnSet, or empty column settings, are left out.
+   */
   private setState(state: ColumnSetsState, reason: ColumnSetsChangeReason) {
-    this.#state =
-      state.activeColumnSet === undefined
-        ? { columnSets: state.columnSets }
-        : state;
+    const {
+      activeColumnSet,
+      columnSets,
+      columnSettings = this.#state?.columnSettings,
+    } = state;
+    this.#state = {
+      ...(activeColumnSet === undefined ? {} : { activeColumnSet }),
+      columnSets,
+      ...(columnSettings && Object.keys(columnSettings).length > 0
+        ? { columnSettings }
+        : {}),
+    };
     this.emit("change", this.#state, reason);
   }
 }

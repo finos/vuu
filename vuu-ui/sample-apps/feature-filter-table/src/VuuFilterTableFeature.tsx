@@ -1,4 +1,3 @@
-import { Button } from "@salt-ds/core";
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 import { FilterBar } from "@vuu-ui/vuu-filters";
 import { Table } from "@vuu-ui/vuu-table";
@@ -10,7 +9,11 @@ import {
   TableFooter,
   TableFooterTray,
 } from "@vuu-ui/vuu-table-extras";
-import { ContextPanelProvider, useContextPanel } from "@vuu-ui/vuu-ui-controls";
+import {
+  ContextPanelProvider,
+  IconButton,
+  useContextPanel,
+} from "@vuu-ui/vuu-ui-controls";
 import { DataSourceProvider } from "@vuu-ui/vuu-utils";
 import type { CSSProperties } from "react";
 import { AlsoApplied } from "./AlsoApplied";
@@ -38,25 +41,27 @@ const layoutStyle = {
 /** Opens the column sets, columns and quick filters in the context panel. */
 const ColumnsAction = ({
   columnSetModel,
+  title,
 }: {
   columnSetModel: ColumnSetModel;
+  title: string;
 }) => {
   const showContextPanel = useContextPanel();
   return (
-    <Button
+    <IconButton
       appearance="transparent"
+      aria-label="Columns"
       data-action="table-columns"
       data-embedded
+      icon="columns"
       onClick={() =>
         showContextPanel(
           <ColumnSetPanel columnSetModel={columnSetModel} quickFilters />,
-          "Columns",
+          `Columns · ${title}`,
         )
       }
       sentiment="neutral"
-    >
-      Columns
-    </Button>
+    />
   );
 };
 
@@ -75,8 +80,11 @@ const VuuFilterTableFeature = ({
     filterCount,
     menuActionHandler,
     menuBuilder,
+    onTableDisplayChange,
+    tableConfig,
     tableProps,
   } = useFilterTableFeature({ componentId, tableSchema, title });
+  const tableName = `${tableSchema.table.module}.${tableSchema.table.table}`;
   return (
     <ContextMenuProvider
       menuActionHandler={menuActionHandler}
@@ -86,7 +94,11 @@ const VuuFilterTableFeature = ({
         <PanelSettingsMenu
           filterCount={filterCount}
           onChange={setSetting}
+          onDisplayAttributeChange={onTableDisplayChange}
           settings={settings}
+          tableDisplayAttributes={tableConfig}
+          tableSchema={tableSchema}
+          title={tableName}
         />
         <DataSourceProvider dataSource={tableProps.dataSource}>
           <div className={classBase} style={layoutStyle}>
@@ -112,7 +124,10 @@ const VuuFilterTableFeature = ({
                 <TableFooterTray>
                   <RemoveLinkButton dataSource={tableProps.dataSource} />
                   <DataSourceStats dataSource={tableProps.dataSource} />
-                  <ColumnsAction columnSetModel={columnSetModel} />
+                  <ColumnsAction
+                    columnSetModel={columnSetModel}
+                    title={tableName}
+                  />
                 </TableFooterTray>
               </TableFooter>
             ) : null}

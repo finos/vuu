@@ -3,7 +3,6 @@
    The overflow panel renders outside the bar, so it gets the same tokens. */
 .vuuQuickFilters,
 .vuuQuickFilters-overflowPanel {
-  --vuu-svg-columns: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M6 2.5v11M10 2.5v11"/></svg>');
   --quickFilter-height: var(--filterbar-item-height, var(--salt-size-base));
   --quickFilter-inputWidth: var(--vuuQuickFilter-inputWidth, 40px);
   --quickFilter-inputMaxWidth: var(--vuuQuickFilter-inputMaxWidth, 160px);
@@ -39,10 +38,6 @@
 }
 .vuuQuickFilters[hidden] {
   display: none;
-}
-
-.vuuQuickFilters [data-icon="columns"] {
-  --vuu-icon-svg: var(--vuu-svg-columns);
 }
 
 .vuuQuickFilters-filters {

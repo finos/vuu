@@ -74,10 +74,103 @@
   }
 }
 
-/* vuu-theme hides the Dropdown chevron; the set dropdown shows it. */
+.vuuColumnSetPanel-columnsTab {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+
+  .vuuColumnSetPanel-columnPicker {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+}
+
+.vuuColumnSetPanel-selection {
+  align-items: center;
+  background: var(--salt-selectable-background-selected);
+  border-radius: var(--salt-palette-corner-weak, 4px);
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--salt-spacing-100);
+  margin: var(--salt-spacing-100) var(--salt-spacing-300) 0;
+  padding: var(--salt-spacing-75) var(--salt-spacing-75) var(--salt-spacing-75) var(--salt-spacing-150);
+
+  .vuuColumnSetPanel-selectionCount {
+    flex: 1 1 auto;
+    font-weight: var(--salt-text-fontWeight-strong);
+  }
+}
+
+.vuuColumnSetPanel-settingsTab {
+  overflow: auto;
+}
+
+.vuuColumnSettingsForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-300);
+  padding: var(--salt-spacing-200) var(--salt-spacing-300) var(--salt-spacing-300);
+
+  .vuuColumnSettingsForm-chooser {
+    align-items: center;
+    display: flex;
+    gap: var(--salt-spacing-100);
+  }
+
+  .vuuColumnSettingsForm-column {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .vuuColumnSettingsForm-row {
+    display: grid;
+    gap: var(--salt-spacing-300);
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .vuuColumnSettingsForm-hint {
+    color: var(--salt-content-secondary-foreground);
+  }
+
+  .vuuColumnSettingsForm-formatting {
+    display: flex;
+    flex-direction: column;
+    gap: var(--salt-spacing-200);
+  }
+
+  /* A switch fills the row: its label on the left, the switch on the right. */
+  .saltFormField-labelLeft:has(.saltSwitch) {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* The formatting section, with a heading and a line above. */
+  .vuuColumnSettingsPanel-header {
+    border-top: var(--columnSetPanel-separator, 1px solid var(--salt-separable-tertiary-borderColor));
+    display: flex;
+    flex-direction: column;
+    gap: var(--salt-spacing-200);
+    padding-top: var(--salt-spacing-200);
+
+    > div:first-child {
+      font-weight: var(--salt-text-fontWeight-strong);
+    }
+  }
+}
+
+/*
+ * vuu-theme hides the Dropdown chevron; the set dropdown and the dropdowns of
+ * Column settings show it.
+ */
 .salt-theme
   .vuuColumnSetPanel
   .vuuColumnSetPanel-dropdown.saltDropdown
+  .saltDropdown-toggle,
+.salt-theme.vuu-theme
+  .vuuColumnSettingsForm
+  .saltDropdown
   .saltDropdown-toggle {
   display: inline-block;
 }
@@ -107,5 +200,20 @@
     .saltCheckbox {
       flex-direction: row-reverse;
     }
+  }
+}
+
+.vuuDataFormattingDefaults {
+  .vuuDataFormattingDefaults-preview {
+    align-items: baseline;
+    border-top: 1px solid var(--salt-separable-tertiary-borderColor);
+    display: flex;
+    justify-content: space-between;
+    padding-top: var(--salt-spacing-200);
+  }
+
+  .vuuDataFormattingDefaults-footer {
+    display: flex;
+    justify-content: flex-end;
   }
 }

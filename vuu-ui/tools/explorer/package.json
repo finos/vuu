@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/explorer",
-  "version": "1.0.0-alpha.5",
+  "version": "1.0.0-alpha.6",
   "description": "Vuu Explorer: browse and filter the tables of any Vuu server",
   "author": "heswell",
   "license": "Apache-2.0",
@@ -26,6 +26,7 @@
     "@vuu-ui/vuu-data-remote": "5.0.0",
     "@vuu-ui/vuu-icons": "5.0.0",
     "@vuu-ui/vuu-notifications": "5.0.0",
+    "@vuu-ui/vuu-table-extras": "5.0.0",
     "@vuu-ui/vuu-theme": "5.0.0",
     "@vuu-ui/vuu-ui-controls": "5.0.0",
     "@vuu-ui/workspace": "5.0.0",

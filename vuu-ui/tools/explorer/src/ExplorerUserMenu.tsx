@@ -10,7 +10,15 @@ import {
   ToggleButtonGroup,
 } from "@salt-ds/core";
 import { usePortalSaveStatus, useSavedStateDialog } from "@vuu-ui/core";
-import { Icon } from "@vuu-ui/vuu-ui-controls";
+import {
+  DataFormattingDefaultsPanel,
+  useDataFormattingDefaults,
+} from "@vuu-ui/vuu-table-extras";
+import {
+  Icon,
+  useContextPanel,
+  useContextPanelAvailable,
+} from "@vuu-ui/vuu-ui-controls";
 import {
   type ReactNode,
   type SyntheticEvent,
@@ -105,6 +113,14 @@ const Identity = ({
   </span>
 );
 
+/** The defaults panel, kept current with the defaults it changes. */
+const DataFormattingDefaultsFromContext = () => {
+  const { defaults, onChange } = useDataFormattingDefaults();
+  return onChange ? (
+    <DataFormattingDefaultsPanel defaults={defaults} onChange={onChange} />
+  ) : null;
+};
+
 export interface ExplorerUserMenuProps {
   /** The colour mode chosen. With onColourModeChange, the popup offers it. */
   colourMode?: ColourMode;
@@ -121,8 +137,8 @@ export interface ExplorerUserMenuProps {
 
 /**
  * The signed-in user, at the foot of the side panel. Their avatar opens a
- * popup with who and where they are signed in, the colour mode, Saved
- * state, and Log out. To sign in to another Vuu server, the user logs out.
+ * popup with who and where they are signed in, the colour mode, Default
+ * data formatting, Saved state, and Log out. To sign in to another Vuu server, the user logs out.
  */
 export const ExplorerUserMenu = ({
   colourMode,
@@ -135,6 +151,9 @@ export const ExplorerUserMenu = ({
 }: ExplorerUserMenuProps) => {
   const [open, setOpen] = useState(false);
   const savedState = useSavedStateDialog();
+  const showContextPanel = useContextPanel();
+  const contextPanelAvailable = useContextPanelAvailable();
+  const { onChange: onChangeDefaults } = useDataFormattingDefaults();
   const savedText = useSavedText();
   /** Closes the popup, then acts. */
   const choose = (action: () => void) => () => {
@@ -190,6 +209,21 @@ export const ExplorerUserMenu = ({
                   </ToggleButton>
                 ))}
               </ToggleButtonGroup>
+            </div>
+          ) : null}
+          {contextPanelAvailable && onChangeDefaults ? (
+            <div className="vuuExplorerUser-section">
+              <MenuButton
+                icon="settings"
+                onClick={choose(() =>
+                  showContextPanel(
+                    <DataFormattingDefaultsFromContext />,
+                    "Default data formatting",
+                  ),
+                )}
+              >
+                Default data formatting…
+              </MenuButton>
             </div>
           ) : null}
           {savedState.available ? (

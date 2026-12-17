@@ -1,0 +1,263 @@
+/*
+ * TableSchemaViewer CSS API
+ *
+ * --vuuTableSchemaViewer-background     default: --salt-container-primary-background
+ * --vuuTableSchemaViewer-code-fontFamily default: --salt-typography-fontFamily-code
+ * --vuuTableSchemaViewer-separator-color default: --salt-separable-tertiary-borderColor
+ */
+.vuuTableSchemaViewer {
+  --schemaViewer-separator: 1px solid var(--vuuTableSchemaViewer-separator-color, var(--salt-separable-tertiary-borderColor));
+  --schemaViewer-code: var(--vuuTableSchemaViewer-code-fontFamily, var(--salt-typography-fontFamily-code, ui-monospace, monospace));
+
+  background: var(--vuuTableSchemaViewer-background, var(--salt-container-primary-background));
+  color: var(--salt-content-primary-foreground);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+
+  .vuuTableSchemaViewer-header {
+    border-bottom: var(--schemaViewer-separator);
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: var(--salt-spacing-150);
+    padding: var(--salt-spacing-300);
+  }
+
+  .vuuTableSchemaViewer-title {
+    align-items: center;
+    display: flex;
+    gap: var(--salt-spacing-100);
+    min-width: 0;
+  }
+
+  .vuuTableSchemaViewer-module {
+    background: var(--salt-container-secondary-background);
+    border-radius: var(--salt-palette-corner-weaker, 3px);
+    font-size: var(--salt-text-label-fontSize);
+    font-weight: var(--salt-text-fontWeight-strong);
+    padding: 0 var(--salt-spacing-75);
+  }
+
+  .vuuTableSchemaViewer-table {
+    font-family: var(--schemaViewer-code);
+    font-size: var(--salt-text-h3-fontSize, 16px);
+    font-weight: var(--salt-text-fontWeight-strong);
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vuuTableSchemaViewer-meta {
+    color: var(--salt-content-secondary-foreground);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--salt-text-label-fontSize);
+    gap: var(--salt-spacing-50) var(--salt-spacing-300);
+    margin: 0;
+
+    > div {
+      display: flex;
+      gap: var(--salt-spacing-75);
+    }
+
+    dd {
+      color: var(--salt-content-primary-foreground);
+      margin: 0;
+    }
+  }
+
+  .vuuTableSchemaViewer-code {
+    font-family: var(--schemaViewer-code);
+  }
+
+  .vuuTableSchemaViewer-toolbar {
+    align-items: center;
+    display: flex;
+    gap: var(--salt-spacing-100);
+    justify-content: space-between;
+  }
+
+  .vuuTableSchemaViewer-copy {
+    gap: var(--salt-spacing-75);
+  }
+
+  .vuuTableSchemaViewer-tableView,
+  .vuuTableSchemaViewer-jsonView {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .vuuTableSchemaViewer-filters {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: var(--salt-spacing-100);
+    padding: var(--salt-spacing-200) var(--salt-spacing-300);
+  }
+
+  .vuuTableSchemaViewer-search {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+
+  .vuuTableSchemaViewer-families {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--salt-spacing-75);
+  }
+
+  .vuuTableSchemaViewer-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .vuuTableSchemaViewer-columns {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--salt-text-fontSize);
+    width: 100%;
+
+    th {
+      background: var(--salt-container-secondary-background);
+      border-bottom: var(--schemaViewer-separator);
+      color: var(--salt-content-secondary-foreground);
+      font-size: var(--salt-text-label-fontSize);
+      font-weight: var(--salt-text-label-fontWeight-strong);
+      height: 28px;
+      padding: 0 var(--salt-spacing-150);
+      position: sticky;
+      text-align: left;
+      top: 0;
+      z-index: 1;
+    }
+
+    td {
+      border-bottom: var(--schemaViewer-separator);
+      height: 30px;
+      padding: 0 var(--salt-spacing-150);
+      white-space: nowrap;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: var(--salt-spacing-300);
+    }
+  }
+
+  .vuuTableSchemaViewer-position {
+    color: var(--salt-content-secondary-foreground);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    width: 1%;
+  }
+
+  .vuuTableSchemaViewer-name {
+    align-items: center;
+    display: inline-flex;
+    gap: var(--salt-spacing-100);
+  }
+
+  .vuuTableSchemaViewer-key {
+    --vuu-icon-size: 12px;
+    align-items: center;
+    color: var(--salt-content-secondary-foreground);
+    display: inline-flex;
+    font-size: var(--salt-text-label-fontSize);
+    gap: var(--salt-spacing-50);
+  }
+
+  .vuuTableSchemaViewer-type {
+    border-radius: 3px;
+    font-family: var(--schemaViewer-code);
+    font-size: var(--salt-text-label-fontSize);
+    padding: 1px var(--salt-spacing-75);
+
+    &[data-family="text"] {
+      background: var(--salt-category-1-subtle-background, var(--salt-container-secondary-background));
+    }
+    &[data-family="number"] {
+      background: var(--salt-category-2-subtle-background, var(--salt-container-secondary-background));
+    }
+    &[data-family="boolean"] {
+      background: var(--salt-category-3-subtle-background, var(--salt-container-secondary-background));
+    }
+    &[data-family="timestamp"] {
+      background: var(--salt-category-4-subtle-background, var(--salt-container-secondary-background));
+    }
+  }
+
+  .vuuTableSchemaViewer-editable {
+    --vuu-icon-color: var(--salt-content-accent-foreground);
+  }
+
+  .vuuTableSchemaViewer-empty {
+    color: var(--salt-content-secondary-foreground);
+    padding: var(--salt-spacing-300);
+  }
+
+  .vuuTableSchemaViewer-jsonBar {
+    border-bottom: var(--schemaViewer-separator);
+    color: var(--salt-content-secondary-foreground);
+    flex: 0 0 auto;
+    font-size: var(--salt-text-label-fontSize);
+    padding: var(--salt-spacing-150) var(--salt-spacing-300);
+  }
+
+  .vuuTableSchemaViewer-json {
+    flex: 1 1 0;
+    font-family: var(--schemaViewer-code);
+    font-size: 12px;
+    line-height: 20px;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--salt-spacing-150) 0;
+  }
+
+  .vuuTableSchemaViewer-jsonLine {
+    display: flex;
+    white-space: pre;
+
+    code {
+      font-family: inherit;
+    }
+  }
+
+  .vuuTableSchemaViewer-lineNumber {
+    color: var(--salt-content-secondary-foreground);
+    flex: 0 0 auto;
+    padding-right: var(--salt-spacing-200);
+    text-align: right;
+    user-select: none;
+    width: 4ch;
+  }
+
+  [data-token="key"] {
+    color: var(--salt-category-2-foreground, #174f80);
+  }
+  [data-token="string"] {
+    color: var(--salt-category-4-foreground, #1c5b4c);
+  }
+  [data-token="number"],
+  [data-token="boolean"],
+  [data-token="null"] {
+    color: var(--salt-category-3-foreground, #5b2f86);
+  }
+  [data-token="punctuation"] {
+    color: var(--salt-content-secondary-foreground);
+  }
+}
+
+/* Narrow, e.g. in a context panel: no position column. */
+@container (width < 420px) {
+  .vuuTableSchemaViewer .vuuTableSchemaViewer-position {
+    display: none;
+  }
+}

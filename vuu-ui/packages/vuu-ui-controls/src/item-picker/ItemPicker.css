@@ -52,6 +52,58 @@
     visibility: hidden;
   }
 
+  /* With onClickItemLabel, the label is a link to the item's settings. */
+  .vuuItemPicker-textButton {
+    align-items: center;
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    flex: 1 1 auto;
+    font: inherit;
+    gap: var(--salt-spacing-50);
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+
+    .vuuItemPicker-text {
+      flex: 0 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .vuuItemPicker-textButtonIcon {
+      --vuu-icon-color: var(--salt-content-accent-foreground);
+      visibility: hidden;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: var(--salt-content-accent-foreground);
+      text-decoration: underline;
+
+      .vuuItemPicker-textButtonIcon {
+        visibility: visible;
+      }
+    }
+
+    &:focus-visible {
+      outline: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--salt-focused-outlineColor);
+    }
+  }
+
+  /* Marked, e.g. selected to edit with other items. */
+  .vuuItemPickerListItem-marked {
+    background: var(--salt-selectable-background-selected);
+    box-shadow: inset 3px 0 0 var(--salt-selectable-borderColor-selected);
+
+    .vuuItemPicker-textButton {
+      font-weight: var(--salt-text-fontWeight-strong);
+    }
+  }
+
   .saltOption:hover {
     .vuuItemPickerListItem-action {
       visibility: visible;

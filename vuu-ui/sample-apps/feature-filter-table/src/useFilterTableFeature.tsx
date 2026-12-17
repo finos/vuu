@@ -20,11 +20,20 @@ import {
 import type { FilterHandler } from "@vuu-ui/vuu-filter-types";
 import { VuuRange } from "@vuu-ui/vuu-protocol-types";
 import { useTableConfig } from "@vuu-ui/vuu-table";
-import { useColumnSetsState } from "@vuu-ui/vuu-table-extras";
+import {
+  applyColumnSettings,
+  applyDataTypeDefaults,
+  getActiveColumnSetColumns,
+  removeDataTypeDefaults,
+  useColumnSetsState,
+  useDataFormattingDefaults,
+} from "@vuu-ui/vuu-table-extras";
+import { useContextPanelAvailable } from "@vuu-ui/vuu-ui-controls";
 import {
   ColumnDescriptor,
   TableConfig,
   TableConfigChangeHandler,
+  TableDisplayAttributes,
 } from "@vuu-ui/vuu-table-types";
 import {
   FilterTableFeatureProps,
@@ -40,7 +49,7 @@ import {
   appliedFilterCount,
   usePanelDisplaySettings,
 } from "./usePanelDisplaySettings";
-import { useColumnSets } from "./useColumnSets";
+import { useColumnSets, useSavedColumnSets } from "./useColumnSets";
 import { usePanelState } from "./usePanelState";
 import { usePersistFilterState } from "./usePersistFilterState";
 import { useSavedFiltersStore } from "./useSavedFiltersStore";
@@ -62,6 +71,8 @@ type FilterTableConfig = {
     Pick<QuickFilterProps, "quickFilterColumns">;
   "quick-filter-values"?: QuickFilterValues;
   "table-config"?: TableConfig;
+  /** Set in Table settings, they take precedence over table-config. */
+  "table-display"?: TableDisplayAttributes;
 };
 
 const DisableOnSuspend: DataSourceSuspenseProps = {
@@ -85,8 +96,11 @@ export const useFilterTableFeature = ({
   title: titleProp,
 }: VuuFilterTableFeatureProps) => {
   const panelState = usePanelState(componentId, titleProp);
+  const isContextPanelAvailable = useContextPanelAvailable();
   const { id, load, save, title } = panelState;
   const savedFiltersStore = useSavedFiltersStore();
+  const { defaults: dataFormattingDefaults } = useDataFormattingDefaults();
+
   const {
     filterState,
     onFilterDeleted,
@@ -104,6 +118,7 @@ export const useFilterTableFeature = ({
     "filter-config": filterConfigFromState,
     "quick-filter-values": quickFilterValuesFromState,
     "table-config": tableConfigFromState,
+    "table-display": tableDisplayFromState,
   } = useMemo<FilterTableConfig>(() => load?.() ?? NO_CONFIG, [load]);
 
   const sessionKey = useIdMemo(id);
@@ -153,9 +168,14 @@ export const useFilterTableFeature = ({
 
   const handleTableConfigChange = useCallback<TableConfigChangeHandler>(
     (config) => {
-      save?.(config, "table-config");
+      // A column is selected only to highlight it while it is edited, and
+      // its data type's defaults are not its own.
+      const columns = config.columns.map(({ selected: _, ...column }) =>
+        removeDataTypeDefaults(column, dataFormattingDefaults),
+      );
+      save?.({ ...config, columns }, "table-config");
     },
-    [save],
+    [dataFormattingDefaults, save],
   );
 
   const handleChangeFilterMode = useCallback(
@@ -187,42 +207,72 @@ export const useFilterTableFeature = ({
 
   const { getDefaultColumnConfig, handleRpcResponse } = useShellContext();
 
+  const defaultColumnSets = useSavedColumnSets(panelState);
+
+  // Every column of the table, with its default config and the settings
+  // made in Column settings.
+  const availableColumns = useMemo(
+    () =>
+      applyColumnSettings(
+        applyDefaultColumnConfig(tableSchema, getDefaultColumnConfig),
+        defaultColumnSets.columnSettings,
+      ),
+    [defaultColumnSets, getDefaultColumnConfig, tableSchema],
+  );
+
+  // The columns of the column set shown or, with none, those last shown.
   // Without a saved table config, the table shows the columns the data
   // source subscribes to, so the two agree.
   const initialTableConfig = useMemo(() => {
-    const defaultColumns = applyDefaultColumnConfig(
-      tableSchema,
-      getDefaultColumnConfig,
-    );
     const subscribedColumns = datasourceConfigFromState?.columns;
+    const savedColumns = tableConfigFromState?.columns
+      ? applyColumnSettings(
+          tableConfigFromState.columns,
+          defaultColumnSets.columnSettings,
+        )
+      : undefined;
     return {
       ...defaultTableConfig,
       ...tableConfigFromState,
+      ...tableDisplayFromState,
       columns:
-        tableConfigFromState?.columns ||
+        getActiveColumnSetColumns(defaultColumnSets, availableColumns) ??
+        savedColumns ??
         (subscribedColumns
           ? subscribedColumns.flatMap((name) =>
-              defaultColumns.filter((column) => column.name === name),
+              availableColumns.filter((column) => column.name === name),
             )
-          : defaultColumns),
+          : availableColumns),
     };
   }, [
+    availableColumns,
     datasourceConfigFromState,
-    getDefaultColumnConfig,
+    defaultColumnSets,
     tableConfigFromState,
-    tableSchema,
+    tableDisplayFromState,
   ]);
 
   const { tableConfig, columnModel, onTableDisplayAttributeChange } =
     useTableConfig({
-      // TODO saved available columns
-      availableColumns: tableSchema.columns,
+      availableColumns,
       config: initialTableConfig,
       dataSource,
       onTableConfigChange: handleTableConfigChange,
     });
 
-  const columnSetModel = useColumnSets({ columnModel, panelState });
+  const handleTableDisplayChange = useCallback(
+    (attributes: TableDisplayAttributes) => {
+      onTableDisplayAttributeChange(attributes);
+      save?.(attributes, "table-display");
+    },
+    [onTableDisplayAttributeChange, save],
+  );
+
+  const columnSetModel = useColumnSets({
+    columnModel,
+    defaultColumnSets,
+    panelState,
+  });
   // Re-render as the column set in view, and its quick filters, change.
   useColumnSetsState(columnSetModel);
 
@@ -297,6 +347,9 @@ export const useFilterTableFeature = ({
 
   const filterBarProps: FilterBarProps = {
     QuickFilterProps: {
+      // With a context panel, quick filter fields are chosen in the Columns
+      // panel; without one, from the filter bar.
+      allowAddColumn: !isContextPanelAvailable,
       // Values on fields a column set doesn't show still apply: they show
       // as Also applied.
       applyHiddenValues: true,
@@ -320,8 +373,19 @@ export const useFilterTableFeature = ({
     vuuTable: tableSchema.table,
   };
 
+  // Columns that don't set their own take their data type's defaults.
+  const configWithDefaults = useMemo(
+    () => ({
+      ...tableConfig,
+      columns: tableConfig.columns.map((column) =>
+        applyDataTypeDefaults(column, dataFormattingDefaults),
+      ),
+    }),
+    [dataFormattingDefaults, tableConfig],
+  );
+
   const tableProps = {
-    config: { ...tableConfig },
+    config: configWithDefaults,
     dataSource,
     height: "auto",
     onAvailableColumnsChange: handleAvailableColumnsChange,
@@ -366,7 +430,9 @@ export const useFilterTableFeature = ({
     menuBuilder,
     filterBarProps,
     menuActionHandler,
-    onTableDisplayAttributeChange,
+    onTableDisplayChange: handleTableDisplayChange,
+    tableConfig,
     tableProps,
+    tableSchema,
   };
 };

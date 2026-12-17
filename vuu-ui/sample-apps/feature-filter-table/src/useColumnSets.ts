@@ -2,6 +2,8 @@ import {
   type ColumnModel,
   type ColumnSet,
   type ColumnSetsChangeHandler,
+  type ColumnSetsState,
+  type ColumnSettingsByName,
   ColumnChangeSource,
   useColumnSetModel,
 } from "@vuu-ui/vuu-table-extras";
@@ -13,6 +15,8 @@ import type { PanelState } from "./usePanelState";
 const COLUMN_SETS_KEY = "column-sets";
 /** Panel state key of the name of the column set the panel shows. */
 const ACTIVE_COLUMN_SET_KEY = "column-set";
+/** Panel state key of the column settings that apply in every set. */
+const COLUMN_SETTINGS_KEY = "column-settings";
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === "string");
@@ -24,34 +28,47 @@ const isColumnSet = (value: unknown): value is ColumnSet =>
   isStringArray((value as ColumnSet).columns) &&
   isStringArray((value as ColumnSet).savedColumns);
 
-export interface ColumnSetsHookProps {
-  columnModel: ColumnModel;
-  panelState: PanelState;
-}
-
 /**
- * The panel's column sets, and which one it shows, kept with the panel.
+ * The panel's column sets, which one it shows, and its column settings, as
+ * saved with the panel.
  */
-export const useColumnSets = ({
-  columnModel,
-  panelState: { load, save },
-}: ColumnSetsHookProps) => {
-  const defaultColumnSets = useMemo(() => {
+export const useSavedColumnSets = ({ load }: PanelState): ColumnSetsState =>
+  useMemo(() => {
     const activeColumnSet = load?.(ACTIVE_COLUMN_SET_KEY);
     const columnSets = load?.(COLUMN_SETS_KEY);
+    const columnSettings = load?.(COLUMN_SETTINGS_KEY);
     return {
       activeColumnSet:
         typeof activeColumnSet === "string" ? activeColumnSet : undefined,
       columnSets: Array.isArray(columnSets)
         ? columnSets.filter(isColumnSet)
         : [],
+      ...(columnSettings && typeof columnSettings === "object"
+        ? { columnSettings: columnSettings as ColumnSettingsByName }
+        : {}),
     };
   }, [load]);
 
+export interface ColumnSetsHookProps {
+  columnModel: ColumnModel;
+  defaultColumnSets: ColumnSetsState;
+  panelState: PanelState;
+}
+
+/**
+ * The panel's column sets, which one it shows, and its column settings,
+ * kept with the panel.
+ */
+export const useColumnSets = ({
+  columnModel,
+  defaultColumnSets,
+  panelState: { save },
+}: ColumnSetsHookProps) => {
   const handleChange = useCallback<ColumnSetsChangeHandler>(
-    ({ activeColumnSet, columnSets }) => {
+    ({ activeColumnSet, columnSets, columnSettings }) => {
       save?.(activeColumnSet, ACTIVE_COLUMN_SET_KEY);
       save?.(columnSets, COLUMN_SETS_KEY);
+      save?.(columnSettings, COLUMN_SETTINGS_KEY);
     },
     [save],
   );
