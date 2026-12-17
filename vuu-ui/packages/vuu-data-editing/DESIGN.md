@@ -215,20 +215,17 @@ created. So `begin` waits for the copy source's first size update, which the
 server sends after that first run, even when the size is 0, before sending
 `createSessionTable`.
 
-The factory may return the source data source itself. It is already
-subscribed, so `EditSession` neither subscribes nor unsubscribes it.
-
 ### Opt-in
 
 `EditFilteringProvider` sets a boolean context read by `useEditFiltering`.
 `FilterProvider` renders it. The flag lives here rather than in
 `@vuu-ui/vuu-filters` because `vuu-filters` already depends on this package.
 `useEditableTable` supplies `createCopySource` only when the flag is set and
-the source has a `table`. When the session begins, it returns the source itself
-if that has no filter or `groupBy`, as its rows are already all the rows.
-Otherwise it returns a data source from `useData().VuuDataSource`, with the
-source's config minus filter, aggregations and grouping, on the same
-`session`.
+the source has a `table`: a data source from `useData().VuuDataSource`, with
+the source's config minus filter, aggregations and grouping, on the same
+`session`. It is created even when the source has no filter, because a filter
+applied during the session would otherwise limit the typeahead suggestions
+that `EditSuggestionsProvider` takes from the copy source.
 
 ### Mirroring the filter
 

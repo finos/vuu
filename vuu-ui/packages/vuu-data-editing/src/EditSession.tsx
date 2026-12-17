@@ -924,38 +924,33 @@ export class EditSession
   /**
    * Subscribes a new copy source and resolves once the server has built its
    * keys, which an "All" session table is copied from. Its first size update,
-   * sent even when the size is 0, follows that. The source data source, when
-   * returned as the copy source, is already subscribed.
+   * sent even when the size is 0, follows that.
    */
   async #subscribeCopySource() {
     const copySource = this.#createCopySource?.();
     if (copySource) {
       this.#copySource = copySource;
-      if (copySource !== this.#sourceTableDataSource) {
-        // no rows are rendered from it, only its keys are used
-        await new Promise<void>((resolve, reject) => {
-          copySource
-            .subscribe({ range: NULL_RANGE }, (message) => {
-              if (
-                message.type === "viewport-update" &&
-                message.size !== undefined
-              ) {
-                resolve();
-              } else if (message.type === "subscribe-failed") {
-                reject(new Error("[EditSession] copy source subscribe failed"));
-              }
-            })
-            ?.catch(reject);
-        });
-      }
+      // no rows are rendered from it, only its keys are used
+      await new Promise<void>((resolve, reject) => {
+        copySource
+          .subscribe({ range: NULL_RANGE }, (message) => {
+            if (
+              message.type === "viewport-update" &&
+              message.size !== undefined
+            ) {
+              resolve();
+            } else if (message.type === "subscribe-failed") {
+              reject(new Error("[EditSession] copy source subscribe failed"));
+            }
+          })
+          ?.catch(reject);
+      });
     }
     return copySource;
   }
 
   #releaseCopySource() {
-    if (this.#copySource !== this.#sourceTableDataSource) {
-      this.#copySource?.unsubscribe();
-    }
+    this.#copySource?.unsubscribe();
     this.#copySource = undefined;
   }
 

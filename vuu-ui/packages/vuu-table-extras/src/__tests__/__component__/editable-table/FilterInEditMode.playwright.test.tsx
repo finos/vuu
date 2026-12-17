@@ -44,6 +44,25 @@ test.describe("currency suggestions in the form for a new row", () => {
     await expect(page.getByRole("option", { name: "USD" })).toBeVisible();
   });
 
+  test("inside a FilterProvider, include values a filter applied during the session hides", async ({
+    mount,
+    page,
+  }) => {
+    await mount(EXAMPLE);
+    const { all } = await countRows(page);
+    await chooseCurrency(page, "All");
+    await expect.poll(() => rowCount(page)).toBe(all);
+    await startEditing(page);
+    await chooseCurrency(page, "GBP");
+    await expect.poll(() => rowCount(page)).toBeLessThan(all);
+
+    await page.getByRole("button", { name: "New" }).click();
+    const currency = page.getByRole("combobox", { name: "currency" });
+    await currency.click();
+    await currency.press("U");
+    await expect(page.getByRole("option", { name: "USD" })).toBeVisible();
+  });
+
   test("without a FilterProvider, are those of the filtered rows", async ({
     mount,
     page,

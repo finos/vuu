@@ -578,31 +578,6 @@ describe("EditSession lifecycle", () => {
       expect(editSession.copySource).toBeUndefined();
     });
 
-    it("the source as copy source is neither subscribed nor unsubscribed", async () => {
-      const dataSource = Object.assign(
-        new MockDataSource(endEdit, createSession),
-        { subscribe: vi.fn(), unsubscribe: vi.fn() },
-      ) as unknown as DataSource;
-      editSession = new EditSession({
-        createCopySource: () => dataSource,
-        dataSource,
-      });
-
-      await editSession.begin();
-      expect(createSession).toHaveBeenCalledWith(
-        "All",
-        "edit",
-        undefined,
-        dataSource,
-      );
-      expect(editSession.copySource).toBe(dataSource);
-
-      await editSession.end();
-      expect(dataSource.subscribe).not.toHaveBeenCalled();
-      expect(dataSource.unsubscribe).not.toHaveBeenCalled();
-      expect(editSession.copySource).toBeUndefined();
-    });
-
     it("an All session is copied from a copy source, subscribed while the session is active", async () => {
       const source = copySource();
       editSession = new EditSession({
