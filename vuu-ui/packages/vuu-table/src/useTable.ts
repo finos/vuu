@@ -140,6 +140,7 @@ export interface TableHookProps
     | "onSelectCellBlock"
     | "onSelectionChange"
     | "onRowClick"
+    | "followNewRows"
     | "pinnedRows"
     | "renderBufferSize"
     | "revealSelected"
@@ -199,6 +200,7 @@ export const useTable = ({
   showColumnHeaders,
   showPaginationControls,
   size,
+  followNewRows,
 }: TableHookProps) => {
   const tableConfigRef = useRef<TableConfig>(config);
   // We need scrollTop from the scrolling hook, just to detect when we need to scroll after a config change
@@ -446,6 +448,7 @@ export const useTable = ({
   const { requestScroll, scrollToIndex, scrollTop, ...scrollProps } = useTableScroll({
     cellFocusStateRef,
     columns,
+    followNewRows,
     getRowAtPosition,
     headerCount: headerState.count,
     scrollPinnedRowIntoView,
