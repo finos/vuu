@@ -3,7 +3,10 @@ import {
   ApplicationStateProvider,
   createPortalPersistenceService,
   LocalStoragePersistenceBackend,
+  ModalProvider,
   PortalPersistenceProvider,
+  useAuthenticatedUser,
+  useLogout,
 } from "@vuu-ui/core";
 import {
   useLostConnection,
@@ -14,8 +17,7 @@ import {
   NotificationsProvider,
   useServerNotifications,
 } from "@vuu-ui/vuu-notifications";
-import { DragDropProvider, ModalProvider } from "@vuu-ui/vuu-ui-controls";
-import type { VuuUser } from "@vuu-ui/vuu-utils";
+import { DragDropProvider } from "@vuu-ui/vuu-ui-controls";
 import {
   registerComponent,
   ShellContext,
@@ -66,13 +68,9 @@ const ServerNotifications = () => {
   return null;
 };
 
-export const App = ({
-  logout,
-  user: { username },
-}: {
-  logout: () => void;
-  user: VuuUser;
-}) => {
+export const App = () => {
+  const { userName: username } = useAuthenticatedUser();
+  const logout = useLogout();
   const { themeMode, toggleThemeMode } = useThemeMode(username);
 
   const workspacePersistence = useMemo(

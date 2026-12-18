@@ -105,6 +105,40 @@ describe("ServerProxy connection lifecycle", () => {
       t.expectServer(heartbeatResponse("session-1"));
     });
 
+    it("includes the module registry from LOGIN_SUCCESS in the login response", async () => {
+      const t = await serverProxyHarness({ subscribe: false });
+      const login = t.proxy.login("token-1");
+      t.discard();
+      const moduleRegistry = {
+        modules: [
+          {
+            clientIdentifier: "vuu-module-admin",
+            mfComponent: "ModuleAdmin",
+            mfScope: "moduleAdmin",
+            mfUrl: "http://localhost:5008",
+            name: "module-admin",
+            path: "/modules/admin",
+            vuu: { connectionId: "portal" },
+          },
+        ],
+      };
+
+      fromServer(
+        t,
+        { type: "LOGIN_SUCCESS", moduleRegistry, vuuServerId: "portal" },
+        { sessionId: "session-1" },
+      );
+
+      const expected = {
+        type: "LOGIN_SUCCESS",
+        moduleRegistry,
+        vuuServerId: "portal",
+        sessionId: "session-1",
+      };
+      await expect(login).resolves.toEqual(expected);
+      t.expectClient(expected);
+    });
+
     it("throws if LOGIN_SUCCESS has no sessionId", async () => {
       const t = await serverProxyHarness({ subscribe: false });
       t.proxy.login("token-1");
@@ -390,6 +424,18 @@ describe("ServerProxy connection lifecycle", () => {
       t.expectServer(removeVp("server-vp-1"));
       t.expectClient();
       expect(t.proxyState().viewportCount).toEqual(1);
+    });
+
+    it("does not resend REMOVE_VP when the connection is torn down before REMOVE_VP_SUCCESS", async () => {
+      const t = await serverProxyHarness();
+      t.client.unsubscribe();
+      t.discard();
+
+      t.client.unsubscribe();
+      t.client.disconnect();
+
+      t.expectServer();
+      t.expectClient();
     });
 
     it("logs an error and sends nothing for an unknown viewport", async () => {

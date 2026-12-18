@@ -1,7 +1,4 @@
-import type {
-  ColumnDescriptorsByName,
-  Filter,
-} from "@vuu-ui/vuu-filter-types";
+import type { ColumnDescriptorsByName, Filter } from "@vuu-ui/vuu-filter-types";
 
 export interface SetFilterOptions {
   columnsByName?: ColumnDescriptorsByName;
@@ -554,6 +551,7 @@ export interface DataSourceConstructorProps
    */
   autosubscribeColumns?: string[];
   bufferSize?: number;
+  connectionId?: string;
   /**
    * The ConnectionManager connection to subscribe through. Defaults to the
    * default connection, the one `ConnectionManager.connect` opens.
@@ -578,6 +576,17 @@ export interface DataSourceConstructorProps
   viewport?: string;
 }
 
+/**
+ * The Vuu server a remote module connects to. Published by the remote in its
+ * `config.json`, not by the module registry.
+ */
+/**
+ * How the portal gets a Vuu token for a server:
+ * - `token-exchange`: exchanges the portal's identity token (e.g. Keycloak)
+ *   at `restUrl`.
+ * - `vuu-login`: posts a username and password to `restUrl`, the Vuu
+ *   server's own login endpoint (e.g. `/api/authn` of the Scala server).
+ */
 export type VuuServerAuthMode = "token-exchange" | "vuu-login";
 
 export interface RemoteModuleConnection {
