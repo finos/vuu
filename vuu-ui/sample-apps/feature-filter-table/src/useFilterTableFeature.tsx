@@ -43,7 +43,14 @@ import {
   toColumnName,
   useShellContext,
 } from "@vuu-ui/vuu-utils";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { alsoAppliedValues } from "./AlsoApplied";
 import {
   appliedFilterCount,
@@ -86,6 +93,11 @@ export interface VuuFilterTableFeatureProps extends FilterTableFeatureProps {
    * saved.
    */
   componentId?: string;
+  /**
+   * More buttons for the footer, after the built-in ones. They render inside
+   * the table's DataSourceProvider and ContextPanelProvider.
+   */
+  footerActions?: ReactNode;
   /** The panel title, used as the data source title. */
   title?: string;
 }

@@ -275,6 +275,8 @@ export interface TableScrollHookProps {
    * viewport, whithout actually moving the scroll position
    */
   onVerticalScrollInSitu?: (rowIndexOffsetCount: number) => void;
+  /** Keeps the last row in view as rows are added, while scrolled to the end. */
+  followNewRows?: boolean;
   rowHeight: number;
   /**
    * Total number of rows in the dataset
@@ -294,6 +296,7 @@ export interface TableScrollHookProps {
 export const useTableScroll = ({
   cellFocusStateRef,
   columns,
+  followNewRows = false,
   getRowAtPosition,
   headerCount,
   onHorizontalScroll,
@@ -315,6 +318,8 @@ export const useTableScroll = ({
   const scrollbarContainerRef = useRef<HTMLDivElement | null>(null);
   const contentContainerRef = useRef<HTMLDivElement | null>(null);
   const lastHorizontalScrollCheckPoint = useRef(0);
+  /** True while the last row is in view, so new rows are followed. */
+  const atEndRef = useRef(true);
 
   const {
     appliedPageSize,
@@ -475,8 +480,9 @@ export const useTableScroll = ({
     const { current: scrollPos } = contentContainerPosRef;
 
     if (contentContainer && scrollbarContainer) {
-      const [scrollLeft, , , scrollTop, pctScrollTop] =
+      const [scrollLeft, , , scrollTop, pctScrollTop, maxScrollTop] =
         getPctScroll(contentContainer);
+      atEndRef.current = maxScrollTop <= 0 || pctScrollTop === 1;
 
       if (!isEchoScroll(contentContainer, expectedContentPosRef)) {
         expectedScrollbarPosRef.current = syncScrollPosition(
@@ -795,6 +801,32 @@ export const useTableScroll = ({
       return noScrolling;
     }
   }, [scrollHandles]);
+
+  // While scrolled to the end, the end is kept in view as the content grows
+  // with new rows, or the table is resized. The content is sized some
+  // renders after the row count changes, so its size is watched. The scroll
+  // event that follows sets the range.
+  useEffect(() => {
+    const { current: contentContainer } = contentContainerRef;
+    const content = contentContainer?.firstElementChild;
+    if (!followNewRows || !contentContainer || !content) return;
+    const scrollToEnd = () => {
+      if (atEndRef.current) {
+        const [, maxScrollTop] = getMaxScroll(contentContainer);
+        if (maxScrollTop > contentContainer.scrollTop) {
+          contentContainer.scrollTo({
+            top: maxScrollTop,
+            left: contentContainer.scrollLeft,
+            behavior: "instant",
+          });
+        }
+      }
+    };
+    const observer = new ResizeObserver(scrollToEnd);
+    observer.observe(content);
+    observer.observe(contentContainer);
+    return () => observer.disconnect();
+  }, [followNewRows]);
 
   useEffect(() => {
     if (rowHeight !== rowHeightRef.current) {

@@ -29,12 +29,12 @@ const VENDORED_PACKAGE_ROOTS = {
 const INLINED_WORKER = "src/inlined-worker.js";
 
 // Imported from a data: url, the module is ESM whatever the package type.
-const readWorkerSourceCode = async (file: string): Promise<string> => {
+const readWorkerSourceCode = async (file: string) => {
   const code = await fs.promises.readFile(file);
-  const { workerSourceCode } = await import(
+  const { inspectorSourceCode, workerSourceCode } = await import(
     `data:text/javascript;base64,${code.toString("base64")}`
   );
-  return workerSourceCode;
+  return JSON.stringify({ inspectorSourceCode, workerSourceCode });
 };
 
 async function assertInlinedWorkerIsCurrent(outPathSrc: string) {
