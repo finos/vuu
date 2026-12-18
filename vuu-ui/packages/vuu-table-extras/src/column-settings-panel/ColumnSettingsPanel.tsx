@@ -125,9 +125,6 @@ export const ColumnSettingsPanel = ({
           <ToggleButton value="left">
             <Icon name="pin-left" size={16} />
           </ToggleButton>
-          <ToggleButton value="floating">
-            <Icon name="pin-float" size={16} />
-          </ToggleButton>
           <ToggleButton value="right">
             <Icon name="pin-right" size={16} />
           </ToggleButton>
