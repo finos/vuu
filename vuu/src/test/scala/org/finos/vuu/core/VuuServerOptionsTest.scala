@@ -125,6 +125,20 @@ class VuuServerOptionsTest extends AnyFeatureSpec with Matchers with MockitoSuga
     }
   }
 
+  Feature("VuuViewPortOptions calculated columns") {
+    Scenario("Calculated columns are enabled by default") {
+      VuuViewPortOptions().calculatedColumnsEnabled shouldBe true
+      VuuServerConfig().viewPortOptions.calculatedColumnsEnabled shouldBe true
+    }
+
+    Scenario("Calculated columns can be disabled and re-enabled") {
+      val disabled = VuuViewPortOptions().withCalculatedColumnsDisabled()
+      disabled.calculatedColumnsEnabled shouldBe false
+      disabled.withCalculatedColumnsEnabled().calculatedColumnsEnabled shouldBe true
+      VuuServerConfig().withViewPortOptions(disabled).viewPortOptions shouldBe disabled
+    }
+  }
+
   Feature("VuuServerConfig top-level container and module/plugin aggregation") {
     Scenario("Default server config initializes all sub-options and empty lists") {
       val config = VuuServerConfig()
