@@ -57,6 +57,12 @@ object VuuJoinTableProviderOptions {
   }
 }
 
+object VuuViewPortOptions {
+  def apply(): VuuViewPortOptions = {
+    VuuViewPortOptionsImpl(calculatedColumnsEnabled = true)
+  }
+}
+
 object VuuRpcOptions {
   def apply(): VuuRpcOptions = {
     VuuRpcOptionsImpl.apply(maxSessionTableSize = 10_000)
@@ -139,6 +145,14 @@ trait VuuRpcOptions {
   def withMaxSessionTableSize(maxSessionTableSize: Int): VuuRpcOptions
 }
 
+trait VuuViewPortOptions {
+  def calculatedColumnsEnabled: Boolean
+
+  def withCalculatedColumnsEnabled(): VuuViewPortOptions
+
+  def withCalculatedColumnsDisabled(): VuuViewPortOptions
+}
+
 trait VuuServerConfig {
   def webSocketOptions: VuuWebSocketOptions
 
@@ -151,6 +165,8 @@ trait VuuServerConfig {
   def joinTableProviderOptions: VuuJoinTableProviderOptions
 
   def rpcOptions: VuuRpcOptions
+
+  def viewPortOptions: VuuViewPortOptions
 
   def modules: List[ViewServerModule]
 
@@ -169,6 +185,8 @@ trait VuuServerConfig {
   def withJoinTableProviderOptions(joinTableProviderOptions: VuuJoinTableProviderOptions): VuuServerConfig
 
   def withRpcOptions(rpcOptions: VuuRpcOptions): VuuServerConfig
+
+  def withViewPortOptions(viewPortOptions: VuuViewPortOptions): VuuServerConfig
 
   def withModules(additionalModules: List[ViewServerModule]): VuuServerConfig
 
@@ -191,6 +209,7 @@ object VuuServerConfig {
       clientConnectionOptions = VuuClientConnectionOptions(),
       joinTableProviderOptions = VuuJoinTableProviderOptions(),
       rpcOptions = VuuRpcOptions(),
+      viewPortOptions = VuuViewPortOptions(),
       modules = List.empty,
       plugins = List.empty,
       httpServerFactory = NoHttpServerFactory
@@ -264,6 +283,12 @@ private case class VuuRpcOptionsImpl(maxSessionTableSize: Int) extends VuuRpcOpt
   override def withMaxSessionTableSize(maxSessionTableSize: Int): VuuRpcOptions = this.copy(maxSessionTableSize = maxSessionTableSize)
 }
 
+private case class VuuViewPortOptionsImpl(calculatedColumnsEnabled: Boolean) extends VuuViewPortOptions {
+  override def withCalculatedColumnsEnabled(): VuuViewPortOptions = this.copy(calculatedColumnsEnabled = true)
+
+  override def withCalculatedColumnsDisabled(): VuuViewPortOptions = this.copy(calculatedColumnsEnabled = false)
+}
+
 private case class VuuSecurityOptionsImpl(loginTokenService: LoginTokenService) extends VuuSecurityOptions {
   override def withLoginTokenService(loginTokenService: LoginTokenService): VuuSecurityOptions =
     this.copy(loginTokenService = loginTokenService)
@@ -275,6 +300,7 @@ private case class VuuServerConfigImpl(webSocketOptions: VuuWebSocketOptions,
                                clientConnectionOptions: VuuClientConnectionOptions,
                                joinTableProviderOptions: VuuJoinTableProviderOptions,
                                rpcOptions: VuuRpcOptions,
+                               viewPortOptions: VuuViewPortOptions,
                                modules: List[ViewServerModule],
                                plugins: List[Plugin],
                                httpServerFactory: HttpServerFactory) extends VuuServerConfig {
@@ -301,6 +327,10 @@ private case class VuuServerConfigImpl(webSocketOptions: VuuWebSocketOptions,
 
   def withRpcOptions(rpcOptions: VuuRpcOptions): VuuServerConfig = {
     this.copy(rpcOptions = rpcOptions)
+  }
+
+  def withViewPortOptions(viewPortOptions: VuuViewPortOptions): VuuServerConfig = {
+    this.copy(viewPortOptions = viewPortOptions)
   }
 
   def withModule(module: ViewServerModule): VuuServerConfig = {

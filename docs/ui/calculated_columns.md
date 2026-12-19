@@ -27,6 +27,17 @@ keyClients "=clientName in [FOO, BAR]"
 returning true/false
 ```
 
+### Disabling Calculated Columns
+
+Calculated columns are enabled by default. To turn them off for a server, set the view port options in the server config:
+
+```scala
+VuuServerConfig()
+  .withViewPortOptions(VuuViewPortOptions().withCalculatedColumnsDisabled())
+```
+
+The server then rejects any request to create or change a viewport that includes a calculated column.
+
 ### Requirements
 
 Because there is a cost to calculating columns, the best style of implementation would involve parsing the expression
