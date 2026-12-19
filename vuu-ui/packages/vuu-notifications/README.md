@@ -102,7 +102,7 @@ The changes are backward compatible: existing code needs no changes.
   - The new notification fields (`origin`, `record`) are optional.
   - `NotificationsProvider`'s `children` accepts more than before.
 - **Single provider:** an app with one `NotificationsProvider` behaves as before.
-- **Callers outside a provider:** their notifications are still shown by the most recently mounted provider. vuu-shell's `WorkspaceProvider`, for example, sits above the shell's `NotificationsProvider`. If no provider is mounted anywhere, `showNotification` logs a warning and returns `undefined`, as before.
+- **Callers outside a provider:** their notifications are still shown by the most recently mounted provider. If no provider is mounted anywhere, `showNotification` logs a warning and returns `undefined`, as before.
 - **`useNotifications` identity:** without an origin, it returns the same stable functions as before.
 
 Two cases now behave differently. Neither occurs in this repository outside showcase examples.
@@ -140,7 +140,7 @@ The interceptor needs nothing from the server: it runs on the client and sees se
 The client shows the notifications on both kinds of RPC response at the server's level: `Error`, `Warning` and `Info` are shown with those statuses, and an action without a `notificationType` as a success. Without a `title`, the header names the status. The mapping is `getServerNotificationStatus` in `@vuu-ui/vuu-utils`.
 
 - **Context-menu RPCs:** the menu action handler shows the notification.
-- **Other RPCs:** the caller gets only the response's `result`, so `ConnectionManager` emits the notification as a `server-notification` event. `useServerNotifications(ConnectionManager)` shows these. The hook takes the event source as an argument, so this package doesn't depend on `@vuu-ui/vuu-data-remote`. vuu-shell calls it; an application that doesn't use the shell calls it once itself. A caller that also reports the `ERROR_RESULT`, such as the session editing form, shows the error twice: inline and as a toast.
+- **Other RPCs:** the caller gets only the response's `result`, so `ConnectionManager` emits the notification as a `server-notification` event. `useServerNotifications(ConnectionManager)` shows these. The hook takes the event source as an argument, so this package doesn't depend on `@vuu-ui/vuu-data-remote`. An application calls it once. A caller that also reports the `ERROR_RESULT`, such as the session editing form, shows the error twice: inline and as a toast.
 
 Two client changes remain:
 

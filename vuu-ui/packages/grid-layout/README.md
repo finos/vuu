@@ -100,7 +100,7 @@ document references recursively.
 Nested grids must cross the same settings boundary: encode the nested
 `GridLayoutDocument` as opaque settings for a registered component type, and
 render it with its own `GridLayoutProvider`, grid ID, and controller. An outer
-`vuu-layout` or shell document likewise stores the GridLayout document as
+application document likewise stores the GridLayout document as
 opaque component settings; its schema must not be merged with the GridLayout
 schema.
 

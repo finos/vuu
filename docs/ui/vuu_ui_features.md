@@ -17,7 +17,7 @@ Feature is the term used in Vuu to describe a UI component that can be loaded in
 
 Technically, a feature is an ES module with a default export which must be a React component. The module will be loaded at runtime, using standard ES module loading. In other words, the module is known to the application by a url, which will be used to load it via a dynamic import statement.
 
-The component that actually implements the dynamic loading is `Feature`, which can be found in the `vuu-shell` package.
+The application provides the component that implements the dynamic loading. The sample app has an example in `sample-apps/app-vuu-example/src/FeaturePanel.tsx`.
 
 Here are props expected/supported by `Feature`
 

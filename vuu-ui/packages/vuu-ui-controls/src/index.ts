@@ -1,11 +1,11 @@
 export * from "./common-hooks";
 export {
+  ContextPanelProvider,
   useContextPanel,
   useContextPanelAvailable,
   useHideContextPanel,
   type ShowContextPanel,
 } from "@vuu-ui/core";
-export { ContextPanelProvider } from "./context-panel-provider/ContextPanelProvider";
 export * from "./cycle-state-button";
 export * from "./drag-drop";
 export * from "./editable";

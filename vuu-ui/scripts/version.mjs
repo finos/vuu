@@ -6,8 +6,6 @@ const packages = [
   "packages/vuu-utils",
   "packages/vuu-data-local",
   "packages/vuu-data-remote",
-  "packages/vuu-layout",
-  "packages/vuu-shell",
   "packages/vuu-filters",
   "packages/vuu-filter-parser",
   "sample-apps/app-vuu-example",

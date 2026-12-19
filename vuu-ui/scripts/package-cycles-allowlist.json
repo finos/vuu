@@ -1,7 +1,6 @@
 {
   "runtimeEdges": [
     "vuu-utils -> vuu-filter-parser",
-    "vuu-ui-controls -> vuu-layout",
     "vuu-ui-controls -> vuu-table",
     "vuu-table -> vuu-data-react"
   ],
