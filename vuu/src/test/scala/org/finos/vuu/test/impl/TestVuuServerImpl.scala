@@ -9,7 +9,7 @@ import org.finos.vuu.client.messages.RequestId
 import org.finos.vuu.core.auths.VuuUser
 import org.finos.vuu.core.module.*
 import org.finos.vuu.core.table.{DataTable, TableContainer, ViewPortColumnCreator}
-import org.finos.vuu.core.{AbstractVuuServer, CoreServerApiHandler}
+import org.finos.vuu.core.{AbstractVuuServer, CoreServerApiHandler, VuuViewPortOptions}
 import org.finos.vuu.feature.inmem.VuuInMemPlugin
 import org.finos.vuu.net.*
 import org.finos.vuu.net.auth.LoginTokenService
@@ -54,7 +54,7 @@ class TestVuuServerImpl(val modules: List[ViewServerModule])(implicit clock: Clo
 
   modules.foreach(module => registerModule(module))
 
-  val serverApi = new CoreServerApiHandler(viewPortContainer, tableContainer, providerContainer)
+  val serverApi = new CoreServerApiHandler(viewPortContainer, tableContainer, providerContainer, VuuViewPortOptions())
 
   val factory = new ViewServerHandlerFactoryImpl(loginTokenService, sessionContainer, serverApi, moduleContainer, flowControllerFactory, vuuServerId)
 

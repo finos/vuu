@@ -31,7 +31,7 @@ class CoreServerApiTest extends AnyFeatureSpec with BeforeAndAfterEach with Give
     pluginRegistry.registerPlugin(new VuuInMemPlugin)
 
     val viewPortContainer = new ViewPortContainer(tableContainer, providerContainer, pluginRegistry)
-    coreServerApi = new CoreServerApiHandler(viewPortContainer, tableContainer, providerContainer)
+    coreServerApi = new CoreServerApiHandler(viewPortContainer, tableContainer, providerContainer, VuuViewPortOptions())
     coreServerApiWithoutCalculatedColumns = new CoreServerApiHandler(viewPortContainer, tableContainer,
       providerContainer, VuuViewPortOptions().withCalculatedColumnsDisabled())
 

@@ -16,7 +16,7 @@ import scala.util.{Failure, Success, Try}
 class CoreServerApiHandler(val viewPortContainer: ViewPortContainer,
                            val tableContainer: TableContainer,
                            val providers: ProviderContainer,
-                           val viewPortOptions: VuuViewPortOptions = VuuViewPortOptions())(implicit timeProvider: Clock) extends ServerApi with StrictLogging {
+                           val viewPortOptions: VuuViewPortOptions)(implicit timeProvider: Clock) extends ServerApi with StrictLogging {
 
   override def process(msg: ViewPortMenuCellRpcCall)(using ctx: RequestContext): Option[ViewServerMessage] = {
     Try(viewPortContainer.callRpcCell(msg.vpId, msg.rpcName, ctx.session, msg.rowKey, msg.field, msg.value)) match {
