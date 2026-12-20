@@ -15,7 +15,8 @@ import scala.util.{Failure, Success, Try}
 
 class CoreServerApiHandler(val viewPortContainer: ViewPortContainer,
                            val tableContainer: TableContainer,
-                           val providers: ProviderContainer)(implicit timeProvider: Clock) extends ServerApi with StrictLogging {
+                           val providers: ProviderContainer,
+                           val viewPortOptions: VuuViewPortOptions)(implicit timeProvider: Clock) extends ServerApi with StrictLogging {
 
   override def process(msg: ViewPortMenuCellRpcCall)(using ctx: RequestContext): Option[ViewServerMessage] = {
     Try(viewPortContainer.callRpcCell(msg.vpId, msg.rpcName, ctx.session, msg.rowKey, msg.field, msg.value)) match {
@@ -208,8 +209,11 @@ class CoreServerApiHandler(val viewPortContainer: ViewPortContainer,
   }
 
   private def validateColumns(table: RowSource, columns: Array[String]): Unit = {
-    val invalidColumns = columns
-      .filter(!_.contains(":")) // remove calculated columns
+    val (calculatedColumns, tableColumns) = columns.partition(ViewPortColumnCreator.isCalculatedColumn)
+    if (calculatedColumns.nonEmpty && !viewPortOptions.calculatedColumnsEnabled) {
+      throw new RuntimeException(s"Calculated columns are disabled on this server: [${calculatedColumns.mkString(",")}]")
+    }
+    val invalidColumns = tableColumns
       .filter(name => !table.asTable.getTableDef.columnExists(name))
     if (invalidColumns.nonEmpty) {
       throw new RuntimeException(s"Invalid columns specified in viewport request: [${invalidColumns.mkString(",")}]")

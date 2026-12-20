@@ -54,7 +54,7 @@ class VuuServer(config: VuuServerConfig)
   config.plugins.foreach(pluginRegistry.registerPlugin)
   config.modules.foreach(module => registerModule(module))
 
-  final val serverApi = new CoreServerApiHandler(viewPortContainer, tableContainer, providerContainer)
+  final val serverApi = new CoreServerApiHandler(viewPortContainer, tableContainer, providerContainer, config.viewPortOptions)
 
   final val factory = new ViewServerHandlerFactoryImpl(loginTokenService, sessionContainer, serverApi,
     moduleContainer, flowControllerFactory, vuuServerId)

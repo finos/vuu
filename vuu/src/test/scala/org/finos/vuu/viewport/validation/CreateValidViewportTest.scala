@@ -2,7 +2,7 @@ package org.finos.vuu.viewport.validation
 
 import org.finos.toolbox.jmx.{MetricsProvider, MetricsProviderImpl}
 import org.finos.toolbox.time.{Clock, TestFriendlyClock}
-import org.finos.vuu.core.CoreServerApiHandler
+import org.finos.vuu.core.{CoreServerApiHandler, VuuViewPortOptions}
 import org.finos.vuu.net.{CreateViewPortReject, CreateViewPortRequest, CreateViewPortSuccess, RequestContext, ViewServerMessage}
 import org.finos.vuu.viewport.{AbstractViewPortTestCase, ViewPortRange, ViewPortTable}
 import org.scalatest.GivenWhenThen
@@ -20,7 +20,7 @@ class CreateValidViewportTest extends AbstractViewPortTestCase with Matchers wit
       Given("we've created a viewport with orders in")
       val (viewPortContainer, _, _, _, _, user, clientSession, outQueue) = createDefaultOrderPricesViewPortInfra()
 
-      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer)
+      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer, viewPortOptions = VuuViewPortOptions())
 
       val vpcolumnsOrders = List("orderId", "trader", "tradeTime", "quantity", "ric", "foo-bar")
 
@@ -39,7 +39,7 @@ class CreateValidViewportTest extends AbstractViewPortTestCase with Matchers wit
       Given("tables with public visibility created")
       val (viewPortContainer, _, _, user, clientSession, outQueue) = createDefaultViewPortInfra()
 
-      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer)
+      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer, viewPortOptions = VuuViewPortOptions())
       val ctx = RequestContext("req-101", user, clientSession, outQueue)
 
       val result: Option[ViewServerMessage] = api.process(CreateViewPortRequest(ViewPortTable("orders", "TEST"), ViewPortRange(0, 100), Array("orderId")))(ctx)
@@ -54,7 +54,7 @@ class CreateValidViewportTest extends AbstractViewPortTestCase with Matchers wit
 
       Given("tables with private visibility created")
       val (viewPortContainer, _, _, user, clientSession, outQueue) = createDefaultViewPortInfraWithPrivateTable()
-      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer)
+      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer, viewPortOptions = VuuViewPortOptions())
 
       val ctx = RequestContext("req-101", user, clientSession, outQueue)
 
@@ -71,7 +71,7 @@ class CreateValidViewportTest extends AbstractViewPortTestCase with Matchers wit
       Given("tables with public visibility created")
       val (viewPortContainer, _, _, user, clientSession, outQueue) = createDefaultViewPortInfraWithPrivateTable()
 
-      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer)
+      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer, viewPortOptions = VuuViewPortOptions())
       val ctx = RequestContext("req-101", user, clientSession, outQueue)
 
       val result: Option[ViewServerMessage] = api.process(CreateViewPortRequest(ViewPortTable("random_table", "TEST"), ViewPortRange(0, 100), Array("orderId")))(ctx)
@@ -87,7 +87,7 @@ class CreateValidViewportTest extends AbstractViewPortTestCase with Matchers wit
       Given("tables with public visibility created")
       val (viewPortContainer, _, _, user, clientSession, outQueue) = createDefaultViewPortInfra()
 
-      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer)
+      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer, viewPortOptions = VuuViewPortOptions())
       val ctx = RequestContext("req-101", user, clientSession, outQueue)
 
       val result: Option[ViewServerMessage] = api.process(CreateViewPortRequest(ViewPortTable("orderPrices", "TEST"), ViewPortRange(0, 100), Array("orderId")))(ctx)
@@ -102,7 +102,7 @@ class CreateValidViewportTest extends AbstractViewPortTestCase with Matchers wit
 
       Given("tables with private visibility created")
       val (viewPortContainer, _, _, user, clientSession, outQueue) = createDefaultViewPortInfraWithPrivateTable()
-      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer)
+      val api = new CoreServerApiHandler(viewPortContainer, tableContainer = viewPortContainer.tableContainer, providers = viewPortContainer.providerContainer, viewPortOptions = VuuViewPortOptions())
 
       val ctx = RequestContext("req-101", user, clientSession, outQueue)
 
