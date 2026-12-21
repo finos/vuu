@@ -3,54 +3,59 @@ package org.finos.toolbox.thread
 import com.typesafe.scalalogging.StrictLogging
 import org.finos.toolbox.lifecycle.LifecycleContainer
 import org.finos.toolbox.logging.LogAtFrequency
-import org.finos.toolbox.thread.executor.ResubmitExecutor
+import org.finos.toolbox.thread.executor.{ResubmitExecutor, TrackedFutureTask}
 import org.finos.toolbox.time.Clock
 
-import java.util.concurrent.{Callable, ConcurrentSkipListSet, FutureTask, LinkedBlockingQueue, TimeUnit}
-import scala.jdk.CollectionConverters.CollectionHasAsScala
+import java.util.concurrent.{Callable, ConcurrentHashMap, FutureTask, LinkedBlockingQueue, RejectedExecutionException, TimeUnit}
 import scala.util.control.NonFatal
 
-trait WorkItem[T] extends Comparable[WorkItem[T]]{
-  def doWork(): T
-  def compareTo(o: WorkItem[T]): Int = {
-    if(o.hashCode() == this.hashCode()){
-      0
-    }else if( o.hashCode() < this.hashCode()){
-      1
-    }else if(o.hashCode() > this.hashCode()){
-      -1
-    }else{
-      0
-    }
-  }
-}
+abstract class LifeCycleRunOncePerThreadExecutorRunner[T](
+                                                           val name: String,
+                                                           val countOfThreads: Int,
+                                                           val generateWorkFunc: () => List[WorkItem[T]]
+                                                         )(using lifecycle: LifecycleContainer, clock: Clock)
+  extends LifeCycleRunner(name, () => ())
+    with StrictLogging {
 
-abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val countOfThreads: Int, val generateWorkFunc: () => List[WorkItem[T]])
-                                                         (using lifecycle: LifecycleContainer, clock: Clock) extends LifeCycleRunner(name, () => ()) with StrictLogging{
-
-  lifecycle(this)
-
-  private var retryExecutor: Option[ResubmitExecutor[T]] = None
-  private final val workQueue = new LinkedBlockingQueue[Runnable]()
-  private val selfRef = this
-  private final val setOfWork = new ConcurrentSkipListSet[WorkItem[T]]()
-  private val logEvery = new LogAtFrequency(5_000)
   private val coordinatorErrorLogFrequency = new LogAtFrequency(5_000)
+  private val workerErrorLogFrequency = new LogAtFrequency(5_000)
+  private val activeWork = new ConcurrentHashMap[WorkItem[T], TrackedCallable[T]]()
+  private val workQueue = new LinkedBlockingQueue[Runnable]()
+  private val logEvery = new LogAtFrequency(5_000)
+  private val desiredSet = new java.util.HashSet[WorkItem[T]](64)
+  private val selfRef = this
+  @volatile private var retryExecutor: ResubmitExecutor[T] = null
 
   override def doStart(): Unit = {
     logger.info(s"[$name] Starting up executor runner...")
-    retryExecutor = Some(new ResubmitExecutor[T](name, countOfThreads, countOfThreads, 1000, TimeUnit.SECONDS, workQueue){
-      override def newCallable(r: FutureTask[T], t: Throwable): Callable[T] = {
-        selfRef.newCallable(r)
-      }
-      override def shouldResubmit(r: FutureTask[T], t: Throwable): Boolean = {
-        setOfWork.contains(newWorkItem(r))
-      }
-      override def newWorkItem(r: FutureTask[T]): WorkItem[T] = selfRef.newWorkItem(r)
+    retryExecutor =
+      new ResubmitExecutor[T](name, countOfThreads, countOfThreads, 1000, TimeUnit.SECONDS, workQueue) {
+        override def newCallable(r: FutureTask[T], t: Throwable): Callable[T] = {
+          val tracked = trackedOf(r)
+          if (tracked != null) {
+            tracked.resetForResubmit()
+            tracked
+          } else {
+            selfRef.newCallable(r)
+          }
+        }
 
-      override def allowsCoreThreadTimeOut(): Boolean = false
+        override def shouldResubmit(r: FutureTask[T], t: Throwable): Boolean = {
+          val tracked = trackedOf(r)
+          if (tracked != null) {
+            !tracked.hasFailed && (activeWork.get(tracked.work) eq tracked)
+          } else {
+            activeWork.containsKey(newWorkItem(r))
+          }
+        }
 
-    })
+        override def newWorkItem(r: FutureTask[T]): WorkItem[T] = {
+          val tracked = trackedOf(r)
+          if (tracked != null) tracked.work else selfRef.newWorkItem(r)
+        }
+
+        override def allowsCoreThreadTimeOut(): Boolean = false
+      }
     runInBackground()
   }
 
@@ -61,34 +66,7 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
           val start = clock.now()
 
           try {
-            val workList = generateWorkFunc()
-            val addedWork = workList.filter(!setOfWork.contains(_))
-            val removedWork = CollectionHasAsScala(setOfWork).asScala.filter(item => !workList.contains(item))
-
-            removedWork.foreach(item => {
-              setOfWork.remove(item)
-              logger.trace(s"[$name] Removed work item from viewport threadpool: $item")
-            })
-
-            addedWork.foreach(item => {
-              logger.trace(s"[$name] Adding: $item")
-              setOfWork.add(item)
-            })
-
-            retryExecutor match {
-              case Some(executor) =>
-                addedWork.foreach(work => {
-                  executor.submit(new Callable[T] {
-                    override def call(): T = {
-                      if (logEvery.shouldLog()) {
-                        logger.debug(s"[$name] Adding work to vp threadpool.. $work")
-                      }
-                      work.doWork()
-                    }
-                  })
-                })
-              case None =>
-            }
+            runCoordinatorCycle()
           } catch {
             case int: InterruptedException => throw int
             case NonFatal(e) =>
@@ -98,12 +76,8 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
           }
 
           val end = clock.now()
-
           doMinCycleTime(start, end)
-          if (Thread.interrupted()) {
-            requestStop()
-            logger.debug(s"[$name] interrupted, going to exit")
-          }
+          checkAndHandleInterrupt()
         }
       } catch {
         case _: InterruptedException =>
@@ -119,11 +93,11 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
 
   override def doStop(): Unit = {
     super.doStop()
-    retryExecutor match {
-      case Some(executor) =>
-        executor.shutdown()
-      case None => //all good
+    val executor = retryExecutor
+    if (executor != null) {
+      executor.shutdown()
     }
+    activeWork.clear()
     logger.info(s"[$name] is exiting....")
   }
 
@@ -131,5 +105,86 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](val name: String, val 
 
   override def doDestroy(): Unit = {}
 
-  override val lifecycleId: String = this.getClass.getName + "#" + this.hashCode()
+  override val lifecycleId: String = this.getClass.getName + "#" + System.identityHashCode(this)
+
+  private def trackedOf(r: FutureTask[T]): TrackedCallable[T] = r match {
+    case tft: TrackedFutureTask[T @unchecked] => tft.tracked
+    case _                                    => null
+  }
+
+  private def runCoordinatorCycle(): Unit = {
+    val workList = generateWorkFunc()
+    if (workList.isEmpty) {
+      removeAllWork()
+      return
+    }
+
+    rebuildDesiredSet(workList)
+    removeStaleWork(desiredSet)
+    addAndSubmitNewWork(workList)
+  }
+
+  private def rebuildDesiredSet(workList: List[WorkItem[T]]): Unit = {
+    desiredSet.clear()
+    val it = workList.iterator
+    while (it.hasNext) {
+      desiredSet.add(it.next())
+    }
+  }
+
+  private def removeAllWork(): Unit = {
+    val it = activeWork.entrySet().iterator()
+    while (it.hasNext) {
+      val existing = it.next().getKey
+      it.remove()
+      logger.trace(s"[$name] Removed work item from viewport threadpool: $existing")
+    }
+  }
+
+  private def removeStaleWork(desired: java.util.Set[WorkItem[T]]): Unit = {
+    val it = activeWork.entrySet().iterator()
+    while (it.hasNext) {
+      val existing = it.next().getKey
+      if (!desired.contains(existing)) {
+        it.remove()
+        logger.trace(s"[$name] Removed work item from viewport threadpool: $existing")
+      }
+    }
+  }
+
+  private def addAndSubmitNewWork(workList: List[WorkItem[T]]): Unit = {
+    val executor = retryExecutor
+    if (executor == null || executor.isShutdown || !isRunning) return
+
+    val it = workList.iterator
+    while (it.hasNext && isRunning && !executor.isShutdown) {
+      val item = it.next()
+      if (!activeWork.containsKey(item)) {
+        val tracked = new TrackedCallable[T](name, item, activeWork, logEvery, workerErrorLogFrequency)
+        if (activeWork.putIfAbsent(item, tracked) == null) {
+          logger.trace(s"[$name] Adding: $item")
+          try {
+            executor.submit(tracked)
+          } catch {
+            case rej: RejectedExecutionException =>
+              activeWork.remove(item, tracked)
+              if (!isRunning || executor.isShutdown) {
+                return
+              }
+              throw rej
+            case NonFatal(e) =>
+              activeWork.remove(item, tracked)
+              throw e
+          }
+        }
+      }
+    }
+  }
+
+  private def checkAndHandleInterrupt(): Unit = {
+    if (Thread.interrupted()) {
+      requestStop()
+      logger.debug(s"[$name] interrupted, going to exit")
+    }
+  }
 }
