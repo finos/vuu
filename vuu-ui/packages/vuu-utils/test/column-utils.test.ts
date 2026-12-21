@@ -10,6 +10,7 @@ import {
   getTableHeadings,
   isDataValueEditable,
   isTextColumnInSchema,
+  isValidPinLocation,
   NO_HEADINGS,
 } from "../src/column-utils";
 
@@ -698,5 +699,16 @@ describe("isTextColumnInSchema", () => {
 
   it("treats a column not in the schema as text", () => {
     expect(isTextColumnInSchema(tableSchema, "unknown")).toBe(true);
+  });
+});
+
+describe("isValidPinLocation", () => {
+  it("accepts left and right", () => {
+    expect(isValidPinLocation("left")).toBe(true);
+    expect(isValidPinLocation("right")).toBe(true);
+  });
+  it("rejects floating and empty", () => {
+    expect(isValidPinLocation("floating")).toBe(false);
+    expect(isValidPinLocation("")).toBe(false);
   });
 });

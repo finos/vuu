@@ -403,37 +403,14 @@ export const buildPinMenuItems = (
         Unpin
       </MenuItem>,
     );
-    if (pin === "left" || pin === "right") {
-      menuItems.push(
-        <Menu key="pin-menu">
-          <MenuTrigger>
-            <MenuItem>Pin Column</MenuItem>
-          </MenuTrigger>
-          <MenuPanel>{pin === "right" ? pinLeft : pinRight}</MenuPanel>
-        </Menu>,
-      );
-    } else if (pin === "floating") {
-      menuItems.push(
-        <Menu key="pin-menu">
-          <MenuTrigger>
-            <MenuItem>Pin Column</MenuItem>
-          </MenuTrigger>
-          <MenuPanel>
-            {pinLeft}
-            {pinRight}
-          </MenuPanel>
-        </Menu>,
-      );
-    } else {
-      menuItems.push(
-        <Menu key="pin-menu">
-          <MenuTrigger>
-            <MenuItem>Pin Column</MenuItem>
-          </MenuTrigger>
-          <MenuPanel>{pinRight}</MenuPanel>
-        </Menu>,
-      );
-    }
+    menuItems.push(
+      <Menu key="pin-menu">
+        <MenuTrigger>
+          <MenuItem>Pin Column</MenuItem>
+        </MenuTrigger>
+        <MenuPanel>{pin === "right" ? pinLeft : pinRight}</MenuPanel>
+      </Menu>,
+    );
   }
 
   return menuItems;

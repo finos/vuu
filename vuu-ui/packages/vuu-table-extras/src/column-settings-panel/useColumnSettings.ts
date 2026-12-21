@@ -136,7 +136,7 @@ export const useColumnSettings = ({
             }
             break;
           case "column-pin":
-            if (isValidPinLocation(value)) {
+            if (value === "" || isValidPinLocation(value)) {
               const newColumn: ColumnDescriptor = {
                 ...column,
                 pin: value || undefined,
