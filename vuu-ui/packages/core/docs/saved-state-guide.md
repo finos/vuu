@@ -30,8 +30,7 @@ Everything below is exported from `@vuu-ui/core`.
 
 ## Saving a value
 
-`usePersistedState` returns a `load`/`save` pair, like the one `useViewContext`
-offers in `vuu-layout`. Keep state in your component as usual; initialise it
+`usePersistedState` returns a `load`/`save` pair. Keep state in your component as usual; initialise it
 with `load` and call `save` when it changes:
 
 ```tsx

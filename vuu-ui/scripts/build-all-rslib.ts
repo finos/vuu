@@ -39,8 +39,6 @@ export const buildAll = async () => {
     "vuu-table",
     "vuu-data-react",
     "vuu-table-extras",
-    "vuu-layout",
-    "vuu-shell",
   ];
 
   await Promise.all(wave1.map(buildPackage));

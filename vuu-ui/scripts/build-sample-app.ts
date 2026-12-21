@@ -6,7 +6,7 @@ import path from "node:path";
 // Components in these packages inject their own css, using salt
 // useComponentCssInjection. Their css must be imported as a string.
 const inlineCssPackages =
-  /[\\/]packages[\\/](core|grid-layout|vuu-chart|vuu-context-menu|vuu-datatable|vuu-data-react|vuu-filters|vuu-layout|vuu-notifications|vuu-shell|vuu-table|vuu-table-extras|vuu-ui-controls|workspace)[\\/]/;
+  /[\\/]packages[\\/](core|grid-layout|vuu-chart|vuu-context-menu|vuu-datatable|vuu-data-react|vuu-filters|vuu-notifications|vuu-table|vuu-table-extras|vuu-ui-controls|workspace)[\\/]/;
 
 const MANIFEST_FILE = "rsbuild-manifest.json";
 
@@ -60,7 +60,7 @@ export async function buildSampleApp({
         minify: development
           ? false
           : {
-              // vuu-layout identifies components by function name (typeOf)
+              // grid-layout identifies components by function name (typeOf)
               jsOptions: {
                 minimizerOptions: {
                   compress: { keep_classnames: true, keep_fnames: true },
@@ -90,7 +90,7 @@ export async function buildSampleApp({
             // module instances with the app.
             runtimeChunk: "single",
             // Several packages declare "sideEffects": false but still register
-            // components (e.g. vuu-layout containers) via module side effects.
+            // components (e.g. cell renderers) via module side effects.
             sideEffects: false,
           };
           // Feature bundles are loaded with import(url) and must expose their
