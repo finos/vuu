@@ -19,13 +19,10 @@ class Runner(name: String, func: () => Unit, minCycleTime: Long = 1000, runOnce:
   protected def requestStop(): Unit = shouldContinue.set(false)
 
   def doMinCycleTime(start: Long, end: Long): Unit = {
-    val takenMillis = end - start
-    if(takenMillis < minCycleTime){
-
-      val sleep = minCycleTime - takenMillis
-      clock.sleep(sleep)
+    val takenMillis = Math.max(0L, end - start)
+    if (takenMillis < minCycleTime) {
+      clock.sleep(minCycleTime - takenMillis)
     }
-
   }
 
   def runInBackground(): Unit = {

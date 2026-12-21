@@ -70,7 +70,7 @@ abstract class LifeCycleRunOncePerThreadExecutorRunner[T](
           } catch {
             case int: InterruptedException => throw int
             case NonFatal(e) =>
-              if (coordinatorErrorLogFrequency.shouldLog()) {
+              if (logger.underlying.isErrorEnabled && coordinatorErrorLogFrequency.shouldLog()) {
                 logger.error(s"[$name] threw an exception in coordinator loop", e)
               }
           }
