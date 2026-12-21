@@ -27,7 +27,7 @@
     "@vuu-ui/vuu-table": "5.0.0",
     "@vuu-ui/vuu-ui-controls": "5.0.0",
     "@vuu-ui/vuu-utils": "5.0.0",
-    "html-to-image": "^1.11.11"
+    "html-to-image": "^2.0.0"
   },
   "peerDependencies": {
     "clsx": "^2.0.0",
