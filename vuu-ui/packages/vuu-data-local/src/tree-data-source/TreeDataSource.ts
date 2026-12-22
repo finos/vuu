@@ -160,8 +160,16 @@ export class TreeDataSource extends BaseDataSource implements DataSourceBase {
 
     this.computeVisibleRows();
 
+    const revealedRowIndex =
+      revealSelected && selectedKeyValues
+        ? this.visibleRows.findIndex((row) =>
+            selectedKeyValues.includes(row[KEY]),
+          )
+        : -1;
+
     this.clientCallback?.({
       aggregations: this.#aggregations,
+      revealedRowIndex: revealedRowIndex === -1 ? undefined : revealedRowIndex,
       type: "subscribed",
       clientViewportId: this.viewport,
       columns: this.columns,
