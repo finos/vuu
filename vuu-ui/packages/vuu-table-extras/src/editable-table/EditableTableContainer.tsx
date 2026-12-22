@@ -20,15 +20,18 @@ import {
   type TableEditorEditModel,
   type TableEditorEditStrategy,
   TableEditorForm,
+  TableEditorImportButton,
   type TableEditorMode,
   TableEditorModeToggle,
   TableEditorNewButton,
   type TableEditorPanelVisibility,
   TableEditorPlaceholder,
+  TableEditorTemplateButton,
   EditableTableToolbar,
   useTableEditor,
 } from "../table-editor";
 import { TableEditorProvider } from "../table-editor/TableEditorProvider";
+import type { TableEditorCsvProps } from "../table-editor/useTableEditorCsv";
 import { EditableTable } from "./EditableTable";
 import type { ConfirmDiscardOptions } from "./useConfirmDiscard";
 import type { ConfirmSubmitOptions } from "./ConfirmSubmitPrompt";
@@ -78,10 +81,13 @@ export type EditableTableField = DataValueDescriptor;
 type Never<T> = { [K in keyof T]?: never };
 
 /** Props for every strategy and model. */
-export interface EditableTableContainerBaseProps extends Pick<
-  EditableTableHookProps,
-  "deleteMode" | "editSessionApi" | "onError" | "rowDefaults"
-> {
+export interface EditableTableContainerBaseProps
+  extends
+    Pick<
+      EditableTableHookProps,
+      "deleteMode" | "editSessionApi" | "onError" | "rowDefaults"
+    >,
+    TableEditorCsvProps {
   className?: string;
   /**
    * Asked before unsaved changes are discarded, instead of the
@@ -286,6 +292,21 @@ const PanelTitle = ({
   return title ? <SidePanelTitle>{title}</SidePanelTitle> : null;
 };
 
+/** Download template and Import, at the end of the toolbar, when configured. */
+const CsvButtons = ({ testId }: { testId: string }) => {
+  const { downloadTemplate, importItems } = useTableEditor();
+  return downloadTemplate || importItems ? (
+    <div className={`${classBase}-csvButtons`}>
+      {downloadTemplate ? (
+        <TableEditorTemplateButton data-testid={`template-button${testId}`} />
+      ) : null}
+      {importItems ? (
+        <TableEditorImportButton data-testid={`import-button${testId}`} />
+      ) : null}
+    </div>
+  ) : null;
+};
+
 const InlineContent = ({
   createFields,
   createTitle = "New",
@@ -296,17 +317,20 @@ const InlineContent = ({
   validateCreate,
   ...tableProps
 }: ContentProps) => {
-  const { createStrategy, editModel } = useTableEditor();
+  const { createStrategy, downloadTemplate, editModel, importItems } =
+    useTableEditor();
   const hasCreateForm = createStrategy === "form";
   const showToggle = showEditModeToggle ?? editModel === "session";
+  const hasCsv = downloadTemplate !== undefined || importItems !== undefined;
   const table = (
     <>
-      {showToggle || hasCreateForm ? (
+      {showToggle || hasCreateForm || hasCsv ? (
         <EditableTableToolbar>
           {showToggle ? <TableEditorModeToggle testId={testId} /> : null}
           {hasCreateForm ? (
             <TableEditorNewButton data-testid={`new-button${testId}`} />
           ) : null}
+          <CsvButtons testId={testId} />
         </EditableTableToolbar>
       ) : null}
       <EditableTable data-testid={`table${testId}`} {...tableProps} />
@@ -357,6 +381,7 @@ const FormContent = ({
         {allowCreate ? (
           <TableEditorNewButton data-testid={`new-button${testId}`} />
         ) : null}
+        <CsvButtons testId={testId} />
       </EditableTableToolbar>
       <EditableTable data-testid={`table${testId}`} {...tableProps} />
     </EditableTableMain>
@@ -453,6 +478,8 @@ export const EditableTableContainer = (props: EditableTableContainerProps) => {
     confirmSubmit,
     copyOption,
     createStrategy,
+    csvImport,
+    csvTemplate,
     dataSource,
     defaultMode,
     deleteMode,
@@ -498,6 +525,8 @@ export const EditableTableContainer = (props: EditableTableContainerProps) => {
       confirmSubmit={confirmSubmit}
       copyOption={copyOption}
       createStrategy={createStrategy}
+      csvImport={csvImport}
+      csvTemplate={csvTemplate}
       dataSource={dataSource}
       deleteMode={deleteMode}
       editModel={editModel}

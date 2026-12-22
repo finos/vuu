@@ -27,21 +27,29 @@ const mountPage = async (
   await mount(EXAMPLE);
 };
 
-const chooseCsv = (page: Page, lines: string[]) =>
-  page.getByTestId("import-file-input").setInputFiles({
-    name: "limits.csv",
-    mimeType: "text/csv",
-    buffer: Buffer.from([CSV_HEADER, ...lines].join("\n")),
-  });
-
 const importDialog = (page: Page) => page.getByRole("dialog");
+
+/** Opens the import dialog, from the toolbar, and chooses a file. */
+const chooseCsv = async (page: Page, lines: string[]) => {
+  await page
+    .locator(".vuuEditableTableToolbar")
+    .getByRole("button", { exact: true, name: "Import" })
+    .click();
+  await importDialog(page)
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "limits.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from([CSV_HEADER, ...lines].join("\n")),
+    });
+};
 
 /** Imports one limit for DESK-EQD and makes it Active. */
 const importActiveLimit = async (page: Page) => {
   await chooseCsv(page, [
     "DESK-EQD,Max order quantity,,Per order,800,900,1000,USD,,,",
   ]);
-  await expect(page.getByTestId("import-upload-completed")).toBeVisible();
+  await expect(importDialog(page)).toContainText("Upload completed");
   await importDialog(page)
     .getByRole("button", { exact: true, name: "Import" })
     .click();
@@ -110,9 +118,12 @@ test.describe("Trader limits change descriptions", () => {
     await chooseCsv(page, [
       'DESK-EQD,Max order quantity,"Per order, large",Per order,800,900,1000,USD,,,',
     ]);
-    await expect(page.getByTestId("import-row-errors")).toContainText(
-      "Scope must not contain a comma",
-    );
+    // listed once, though reported for the column and for the row
+    await expect(
+      importDialog(page)
+        .getByRole("listitem")
+        .filter({ hasText: "Scope must not contain a comma" }),
+    ).toHaveCount(1);
   });
 
   test("a Scope with a comma is rejected as it is entered", async ({

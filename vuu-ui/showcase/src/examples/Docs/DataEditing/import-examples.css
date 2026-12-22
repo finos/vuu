@@ -1,0 +1,8 @@
+.ImportExample-spacer {
+  flex: 1;
+}
+
+.ImportExample-empty {
+  padding: var(--salt-spacing-300) var(--salt-spacing-200);
+  text-align: center;
+}

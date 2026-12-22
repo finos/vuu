@@ -13,11 +13,15 @@ export {
   type TableEditorButtonsProps,
   TableEditorEditButton,
   type TableEditorEditButtonProps,
+  TableEditorImportButton,
+  type TableEditorImportButtonProps,
   TableEditorModeToggle,
   type TableEditorModeToggleProps,
   TableEditorNewButton,
   type TableEditorNewButtonProps,
   TableEditorPanelCloseButton,
+  TableEditorTemplateButton,
+  type TableEditorTemplateButtonProps,
   TableEditorUndoButton,
   type TableEditorUndoButtonProps,
 } from "./TableEditorControls";
@@ -34,3 +38,9 @@ export {
   EditableTableToolbar,
   type EditableTableToolbarProps,
 } from "./TableEditorLayout";
+export type {
+  TableEditorCsvProps,
+  TableEditorCsvState,
+  TableEditorImportOptions,
+  TableEditorTemplateOptions,
+} from "./useTableEditorCsv";

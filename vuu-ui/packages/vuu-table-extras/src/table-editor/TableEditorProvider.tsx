@@ -31,12 +31,18 @@ import {
   type TableEditorMode,
   type TableEditorPanelVisibility,
 } from "./TableEditorContext";
+import {
+  type TableEditorCsvProps,
+  useTableEditorCsv,
+} from "./useTableEditorCsv";
 
 export interface TableEditorProviderProps
-  extends Pick<
-    EditableTableHookProps,
-    "deleteMode" | "editSessionApi" | "onError" | "rowDefaults"
-  > {
+  extends
+    Pick<
+      EditableTableHookProps,
+      "deleteMode" | "editSessionApi" | "onError" | "rowDefaults"
+    >,
+    TableEditorCsvProps {
   /**
    * Inline session editing: show a checkbox column, and a Delete button in
    * `TableEditorButtons`, so selected rows can be deleted.
@@ -155,23 +161,61 @@ const NO_FORM_SESSION_PROPS = undefined;
 const noop = () => undefined;
 const noSave = async () => undefined;
 
+/** The context value, less the CSV state added by `Providers`. */
+type EditorValue = Omit<
+  TableEditorContextValue,
+  "downloadTemplate" | "importItems" | "isDownloadingTemplate"
+>;
+
+type ProvidersProps = TableEditorCsvProps &
+  Pick<TableEditorProviderProps, "rowDefaults"> & {
+    children: ReactNode;
+    value: EditorValue;
+  };
+
 const Providers = ({
   children,
-  value,
-}: {
-  children: ReactNode;
-  value: TableEditorContextValue;
-}) => (
-  <TableEditorContext.Provider value={value}>
-    <SidePanelProvider onOpenChange={value.setPanelOpen} open={value.panelOpen}>
-      {children}
-    </SidePanelProvider>
-  </TableEditorContext.Provider>
-);
+  csvImport,
+  csvTemplate,
+  rowDefaults,
+  value: editorValue,
+}: ProvidersProps) => {
+  const { dataSource, isEditing } = editorValue;
+  const { downloadTemplate, importDialog, importItems, isDownloadingTemplate } =
+    useTableEditorCsv({
+      csvImport,
+      csvTemplate,
+      dataSource,
+      isEditing,
+      rowDefaults,
+    });
+  const value = useMemo<TableEditorContextValue>(
+    () => ({
+      ...editorValue,
+      downloadTemplate,
+      importItems,
+      isDownloadingTemplate,
+    }),
+    [downloadTemplate, editorValue, importItems, isDownloadingTemplate],
+  );
+  return (
+    <TableEditorContext.Provider value={value}>
+      <SidePanelProvider
+        onOpenChange={value.setPanelOpen}
+        open={value.panelOpen}
+      >
+        {children}
+      </SidePanelProvider>
+      {importDialog}
+    </TableEditorContext.Provider>
+  );
+};
 
 const InlineSessionProvider = ({
   allowDelete = false,
   children,
+  csvImport,
+  csvTemplate,
   confirmCancel,
   confirmSubmit,
   copyOption,
@@ -264,7 +308,7 @@ const InlineSessionProvider = ({
     startEdit,
   });
 
-  const value = useMemo<TableEditorContextValue>(
+  const value = useMemo<EditorValue>(
     () => ({
       allowDelete,
       canClosePanel: false,
@@ -322,7 +366,12 @@ const InlineSessionProvider = ({
   );
 
   return (
-    <Providers value={value}>
+    <Providers
+      csvImport={csvImport}
+      csvTemplate={csvTemplate}
+      rowDefaults={rowDefaults}
+      value={value}
+    >
       <DataEditingProvider editSession={editSession}>
         {children}
         {confirmSubmitPrompt}
@@ -333,6 +382,8 @@ const InlineSessionProvider = ({
 
 const InlineDirectProvider = ({
   children,
+  csvImport,
+  csvTemplate,
   confirmCancel,
   createStrategy = "inline",
   dataSource,
@@ -387,7 +438,7 @@ const InlineDirectProvider = ({
     startEdit,
   });
 
-  const value = useMemo<TableEditorContextValue>(
+  const value = useMemo<EditorValue>(
     () => ({
       allowDelete: false,
       canClosePanel: false,
@@ -439,7 +490,12 @@ const InlineDirectProvider = ({
   );
 
   return (
-    <Providers value={value}>
+    <Providers
+      csvImport={csvImport}
+      csvTemplate={csvTemplate}
+      rowDefaults={rowDefaults}
+      value={value}
+    >
       <DataEditingProvider editSession={editSession}>
         {children}
       </DataEditingProvider>
@@ -458,6 +514,8 @@ const toRowSnapshot = (values: EditFormValues): DataRow => {
 
 const FormProvider = ({
   children,
+  csvImport,
+  csvTemplate,
   confirmCancel,
   dataSource,
   deleteMode,
@@ -572,7 +630,7 @@ const FormProvider = ({
     startEdit,
   });
 
-  const value = useMemo<TableEditorContextValue>(
+  const value = useMemo<EditorValue>(
     () => ({
       allowDelete: false,
       canClosePanel,
@@ -629,7 +687,16 @@ const FormProvider = ({
     ],
   );
 
-  return <Providers value={value}>{children}</Providers>;
+  return (
+    <Providers
+      csvImport={csvImport}
+      csvTemplate={csvTemplate}
+      rowDefaults={rowDefaults}
+      value={value}
+    >
+      {children}
+    </Providers>
+  );
 };
 
 /**

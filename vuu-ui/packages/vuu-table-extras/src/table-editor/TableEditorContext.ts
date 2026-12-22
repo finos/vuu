@@ -10,6 +10,7 @@ import type {
 import type { DataSource, DataValueDescriptor } from "@vuu-ui/vuu-data-types";
 import type { DataRow } from "@vuu-ui/vuu-table-types";
 import { createContext, useContext } from "react";
+import type { TableEditorCsvState } from "./useTableEditorCsv";
 
 /**
  * How existing rows are edited.
@@ -46,7 +47,7 @@ export type TableEditorMode = DataEditingMode;
 export type TableEditorPanelVisibility = "on-select" | "always";
 
 /** State and actions of the enclosing `EditableTableContainer`. */
-export interface TableEditorState {
+export interface TableEditorState extends TableEditorCsvState {
   /**
    * Whether the side panel can be closed. False while editing and when
    * `panelVisibility` is `always`.
