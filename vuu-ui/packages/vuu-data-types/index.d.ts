@@ -410,6 +410,11 @@ export interface DataSourceSubscribedMessage
   filterSpec: DataSourceFilter;
   groupBy: VuuGroupBy;
   range: VuuRange;
+  /**
+   * When subscribe was given selectedKeyValues and revealSelected, the index
+   * of the first selected row, once revealed, so the client can scroll to it.
+   */
+  revealedRowIndex?: number;
   sort: VuuSort;
   tableSchema: Readonly<TableSchema>;
   type: "subscribed";

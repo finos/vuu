@@ -394,8 +394,13 @@ export const useTable = ({
     [onSelect],
   );
 
+  // A row revealed when the table subscribed, to scroll into view once the
+  // table has rendered enough rows to reach it.
+  const revealedRowIndexRef = useRef<number | undefined>(undefined);
+
   const onSubscribed = useCallback(
-    ({ tableSchema }: DataSourceSubscribedMessage) => {
+    ({ revealedRowIndex, tableSchema }: DataSourceSubscribedMessage) => {
+      revealedRowIndexRef.current = revealedRowIndex;
       if (tableSchema) {
         setSubscribedTableSchema(tableSchema);
         dispatchTableModelAction({
@@ -458,6 +463,18 @@ export const useTable = ({
     onVerticalScrollInSitu: viewportHookSetInSituRowOffset,
     viewportMeasurements,
   });
+  useEffect(() => {
+    const { current: rowIndex } = revealedRowIndexRef;
+    if (
+      rowIndex !== undefined &&
+      rowIndex < rowCount &&
+      viewportMeasurements.rowCount > 0
+    ) {
+      revealedRowIndexRef.current = undefined;
+      scrollToIndex(rowIndex);
+    }
+  }, [rowCount, scrollToIndex, viewportMeasurements.rowCount]);
+
   // to avoid invalidating the dependencies of consumers of scrollTp every time we scroll
   scrollTopRef.current = scrollTop;
   // avoids a hook dependency on requestScroll, important to avoid re-registering config handler
