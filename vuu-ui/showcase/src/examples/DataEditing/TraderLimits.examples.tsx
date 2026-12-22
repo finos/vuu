@@ -18,6 +18,18 @@ export const TraderLimits = () => (
 );
 
 /**
+ * As Trader limits, with Import limits, Export limits and Download template in
+ * an Actions menu, and Download template and Import limits in the empty state.
+ * They call `importItems` and `downloadTemplate` from `useTableEditor`, as
+ * configured by the EditableTableContainer's `csvImport` and `csvTemplate`;
+ * Export limits calls `useCsvExport`. @tags data-consumer @title Trader limits,
+ * actions menu
+ */
+export const TraderLimitsActionsMenu = () => (
+  <TraderLimitsPage actionsMenu showNextBusinessDay />
+);
+
+/**
  * As Trader limits, with the View/Edit toggle in the page header, outside the
  * EditableTableContainer. A DataEditingModeProvider around the page holds the
  * mode, so the toggle and the table share it, and the page reads it with

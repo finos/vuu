@@ -22,6 +22,7 @@ import {
 import { useData, VuuShellLocation } from "@vuu-ui/vuu-utils";
 import { isValidElement, useCallback, useMemo, useState } from "react";
 import { EmptyStatus } from "./EmptyStatus";
+import { LimitsActionsMenu, LimitsEmptyStatus } from "./LimitsActions";
 import {
   getFixedLimitValues,
   LIMIT_DEFINITIONS_TABLE,
@@ -43,6 +44,12 @@ import "./TraderLimits.css";
 const CONFIRM_SUBMIT: ConfirmSubmitOptions = { entityName: "limit" };
 
 export interface TraderLimitsPageProps {
+  /**
+   * Offer Import, Export and Download template in an Actions menu, and in
+   * the empty state, calling the EditableTableContainer's `importItems` and
+   * `downloadTemplate`, instead of the ready-made buttons.
+   */
+  actionsMenu?: boolean;
   /**
    * Ask before saving, in a Prompt that shows the changed limits, and before
    * discarding unsaved changes. Without it, Save saves and Cancel discards.
@@ -77,6 +84,7 @@ export interface TraderLimitsPageProps {
  * editing.
  */
 export const TraderLimitsPage = ({
+  actionsMenu = false,
   confirmPrompts = false,
   fixedMetric,
   showNextBusinessDay = false,
@@ -149,11 +157,23 @@ export const TraderLimitsPage = ({
                   Next business day
                 </Button>
               ) : null}
-              <TableEditorTemplateButton />
-              <TableEditorImportButton />
+              {actionsMenu ? (
+                <LimitsActionsMenu tableConfig={tableConfig} />
+              ) : (
+                <>
+                  <TableEditorTemplateButton />
+                  <TableEditorImportButton />
+                </>
+              )}
             </EditableTableToolbar>
             <EditableTable
-              EmptyDisplay={isViewMode ? EmptyStatus : undefined}
+              EmptyDisplay={
+                isViewMode
+                  ? actionsMenu
+                    ? LimitsEmptyStatus
+                    : EmptyStatus
+                  : undefined
+              }
               className="TraderLimits-table"
               config={tableConfig}
               showColumnHeadersWhenEmpty
