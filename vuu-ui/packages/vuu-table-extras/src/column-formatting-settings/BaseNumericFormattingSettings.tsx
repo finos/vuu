@@ -14,6 +14,10 @@ import {
 
 const classBase = "vuuFormattingSettings";
 
+/** Integer data types: there are no decimals to configure. */
+const isIntegral = ({ serverDataType }: FormattingSettingsProps["column"]) =>
+  serverDataType === "int" || serverDataType === "long";
+
 export const BaseNumericFormattingSettings = ({
   column,
   onChangeFormatting: onChange,
@@ -75,8 +79,37 @@ export const BaseNumericFormattingSettings = ({
     [formattingSettings, onChange],
   );
 
+  const handleChangeUseLocaleString = useCallback(
+    (evt: ChangeEvent<HTMLInputElement>) => {
+      const { checked } = evt.target as HTMLInputElement;
+      const newFormattingSettings = {
+        ...formattingSettings,
+        useLocaleString: checked,
+      };
+      setFormattingSettings(newFormattingSettings);
+      onChange(newFormattingSettings);
+    },
+    [formattingSettings, onChange],
+  );
+
+  const localeFormattingSwitch = (
+    <FormField labelPlacement="left">
+      <FormFieldLabel>Locale formatting</FormFieldLabel>
+      <Switch
+        checked={formattingSettings.useLocaleString ?? true}
+        onChange={handleChangeUseLocaleString}
+        value="use-locale-string"
+      />
+    </FormField>
+  );
+
+  if (isIntegral(column)) {
+    return <div className={classBase}>{localeFormattingSwitch}</div>;
+  }
+
   return (
     <div className={classBase}>
+      {localeFormattingSwitch}
       <FormField data-field="decimals">
         <FormFieldLabel>Number of decimals</FormFieldLabel>
         <Input

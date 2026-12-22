@@ -215,4 +215,32 @@ test.describe("DataFormattingDefaultsPanel", () => {
     await panel(page).getByRole("button", { name: "Reset double" }).click();
     await expect(firstCoupon).toHaveText(before);
   });
+
+  test("locale formatting can be turned off for a numeric type", async ({
+    mount,
+    page,
+  }) => {
+    await mount(story("DefaultDataFormatting"));
+    await expect(panel(page).getByLabel("Preview")).toHaveText("1,234.5");
+    await panel(page)
+      .getByRole("switch", { name: "Locale formatting" })
+      .click();
+    await expect(panel(page).getByLabel("Preview")).toHaveText("1234.5");
+  });
+
+  test("an integer type has no decimal settings", async ({ mount, page }) => {
+    await mount(story("DefaultDataFormatting"));
+    await panel(page).getByRole("button", { name: "Next data type" }).click();
+    await expect(
+      panel(page).getByRole("combobox", { exact: true, name: "Data type" }),
+    ).toHaveText("long");
+    await expect(panel(page).getByText("Number of decimals")).toHaveCount(0);
+    await expect(panel(page).getByText("Align on decimals")).toHaveCount(0);
+    await expect(panel(page).getByText("Zero pad decimals")).toHaveCount(0);
+    await expect(panel(page).getByLabel("Preview")).toHaveText("1,234,500");
+    await panel(page)
+      .getByRole("switch", { name: "Locale formatting" })
+      .click();
+    await expect(panel(page).getByLabel("Preview")).toHaveText("1234500");
+  });
 });
