@@ -16,6 +16,13 @@
       "matchPackageNames": ["webpack"],
       "enabled": false,
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "@rsbuild/plugin-babel, used for Playwright coverage, and babel-plugin-istanbul need Babel 7; allow Babel 8 once they support it",
+      "matchFileNames": ["vuu-ui/package.json"],
+      "matchPackageNames": ["@babel/**"],
+      "allowedVersions": "<8.0.0",
+      "minimumReleaseAge": "7 days"
     }
   ]
 }
