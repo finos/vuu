@@ -55,6 +55,17 @@ describe("validateCsvAgainstSchema", () => {
     );
   });
 
+  it("does not require the key column when the server generates keys", () => {
+    const result = validateCsvAgainstSchema(
+      makeParsed(["count", "label"], [["10", "foo"]]),
+      makeSchema(),
+      { serverGeneratedKey: true },
+    );
+
+    expect(result.errors).toHaveLength(0);
+    expect(result.rows).toEqual([{ count: 10, label: "foo" }]);
+  });
+
   it("does not require vuuRowNum in the CSV header when the schema key is vuuRowNum", () => {
     const result = validateCsvAgainstSchema(
       makeParsed(["id", "count", "label"], [["a1", "10", "foo"]]),

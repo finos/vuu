@@ -87,8 +87,9 @@ export interface ExportCsvTemplateOptions {
   /** Specific subset and order of columns to include in the template. When descriptors are passed, `label` is used as the header. */
   columns?: readonly (string | ColumnDescriptor)[];
   /**
-   * Optional mapping from schema column name to exported header name,
-   * or a resolver function `(col: string) => string`.
+   * Header names for the columns: a map from header name to column name, the
+   * same map `CsvUpload` takes, or a function that is given a column name and
+   * returns its header.
    */
   headerMapping?: CsvHeaderMapping;
   /** Divergent table schema overrides passed to `createSessionDataSource`. */

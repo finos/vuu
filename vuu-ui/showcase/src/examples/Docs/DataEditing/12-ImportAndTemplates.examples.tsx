@@ -55,6 +55,25 @@ const importOptions: TableEditorImportOptions = {
   dialogTitle: "Import items",
 };
 
+/** Header in the file -> column of the table, for the template and the import. */
+const headerMapping = {
+  "Item Id": "id",
+  "Item Description": "description",
+  Qty: "quantity",
+  "Unit Price": "price",
+};
+
+const mappedTemplate: TableEditorTemplateOptions = {
+  columns: ["id", "description", "quantity", "price"],
+  filename: "items-template.csv",
+  headerMapping,
+};
+
+const mappedImport: TableEditorImportOptions = {
+  dialogTitle: "Import items",
+  headerMapping,
+};
+
 const useItems = () => {
   const { VuuDataSource } = useData();
   return useMemo(
@@ -199,6 +218,51 @@ export const ReadyMadeButtons = () => (
   <LocalDataSourceProvider>
     <div style={EXAMPLE_STYLE}>
       <ButtonsTable />
+    </div>
+  </LocalDataSourceProvider>
+);
+
+const MappedHeadersTable = () => (
+  <EditableTableContainer
+    config={config}
+    csvImport={mappedImport}
+    csvTemplate={mappedTemplate}
+    dataSource={useItems()}
+    showInlineAddRow
+  />
+);
+
+/**
+ * The file has its own header names: the template and the import share one
+ * `headerMapping`.
+ */
+export const MappedHeaders = () => (
+  <LocalDataSourceProvider>
+    <div style={EXAMPLE_STYLE}>
+      <MappedHeadersTable />
+    </div>
+  </LocalDataSourceProvider>
+);
+
+const generatedKeyImport: TableEditorImportOptions = {
+  dialogTitle: "Import items",
+  serverGeneratedKey: true,
+};
+
+const GeneratedKeysTable = () => (
+  <EditableTableContainer
+    config={config}
+    csvImport={generatedKeyImport}
+    csvTemplate
+    dataSource={useItems()}
+  />
+);
+
+/** The server generates each row's key, so it is not in the template or file. */
+export const GeneratedKeys = () => (
+  <LocalDataSourceProvider>
+    <div style={EXAMPLE_STYLE}>
+      <GeneratedKeysTable />
     </div>
   </LocalDataSourceProvider>
 );

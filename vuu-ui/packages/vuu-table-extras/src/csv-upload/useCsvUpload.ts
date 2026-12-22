@@ -68,6 +68,11 @@ export interface CsvUploadHookProps {
   headerMapping?: CsvHeaderMapping;
   /** Default column values applied to every addRow call. Pass a stable reference — a new object triggers EditSession recreation. */
   rowDefaults?: RowDefaultDataItemValues;
+  /**
+   * Set when the server generates the key of each imported row. The file does
+   * not need the table's key column. Defaults to `false`.
+   */
+  serverGeneratedKey?: boolean;
   /** Custom per-column validation functions. */
   validators?: Record<string, CsvColumnValidator>;
 }
@@ -129,6 +134,7 @@ export const useCsvUpload = ({
   hasHeaderRow,
   headerMapping,
   rowDefaults,
+  serverGeneratedKey,
   validators,
 }: CsvUploadHookProps): UseCsvUploadReturn => {
   const [validation, setValidation] = useState<
@@ -261,6 +267,7 @@ export const useCsvUpload = ({
 
       const schemaValidation = validateCsvAgainstSchema(parsedCsv, schema, {
         maxRows,
+        serverGeneratedKey,
         validators,
       });
 
@@ -374,6 +381,7 @@ export const useCsvUpload = ({
       table,
       endEditSessionAndNotify,
       schema,
+      serverGeneratedKey,
       validators,
       onImportSessionReady,
       sessionDataSourceRef,

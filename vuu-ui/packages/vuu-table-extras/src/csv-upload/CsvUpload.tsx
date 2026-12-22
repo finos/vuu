@@ -140,6 +140,11 @@ export interface CsvUploadProps {
   importMode?: "direct" | "preview";
   /** Default column values merged into rows where a column is omitted in the CSV. Pass a stable reference. */
   rowDefaults?: RowDefaultDataItemValues;
+  /**
+   * Set when the server generates the key of each imported row. The file does
+   * not need the table's key column. Defaults to `false`.
+   */
+  serverGeneratedKey?: boolean;
   /** Custom per-column validation functions. */
   validators?: Record<string, CsvColumnValidator>;
 }

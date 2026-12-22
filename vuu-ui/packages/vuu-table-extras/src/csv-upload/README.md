@@ -42,6 +42,7 @@ import { CsvUpload } from "@vuu-ui/vuu-table-extras";
 | `customHeaders` | `string[]` | Optional custom column headers to use instead of reading headers from the CSV file. |
 | `hasHeaderRow` | `boolean` | Whether the CSV file contains a header row. Defaults to `true`. When `false` and `customHeaders` is provided, line 0 is treated as data. |
 | `headerMapping` | `Record<string, string> \| ((header: string) => string)` | Optional mapping or transform function from CSV header names to target table schema column names. |
+| `serverGeneratedKey` | `boolean` | Set when the server generates the key of each imported row: the CSV does not need the table's key column. Defaults to `false`. |
 | `parseOptions` | `CsvParseOptions` | Options passed to the CSV parser (see [Parse Options](#parse-options)). |
 | `onProcessingStarted` | `() => void` | Fired when a file starts being parsed and validated. |
 | `onImportSessionReady` | `(dataSource: DataSource) => void` | Fired when the server-side session is fully hydrated and a session `DataSource` is available for preview. |
@@ -210,7 +211,7 @@ type CsvErrorMap<TError extends string> = {
 
 | Code | Meaning |
 |---|---|
-| `MISSING_KEY_COLUMN` | The CSV does not contain the table's key column (internal/staging key columns such as `vuuRowNum` are exempt and generated automatically). Reported as a `fileError`. |
+| `MISSING_KEY_COLUMN` | The CSV does not contain the table's key column (internal/staging key columns such as `vuuRowNum` are exempt and generated automatically). Not raised with `serverGeneratedKey`. Reported as a `fileError`. |
 | `UNKNOWN_COLUMN` | A CSV column has no matching column in the table schema. Reported as a `fileError`. |
 | `MAX_ROWS_EXCEEDED` | The CSV contains more rows than the `maxRows` limit. Reported as a `fileError`. |
 | `REQUIRED_FIELD_MISSING` | A required column cell is empty. Reported as a `rowError`. |
@@ -267,7 +268,7 @@ When uploading a CSV with column names that need to be mapped to internal schema
 
 After headers are resolved or mapped, they are automatically validated against `tableSchema` (or `importSchema`), ensuring:
 - All resolved columns exist in the table schema (raising `UNKNOWN_COLUMN` if invalid).
-- The table key column is present (raising `MISSING_KEY_COLUMN` if missing).
+- The table key column is present (raising `MISSING_KEY_COLUMN` if missing), unless `serverGeneratedKey` is set.
 - Data cells are coerced and validated according to the schema's column definitions.
 
 ---

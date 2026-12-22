@@ -24,6 +24,7 @@ export type TableEditorImportOptions = Pick<
   | "onImported"
   | "parseOptions"
   | "rowDefaults"
+  | "serverGeneratedKey"
   | "validators"
 >;
 
@@ -40,6 +41,7 @@ export interface TableEditorCsvProps {
   /**
    * Lets users download a CSV template, a header row with the columns an
    * import expects: `downloadTemplate` downloads it. Pass `true`, or options.
+   * It leaves out the table's key when `csvImport` has `serverGeneratedKey`.
    */
   csvTemplate?: boolean | TableEditorTemplateOptions;
 }
@@ -80,20 +82,30 @@ export const useTableEditorCsv = ({
 }): TableEditorCsvState & { importDialog: ReactNode } => {
   const importOptions = optionsOf(csvImport);
   const templateOptions = optionsOf(csvTemplate);
+  const serverGeneratedKey = importOptions?.serverGeneratedKey;
   const [importOpen, setImportOpen] = useState(false);
   const [isDownloadingTemplate, setDownloadingTemplate] = useState(false);
 
   const downloadTemplate = useCallback(async () => {
     setDownloadingTemplate(true);
     try {
-      await exportCsvTemplate(dataSource, templateOptions);
+      const key = serverGeneratedKey ? dataSource.tableSchema?.key : undefined;
+      await exportCsvTemplate(
+        dataSource,
+        key === undefined
+          ? templateOptions
+          : {
+              ...templateOptions,
+              excludeColumns: [...(templateOptions?.excludeColumns ?? []), key],
+            },
+      );
     } catch (error) {
       // rejected only when there is no onError
       console.error("[EditableTableContainer] template download failed", error);
     } finally {
       setDownloadingTemplate(false);
     }
-  }, [dataSource, templateOptions]);
+  }, [dataSource, serverGeneratedKey, templateOptions]);
 
   const importItems = useCallback(() => {
     // imported rows are saved to the table, not to an edit session
