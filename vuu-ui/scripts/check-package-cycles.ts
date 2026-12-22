@@ -76,8 +76,12 @@ const runtimeImports = (source: string, filePath: string) => {
         filename: filePath,
         babelrc: false,
         configFile: false,
-        parserOpts: { plugins: filePath.endsWith("x") ? ["jsx"] : [] },
-        plugins: ["@babel/plugin-transform-typescript"],
+        plugins: [
+          [
+            "@babel/plugin-transform-typescript",
+            { isTSX: filePath.endsWith("x") },
+          ],
+        ],
       })?.code ?? "";
   } else if (/\.[cm]?jsx?$/.test(filePath)) {
     code = source;
