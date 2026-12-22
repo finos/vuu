@@ -5,9 +5,8 @@ import {
   type SourceFile,
   SyntaxKind,
   type VariableStatement,
-} from "typescript/unstable/ast";
-import { createVirtualFileSystem } from "typescript/unstable/fs";
-import { API } from "typescript/unstable/sync";
+} from "typescript/ast";
+import { API } from "typescript/sync";
 
 export type ExampleExport = {
   componentName: string;
@@ -59,39 +58,14 @@ const readDocComment = (statement: Node) => {
   return { description, tags, title };
 };
 
-const PROJECT_DIR = "/__example-exports__";
-
 /**
- * TypeScript 7 has no in-process parser, the unstable sync API parses via
- * the native compiler, so the source is served from a virtual project.
+ * TypeScript 7 has no in-process parser, the sync API parses via the native
+ * compiler.
  */
 const parseSourceFile = (fileName: string, sourceText: string): SourceFile => {
-  const filePath = `${PROJECT_DIR}/source.tsx`;
-  const configPath = `${PROJECT_DIR}/tsconfig.json`;
-  const api = new API({
-    cwd: PROJECT_DIR,
-    fs: createVirtualFileSystem({
-      [configPath]: JSON.stringify({
-        compilerOptions: {
-          jsx: "preserve",
-          noLib: true,
-          noResolve: true,
-          types: [],
-        },
-        files: ["source.tsx"],
-      }),
-      [filePath]: sourceText,
-    }),
-  });
+  const api = new API();
   try {
-    const project = api
-      .updateSnapshot({ openProjects: [configPath] })
-      .getProject(configPath);
-    const sourceFile = project?.program.getSourceFile(filePath);
-    if (!sourceFile) {
-      throw Error(`[example-exports] unable to parse ${fileName}`);
-    }
-    return sourceFile;
+    return api.createSourceFile(fileName, sourceText).sourceFile;
   } finally {
     api.close();
   }
