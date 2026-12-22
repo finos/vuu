@@ -121,18 +121,28 @@ export const ShowcaseNav = ({
   // means (home page links, back button) the tree is re-mounted, to select
   // and reveal the new route. A changing autoSelectRowKey alone would not
   // achieve this, and would reset the scroll position of the tree.
+  // The router applies a navigation in a transition, after the render that
+  // follows a selection, so a selection records the route it navigates to,
+  // selectedRoute, for that route not to be taken as an external navigation.
   const route = normalisePath(pathname);
-  const [navState, setNavState] = useState(() => ({
+  const [navState, setNavState] = useState<{
+    generation: number;
+    key: string | undefined;
+    route: string;
+    sectionNav: typeof sectionNav;
+    selectedRoute?: string;
+  }>(() => ({
     generation: 0,
     key: keyForRoute(route),
     route,
     sectionNav,
   }));
   if (navState.sectionNav !== sectionNav || navState.route !== route) {
-    const isExternalNavigation = navState.sectionNav === sectionNav;
+    const isExternalNavigation =
+      navState.sectionNav === sectionNav && route !== navState.selectedRoute;
     setNavState({
       generation: navState.generation + (isExternalNavigation ? 1 : 0),
-      key: keyForRoute(route),
+      key: isExternalNavigation ? keyForRoute(route) : navState.key,
       route,
       sectionNav,
     });
@@ -186,7 +196,11 @@ export const ShowcaseNav = ({
         if (path !== undefined && path !== route) {
           onSelectExample?.(dataRow.nodeData as NavNodeData | undefined);
           // the nav already reflects this route
-          setNavState((state) => ({ ...state, key: dataRow.key, route: path }));
+          setNavState((state) => ({
+            ...state,
+            key: dataRow.key,
+            selectedRoute: path,
+          }));
           // an example already open in a tab is shown in that tab
           const tab = docTabsStore.findByPath(path);
           navigate(tab ? docTabHref(tab) : path);
