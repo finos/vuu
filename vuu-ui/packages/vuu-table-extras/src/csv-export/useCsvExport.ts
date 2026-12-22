@@ -18,8 +18,9 @@ export interface UseCsvExportProps {
   /** Explicit columns to export when not derived from tableConfig or options. */
   columns?: readonly (string | ExportColumnDescriptor | ColumnDescriptor)[];
   /**
-   * Optional mapping from schema column name to exported header name,
-   * or a resolver function `(col: string) => string`.
+   * Header names for the columns: a map from header name to column name, the
+   * same map `CsvUpload` takes, or a function that is given a column name and
+   * returns its header.
    */
   headerMapping?: CsvHeaderMapping;
   /** Default error callback for export operations. */

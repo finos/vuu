@@ -32,11 +32,6 @@
   text-align: center;
 }
 
-.TraderLimits-importErrors {
-  max-height: 240px;
-  overflow: auto;
-}
-
 .LimitStatusCell {
   align-items: center;
   display: flex;

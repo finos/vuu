@@ -140,11 +140,42 @@ export interface CsvUploadProps {
   importMode?: "direct" | "preview";
   /** Default column values merged into rows where a column is omitted in the CSV. Pass a stable reference. */
   rowDefaults?: RowDefaultDataItemValues;
+  /**
+   * Set when the server generates the key of each imported row. The file does
+   * not need the table's key column. Defaults to `false`.
+   */
+  serverGeneratedKey?: boolean;
   /** Custom per-column validation functions. */
   validators?: Record<string, CsvColumnValidator>;
 }
 
 const classBase = "vuuCsvUpload";
+
+/**
+ * The server's message for a staged row is reported as a row error (column
+ * "*"), sometimes more than once, and repeats an error already reported
+ * against a column of that row. Each error is listed once, and a row error
+ * only for a row with no column errors.
+ */
+const withoutRepeatedErrors = (
+  errors: CsvValidationStructuredError["errors"],
+) => {
+  const rowsWithColumnErrors = new Set(
+    errors.filter(({ column }) => column !== "*").map(({ rowNum }) => rowNum),
+  );
+  const seen = new Set<string>();
+  return errors.filter(({ column, message, rowNum }) => {
+    const id = `${rowNum}:${column}:${message}`;
+    if (
+      seen.has(id) ||
+      (column === "*" && rowsWithColumnErrors.has(rowNum))
+    ) {
+      return false;
+    }
+    seen.add(id);
+    return true;
+  });
+};
 
 export const CsvUpload = (props: CsvUploadProps) => {
   const {
@@ -182,7 +213,7 @@ export const CsvUpload = (props: CsvUploadProps) => {
 
   const errorsToRender = useMemo<CsvValidationStructuredError["errors"]>(() => {
     if (validation?.errors && validation.errors.length > 0) {
-      return validation.errors;
+      return withoutRepeatedErrors(validation.errors);
     }
     const parseErrors =
       error?.errors.schemaError?.parseError?.errors ||

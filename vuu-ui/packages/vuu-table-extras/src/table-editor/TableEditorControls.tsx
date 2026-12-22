@@ -139,6 +139,65 @@ export const TableEditorNewButton = forwardRef<
   );
 });
 
+export type TableEditorImportButtonProps = Omit<ButtonProps, "onClick">;
+
+/**
+ * Opens the import dialog of the enclosing `EditableTableContainer`, which
+ * must have `csvImport` set. Disabled while editing.
+ */
+export const TableEditorImportButton = forwardRef<
+  HTMLButtonElement,
+  TableEditorImportButtonProps
+>(function TableEditorImportButton(
+  { children = "Import", disabled, ...props },
+  ref,
+) {
+  const { importItems, isEditing } = useTableEditorContext(
+    "TableEditorImportButton",
+  );
+  return (
+    <Button
+      {...props}
+      disabled={disabled || isEditing || importItems === undefined}
+      onClick={importItems}
+      ref={ref}
+    >
+      {children}
+    </Button>
+  );
+});
+
+export type TableEditorTemplateButtonProps = Omit<ButtonProps, "onClick">;
+
+/**
+ * Downloads the CSV template of the enclosing `EditableTableContainer`,
+ * which must have `csvTemplate` set. Disabled while the template is being
+ * prepared.
+ */
+export const TableEditorTemplateButton = forwardRef<
+  HTMLButtonElement,
+  TableEditorTemplateButtonProps
+>(function TableEditorTemplateButton(
+  { children = "Download template", disabled, ...props },
+  ref,
+) {
+  const { downloadTemplate, isDownloadingTemplate } = useTableEditorContext(
+    "TableEditorTemplateButton",
+  );
+  return (
+    <Button
+      {...props}
+      disabled={
+        disabled || isDownloadingTemplate || downloadTemplate === undefined
+      }
+      onClick={downloadTemplate}
+      ref={ref}
+    >
+      {children}
+    </Button>
+  );
+});
+
 /**
  * A Salt `SidePanelCloseButton` that is only rendered while the side panel
  * can be closed, i.e. not while editing.

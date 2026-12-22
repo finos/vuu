@@ -117,7 +117,7 @@ Options (`ExportCsvTemplateOptions`):
 | `filename` | `string` | `"template.csv"` | Downloaded filename. |
 | `excludeColumns` | `string[]` | `[]` | Columns to omit from the template. |
 | `columns` | `(string \| ColumnDescriptor)[]` | `undefined` | Specific subset and order of columns to include. Client columns and hidden columns are automatically excluded. When `ColumnDescriptor` objects with a `label` property are provided, the `label` is used as the exported header. |
-| `headerMapping` | `Record<string, string> \| ((header: string) => string)` | `undefined` | Optional mapping or resolver function from schema column names to exported CSV header names (supports direct, reverse, or function mapping). |
+| `headerMapping` | `Record<string, string> \| ((header: string) => string)` | `undefined` | Header names for the columns: a map from header name to column name, the same map `CsvUpload` takes, or a function that is given a column name and returns its header. |
 | `overrides` | `SessionDataSourceOverrides` | `undefined` | Divergent table schema overrides. |
 | `timeout` | `number` | `10_000` | Milliseconds before template creation times out (0 to disable). |
 | `onError` | `(error: Error) => void` | `undefined` | Callback invoked on error. |

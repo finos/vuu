@@ -36,3 +36,10 @@
   min-height: 0;
   overflow: auto;
 }
+
+/* Download template and Import, at the end of the default toolbar. */
+.vuuEditableTableContainer-csvButtons {
+  display: flex;
+  gap: var(--salt-spacing-100);
+  margin-left: auto;
+}

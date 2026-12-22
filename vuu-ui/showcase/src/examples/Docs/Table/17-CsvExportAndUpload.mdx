@@ -123,7 +123,9 @@ A function can't be saved as JSON, so keep `exportFormatter` out of a configurat
 
 ## Upload
 
-`CsvUpload` is a dialog that reads a file, checks it, and adds its rows to the table. Download the template, fill in a row or two, and upload it:
+`CsvUpload` is a dialog that reads a file, checks it, and adds its rows to the table. For an editable table, `EditableTableContainer` sets this up for you, with a template download beside it: see [Import and templates](../DataEditing/12-ImportAndTemplates.mdx).
+
+Download the template, fill in a row or two, and upload it:
 
 <LivePreview stacked>
   <Upload />
@@ -192,7 +194,7 @@ The upload goes through these steps:
 
 The names in the header row must be columns of the table. When users see labels, use `headerMapping` to turn each label into a column name. The template in the example has labels for headers, because `useCsvExport` was given the Table's `config`.
 
-The file must include the table's key column. For a file with no header row, set `hasHeaderRow={false}` and give the names in `customHeaders`.
+The file must include the table's key column, unless the server generates the keys: then set `serverGeneratedKey`. For a file with no header row, set `hasHeaderRow={false}` and give the names in `customHeaders`.
 
 ### Checking the values
 

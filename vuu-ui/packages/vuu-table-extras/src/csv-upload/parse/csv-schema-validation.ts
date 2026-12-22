@@ -65,6 +65,8 @@ export type CsvValidationResult = {
 export type CsvValidationOptions = {
   /** Maximum number of data rows permitted in the CSV. Defaults to `10000`. */
   maxRows?: number;
+  /** The server generates row keys, so the CSV does not need the key column. */
+  serverGeneratedKey?: boolean;
   /** Custom validation functions keyed by column name. */
   validators?: Record<string, CsvColumnValidator>;
 };
@@ -126,6 +128,7 @@ export const validateCsvAgainstSchema = (
 
   if (
     tableSchema.key &&
+    !options?.serverGeneratedKey &&
     !INTERNAL_KEY_COLUMNS.has(tableSchema.key) &&
     !parsed.header.includes(tableSchema.key)
   ) {
