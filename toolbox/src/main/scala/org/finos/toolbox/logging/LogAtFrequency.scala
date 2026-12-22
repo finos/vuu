@@ -2,23 +2,20 @@ package org.finos.toolbox.logging
 
 import org.finos.toolbox.time.Clock
 
+import java.util.concurrent.atomic.AtomicLong
+
 class LogAtFrequency(millis: Long)(using clock: Clock) {
 
-  @volatile private var lastLog: Long = -1
+  private val lastLog: AtomicLong = AtomicLong(clock.now() - millis)
 
   def shouldLog(): Boolean = {
-
     val now = clock.now()
-
-    val diff = now - lastLog
-
-    val shouldLog = if(diff > millis) {
-      lastLog = now
-      true
-    } else
+    val prev = lastLog.get()
+    if (now - prev >= millis) {
+      lastLog.compareAndSet(prev, now)
+    } else {
       false
-
-    shouldLog
+    }
   }
 
 }

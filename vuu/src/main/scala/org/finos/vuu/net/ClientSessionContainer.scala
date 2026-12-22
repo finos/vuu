@@ -4,7 +4,7 @@ import com.typesafe.scalalogging.StrictLogging
 import org.finos.vuu.core.auths.VuuUser
 
 import java.util.concurrent.ConcurrentHashMap
-import scala.jdk.CollectionConverters.{CollectionHasAsScala, SetHasAsScala}
+import scala.jdk.CollectionConverters.CollectionHasAsScala
 
 trait ClientSessionContainer {
 
@@ -93,9 +93,11 @@ private class ClientSessionContainerImpl(maxSessionsPerUser: Int) extends Client
   }
 
   override def runOnce(): Unit = {
-    val it = sessions.values().iterator()
-    while (it.hasNext) {      
-      it.next().sendUpdates()
+    if (!sessions.isEmpty) {
+      val it = sessions.values().iterator()
+      while (it.hasNext) {
+        it.next().sendUpdates()
+      }
     }
   }
 
