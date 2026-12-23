@@ -1,180 +1,77 @@
-import { Button, Text } from "@salt-ds/core";
 import {
   DataEditingModeProvider,
   EditModeToggle,
   useDataEditing,
 } from "@vuu-ui/vuu-data-editing";
 import {
-  ContextPanel,
-  type ContextPanelProps,
-  ContextPanelProvider,
-  type ShowContextPanel,
-} from "@vuu-ui/core";
-import {
   ColumnPickerAction,
   DataSourceStats,
-  type ConfirmSubmitOptions,
+  EditableTable,
   EditableTableContainer,
   EditableTableFooter,
-  EditableTable,
   EditableTableToolbar,
   TableEditorImportButton,
   TableEditorTemplateButton,
   TableFooterTray,
 } from "@vuu-ui/vuu-table-extras";
-import { useData, VuuShellLocation } from "@vuu-ui/vuu-utils";
-import { isValidElement, useCallback, useMemo, useState } from "react";
 import { EmptyStatus } from "./EmptyStatus";
-import {
-  LIMIT_DEFINITIONS_TABLE,
-  limitColumnNames,
-  limitsSessionConfig,
-  limitsImport,
-  limitsTemplate,
-} from "./trader-limits-config";
+import { LimitsPageLayout } from "./LimitsPageLayout";
+import { NextBusinessDayButton } from "./NextBusinessDayButton";
+import { limitsImport, limitsTemplate } from "./trader-limits-config";
 import { useLimitsColumns } from "./useLimitsColumns";
-import {
-  activatePendingLimits,
-  useNextBusinessDay,
-} from "./useNextBusinessDay";
+import { useLimitsDataSource } from "./useLimitsDataSource";
 import { useSaveError } from "./useSaveError";
 
-import "./TraderLimits.css";
-
-/** The Submit changes Prompt, which shows the changed limits. */
-const CONFIRM_SUBMIT: ConfirmSubmitOptions = { entityName: "limit" };
-
-export interface TraderLimitsHeaderTogglePageProps {
-  /**
-   * Ask before saving, in a Prompt that shows the changed limits, and before
-   * discarding unsaved changes. Without it, Save saves and Cancel discards.
-   */
-  confirmPrompts?: boolean;
-  /**
-   * Show a button that simulates the start of the next business day, when
-   * Pending limits become Active.
-   */
-  showNextBusinessDay?: boolean;
-}
-
 /**
- * Limit definitions, one row per limit. A new limit, or a change to an
- * Active limit, is Pending until the next business day, when it becomes
- * Active.
- *
- * - Edit mode: add limits with the inline add row, change the thresholds,
- *   currency, dates and owner of a limit, delete limits. Changes are saved
- *   as Pending on Save.
- * - Download a CSV template, fill it in and Import it.
- * - The column picker, from the footer, opens in the context panel.
- *
- * The View/Edit toggle is in the page header, outside the
- * EditableTableContainer. A DataEditingModeProvider around the page holds the
- * mode. The toggle and the EditableTableContainer both use it, and the page
- * reads it with `useDataEditing` to disable buttons while editing.
+ * Limit definitions, with the View/Edit toggle in the page header, outside
+ * the EditableTableContainer. A DataEditingModeProvider around the page holds
+ * the mode. The toggle and the EditableTableContainer both use it, and the
+ * page reads it with `useDataEditing`.
  */
-export const TraderLimitsHeaderTogglePage = ({
-  confirmPrompts = false,
-  showNextBusinessDay = false,
-}: TraderLimitsHeaderTogglePageProps) => (
+export const TraderLimitsHeaderTogglePage = () => (
   <DataEditingModeProvider>
-    <TraderLimitsHeaderToggleContent
-      confirmPrompts={confirmPrompts}
-      showNextBusinessDay={showNextBusinessDay}
-    />
+    <LimitsWithHeaderToggle />
   </DataEditingModeProvider>
 );
 
 /** Within the DataEditingModeProvider, so it can read the mode. */
-const TraderLimitsHeaderToggleContent = ({
-  confirmPrompts,
-  showNextBusinessDay,
-}: Required<TraderLimitsHeaderTogglePageProps>) => {
-  const { VuuDataSource } = useData();
-  const dataSource = useMemo(
-    () =>
-      new VuuDataSource({
-        columns: limitColumnNames,
-        session: limitsSessionConfig,
-        table: LIMIT_DEFINITIONS_TABLE,
-      }),
-    [VuuDataSource],
-  );
-  const canActivatePending = useNextBusinessDay();
+const LimitsWithHeaderToggle = () => {
+  const dataSource = useLimitsDataSource();
   const { mode } = useDataEditing("TraderLimitsHeaderTogglePage");
+  const { columnModel, tableConfig } = useLimitsColumns(mode);
   const saveError = useSaveError();
 
-  const [contextPanelProps, setContextPanelProps] = useState<
-    ContextPanelProps | undefined
-  >(undefined);
-  const showContextPanel = useCallback<ShowContextPanel>((content, title) => {
-    if (isValidElement(content)) {
-      setContextPanelProps({ content, expanded: true, title });
-    }
-  }, []);
-  const hideContextPanel = useCallback(() => {
-    setContextPanelProps(undefined);
-  }, []);
-
-  const isViewMode = mode === "view";
-  const { columnModel, tableConfig } = useLimitsColumns(mode);
-
   return (
-    <ContextPanelProvider
-      hideContextPanel={hideContextPanel}
-      showContextPanel={showContextPanel}
-    >
-      <div className="TraderLimits">
-        <div className="TraderLimits-main">
-          <div className="TraderLimits-header">
-            <Text styleAs="h2">Limits</Text>
-            <EditModeToggle />
-          </div>
-          {saveError.banner}
-          <EditableTableContainer
-            allowDelete
-            confirmDiscard={confirmPrompts}
-            confirmSubmit={confirmPrompts ? CONFIRM_SUBMIT : false}
-            csvImport={limitsImport}
-            csvTemplate={limitsTemplate}
-            dataSource={dataSource}
-            {...saveError.handlers}
-          >
-            <EditableTableToolbar>
-              <div className="TraderLimits-toolbarSpacer" />
-              {showNextBusinessDay && canActivatePending ? (
-                <Button
-                  data-testid="next-business-day"
-                  disabled={!isViewMode}
-                  onClick={activatePendingLimits}
-                >
-                  Next business day
-                </Button>
-              ) : null}
-              <TableEditorTemplateButton />
-              <TableEditorImportButton />
-            </EditableTableToolbar>
-            <EditableTable
-              EmptyDisplay={isViewMode ? EmptyStatus : undefined}
-              className="TraderLimits-table"
-              config={tableConfig}
-              showColumnHeadersWhenEmpty
-              showInlineAddRow
-              undoColumn
-            />
-            <EditableTableFooter>
-              <DataSourceStats dataSource={dataSource} />
-              <TableFooterTray>
-                <ColumnPickerAction columnModel={columnModel} />
-              </TableFooterTray>
-            </EditableTableFooter>
-          </EditableTableContainer>
-        </div>
-        <ContextPanel
-          {...contextPanelProps}
-          id={VuuShellLocation.ContextPanel}
+    <LimitsPageLayout headerEnd={<EditModeToggle />}>
+      {saveError.banner}
+      <EditableTableContainer
+        allowDelete
+        csvImport={limitsImport}
+        csvTemplate={limitsTemplate}
+        dataSource={dataSource}
+        {...saveError.handlers}
+      >
+        <EditableTableToolbar>
+          <div className="TraderLimits-toolbarSpacer" />
+          <NextBusinessDayButton />
+          <TableEditorTemplateButton />
+          <TableEditorImportButton />
+        </EditableTableToolbar>
+        <EditableTable
+          EmptyDisplay={mode === "view" ? EmptyStatus : undefined}
+          className="TraderLimits-table"
+          config={tableConfig}
+          showColumnHeadersWhenEmpty
+          showInlineAddRow
+          undoColumn
         />
-      </div>
-    </ContextPanelProvider>
+        <EditableTableFooter>
+          <DataSourceStats dataSource={dataSource} />
+          <TableFooterTray>
+            <ColumnPickerAction columnModel={columnModel} />
+          </TableFooterTray>
+        </EditableTableFooter>
+      </EditableTableContainer>
+    </LimitsPageLayout>
   );
 };
