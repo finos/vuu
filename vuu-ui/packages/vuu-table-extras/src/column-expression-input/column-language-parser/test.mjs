@@ -1,4 +1,4 @@
-import { parser } from "./generated/column-parser.js";
+import { parser } from "./generated/column-parser.ts";
 
 const strictParser = parser.configure({ strict: true });
 

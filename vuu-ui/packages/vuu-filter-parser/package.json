@@ -8,7 +8,7 @@
   "scripts": {
     "prebuild": "npm run lezer-generate:filter",
     "build": "node ../../scripts/run-build-rslib.ts",
-    "lezer-generate:filter": "lezer-generator --output ./src/generated/filter-parser.js ./src/grammar/filter.grammar",
+    "lezer-generate:filter": "lezer-generator --output ./src/generated/filter-parser.ts ./src/grammar/filter.grammar",
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "devDependencies": {
