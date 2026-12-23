@@ -12,7 +12,7 @@ To find where each package's API is documented, see the
 
 | Package                   | What it gives you                                                                                       |
 | ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `@vuu-ui/core`            | The data context (`DataProvider`, `useData`), authentication, saved state (`usePersistedState`), and the context panel (`ContextPanel`, `ContextPanelProvider`). |
+| `@vuu-ui/core`            | The data context (`DataProvider`, `useData`), authentication, saved state (`usePersistedState`), and the [context panel](../LayoutAndWorkspaces/09-ContextPanel.mdx) (`ShellContextPanel`, `ModuleContextPanel`, `useContextPanel`). |
 | `@vuu-ui/vuu-data-remote` | `ConnectionManager`, the connection to a Vuu server, and `VuuDataSource`.                               |
 | `@vuu-ui/vuu-table`       | `Table` and its built-in cell renderers.                                                                |
 | `@vuu-ui/vuu-theme`       | The Vuu theme for Salt: tokens, fonts and component styles, in `index.css`.                             |
@@ -23,7 +23,7 @@ To find where each package's API is documented, see the
 | Package                        | What it gives you                                                                  |
 | ------------------------------ | ---------------------------------------------------------------------------------- |
 | `@vuu-ui/vuu-data-local`       | Data sources for data held in the browser: `ArrayDataSource`, `JsonDataSource`, `TreeDataSource`. |
-| `@vuu-ui/vuu-data-test`        | Test modules (SIMUL, BASKET, TEST) and `LocalDataSourceProvider`, to develop and test without a server. |
+| `@vuu-ui/vuu-data-test`        | Test modules (SIMUL, BASKET, TEST, NOTIFICATIONS), `LocalDataSourceProvider` and `createLocalVuuServer`, to develop and test without a server. |
 | `@vuu-ui/vuu-data-editing`     | Edit sessions, edit forms and lookups, for editing server data. See [Data editing](../DataEditing/Index.mdx). |
 | `@vuu-ui/vuu-data-types`       | Types: `DataSource`, `TableSchema`, data source messages.                          |
 | `@vuu-ui/vuu-protocol-types`   | Types for the messages exchanged with the Vuu server.                              |
@@ -60,6 +60,14 @@ See [Layout and workspaces](../LayoutAndWorkspaces/Index.mdx).
 | `@vuu-ui/vuu-table-types`        | Types: `TableConfig`, `ColumnDescriptor`, `DataRow`.                 |
 | `@vuu-ui/vuu-filter-types`       | Types for filters.                                                   |
 | `@vuu-ui/vuu-playwright-helpers` | Playwright helpers for testing applications built with Vuu components. See [Testing](../Testing/Index.mdx). |
+
+## Build tools
+
+These are development dependencies, not part of the app.
+
+| Package                | What it gives you |
+| ---------------------- | ----------------- |
+| `@vuu-ui/portal-build` | Builds and serves a portal: a host app that loads modules, each built and released on its own, with Module Federation. One JSON file per app gives its entries, remotes and shared dependencies, and the tool owns the Rsbuild and Module Federation setup. `portal-build` builds a host or a module, or all of them, and `portal-serve` starts a host with its modules. See its [README](https://github.com/finos/vuu/tree/main/vuu-ui/tools/portal-build-tool#readme) for the configuration. |
 
 ## Being retired
 

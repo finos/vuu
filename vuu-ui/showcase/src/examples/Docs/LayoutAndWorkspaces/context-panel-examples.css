@@ -1,0 +1,21 @@
+.docs-context-panel-shell {
+  display: flex;
+  height: 320px;
+  width: 100%;
+}
+
+.docs-context-panel-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+  padding: var(--salt-spacing-100);
+}
+
+.docs-context-panel-module {
+  border: var(--salt-size-border) var(--salt-container-borderStyle)
+    var(--salt-separable-secondary-borderColor);
+  flex: 1;
+  padding: var(--salt-spacing-100);
+  position: relative;
+}

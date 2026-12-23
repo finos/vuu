@@ -34,6 +34,7 @@ See [Layout](./06-Layout.mdx).
 | `rowHeight`           | `number`             | from CSS       | Height of data rows in pixels. Overrides the theme and density.                                                                   |
 | `colHeaderRowHeight`  | `number`             | from CSS       | Height of each header row in pixels.                                                                                              |
 | `renderBufferSize`    | `number`             | `0`            | Number of extra rows to render above and below the viewport. The Table always uses at least 5. See [Loading data](./10-LoadingData.mdx#how-the-range-works). |
+| `followNewRows`       | `boolean`            | `false`        | Opens the Table at its last row and, while it is scrolled to the end, keeps the last row in view as rows are added. See [Following new rows](./10-LoadingData.mdx#following-new-rows). |
 | `showColumnHeaders`   | `boolean`            | `true`         | Set to `false` to hide the column headers.                                                                                        |
 | `customHeader`        | `CustomHeader \| CustomHeader[]` |  | Components or elements rendered below the column headers. Components receive [`BaseRowProps`](#baserowprops).                    |
 | `EmptyDisplay`        | `ComponentType`      |                | Rendered in place of rows when the data source has no rows.                                                                       |
@@ -67,7 +68,7 @@ See [Selection](./04-Selection.mdx).
 | `isRowSelectable`         | `(dataRow: DataRow) => boolean`     |              | Rows for which this returns `false` can't be selected.                                                        |
 | `autoSelectFirstRow`      | `true`                              |              | Selects the first row when the Table loads.                                                                   |
 | `autoSelectRowKey`        | `string`                            |              | Selects the row with this key when the Table loads.                                                           |
-| `revealSelected`          | `boolean`                           |              | With grouped data, expands the groups that contain selected rows.                                             |
+| `revealSelected`          | `boolean`                           |              | With grouped or tree data, expands the groups that contain the rows selected when the Table loads, and scrolls the first of them into view. |
 | `rowSelectionBorder`      | `boolean`                           |              | Draws a border around each block of adjacent selected rows.                                                   |
 | `allowCellBlockEditing`   | `boolean`                           | `false`      | In a table being edited, lets users type a value and set it on every editable cell of a selected block, or of any cells selected with **Ctrl**+click (**⌘**+click). Turns on `allowCellBlockSelection`. |
 | `allowCellBlockSelection` | `boolean`                           |              | Lets users select a rectangular block of cells with the mouse or **Shift+Arrow** keys.                        |
