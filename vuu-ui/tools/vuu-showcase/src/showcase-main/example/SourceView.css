@@ -5,6 +5,16 @@
   min-height: 0;
 }
 
+.ShowcaseSource-files {
+  border-bottom: 1px solid var(--sc-border);
+  flex: 0 0 auto;
+  padding: 0 var(--sc-space-8);
+}
+
+.ShowcaseSource-filesBar {
+  min-width: 0;
+}
+
 .ShowcaseSource-toolbar {
   align-items: center;
   border-bottom: 1px solid var(--sc-border);
@@ -23,7 +33,11 @@
 }
 
 .ShowcaseSource-actions {
+  align-items: center;
   display: flex;
+  /* the scope toggle's height, a 28px button within a 1px border, so the
+     toolbar keeps its height on a tab without the toggle */
+  min-height: 30px;
   gap: var(--sc-space-2);
   margin-left: auto;
 }

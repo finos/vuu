@@ -21,6 +21,8 @@ export type NavNodeData = {
   order?: number;
   path?: string;
   route?: string;
+  /** examples only, the local files the example uses, beyond its examples file */
+  sourceFiles?: string[];
   sourceRange?: [number, number];
   tags?: string[];
 };

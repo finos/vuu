@@ -38,18 +38,23 @@ const showcaseRoot = path.resolve(import.meta.dirname, "../src/root.ts");
 const inlineCssPackages =
   /[\\/]packages[\\/](core|grid-layout|vuu-chart|vuu-context-menu|vuu-datatable|vuu-data-react|vuu-filters|vuu-notifications|vuu-table|vuu-table-extras|vuu-ui-controls|workspace)[\\/]|[\\/]tools[\\/]explorer[\\/]/;
 
-/** Paths of the examples modules, the source shown by the Source tab */
+/**
+ * Paths of the examples modules and the local files their examples use, the
+ * source shown by the Source tab
+ */
 const collectExamplePaths = (
   treeSourceNodes: TreeSourceNode[],
   paths = new Set<string>(),
 ) => {
   for (const { childNodes, nodeData } of treeSourceNodes) {
-    const { componentName, path } = (nodeData ?? {}) as {
+    const { componentName, path, sourceFiles } = (nodeData ?? {}) as {
       componentName?: string;
       path?: string;
+      sourceFiles?: string[];
     };
     if (componentName && path) {
       paths.add(path);
+      sourceFiles?.forEach((sourceFile) => paths.add(sourceFile));
     }
     if (childNodes) {
       collectExamplePaths(childNodes, paths);

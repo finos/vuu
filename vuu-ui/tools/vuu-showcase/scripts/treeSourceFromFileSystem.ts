@@ -2,7 +2,11 @@ import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
 import type { TreeSourceNode } from "@vuu-ui/vuu-utils";
-import { parseExampleExports } from "./example-exports.ts";
+import {
+  findSourceFiles,
+  parseExampleExports,
+  withParser,
+} from "./example-exports.ts";
 import { humanise } from "./humanise.ts";
 
 export const dropLastPathSegment = (path: string, separator = "/") => {
@@ -38,6 +42,11 @@ export type NodeData = {
   /** the numeric ordering prefix of the file, if any, e.g 2 for 02-Columns */
   order?: number;
   path?: string;
+  /**
+   * examples only, the local files the example uses, beyond its examples
+   * file, see findSourceFiles
+   */
+  sourceFiles?: string[];
   /** examples only, 1-based inclusive line range within the examples file */
   sourceRange?: [number, number];
   tags?: string[];
@@ -54,11 +63,8 @@ export const treeSourceFromFileSystem = (
   icon = "folder",
   tags = new Set<string>(),
 ): [TreeSourceNode<NodeData>[], string[], string | undefined] => {
-  const [treeSourceNodes, tagList, documentPath] = buildTreeSource(
-    exhibitsPath,
-    route,
-    icon,
-    tags,
+  const [treeSourceNodes, tagList, documentPath] = withParser(() =>
+    buildTreeSource(exhibitsPath, route, icon, tags, exhibitsPath),
   );
   if (route === "") {
     addFolderSummaries(treeSourceNodes);
@@ -71,6 +77,7 @@ const buildTreeSource = (
   route: string,
   icon: string,
   tags: Set<string>,
+  rootPath: string,
 ): [TreeSourceNode<NodeData>[], string[], string | undefined] => {
   const treeSourceNodes: TreeSourceNode<NodeData>[] = [];
   let documentPath: string | undefined;
@@ -91,6 +98,7 @@ const buildTreeSource = (
         `${route}${segment}/`,
         "box",
         tags,
+        rootPath,
       );
       const treeSourceNode: TreeSourceNode<NodeData> = {
         id: `${route}${segment}`,
@@ -126,6 +134,7 @@ const buildTreeSource = (
           `${id}/`,
           fileName,
           tags,
+          rootPath,
         ),
       };
 
@@ -199,18 +208,31 @@ const treeSourceFromExportedComponents = (
   route: string,
   fileName: string,
   tagsList: Set<string>,
+  rootPath: string,
 ): TreeSourceNode<NodeData>[] => {
   const filePath = path.join(exhibitsPath, fileName);
+  const examplePath = `${exhibitsPath}/${fileName}`;
   const text = fs.readFileSync(filePath).toString();
   return parseExampleExports(fileName, text).map(
-    ({ componentName, description, sourceRange, tags, title }) => {
+    ({
+      componentName,
+      description,
+      localImports,
+      sourceRange,
+      tags,
+      title,
+    }) => {
       tags?.forEach((tag) => tagsList.add(tag));
       const nodeData: NodeData = {
         componentName,
-        path: `${exhibitsPath}/${fileName}`,
+        path: examplePath,
         sourceRange,
         tags,
       };
+      const sourceFiles = findSourceFiles(examplePath, localImports, rootPath);
+      if (sourceFiles.length > 0) {
+        nodeData.sourceFiles = sourceFiles;
+      }
       if (description) {
         nodeData.description = description;
       }
