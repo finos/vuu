@@ -349,7 +349,8 @@ const startOfToday = () => {
  * Blueprints: `edit-limitDefinitions` holds the columns a user enters, with
  * their edit rules; `import-limitDefinitions` adds the CSV row number;
  * `export-limitDefinitions` has every column. The edit and import blueprints
- * save through their own endEditSession service.
+ * each save through their own endEditSession service. Every row of an import
+ * is a new limit, so its blueprint has no vuuAction.
  */
 export class LimitsModule extends VuuModule<LimitsTableName> {
   #nextLimitKey = 1;
@@ -387,7 +388,11 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     validate: validateLimitDefinition,
   });
 
-  #saveSession = this.#limits.endEditSession((viewPortId) =>
+  #saveEdits = this.#limits.endEditSession((viewPortId) =>
+    this.getSessionTable(viewPortId),
+  );
+
+  #saveImport = this.#limits.endImportSession((viewPortId) =>
     this.getSessionTable(viewPortId),
   );
 
@@ -473,17 +478,16 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
         VUU_ACTION_COLUMN,
       ],
       key: "limit_key",
-      services: [{ rpcName: "endEditSession", service: this.#saveSession }],
+      services: [{ rpcName: "endEditSession", service: this.#saveEdits }],
     },
     "import-limitDefinitions": {
       columns: [
         limitKeyColumn,
         ...definitionColumns,
-        VUU_ACTION_COLUMN,
         { name: "vuuRowNum", serverDataType: "int" },
       ],
       key: "limit_key",
-      services: [{ rpcName: "endEditSession", service: this.#saveSession }],
+      services: [{ rpcName: "endEditSession", service: this.#saveImport }],
     },
     "export-limitDefinitions": {
       columns: limitsSchemas.limitDefinitions.columns,

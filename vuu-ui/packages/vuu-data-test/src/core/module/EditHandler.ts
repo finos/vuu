@@ -39,11 +39,16 @@ type PendingChange =
 interface SessionChange {
   action: "addRow" | "editCell" | "deleteRow";
   current: EntityValues | undefined;
-  error: string | undefined;
   key: string;
-  /** The key, or for an import the row's line in the file. */
-  rowName: string;
   values: EntityValues;
+}
+
+/** Why a session row can't be saved. */
+interface RowError {
+  error: string;
+  key: string;
+  /** Names the row in the error message. */
+  rowName: string;
 }
 
 const SUCCESS: RpcResult = {
@@ -90,9 +95,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * An entity is Active when its `active` column is true, so the table can be
  * loaded with Active entities.
  *
- * A module creates one for each such table, gives its edit and import
- * blueprints the {@link endEditSession} service and calls
- * {@link describeEdits} from sessionTableChanged.
+ * A module creates one for each such table, gives its edit blueprint the
+ * {@link endEditSession} service and its import blueprint the
+ * {@link endImportSession} service, and calls {@link describeEdits} from
+ * sessionTableChanged.
  */
 export class EditHandler {
   #pendingChanges = new Map<string, PendingChange>();
@@ -129,78 +135,62 @@ export class EditHandler {
     return `New ${this.#entityName}`;
   }
 
-  /** An endEditSession service that saves the session when asked to. */
+  /** An endEditSession service that saves an edit session when asked to. */
   endEditSession(
     getSessionTable: (viewPortId: string) => Table,
+  ): ServiceHandler {
+    return this.#endSession(getSessionTable, (table) => this.save(table));
+  }
+
+  /**
+   * An endEditSession service that saves an import session when asked to,
+   * see {@link saveImport}.
+   */
+  endImportSession(
+    getSessionTable: (viewPortId: string) => Table,
+  ): ServiceHandler {
+    return this.#endSession(getSessionTable, (table) => this.saveImport(table));
+  }
+
+  #endSession(
+    getSessionTable: (viewPortId: string) => Table,
+    save: (sessionTable: Table) => RpcResult,
   ): ServiceHandler {
     return async (rpcRequest) => {
       if ((rpcRequest.params as { save?: boolean }).save !== true) {
         return SUCCESS;
       }
       const { viewPortId } = rpcRequest.context as { viewPortId: string };
-      return this.save(getSessionTable(viewPortId));
+      return save(getSessionTable(viewPortId));
     };
   }
 
   /**
    * Saves the changes in a session table, as pending changes. Nothing is
    * saved unless every row is valid. A row that is not has its vuuMsg set,
-   * and is named in the error, by its line for an import.
+   * and is named in the error by its key.
    */
   save(sessionTable: Table): RpcResult {
-    const { map } = sessionTable;
-    const keyColumn = this.#keyColumn;
-    const columns = this.#columnNames.filter((name) => name in map);
-
-    const changes = sessionTable.data.reduce<SessionChange[]>(
-      (changes, sessionRow) => {
-        const key = String(sessionRow[map[keyColumn]]);
-        const action = getRowAction(sessionTable, key);
-        if (action === undefined) {
-          return changes;
-        }
-        const values: EntityValues = {};
-        for (const name of columns) {
-          values[name] = sessionRow[map[name]] as VuuRowDataItemType;
-        }
-        const current = this.#rowValues(key);
-        const error =
-          action === "deleteRow"
-            ? undefined
-            : this.#validate({ ...current, ...values });
-        // vuuRowNum numbers the data rows of a CSV from 1, after the header
-        const rowName =
-          map.vuuRowNum === undefined
-            ? key
-            : `line ${Number(sessionRow[map.vuuRowNum]) + 1}`;
-        changes.push({
-          action,
-          current,
-          error,
-          key,
-          rowName,
-          values,
-        });
-        return changes;
-      },
-      [],
-    );
-
-    const errors = changes.filter(({ error }) => error !== undefined);
-    if (errors.length > 0) {
-      for (const { error, key } of errors) {
-        sessionTable.update(key, "vuuMsg", error as string);
+    const changes: SessionChange[] = [];
+    const errors: RowError[] = [];
+    for (const { key, values } of this.#sessionRows(sessionTable)) {
+      const action = getRowAction(sessionTable, key);
+      if (action === undefined) {
+        continue;
       }
-      const count =
-        errors.length === 1
-          ? `1 ${this.#entityName}`
-          : `${errors.length} ${this.#entityName}s`;
-      return {
-        type: "ERROR_RESULT",
-        errorMessage: `${count} could not be saved. ${errors
-          .map(({ error, rowName }) => `${rowName}: ${error}`)
-          .join(", ")}`,
-      };
+      const current = this.#rowValues(key);
+      const error =
+        action === "deleteRow"
+          ? undefined
+          : this.#validate({ ...current, ...values });
+      if (error !== undefined) {
+        errors.push({ error, key, rowName: key });
+      }
+      changes.push({ action, current, key, values });
+    }
+
+    if (errors.length > 0) {
+      return this.#rejectRows(sessionTable, errors);
     }
 
     for (const { action, current, key, values } of changes) {
@@ -213,6 +203,61 @@ export class EditHandler {
       }
     }
     return SUCCESS;
+  }
+
+  /**
+   * Saves an import session table: every row is a new entity. Nothing is
+   * saved unless every row is valid. A row that already has a vuuMsg is not.
+   * Rows are named in the error by their line in the file.
+   */
+  saveImport(sessionTable: Table): RpcResult {
+    const { map } = sessionTable;
+    const rows = this.#sessionRows(sessionTable);
+    const errors = rows.flatMap<RowError>(({ key, row, values }) => {
+      const message = row[map.vuuMsg];
+      const error = isBlank(message) ? this.#validate(values) : String(message);
+      // vuuRowNum numbers the data rows of a CSV from 1, after the header
+      const rowName = `line ${Number(row[map.vuuRowNum]) + 1}`;
+      return error === undefined ? [] : [{ error, key, rowName }];
+    });
+
+    if (errors.length > 0) {
+      return this.#rejectRows(sessionTable, errors);
+    }
+
+    for (const { key, values } of rows) {
+      this.#insert(key, values);
+    }
+    return SUCCESS;
+  }
+
+  /** Each row of a session table, with its key and its entered values. */
+  #sessionRows({ data, map }: Table) {
+    const columns = this.#columnNames.filter((name) => name in map);
+    return data.map((row) => ({
+      key: String(row[map[this.#keyColumn]]),
+      row,
+      values: Object.fromEntries(
+        columns.map((name) => [name, row[map[name]] as VuuRowDataItemType]),
+      ) as EntityValues,
+    }));
+  }
+
+  /** Sets the vuuMsg of each invalid row, and describes them in one error. */
+  #rejectRows(sessionTable: Table, errors: RowError[]): RpcResult {
+    for (const { error, key } of errors) {
+      sessionTable.update(key, "vuuMsg", error);
+    }
+    const count =
+      errors.length === 1
+        ? `1 ${this.#entityName}`
+        : `${errors.length} ${this.#entityName}s`;
+    return {
+      type: "ERROR_RESULT",
+      errorMessage: `${count} could not be saved. ${errors
+        .map(({ error, rowName }) => `${rowName}: ${error}`)
+        .join(", ")}`,
+    };
   }
 
   /** Sets editChange on each row to describe its edits in this session. */
