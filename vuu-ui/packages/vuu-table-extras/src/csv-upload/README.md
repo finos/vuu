@@ -48,7 +48,7 @@ import { CsvUpload } from "@vuu-ui/vuu-table-extras";
 | `onImportSessionReady` | `(dataSource: DataSource) => void` | Fired when the server-side session is fully hydrated and a session `DataSource` is available for preview. |
 | `onImportSessionEnded` | `(result: CsvUploadSessionEndResult) => void` | Fired when the import session closes, whether by import, cancel, or failure. |
 | `onImported` | `(result: CsvUploadImportedResult) => void` | Fired after a successful import. |
-| `onPreview` | `(result: CsvUploadPreviewResult) => void` | In preview mode, fired when Import is pressed with the populated `EditSession`, session datasource, and normalized table data. |
+| `onPreview` | `(result: CsvUploadPreviewResult) => void \| Promise<void>` | In preview mode, fired when Import is pressed with the populated `EditSession`, session datasource, and normalized table data. The dialog waits for a returned promise, and shows the error if it rejects. |
 | `onError` | `(result: CsvUploadErrorResult \| undefined) => void` | Fired when any error occurs. Called with `undefined` to clear a previous error. |
 | `onCancel` | `() => void` | Fired when the Cancel button is clicked. |
 | `onClose` | `() => void` | Fired after a successful import completes (i.e. the Import button was clicked and the session committed). |

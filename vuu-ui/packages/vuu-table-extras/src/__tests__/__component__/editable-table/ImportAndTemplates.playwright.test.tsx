@@ -105,12 +105,116 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
       ).toBeDisabled();
       await expect(importDialog(page)).toContainText("colour");
     });
+  });
 
-    test("Import is disabled while editing", async ({ mount, page }) => {
+  test.describe("in edit mode", () => {
+    const startEditing = (page: Page) =>
+      page.getByRole("radio", { name: "Edit" }).click();
+
+    const expectMode = (page: Page, mode: "Edit" | "View") =>
+      expect(page.getByRole("radio", { name: mode })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+
+    const footerButton = (page: Page, name: string) =>
+      page.getByRole("button", { exact: true, name });
+
+    const importFile = async (page: Page, content = CSV) => {
+      await page.getByTestId("import-button").click();
+      await chooseFile(page, content);
+      await expect(importDialog(page)).toContainText("Upload completed");
+      await importDialog(page)
+        .getByRole("button", { exact: true, name: "Import" })
+        .click();
+    };
+
+    test("Download template downloads the template", async ({
+      mount,
+      page,
+    }) => {
       await mount(`${EXAMPLES}/DefaultLayout`);
-      await page.getByRole("radio", { name: "Edit" }).click();
-      await expect(page.getByTestId("import-button")).toBeDisabled();
+      await startEditing(page);
+      await expectTemplate(page, () =>
+        page.getByTestId("template-button").click(),
+      );
     });
+
+    test("imported rows join the edit session, and Save saves them", async ({
+      mount,
+      page,
+    }) => {
+      await mount(`${EXAMPLES}/DefaultLayout`);
+      await startEditing(page);
+      await importFile(page);
+      await expect(importDialog(page)).toHaveCount(0);
+      await expectMode(page, "Edit");
+      await expect(footerButton(page, "Save")).toBeEnabled();
+
+      await footerButton(page, "Save").click();
+      await expectMode(page, "View");
+      await expect(dataRows(page)).toHaveCount(2);
+      await expect(dataRows(page).first()).toContainText("First item");
+    });
+
+    test("Cancel discards the imported rows", async ({ mount, page }) => {
+      await mount(`${EXAMPLES}/DefaultLayout`);
+      await startEditing(page);
+      await importFile(page);
+      await expect(importDialog(page)).toHaveCount(0);
+
+      await footerButton(page, "Cancel").click();
+      const discardPrompt = page.getByTestId("confirm-discard");
+      await expect(discardPrompt).toContainText("Discard changes");
+      await discardPrompt.getByRole("button", { name: "Confirm" }).click();
+      await expectMode(page, "View");
+      await expect(dataRows(page)).toHaveCount(0);
+    });
+
+    test("a refused row undoes the import, and the session keeps its rows", async ({
+      mount,
+      page,
+    }) => {
+      await mount(`${EXAMPLES}/DefaultLayout`);
+      await startEditing(page);
+      await importFile(page);
+      await expect(importDialog(page)).toHaveCount(0);
+
+      // ITEM-3 is new, ITEM-1 is already in the edit session
+      await importFile(
+        page,
+        [
+          "id,description,quantity,price",
+          "ITEM-3,Third item,30,3.5",
+          "ITEM-1,First item again,10,1.5",
+        ].join("\n"),
+      );
+      await expect(importDialog(page)).toContainText("Row 2:");
+      await importDialog(page).getByRole("button", { name: "Cancel" }).click();
+      await expect(importDialog(page)).toHaveCount(0);
+
+      await footerButton(page, "Save").click();
+      await expectMode(page, "View");
+      await expect(dataRows(page)).toHaveCount(2);
+      await expect(
+        page.getByRole("row").filter({ hasText: "ITEM-3" }),
+      ).toHaveCount(0);
+    });
+  });
+
+  test("with direct editing, Import saves the rows at once", async ({
+    mount,
+    page,
+  }) => {
+    await mount(`${EXAMPLES}/DirectEditing`);
+    await page.getByTestId("import-button").click();
+    await chooseFile(page);
+    await expect(importDialog(page)).toContainText("Upload completed");
+    await importDialog(page)
+      .getByRole("button", { exact: true, name: "Import" })
+      .click();
+    await expect(importDialog(page)).toHaveCount(0);
+    await expect(dataRows(page)).toHaveCount(2);
   });
 
   test.describe("a headerMapping shared by the template and the import", () => {

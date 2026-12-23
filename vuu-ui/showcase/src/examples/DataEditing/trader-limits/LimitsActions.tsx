@@ -21,15 +21,12 @@ export const LimitsActionsMenu = ({
 }: {
   tableConfig: TableConfig;
 }) => {
-  const { dataSource, downloadTemplate, importItems, isEditing } =
-    useTableEditor() ?? {};
+  const { dataSource, downloadTemplate, importItems } = useTableEditor() ?? {};
   const { exportCsv } = useCsvExport({ dataSource, tableConfig });
   return (
     <Menu>
       <MenuTrigger>
-        <Button data-testid="limits-actions" disabled={isEditing}>
-          Actions
-        </Button>
+        <Button data-testid="limits-actions">Actions</Button>
       </MenuTrigger>
       <MenuPanel>
         <MenuItem onClick={importItems}>Import limits</MenuItem>

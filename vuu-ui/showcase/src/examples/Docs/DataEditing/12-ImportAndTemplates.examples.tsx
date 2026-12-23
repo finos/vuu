@@ -135,13 +135,12 @@ const NoItems = () => {
  * is the table's own feature, `useCsvExport`.
  */
 const ActionsMenu = () => {
-  const { dataSource, downloadTemplate, importItems, isEditing } =
-    useTableEditor() ?? {};
+  const { dataSource, downloadTemplate, importItems } = useTableEditor() ?? {};
   const { exportCsv } = useCsvExport({ dataSource, tableConfig: config });
   return (
     <Menu>
       <MenuTrigger>
-        <Button disabled={isEditing}>Actions</Button>
+        <Button>Actions</Button>
       </MenuTrigger>
       <MenuPanel>
         <MenuItem onClick={importItems}>Import items</MenuItem>
@@ -263,6 +262,24 @@ export const GeneratedKeys = () => (
   <LocalDataSourceProvider>
     <div style={EXAMPLE_STYLE}>
       <GeneratedKeysTable />
+    </div>
+  </LocalDataSourceProvider>
+);
+
+const DirectEditingTable = () => (
+  <EditableTableContainer
+    config={config}
+    csvImport={importOptions}
+    dataSource={useItems()}
+    editModel="direct"
+  />
+);
+
+/** With direct editing there is no edit session: rows are saved at once. */
+export const DirectEditing = () => (
+  <LocalDataSourceProvider>
+    <div style={EXAMPLE_STYLE}>
+      <DirectEditingTable />
     </div>
   </LocalDataSourceProvider>
 );

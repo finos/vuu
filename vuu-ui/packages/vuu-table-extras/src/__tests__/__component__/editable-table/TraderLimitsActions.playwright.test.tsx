@@ -117,9 +117,14 @@ test.describe("Trader limits, actions menu", () => {
     );
   });
 
-  test("the menu is disabled while editing", async ({ mount, page }) => {
+  test("the menu is available while editing", async ({ mount, page }) => {
     await mountPage(mount, page);
     await page.getByRole("radio", { name: "Edit" }).click();
-    await expect(page.getByTestId("limits-actions")).toBeDisabled();
+    await openActions(page);
+    await expectDownload(
+      page,
+      () => page.getByRole("menuitem", { name: "Download template" }).click(),
+      "limits-template.csv",
+    );
   });
 });

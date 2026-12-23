@@ -1,4 +1,7 @@
-import type { RowDefaultDataItemValues } from "@vuu-ui/vuu-data-editing";
+import type {
+  EditSession,
+  RowDefaultDataItemValues,
+} from "@vuu-ui/vuu-data-editing";
 import type { DataSource } from "@vuu-ui/vuu-data-types";
 import { type ReactNode, useCallback, useState } from "react";
 import {
@@ -6,6 +9,7 @@ import {
   type ExportCsvTemplateOptions,
 } from "../csv-export/export-utils";
 import { CsvUpload, type CsvUploadProps } from "../csv-upload/CsvUpload";
+import { addImportToEditSession } from "./addImportToEditSession";
 
 /**
  * How a CSV file is read, checked and added to the table, by `importItems`.
@@ -53,13 +57,20 @@ export interface TableEditorCsvState {
    */
   downloadTemplate?: () => Promise<void>;
   /**
-   * Opens the import dialog, when `csvImport` is set and the table is not
-   * being edited. Undefined when `csvImport` is not set.
+   * Opens the import dialog, when `csvImport` is set. Undefined otherwise.
+   * Imported rows are saved to the table or, while an edit session is open,
+   * added to that session, to be saved or cancelled with its other edits.
    */
   importItems?: () => void;
   /** True while the template is being prepared. */
   isDownloadingTemplate: boolean;
 }
+
+/** Where the open import dialog puts the rows. */
+type ImportTarget = {
+  /** The open edit session. Undefined to save the rows to the table. */
+  editSession?: EditSession;
+};
 
 const NO_OPTIONS = {};
 const optionsOf = <T extends object>(config: boolean | T | undefined) =>
@@ -73,17 +84,18 @@ export const useTableEditorCsv = ({
   csvImport,
   csvTemplate,
   dataSource,
-  isEditing,
+  editSession,
   rowDefaults,
 }: TableEditorCsvProps & {
   dataSource: DataSource;
-  isEditing: boolean;
+  /** The open edit session, if there is one. */
+  editSession?: EditSession;
   rowDefaults?: RowDefaultDataItemValues;
 }): TableEditorCsvState & { importDialog: ReactNode } => {
   const importOptions = optionsOf(csvImport);
   const templateOptions = optionsOf(csvTemplate);
   const serverGeneratedKey = importOptions?.serverGeneratedKey;
-  const [importOpen, setImportOpen] = useState(false);
+  const [importTarget, setImportTarget] = useState<ImportTarget>();
   const [isDownloadingTemplate, setDownloadingTemplate] = useState(false);
 
   const downloadTemplate = useCallback(async () => {
@@ -107,23 +119,38 @@ export const useTableEditorCsv = ({
     }
   }, [dataSource, serverGeneratedKey, templateOptions]);
 
-  const importItems = useCallback(() => {
-    // imported rows are saved to the table, not to an edit session
-    if (!isEditing) {
-      setImportOpen(true);
-    }
-  }, [isEditing]);
+  const importItems = useCallback(
+    () => setImportTarget({ editSession }),
+    [editSession],
+  );
 
-  const closeImport = useCallback(() => setImportOpen(false), []);
+  const closeImport = useCallback(() => setImportTarget(undefined), []);
+
+  const targetSession = importTarget?.editSession;
+  const importRowDefaults = importOptions?.rowDefaults;
+  const onImported = importOptions?.onImported;
+  const addToEditSession = useCallback<
+    NonNullable<CsvUploadProps["onPreview"]>
+  >(
+    async (preview) => {
+      if (targetSession) {
+        await addImportToEditSession(preview, targetSession, importRowDefaults);
+        onImported?.({ tableData: preview.tableData });
+      }
+    },
+    [importRowDefaults, onImported, targetSession],
+  );
 
   const importDialog =
-    importOptions && importOpen ? (
+    importOptions && importTarget ? (
       <CsvUpload
         rowDefaults={rowDefaults}
         {...importOptions}
         dataSource={dataSource}
+        importMode={targetSession ? "preview" : "direct"}
         onCancel={closeImport}
         onClose={closeImport}
+        onPreview={addToEditSession}
         open
       />
     ) : null;
