@@ -373,7 +373,7 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     ),
   };
 
-  #limits = new EditHandler({
+  #editHandler = new EditHandler({
     columns: definitionColumns,
     entityName: "limit",
     newValues: ({ effective_from, entity_id, metric }) => ({
@@ -388,11 +388,11 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     validate: validateLimitDefinition,
   });
 
-  #saveEdits = this.#limits.endEditSession((viewPortId) =>
+  #saveEdits = this.#editHandler.endEditSession((viewPortId) =>
     this.getSessionTable(viewPortId),
   );
 
-  #saveImport = this.#limits.endImportSession((viewPortId) =>
+  #saveImport = this.#editHandler.endImportSession((viewPortId) =>
     this.getSessionTable(viewPortId),
   );
 
@@ -558,7 +558,7 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
         }
       }
     } else if (tableName === "limitDefinitions") {
-      this.#limits.describeEdits(sessionTable);
+      this.#editHandler.describeEdits(sessionTable);
     }
   }
 
@@ -569,7 +569,7 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
    * through `window.activatePendingLimits`.
    */
   activatePendingLimits() {
-    this.#limits.activatePending();
+    this.#editHandler.activatePending();
   }
 
   get menus() {
