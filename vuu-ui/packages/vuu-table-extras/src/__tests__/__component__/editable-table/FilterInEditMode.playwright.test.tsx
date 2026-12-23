@@ -121,12 +121,15 @@ test.describe("filter in Edit mode", () => {
     page,
   }) => {
     await mount(EXAMPLE);
-    await expect.poll(() => rowCount(page)).toBeGreaterThan(1);
+    // the data is random, so EUR and GBP can have the same number of rows
+    const { all, gbp } = await countRows(page);
+    await chooseCurrency(page, "All");
+    await expect.poll(() => rowCount(page)).toBe(all);
     await chooseCurrency(page, "EUR");
-    await expect.poll(() => rowCount(page)).toBeGreaterThan(1);
+    await expect.poll(() => rowCount(page)).toBeLessThan(all);
     const eur = await rowCount(page);
     await chooseCurrency(page, "GBP");
-    await expect.poll(() => rowCount(page)).not.toBe(eur);
+    await expect.poll(() => rowCount(page)).toBe(gbp);
 
     await startEditing(page);
     const firstRow = page.locator(".vuuTable-body").getByRole("row").first();
