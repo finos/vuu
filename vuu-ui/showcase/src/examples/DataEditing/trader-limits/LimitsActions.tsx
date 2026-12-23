@@ -22,7 +22,7 @@ export const LimitsActionsMenu = ({
   tableConfig: TableConfig;
 }) => {
   const { dataSource, downloadTemplate, importItems, isEditing } =
-    useTableEditor();
+    useTableEditor() ?? {};
   const { exportCsv } = useCsvExport({ dataSource, tableConfig });
   return (
     <Menu>
@@ -48,7 +48,7 @@ export const LimitsActionsMenu = ({
  */
 export const LimitsEmptyStatus = () => {
   const { downloadTemplate, importItems, isDownloadingTemplate } =
-    useTableEditor();
+    useTableEditor() ?? {};
   return (
     <StackLayout
       align="center"

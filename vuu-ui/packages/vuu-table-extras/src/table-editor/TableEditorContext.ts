@@ -139,9 +139,23 @@ export const useTableEditorContext = (componentName: string) => {
   return context;
 };
 
-/** State and actions of the enclosing `EditableTableContainer`. */
-export const useTableEditor = (): TableEditorState =>
-  useTableEditorContext("useTableEditor");
+let warnedOutsideContainer = false;
+
+/**
+ * State and actions of the enclosing `EditableTableContainer`. Undefined
+ * outside one, with a warning the first time, so that a component can be
+ * used both inside and outside a container.
+ */
+export const useTableEditor = (): TableEditorState | undefined => {
+  const context = useContext(TableEditorContext);
+  if (context === undefined && !warnedOutsideContainer) {
+    warnedOutsideContainer = true;
+    console.warn(
+      "[useTableEditor] used outside an EditableTableContainer, returns undefined",
+    );
+  }
+  return context;
+};
 
 /**
  * The columns of the `EditableTable` in the enclosing

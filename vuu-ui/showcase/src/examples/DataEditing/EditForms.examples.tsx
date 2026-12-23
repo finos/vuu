@@ -134,7 +134,7 @@ export const TableWithFormAlwaysVisible = () => (
 );
 
 const InstrumentPanelHeader = () => {
-  const { mode, selectedRow } = useTableEditor();
+  const { mode, selectedRow } = useTableEditor() ?? {};
   return (
     <EditableTablePanelHeader>
       <div>
@@ -156,7 +156,7 @@ const InstrumentPanelHeader = () => {
  * row from the enclosing form, so no dataRow is needed.
  */
 const InstrumentFormContent = () => {
-  const { isEditing } = useTableEditor();
+  const { isEditing } = useTableEditor() ?? {};
   return (
     <>
       <TableEditorModeToggle />
