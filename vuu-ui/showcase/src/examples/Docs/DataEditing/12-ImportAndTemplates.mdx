@@ -80,7 +80,8 @@ an action the container doesn't offer.
 
 Imported rows are saved to the table as soon as the user clicks **Import** in
 the dialog. They don't go into the edit session, which is why import is only
-offered in View mode.
+offered in View mode. See [What happens by default](#what-happens-by-default),
+and [How an import works](#how-an-import-works) for every step.
 
 ## Actions in your own layout
 
@@ -363,3 +364,151 @@ const limitsImport: TableEditorImportOptions = {
 
 The Trader limits example (Data editing › Trader limits) is configured this
 way, and shows the empty state with both actions.
+
+## What happens by default
+
+With `csvImport` set to `true`, and no other options:
+
+| | Default |
+| - | ------- |
+| Headers | The first line has the names of the table's columns, in any order. Columns can be left out, except the key. |
+| Unknown columns | The file is rejected. |
+| Values | Each is checked against its column's data type. Nothing else is checked in the browser. |
+| Blank cells | Left out of the row, so the container's `rowDefaults` apply. |
+| Size | Up to 10,000 rows. |
+| Errors | Listed in the dialog. If there are any, nothing in the file can be imported. |
+| Saving | All the rows are sent to be saved when the user clicks **Import**, not one at a time. |
+| While editing | Import is not available. |
+
+What happens to the rows after that is up to the server. Vuu manages the
+import session, but **it does not store, check or save your rows by default**:
+
+| Step | Vuu does | You write |
+| ---- | -------- | --------- |
+| Start | Checks that the user may import and the table is editable, and creates an empty session table | The session table definition |
+| Add a row | Checks the size limit, numbers the row, and stores a row that already has an error | Storing a valid row, checking it, and any generated key |
+| Import | Calls your methods in order, and stops at the first that fails | The permission check, the validation and the save, including what to do when a key already exists |
+| Finish or cancel | Removes the session table | |
+
+[What the server provides](#what-the-server-provides) lists the methods.
+
+A [local module](../02-DataSources/05-LocalDevelopment.mdx), used for
+development and tests, does the whole import for you:
+
+- A row without a key is given a unique id. See
+  [Keys in a local module](#keys-in-a-local-module).
+- A row whose key is already in the table, or earlier in the file, is an error.
+  An import only adds rows, it never updates them.
+- Every other value is accepted. Override `validateEdit` to reject one. That
+  stops the whole import with **Import failed**. To list errors by row, use
+  `validators`.
+- Rows are added to the table when the import is saved.
+
+To replace the save, give the `import-` session table an `endEditSession`
+service in `sessionTableDefs`.
+
+### Keys in a local module
+
+With `serverGeneratedKey`, the file has no key, so the module calls
+`createRowKey` for each row as it is added to the import session. By default
+that returns a random unique id.
+
+Override `createRowKey` to generate keys the way your server does:
+
+```ts
+class ItemsModule extends VuuModule<"items"> {
+  #nextKey = 1;
+
+  protected createRowKey() {
+    return `ITEM-${this.#nextKey++}`;
+  }
+}
+```
+
+It is also called for a row added in edit mode without a key. It is given the
+table name and the row's values. In this example, numbers are used up even if
+the import is cancelled.
+
+## How an import works
+
+An import has two stages. When the user chooses a file, its rows are checked
+and copied to a [session table](../01-VuuConcepts/03-SessionTables.mdx) on the
+server. When they click **Import**, the server saves those rows to the real
+table.
+
+### 1. The browser checks the file
+
+The file is parsed, `headerMapping` turns its headers into column names, and it
+is checked against `importSchema`, or the table's own schema.
+
+| Problem | Examples | Result |
+| ------- | -------- | ------ |
+| With the file | The key column is missing, a column is unknown, there are more than `maxRows` rows | The import stops. Nothing is sent to the server. |
+| With a row | A value has the wrong data type, a required value is blank, a validator rejects a value | The import goes on, so every error can be shown, but **Import** is disabled. |
+
+### 2. The rows are staged on the server
+
+This happens as soon as the file is chosen, before the user clicks **Import**:
+
+1. `createSessionTable`, with the session type `import`, creates an empty
+   session table.
+2. `addRow` is called for each row, in order, with its values, any
+   `rowDefaults`, and `vuuRowNum`, its line in the file. The first row of data
+   is 1. For a row that failed a check, only `vuuRowNum` and the error, in
+   `vuuMsg`, are sent.
+3. The server can reject a row by setting its `vuuMsg`. The dialog waits up to
+   half a second for these messages.
+
+If a call fails, the session is discarded and the dialog shows **Import
+failed**.
+
+### 3. The user reviews the result
+
+- With no errors, the dialog shows **Upload completed** and **Import** is
+  enabled.
+- With errors, it lists them by row and column. The user corrects the file and
+  chooses it again, which starts a new session.
+- **Cancel** discards the session. Nothing is saved.
+
+### 4. The rows are saved
+
+**Import** calls `endEditSession` with `save: true`. The server checks the
+user's permission, validates the rows and submits them.
+
+- If that succeeds, the session table is removed, `onImported` is called and
+  the dialog closes. The new rows arrive in the table like any other update.
+- If it fails, the dialog shows the error, and the user has to choose the file
+  again. The UI can't undo rows that were already written, so the server should
+  save all of the rows or none.
+
+### What the server provides
+
+The table users import into must be editable (`isEditable` in its
+`TableDefOptions`), and its service must handle `createSessionTable`
+(`CreateSessionTableRpcHandler`).
+
+It also needs a session table definition named `import-` and the name of the
+table. Give it the columns of the import and `vuuRowNum`. Vuu adds `vuuMsg`,
+one of the default columns of every table:
+
+```scala
+SessionTableDef(
+  name = "import-items",
+  keyField = VuuRowNum,
+  customColumns = itemColumns ++ new ColumnBuilder().addString(VuuRowNum).build()
+)
+```
+
+The service of the session table extends `ImportSessionRpcHandler` and
+`EndSessionRpcHandler`, and implements:
+
+| Member | Purpose |
+| ------ | ------- |
+| `maxSessionTableSize` | The most rows it accepts. `addRow` fails after that, so allow for `maxRows`. |
+| `addRowWithoutVuuMsg` | Stores a valid row in the session table. Check the row here, and set its `vuuMsg` to reject it. Rows that already have an error are stored for you. |
+| `verifyPermission` | Whether the user may save. |
+| `validateData` | Whether the rows may be saved. Return `false` if any has a `vuuMsg`. |
+| `submit` | Saves the rows. With `serverGeneratedKey`, create the keys here, or in `addRowWithoutVuuMsg`. |
+
+`ImportRecordRpcHandler` in the Java example module shows the structure. Its
+methods are stubs: they don't store or save anything.

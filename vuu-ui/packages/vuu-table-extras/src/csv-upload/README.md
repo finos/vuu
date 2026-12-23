@@ -36,7 +36,7 @@ import { CsvUpload } from "@vuu-ui/vuu-table-extras";
 | `importTable` | `VuuTable` | The import table, where it differs from the target table. Used to resolve `importSchema` when that is not supplied, and to validate the module of the session table returned by the server. |
 | `embedded` | `boolean` | Renders the upload content and actions without its own `Dialog`, for use inside an existing modal. Defaults to `false`. |
 | `importMode` | `"direct" \| "preview"` | Both modes create and populate an `EditSession`. `"direct"` commits it when Import is pressed; `"preview"` returns the live session through `onPreview` so the caller can edit or delete rows before ending it. Defaults to `"direct"`. |
-| `maxRows` | `number` | Maximum number of data rows permitted in the CSV. Defaults to `25000`. |
+| `maxRows` | `number` | Maximum number of data rows permitted in the CSV. Defaults to `10000`. |
 | `open` | `boolean` | Controls dialog open state. When provided the component is fully controlled; when omitted it manages open state internally. |
 | `dialogTitle` | `string` | Dialog header text. Defaults to `"Import CSV"`. |
 | `customHeaders` | `string[]` | Optional custom column headers to use instead of reading headers from the CSV file. |
@@ -131,13 +131,14 @@ preview-ready       ← onImportSessionReady(sessionDataSource)
  │
  │  user clicks Import
  ▼
-importing           ← onClose()
+importing
  │
  ├─ RPC import error ──► failed                           ← onError({ errors })
  │
  ▼
-imported            ← onImported(result)
-                    ← onImportSessionEnded({ reason: "saved" })
+imported            ← onImportSessionEnded({ reason: "saved" })
+                    ← onImported(result)
+                    ← onClose()
 ```
 
 If the user cancels at any point:
@@ -154,7 +155,7 @@ If the user cancels at any point:
 | `onImportSessionEnded` | `→ imported` or `→ idle` | `reason` is `"saved"` on successful import, `"discarded"` on cancel, `"failed"` on error. `sessionTable` contains the Vuu session table reference. |
 | `onImported` | `→ imported` | Provides normalized `tableData`. |
 | `onError` | `→ failed` | See [Error Types](#error-types) below. |
-| `onClose` | `→ importing` | Dialog is closing because import was triggered. |
+| `onClose` | `→ imported` | The import succeeded and the dialog is closing. |
 | `onCancel` | `→ idle` | User cancelled. |
 
 ---
@@ -315,12 +316,12 @@ const customValidators = {
 
 ## Import session table columns
 
-When the component opens a session for CSV import it requests a session table of type `"import"`. The server adds two extra columns to the schema on top of the source table columns:
+When the component opens a session for CSV import it requests a session table of type `"import"`. As well as the imported columns, that table has two more. `vuuMsg` is one of the default columns Vuu adds to every table; `vuuRowNum` must be in the session table's definition:
 
 | Column | Type | Purpose |
 |---|---|---|
 | `vuuMsg` | `string` | Validation error message for this row. Empty string when the row is valid. |
-| `vuuRowNum` | `int` | 0-based row number from original CSV file array (where row index starts at 1, header is at index 0). |
+| `vuuRowNum` | `int` or `string` | The row's line in the CSV file. The header is 0 and the first row of data is 1. |
 
 Row payloads sent to `addRow` differ by validity:
 
@@ -329,7 +330,7 @@ Row payloads sent to `addRow` differ by validity:
 
 ### Server-side validation and `vuuMsg` detection
 
-When rows are added to the session table, the Vuu remote server validates rows against backend constraints (such as duplicate key checks or domain rules). If the server flags any row by writing an error into `vuuMsg` (e.g. `"key already exists"`):
+When rows are added to the session table, the server can validate rows against backend constraints (such as duplicate key checks or domain rules). If the server flags any row by writing an error into `vuuMsg` (e.g. `"key already exists"`):
 
 1. `useCsvUpload` detects the populated `vuuMsg` from the session table.
 2. The server-reported errors are merged into the client's `validation.errors` list.
@@ -337,7 +338,9 @@ When rows are added to the session table, the Vuu remote server validates rows a
 4. The **Import** button remains **disabled** (`canImport` is `false` because `validation.errors.length > 0`), preventing invalid records from being committed.
 5. The session table remains available so the user can inspect both valid and error rows in preview mode.
 
-On `endEditSession(save: true)`, the server skips any row where `vuuMsg` is non-empty, so error rows are never committed to the source table.
+`endEditSession(save: true)` calls the `verifyPermission`, `validateData` and `submit` methods of the session table's `EndSessionRpcHandler`. Vuu does not skip rows that have a `vuuMsg`: those methods must make sure they are not saved.
+
+The *Import and templates* chapter of the Data editing guide, in the showcase docs, describes the whole flow and what the server must provide.
 
 ---
 

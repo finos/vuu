@@ -171,6 +171,22 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
       await expect(dataRows(page)).toHaveCount(2);
       await expect(dataRows(page).first()).toContainText("First item");
     });
+
+    test("a second file is added to the first", async ({ mount, page }) => {
+      await mount(`${EXAMPLES}/GeneratedKeys`);
+      for (const [description, count] of [
+        ["First file", 1],
+        ["Second file", 2],
+      ] as const) {
+        await page.getByTestId("import-button").click();
+        await chooseFile(page, `${HEADER}\n${description},10,1.5`);
+        await expect(importDialog(page)).toContainText("Upload completed");
+        await importDialog(page)
+          .getByRole("button", { exact: true, name: "Import" })
+          .click();
+        await expect(dataRows(page)).toHaveCount(count);
+      }
+    });
   });
 
   test("a file without the key is rejected by default", async ({
