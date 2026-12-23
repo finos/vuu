@@ -117,6 +117,14 @@ A module keeps its rows for as long as the page is open, and every component on 
 - **In Playwright**, each test has its own page, so each starts with the original rows.
 - **In Vitest**, a module is shared by all the tests in a file. Create the data source or table inside each test, as [Unit tests](./03-UnitTests.mdx#test-with-a-data-source) does, so that one test can't change another's data.
 
+## Test as a different user
+
+When a module shows each user only some rows, as in
+[Restrict rows by user](../02-DataSources/05-LocalDevelopment.mdx#restrict-rows-by-user),
+call `setCurrentUser` before the component creates its data source, and
+`setCurrentUser()` after the test to restore the default user. In Playwright,
+call it in the test page, before it renders.
+
 ## Test data that ticks
 
 Don't wait for a value to change by itself, because you can't know when it will. Give the module a method or a service that makes the change, such as `tick()` in [Write your own module](../02-DataSources/05-LocalDevelopment.mdx#write-your-own-module), and have the test page call it when a button is clicked. The test then clicks the button and checks the new value.
