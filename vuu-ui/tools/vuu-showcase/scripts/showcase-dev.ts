@@ -14,6 +14,7 @@ import {
   highlightSource,
   resolveSourcePath,
   SOURCE_URL_PREFIX,
+  sourceLang,
 } from "./highlight-source.ts";
 import { buildDocsSearchIndex, DOCS_INDEX_URL } from "./docs-search-index.ts";
 
@@ -97,7 +98,9 @@ function exampleSource(): PluginOption {
         try {
           const code = fs.readFileSync(filePath, "utf8");
           res.setHeader("Content-Type", "application/json");
-          res.end(JSON.stringify(await highlightSource(code)));
+          res.end(
+            JSON.stringify(await highlightSource(code, sourceLang(filePath))),
+          );
         } catch (err) {
           next(err);
         }

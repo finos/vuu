@@ -1,4 +1,12 @@
-import { Button, ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
+import {
+  Button,
+  Tab,
+  TabList,
+  Tabs,
+  TabTrigger,
+  ToggleButton,
+  ToggleButtonGroup,
+} from "@salt-ds/core";
 import cx from "clsx";
 import {
   type CSSProperties,
@@ -48,14 +56,24 @@ export interface SourceViewProps {
 
 /**
  * Source of an example, highlighted at build time (or on request by the dev
- * server). Shows just the example, or the whole file.
+ * server). Shows just the example, or the whole file. When the example uses
+ * other local files, each has a tab after the examples file.
  */
 export const SourceView = ({ className, nodeData }: SourceViewProps) => {
-  const { path, sourceRange } = nodeData;
-  const state = useHighlightedSource(path);
+  const { componentName, path, sourceFiles = [] } = nodeData;
+  const example = `${path}#${componentName}`;
+  const [selected, setSelected] = useState<{ example: string; file: string }>();
+  // the examples file, unless this example's tab for another file is selected
+  const file = selected?.example === example ? selected.file : path;
+  const isExamplesFile = file === path;
+  const sourceRange = isExamplesFile ? nodeData.sourceRange : undefined;
+  const state = useHighlightedSource(file);
   const [scope, setScope] = useState<SourceScope>("example");
   const [copied, setCopied] = useState(false);
-  const links = getSourceLinks(nodeData, SHOWCASE_SOURCE_ROOT);
+  const links = getSourceLinks(
+    isExamplesFile ? nodeData : { path: file },
+    SHOWCASE_SOURCE_ROOT,
+  );
 
   const source = state.status === "loaded" ? state.source : undefined;
   const lines = useMemo(
@@ -92,11 +110,37 @@ export const SourceView = ({ className, nodeData }: SourceViewProps) => {
 
   return (
     <div className={cx(classBase, className)}>
+      {sourceFiles.length > 0 && path ? (
+        <div className={`${classBase}-files`}>
+          {/* Salt's TabList overflow needs a parent with no padding and no
+              other children, see ExampleTabs */}
+          <div className={`${classBase}-filesBar`}>
+            <Tabs
+              onChange={(_, value: string) =>
+                setSelected({ example, file: value })
+              }
+              value={file}
+            >
+              <TabList appearance="transparent" aria-label="Source files">
+                {[path, ...sourceFiles].map((sourceFile) => (
+                  <Tab key={sourceFile} value={sourceFile}>
+                    <TabTrigger title={sourceFile}>
+                      {fileName(sourceFile)}
+                    </TabTrigger>
+                  </Tab>
+                ))}
+              </TabList>
+            </Tabs>
+          </div>
+        </div>
+      ) : null}
       <div className={`${classBase}-toolbar`}>
-        <span className={`${classBase}-file`} title={path}>
-          <ChromeIcon name="code" size={14} />
-          {fileName(path)}
-        </span>
+        {sourceFiles.length === 0 ? (
+          <span className={`${classBase}-file`} title={path}>
+            <ChromeIcon name="code" size={14} />
+            {fileName(path)}
+          </span>
+        ) : null}
         {sourceRange ? (
           <ToggleButtonGroup
             aria-label="Show"
