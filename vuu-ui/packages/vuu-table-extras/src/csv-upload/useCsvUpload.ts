@@ -55,7 +55,7 @@ export interface CsvUploadHookProps {
   /** Callback fired after a successful import commit with the normalized table data. */
   onImported?: (result: CsvUploadImportedResult) => void;
   /** In preview mode, callback fired when Import is triggered with the live EditSession. */
-  onPreview?: (result: CsvUploadPreviewResult) => void;
+  onPreview?: (result: CsvUploadPreviewResult) => void | Promise<void>;
   /** Callback fired when a dropped or selected file begins processing. */
   onProcessingStarted?: () => void;
   /** Options passed to the CSV parser (e.g., requireQuotedValues, customHeaders, hasHeaderRow). */
@@ -478,7 +478,7 @@ export const useCsvUpload = ({
         if (!onPreview) {
           throw Error("CsvUpload preview mode requires an onPreview callback.");
         }
-        onPreview({
+        await onPreview({
           dataSource: sessionDataSource,
           editSession,
           tableData,

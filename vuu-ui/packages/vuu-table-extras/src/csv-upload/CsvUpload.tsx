@@ -114,8 +114,8 @@ export interface CsvUploadProps {
   onError?: (result: CsvUploadErrorResult | undefined) => void;
   /** Fired after a successful import commit with the normalized imported table data. */
   onImported?: (result: CsvUploadImportedResult) => void;
-  /** In preview mode, fired when Import is pressed with the active EditSession and session DataSource. */
-  onPreview?: (result: CsvUploadPreviewResult) => void;
+  /** In preview mode, fired when Import is pressed with the active EditSession and session DataSource. The dialog waits for a returned promise, and shows the error if it rejects. */
+  onPreview?: (result: CsvUploadPreviewResult) => void | Promise<void>;
   /** Fired when file parsing and validation starts. */
   onProcessingStarted?: () => void;
   /** Header title text displayed in the dialog header. Defaults to `"Import CSV"`. */

@@ -71,9 +71,9 @@ the rest of the container's state:
 | Property | Description |
 | -------- | ----------- |
 | `downloadTemplate` | `() => Promise<void>`. Downloads the template. Undefined when `csvTemplate` is not set. |
-| `importItems` | `() => void`. Opens the import dialog. Undefined when `csvImport` is not set. Does nothing while the table is being edited. |
+| `importItems` | `() => void`. Opens the import dialog. Undefined when `csvImport` is not set. |
 | `isDownloadingTemplate` | True while the template is being prepared, a round trip to the server. |
-| `isEditing` | True in edit mode. Disable your import action while it is true. |
+| `isEditing` | True in edit mode. |
 
 A function is undefined when its prop is not set, so a component can leave out
 an action the container doesn't offer.
@@ -82,9 +82,12 @@ Outside a container, `useTableEditor()` logs a warning and returns `undefined`.
 The `?? {}` in these examples allows for that, so a component such as an empty
 state can be shared with pages that don't use `EditableTableContainer`.
 
-Imported rows are saved to the table as soon as the user clicks **Import** in
-the dialog. They don't go into the edit session, which is why import is only
-offered in View mode. See [What happens by default](#what-happens-by-default),
+Both actions are available in View and Edit mode. In View mode, imported rows
+are saved to the table as soon as the user clicks **Import** in the dialog. In
+Edit mode, they are added to the open edit session, like rows added by hand:
+**Save** saves them with the other edits, and **Cancel** discards them. With
+`editModel="direct"` there is no edit session, so the rows are saved at once.
+See [What happens by default](#what-happens-by-default),
 and [How an import works](#how-an-import-works) for every step.
 
 ## Actions in your own layout
@@ -128,14 +131,13 @@ const NoItems = () => {
 };
 
 const ActionsMenu = () => {
-  const { dataSource, downloadTemplate, importItems, isEditing } =
-    useTableEditor() ?? {};
+  const { dataSource, downloadTemplate, importItems } = useTableEditor() ?? {};
   // export is the table's own feature
   const { exportCsv } = useCsvExport({ dataSource, tableConfig: config });
   return (
     <Menu>
       <MenuTrigger>
-        <Button disabled={isEditing}>Actions</Button>
+        <Button>Actions</Button>
       </MenuTrigger>
       <MenuPanel>
         <MenuItem onClick={importItems}>Import items</MenuItem>
@@ -186,8 +188,8 @@ instead.
 ## Ready-made buttons
 
 `TableEditorTemplateButton` and `TableEditorImportButton` are Salt `Button`s
-that call the functions. `TableEditorImportButton` is disabled while editing,
-and `TableEditorTemplateButton` while the template is being prepared. Their
+that call the functions. `TableEditorTemplateButton` is disabled while the
+template is being prepared. Their
 labels default to "Download template" and "Import"; pass `children` to change
 them, and any other `Button` prop:
 
@@ -382,7 +384,7 @@ With `csvImport` set to `true`, and no other options:
 | Size | Up to 10,000 rows. |
 | Errors | Listed in the dialog. If there are any, nothing in the file can be imported. |
 | Saving | All the rows are sent to be saved when the user clicks **Import**, not one at a time. |
-| While editing | Import is not available. |
+| While editing | Rows are added to the edit session, to be saved or cancelled with it. |
 
 What happens to the rows after that is up to the server. Vuu manages the
 import session, but **it does not store, check or save your rows by default**:
@@ -476,6 +478,10 @@ failed**.
 
 ### 4. The rows are saved
 
+What **Import** does depends on whether an edit session is open.
+
+#### In View mode
+
 **Import** calls `endEditSession` with `save: true`. The server checks the
 user's permission, validates the rows and submits them.
 
@@ -484,6 +490,18 @@ user's permission, validates the rows and submits them.
 - If it fails, the dialog shows the error, and the user has to choose the file
   again. The UI can't undo rows that were already written, so the server should
   save all of the rows or none.
+
+#### In Edit mode
+
+**Import** calls `addRow` on the open edit session for each row, in order,
+then discards the import's session table. Nothing is saved yet.
+
+- If every row is added, `onImported` is called and the dialog closes. The
+  rows appear in the table as new rows of the edit session. **Save** saves them
+  with the other edits, and **Cancel** discards them.
+- If the edit session refuses a row, for example because its key is already
+  in the table, the rows already added are undone and the dialog shows the
+  error with the row's line in the file. The edit session is left as it was.
 
 ### What the server provides
 

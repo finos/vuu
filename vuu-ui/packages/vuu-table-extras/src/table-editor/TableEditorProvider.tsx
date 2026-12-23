@@ -180,13 +180,13 @@ const Providers = ({
   rowDefaults,
   value: editorValue,
 }: ProvidersProps) => {
-  const { dataSource, isEditing } = editorValue;
+  const { dataSource, editSession, isEditing } = editorValue;
   const { downloadTemplate, importDialog, importItems, isDownloadingTemplate } =
     useTableEditorCsv({
       csvImport,
       csvTemplate,
       dataSource,
-      isEditing,
+      editSession: isEditing ? editSession : undefined,
       rowDefaults,
     });
   const value = useMemo<TableEditorContextValue>(

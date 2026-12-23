@@ -143,7 +143,7 @@ export type TableEditorImportButtonProps = Omit<ButtonProps, "onClick">;
 
 /**
  * Opens the import dialog of the enclosing `EditableTableContainer`, which
- * must have `csvImport` set. Disabled while editing.
+ * must have `csvImport` set.
  */
 export const TableEditorImportButton = forwardRef<
   HTMLButtonElement,
@@ -152,13 +152,13 @@ export const TableEditorImportButton = forwardRef<
   { children = "Import", disabled, ...props },
   ref,
 ) {
-  const { importItems, isEditing } = useTableEditorContext(
+  const { importItems } = useTableEditorContext(
     "TableEditorImportButton",
   );
   return (
     <Button
       {...props}
-      disabled={disabled || isEditing || importItems === undefined}
+      disabled={disabled || importItems === undefined}
       onClick={importItems}
       ref={ref}
     >
