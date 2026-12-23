@@ -10,6 +10,7 @@
     "packages/**",
     "sample-apps/**",
     "tools/vite-plugin-inline-css",
+    "tools/portal-build-tool",
     "tools/vuu-showcase",
     "tools/vuu-theme-model",
     "tools/explorer"

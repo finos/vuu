@@ -5,6 +5,7 @@ export default defineConfig({
     dangerouslyIgnoreUnhandledErrors: true,
     include: [
       "packages/**/test/**/**.test.(js|ts|tsx)",
+      "tools/portal-build-tool/test/**/*.test.ts",
       "scripts/test/**/*.test.ts",
       "tools/explorer/test/**/*.test.ts",
     ],
