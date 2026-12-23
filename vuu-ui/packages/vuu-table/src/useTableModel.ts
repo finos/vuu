@@ -1,4 +1,4 @@
-import { buildValidationChecker } from "@vuu-ui/vuu-data-react";
+import { buildValidationChecker } from "@vuu-ui/vuu-data-editing";
 import {
   DataSource,
   TableSchema,

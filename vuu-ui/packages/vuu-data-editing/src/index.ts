@@ -147,4 +147,5 @@ export {
 } from "./useConfirmDiscard";
 export * from "./edit-form";
 export * from "./edit-control";
+export * from "./edit-validation";
 export { type FormFieldsOptions, getFormFields } from "./form-fields";
