@@ -45,6 +45,13 @@ import { RuntimeVisualLink } from "../../RuntimeVisualLink";
 import moduleContainer from "./ModuleContainer";
 import { sessionTableRow, sessionTableSchema } from "../../session-table-utils";
 import {
+  AllowAllPermissionFilter,
+  type PermissionFunction,
+} from "../filter/PermissionFilter";
+import { PermissionFilteredTable } from "../filter/PermissionFilteredTable";
+import { getCurrentUser, type VuuModuleUser } from "../user/CurrentUser";
+import tableContainer from "../table/TableContainer";
+import {
   VUU_ACTION_COLUMN,
   getRowAction,
   setRowAction,
@@ -201,6 +208,19 @@ type Subscription = {
   dataSource: DataSourceBase<DataSourceRowWithBigint>;
   sessionTableName?: string;
   sourceTableName?: string;
+  /**
+   * The table viewed by this subscription. Where a permission filter applies,
+   * this will be a PermissionFilteredTable
+   */
+  table: Table;
+  user: VuuModuleUser;
+};
+/** What a module keeps about each data source it creates. */
+type DataSourceRegistration = {
+  permissionFilteredTable?: PermissionFilteredTable;
+  table: Table;
+  tableName: string;
+  user: VuuModuleUser;
 };
 export abstract class VuuModule<T extends string = string>
   implements IVuuModule<T> {
@@ -213,9 +233,9 @@ export abstract class VuuModule<T extends string = string>
   #sessionTableMap: SessionTableMap = {};
   #tableServices: Record<T, RpcService[] | undefined> | undefined;
   #subscriptionMap: Map<string, Subscription[]> = new Map();
-  #dataSourceTableNames = new WeakMap<
+  #dataSourceRegistrations = new WeakMap<
     DataSourceBase<DataSourceRowWithBigint>,
-    string
+    DataSourceRegistration
   >();
 
   constructor(
@@ -235,6 +255,28 @@ export abstract class VuuModule<T extends string = string>
     | undefined;
   protected abstract services?: Record<T, RpcService[] | undefined> | undefined;
   protected abstract visualLinks?: Record<T, VuuLink[] | undefined>;
+  protected get includeDefaultServices() {
+    return true;
+  }
+  protected async beforeSessionSave(
+    _sourceTable: Table,
+    _sessionTable: Table,
+  ) {}
+  protected async afterSessionSave(
+    _sourceTable: Table,
+    _sessionTable: Table,
+  ) {}
+  /**
+   * Optional, per table. Restricts the rows visible to each viewport, based on
+   * the viewport (and the user who owns it).
+   */
+  protected permissionFunctions?: Partial<Record<T, PermissionFunction>>;
+
+  /**
+   * Invoked before a dataSource is created. Can be used, for example, to
+   * lazily start a data provider.
+   */
+  protected beforeCreateDataSource?(tableName: T): void;
 
   /**
    * Session table blueprints, keyed by name. createSessionTable fails if no
@@ -506,9 +548,22 @@ export abstract class VuuModule<T extends string = string>
     viewport?: string,
     config?: DataSourceConfig & { session?: SessionDataSourceOverrides },
   ) => {
+    this.beforeCreateDataSource?.(tableName);
     const columnDescriptors = this.getColumnDescriptors(tableName);
-    const table = this.tables[tableName];
     const sessionTable = this.#sessionTableMap[tableName];
+    const user = getCurrentUser();
+    const permissionFunction = sessionTable
+      ? undefined
+      : this.permissionFunctions?.[tableName];
+    const viewportId = permissionFunction ? (viewport ?? uuid()) : viewport;
+    const permissionFilteredTable = permissionFunction
+      ? this.createPermissionFilteredTable(
+          this.tables[tableName],
+          permissionFunction,
+          { id: viewportId as string, user },
+        )
+      : undefined;
+    const table = permissionFilteredTable ?? this.tables[tableName];
 
     // biome-ignore lint/suspicious/noExplicitAny: the module's table names are not known here
     const vuuModule = this as IVuuModule<any>;
@@ -528,12 +583,17 @@ export abstract class VuuModule<T extends string = string>
           : this.menus?.[tableName],
         rpcServices: this.getServices(tableName),
         rpcMenuServices: this.getMenuServices(tableName),
-        viewport,
+        viewport: viewportId,
         visualLinkService: this.visualLinkService,
         vuuModule,
       });
 
-    this.#dataSourceTableNames.set(dataSource, tableName);
+    this.#dataSourceRegistrations.set(dataSource, {
+      permissionFilteredTable,
+      table: table || sessionTable,
+      tableName,
+      user,
+    });
     this.registerDataSource(dataSource);
 
     return dataSource;
@@ -548,23 +608,28 @@ export abstract class VuuModule<T extends string = string>
   registerDataSource = (
     dataSource: DataSourceBase<DataSourceRowWithBigint>,
   ) => {
-    const tableName = this.#dataSourceTableNames.get(dataSource);
-    if (tableName === undefined) {
+    const registration = this.#dataSourceRegistrations.get(dataSource);
+    if (registration === undefined) {
       throw Error(
         "[VuuModule] registerDataSource, data source not created by this module",
       );
     }
+    const { permissionFilteredTable } = registration;
     dataSource.on("subscribed", (message) => {
       // subscribe may assign a different viewport id
-      this.registerSubscription(tableName, dataSource);
+      this.registerSubscription(registration, dataSource);
       this.handlePostSubscribeActivities(message);
     });
     dataSource.on("unsubscribed", this.unregisterViewport);
-    this.registerSubscription(tableName, dataSource);
+    if (permissionFilteredTable) {
+      dataSource.on("subscribed", () => permissionFilteredTable.attach());
+      dataSource.on("unsubscribed", () => permissionFilteredTable.dispose());
+    }
+    this.registerSubscription(registration, dataSource);
   };
 
   private registerSubscription(
-    tableName: string,
+    { table, tableName, user }: DataSourceRegistration,
     dataSource: DataSourceBase<DataSourceRowWithBigint>,
   ) {
     const viewportId = dataSource.viewport as string;
@@ -579,12 +644,29 @@ export abstract class VuuModule<T extends string = string>
         ? tableName
         : undefined,
       sourceTableName: this.#sessionSourceTableMap[tableName],
+      table,
+      user,
     };
     if (existingSubscriptions) {
       existingSubscriptions.push(subscription);
     } else {
       this.#subscriptionMap.set(tableName, [subscription]);
     }
+  }
+
+  private createPermissionFilteredTable(
+    table: Table,
+    permissionFunction: PermissionFunction,
+    viewport: { id: string; user: VuuModuleUser },
+  ) {
+    const permissionFilter = permissionFunction(viewport, tableContainer);
+    if (permissionFilter === AllowAllPermissionFilter) {
+      return undefined;
+    }
+    return new PermissionFilteredTable(
+      table,
+      permissionFilter.createPredicate(table.map),
+    );
   }
 
   /**
@@ -615,10 +697,13 @@ export abstract class VuuModule<T extends string = string>
         }));
     }
     const tableServices = this.services?.[tableName];
+    const defaultServices = this.includeDefaultServices
+      ? this.#moduleServices
+      : [];
     if (Array.isArray(tableServices)) {
-      return this.#moduleServices.concat(tableServices);
+      return defaultServices.concat(tableServices);
     } else {
-      return this.#moduleServices;
+      return defaultServices;
     }
   }
 
@@ -775,7 +860,7 @@ export abstract class VuuModule<T extends string = string>
         const action = getRowAction(sessionTable, key);
         if (action === "addRow") {
           this.#hardDeleteSessionRow(sessionTable, key);
-          return { type: "SUCCESS_RESULT", data: undefined };
+          return { type: "SUCCESS_RESULT", data: { wasInsertedRow: true } };
         }
         if (action === "deleteRow" || action === "editCell") {
           const sourceRow = sourceTable.findByKey(key);
@@ -1260,6 +1345,17 @@ export abstract class VuuModule<T extends string = string>
         const sourceTable = this.tables[sourceTableName as T];
 
         if (rpcRequest.params.save === true) {
+          try {
+            await this.beforeSessionSave(sourceTable, sessionTable);
+          } catch (error) {
+            return {
+              errorMessage:
+                error instanceof Error
+                  ? error.message
+                  : "Unable to prepare session changes",
+              type: "ERROR_RESULT",
+            };
+          }
           let rejectedCount = 0;
           const vuuMsgIdx = sessionTable.map[this.#sessionTableMessageColumn];
           const sessionTimestampIdx = sessionTable.map.vuuUpdatedTimestamp;
@@ -1318,6 +1414,17 @@ export abstract class VuuModule<T extends string = string>
           if (rejectedCount > 0) {
             return {
               errorMessage: "stale update",
+              type: "ERROR_RESULT",
+            };
+          }
+          try {
+            await this.afterSessionSave(sourceTable, sessionTable);
+          } catch (error) {
+            return {
+              errorMessage:
+                error instanceof Error
+                  ? error.message
+                  : "Unable to finalize session changes",
               type: "ERROR_RESULT",
             };
           }

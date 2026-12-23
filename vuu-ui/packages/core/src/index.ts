@@ -8,3 +8,4 @@ export * from "./context-panel";
 export * from "./persistence";
 export * from "./saved-state";
 export * from "./auth";
+export type { LocalVuuServer, VuuServerDescriptor } from "./VuuServerDescriptor";
