@@ -7,6 +7,7 @@ import {
   parseExampleExports,
   parseLocalImports,
 } from "../scripts/example-exports";
+import { resolveWithin } from "../scripts/safe-path";
 
 const localImportsOf = (source: string) =>
   Object.fromEntries(
@@ -86,7 +87,7 @@ describe("findSourceFiles", () => {
 
   const root = path.join(tmp, "src/examples");
   const write = (relativePath: string, text = "") => {
-    const file = path.join(tmp, relativePath);
+    const file = resolveWithin(tmp, relativePath);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, text);
   };
@@ -125,7 +126,7 @@ import "./Page.css";`,
         "Area/page/hooks/index.ts",
         "Area/page/Page.css",
         "Area/page/config.ts",
-      ].map((file) => path.join(root, file)),
+      ].map((file) => resolveWithin(root, file)),
     );
   });
 
