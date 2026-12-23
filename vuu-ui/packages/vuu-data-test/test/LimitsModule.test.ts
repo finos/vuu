@@ -271,4 +271,52 @@ describe("LimitsModule", () => {
     );
     expect(module.tables.limitDefinitions.data).toHaveLength(0);
   });
+
+  describe("an import session", () => {
+    const importSession = async (dataSource: TickingArrayDataSource) =>
+      (await dataSource.createSessionDataSource(
+        "Empty",
+        "import",
+      )) as TickingArrayDataSource;
+
+    it("has no vuuAction, and adds every row as a new limit", async () => {
+      const { dataSource, module, row } = setup();
+      const session = await importSession(dataSource);
+      expect(session.tableSchema.columns.map(({ name }) => name)).not.toContain(
+        "vuuAction",
+      );
+      await session.addRow({ ...vega, vuuMsg: "", vuuRowNum: 1 });
+      await session.addRow({
+        ...vega,
+        entity_id: "DESK-CASH",
+        vuuMsg: "",
+        vuuRowNum: 2,
+      });
+      await session.endEditSession(true);
+
+      expect(module.tables.limitDefinitions.data).toHaveLength(2);
+      for (const key of ["LIM-0001", "LIM-0002"]) {
+        expect(row(key)).toMatchObject({ active: false, change: "New limit" });
+      }
+    });
+
+    it("saves nothing when a row already has a vuuMsg", async () => {
+      const { dataSource, module } = setup();
+      const session = await importSession(dataSource);
+      await session.addRow({ ...vega, vuuMsg: "", vuuRowNum: 1 });
+      await session.addRow({ vuuMsg: "soft: not a number", vuuRowNum: 2 });
+      await expect(session.endEditSession(true)).rejects.toThrow(
+        "1 limit could not be saved. line 3: soft: not a number",
+      );
+      expect(module.tables.limitDefinitions.data).toHaveLength(0);
+    });
+
+    it("saves nothing when it is cancelled", async () => {
+      const { dataSource, module } = setup();
+      const session = await importSession(dataSource);
+      await session.addRow({ ...vega, vuuMsg: "", vuuRowNum: 1 });
+      await session.endEditSession(false);
+      expect(module.tables.limitDefinitions.data).toHaveLength(0);
+    });
+  });
 });
