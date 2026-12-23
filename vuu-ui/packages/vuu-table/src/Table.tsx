@@ -212,6 +212,12 @@ export interface TableProps extends Omit<
   groupToggleTarget?: GroupToggleTarget;
 
   /**
+   * Opens the table at its last row and keeps the last row in view as rows
+   * are added, while the table is scrolled to its end, as a log is read.
+   * Scrolled anywhere else, the table stays where it is.
+   */
+  followNewRows?: boolean;
+  /**
    * Defined how focus navigation within data cells will be handled by table.
    * Default is cell.
    */
@@ -394,6 +400,7 @@ const TableCore = ({
   dataSource,
   disableFocus = false,
   editOptions,
+  followNewRows,
   groupToggleTarget,
   highlightedIndex: highlightedIndexProp,
   isRowSelectable,
@@ -494,6 +501,7 @@ const TableCore = ({
     dataSource,
     disableFocus,
     editOptions,
+    followNewRows,
     highlightedIndex: highlightedIndexProp,
     id,
     navigationStyle,
@@ -779,6 +787,7 @@ export const Table = forwardRef(function Table(
     dataSource,
     disableFocus,
     editOptions,
+    followNewRows,
     groupToggleTarget,
     colHeaderRowHeight: colHeaderRowHeightProp,
     height,
@@ -948,6 +957,7 @@ export const Table = forwardRef(function Table(
           dataSource={dataSource}
           disableFocus={disableFocus}
           editOptions={editOptions}
+          followNewRows={followNewRows}
           groupToggleTarget={groupToggleTarget}
           highlightedIndex={highlightedIndex}
           id={id}
