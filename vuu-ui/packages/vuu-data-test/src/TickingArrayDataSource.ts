@@ -280,12 +280,7 @@ export class TickingArrayDataSource extends ArrayDataSource {
     rowData: Record<string, VuuRowDataItemType> = {},
   ): Promise<RpcResult> => {
     const keyValue = rowData[this.tableSchema.key];
-    const key =
-      keyValue !== undefined
-        ? String(keyValue)
-        : "vuuRowNum" in rowData
-          ? String(rowData.vuuRowNum)
-          : undefined;
+    const key = keyValue === undefined ? undefined : String(keyValue);
     const response = await this.rpcRequest?.({
       type: "RPC_REQUEST",
       rpcName: "addRow",

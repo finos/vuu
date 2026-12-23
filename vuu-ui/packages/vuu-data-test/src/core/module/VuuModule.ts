@@ -274,9 +274,9 @@ export abstract class VuuModule<T extends string = string>
   }
 
   /**
-   * Key for a row added without one. `tableName` is the source table,
-   * `data` the values of the new row, `key` the key the client suggested,
-   * if any (an import row suggests its row number).
+   * Key for a row added without one, a unique id by default. `tableName` is
+   * the source table, `data` the values of the new row, `key` the key sent
+   * with the addRow request, if any.
    */
   protected createRowKey(
     _tableName: T | undefined,

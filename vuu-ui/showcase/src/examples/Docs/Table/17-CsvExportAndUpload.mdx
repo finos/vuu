@@ -185,10 +185,12 @@ The upload goes through these steps:
 
 1. The user chooses or drops a file.
 2. The browser checks it against the table's schema.
-3. The rows go into a session table, where the server can check them too.
+3. The rows go straight into a session table, where the server can check them too.
 4. The user presses **Import**, and the rows are saved to the table. If they cancel, nothing is saved.
 
-**Import** stays disabled while there are errors, so a file is imported whole or not at all.
+**Import** stays disabled while there are errors, so a file with errors is not imported.
+
+[How an import works](../DataEditing/12-ImportAndTemplates.mdx#how-an-import-works) describes each step in full, and what the server must provide.
 
 ### Matching the columns
 

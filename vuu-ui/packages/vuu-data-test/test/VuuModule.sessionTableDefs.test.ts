@@ -2,6 +2,7 @@
 // ModuleFactory.addSessionTable + createSessionTable.
 import type { DataSourceConfig, TableSchema } from "@vuu-ui/vuu-data-types";
 import type { RpcResult, VuuTable } from "@vuu-ui/vuu-protocol-types";
+import { Range } from "@vuu-ui/vuu-utils";
 import { describe, expect, it } from "vitest";
 import {
   type RpcService,
@@ -493,5 +494,33 @@ describe("VuuModule session table blueprints", () => {
         "price",
       ]);
     });
+  });
+
+  it("gives imported rows without a key a unique one, in every import", async () => {
+    const module = new BlueprintModule({
+      sessionTableDefs: sessionTableDefsFor(schema),
+    });
+    const dataSource = module.createDataSource("items", "vp-import", {
+      columns: ["id", "name", "price"],
+    }) as TickingArrayDataSource;
+    await dataSource.subscribe({ range: Range(0, 10) }, () => undefined);
+
+    const importRow = async (name: string) => {
+      const session = (await dataSource.createSessionDataSource(
+        "Empty",
+        "import",
+      )) as TickingArrayDataSource;
+      await session.addRow({ name, vuuMsg: "", vuuRowNum: 1 });
+      await session.endEditSession(true);
+    };
+    await importRow("First file");
+    await importRow("Second file");
+
+    const imported = module.items.data.slice(2);
+    expect(imported.map(([, name]) => name)).toEqual([
+      "First file",
+      "Second file",
+    ]);
+    expect(new Set(imported.map(([id]) => id)).size).toBe(2);
   });
 });
