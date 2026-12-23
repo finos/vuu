@@ -89,11 +89,11 @@
     "semver": "^7.5.2"
   },
   "devDependencies": {
-    "@babel/core": "^8.0.0",
-    "@babel/plugin-transform-typescript": "^8.0.0",
-    "@biomejs/biome": "2.6.11",
+    "@babel/core": "^7.29.21",
+    "@babel/plugin-transform-typescript": "^7.29.20",
+    "@biomejs/biome": "2.6.12",
     "@lezer/generator": "^1.2.2",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@module-federation/enhanced": "2.8.0",
     "@rollup/plugin-commonjs": "^29.0.0",
     "@rollup/plugin-json": "6.1.0",
