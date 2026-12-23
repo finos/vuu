@@ -12,10 +12,8 @@ import { buildPortal } from "../src/build.js";
 
 const temporaryDirectories: string[] = [];
 
-const assetUrls = (html: string, attribute: "src" | "href") =>
-  [...html.matchAll(new RegExp(`${attribute}="([^"]+)"`, "g"))].map(
-    ([, value]) => value,
-  );
+const assetUrls = (html: string, pattern: RegExp) =>
+  [...html.matchAll(pattern)].map(([, value]) => value);
 
 afterEach(() => {
   for (const directory of temporaryDirectories.splice(0)) {
@@ -76,9 +74,9 @@ describe("portal deep-link assets", () => {
       JSON.parse(readFileSync(path.join(output, "config.json"), "utf8")),
     ).toEqual({ ssl: false });
     const html = readFileSync(path.join(output, "index.html"), "utf8");
-    const scripts = assetUrls(html, "src");
+    const scripts = assetUrls(html, /src="([^"]+)"/g);
     expect(scripts.length).toBeGreaterThan(0);
-    for (const asset of [...scripts, ...assetUrls(html, "href")]) {
+    for (const asset of [...scripts, ...assetUrls(html, /href="([^"]+)"/g)]) {
       expect(asset).toMatch(/^\/[^/]/);
       const url = new URL(asset, "http://localhost:5001/window/2");
       expect(url.pathname).not.toMatch(/^\/window\//);
