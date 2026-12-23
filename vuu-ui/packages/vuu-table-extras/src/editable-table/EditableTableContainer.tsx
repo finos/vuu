@@ -28,8 +28,8 @@ import {
   TableEditorPlaceholder,
   TableEditorTemplateButton,
   EditableTableToolbar,
-  useTableEditor,
 } from "../table-editor";
+import { useTableEditorContext } from "../table-editor/TableEditorContext";
 import { TableEditorProvider } from "../table-editor/TableEditorProvider";
 import type { TableEditorCsvProps } from "../table-editor/useTableEditorCsv";
 import { EditableTable } from "./EditableTable";
@@ -280,7 +280,7 @@ const PanelTitle = ({
   createTitle,
   formTitle,
 }: Pick<ContentProps, "createTitle" | "formTitle">) => {
-  const { mode, selectedRow } = useTableEditor();
+  const { mode, selectedRow } = useTableEditorContext("EditableTableContainer");
   const title =
     mode === "create"
       ? createTitle
@@ -294,7 +294,7 @@ const PanelTitle = ({
 
 /** Download template and Import, at the end of the toolbar, when configured. */
 const CsvButtons = ({ testId }: { testId: string }) => {
-  const { downloadTemplate, importItems } = useTableEditor();
+  const { downloadTemplate, importItems } = useTableEditorContext("EditableTableContainer");
   return downloadTemplate || importItems ? (
     <div className={`${classBase}-csvButtons`}>
       {downloadTemplate ? (
@@ -318,7 +318,7 @@ const InlineContent = ({
   ...tableProps
 }: ContentProps) => {
   const { createStrategy, downloadTemplate, editModel, importItems } =
-    useTableEditor();
+    useTableEditorContext("EditableTableContainer");
   const hasCreateForm = createStrategy === "form";
   const showToggle = showEditModeToggle ?? editModel === "session";
   const hasCsv = downloadTemplate !== undefined || importItems !== undefined;
@@ -426,7 +426,7 @@ const Container = ({
     css: editableTableContainerCss,
     window: targetWindow,
   });
-  const { createStrategy, editStrategy, mode, panelOpen } = useTableEditor();
+  const { createStrategy, editStrategy, mode, panelOpen } = useTableEditorContext("EditableTableContainer");
   return (
     <div
       className={cx(classBase, className, `${classBase}-${mode}`, {

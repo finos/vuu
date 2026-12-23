@@ -78,6 +78,10 @@ the rest of the container's state:
 A function is undefined when its prop is not set, so a component can leave out
 an action the container doesn't offer.
 
+Outside a container, `useTableEditor()` logs a warning and returns `undefined`.
+The `?? {}` in these examples allows for that, so a component such as an empty
+state can be shared with pages that don't use `EditableTableContainer`.
+
 Imported rows are saved to the table as soon as the user clicks **Import** in
 the dialog. They don't go into the edit session, which is why import is only
 offered in View mode.
@@ -107,7 +111,7 @@ import {
 
 /** Shown in the table while it has no rows, outside edit mode. */
 const NoItems = () => {
-  const { downloadTemplate, importItems } = useTableEditor();
+  const { downloadTemplate, importItems } = useTableEditor() ?? {};
   return (
     <StackLayout align="center" gap={1}>
       <Text styleAs="h4">No items</Text>
@@ -124,7 +128,7 @@ const NoItems = () => {
 
 const ActionsMenu = () => {
   const { dataSource, downloadTemplate, importItems, isEditing } =
-    useTableEditor();
+    useTableEditor() ?? {};
   // export is the table's own feature
   const { exportCsv } = useCsvExport({ dataSource, tableConfig: config });
   return (
@@ -144,7 +148,7 @@ const ActionsMenu = () => {
 };
 
 const ItemsTable = () => {
-  const { isEditing } = useTableEditor();
+  const { isEditing } = useTableEditor() ?? {};
   return (
     <>
       <EditableTableToolbar>

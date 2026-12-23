@@ -695,7 +695,7 @@ export const ConfirmSubmitReason = () => (
 );
 
 const SaveFromToolbar = () => {
-  const { cancel, save } = useTableEditor();
+  const { cancel, save } = useTableEditor() ?? {};
   return (
     <>
       <Button onClick={save}>Apply</Button>

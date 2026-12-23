@@ -110,7 +110,7 @@ export const DefaultLayout = () => (
 
 /** Shown in the table while it has no rows, outside edit mode. */
 const NoItems = () => {
-  const { downloadTemplate, importItems } = useTableEditor();
+  const { downloadTemplate, importItems } = useTableEditor() ?? {};
   return (
     <StackLayout
       align="center"
@@ -136,7 +136,7 @@ const NoItems = () => {
  */
 const ActionsMenu = () => {
   const { dataSource, downloadTemplate, importItems, isEditing } =
-    useTableEditor();
+    useTableEditor() ?? {};
   const { exportCsv } = useCsvExport({ dataSource, tableConfig: config });
   return (
     <Menu>
@@ -155,7 +155,7 @@ const ActionsMenu = () => {
 };
 
 const ComposedTable = () => {
-  const { isEditing } = useTableEditor();
+  const { isEditing } = useTableEditor() ?? {};
   return (
     <>
       <EditableTableToolbar>

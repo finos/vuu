@@ -653,7 +653,8 @@ call `useTableEditor()` for the state and actions: `mode`, `editStrategy`,
 `canClosePanel`, `startEdit()`, `startCreate()`, `save()`, `cancel()` and
 `setPanelOpen()`. `save()` does what the Save button does, including
 `confirmSubmit`, so your own toolbar can save. It is for inline session editing,
-and does nothing otherwise.
+and does nothing otherwise. Outside an `EditableTableContainer`,
+`useTableEditor()` logs a warning and returns `undefined`.
 
 ### Inline: your own toolbar
 
@@ -703,7 +704,7 @@ with the default layout.
 
 ```tsx
 const InstrumentTitle = () => {
-  const { mode, selectedRow } = useTableEditor();
+  const { mode, selectedRow } = useTableEditor() ?? {};
   return (
     <SidePanelTitle>
       {mode === "create" ? "New instrument" : selectedRow?.description}
@@ -820,7 +821,7 @@ const CreateGroupForm = () => {
   stays enabled. Clicking it again retries the save without adding the row a
   second time.
 - Local state in the create form survives between creates unless it remounts.
-  Render it only while `useTableEditor().mode === "create"` to start each new
+  Render it only while `useTableEditor()?.mode === "create"` to start each new
   row from a blank form.
 
 ### Controlling the mode
