@@ -18,11 +18,27 @@ const baskets = [
   ["sp500", ".SP500", "Price", "Change"],
 ] as const;
 
+/**
+ * Prices over 1,000 are split in two by an unquoted thousands separator, and
+ * some have lost the zeros after it: `0.307126,3,86.26,3.6,(0.12%)` is a
+ * weighting, a price of 3086.26, a change and a change %.
+ */
+const joinSplitPrices = (csv: string) =>
+  csv.replace(
+    /(,\d+\.\d+,\d{1,3}),(\d{1,3})(\.\d+)(?=,-?[\d.]+,\([^)]*\)\r?$)/gm,
+    (_, start: string, units: string, decimals: string) =>
+      `${start}${units.padStart(3, "0")}${decimals}`,
+  );
+
 const constituents = baskets.flatMap(([file, basketId, priceColumn, changeColumn]) => {
   const records: Record<string, string>[] = parse(
-    readFileSync(new URL(`${file}.csv`, sourceDirectory), "utf8"),
+    joinSplitPrices(
+      readFileSync(new URL(`${file}.csv`, sourceDirectory), "utf8"),
+    ),
     {
       columns: (headers: string[]) => headers.map((header) => header.trim()),
+      // rows may leave out the empty last column
+      relax_column_count_less: true,
       skip_empty_lines: true,
       trim: true,
     },
@@ -57,7 +73,14 @@ const constituents = baskets.flatMap(([file, basketId, priceColumn, changeColumn
 });
 
 const { values } = parseArgs({ options: { check: { type: "boolean" } } });
-const json = `${JSON.stringify(constituents, null, 2)}\n`;
+// One row per line keeps the file short and its diffs readable
+const rows = constituents.map(
+  (row) =>
+    `  {${Object.entries(row)
+      .map(([name, value]) => `${JSON.stringify(name)}: ${JSON.stringify(value)}`)
+      .join(", ")}}`,
+);
+const json = `[\n${rows.join(",\n")}\n]\n`;
 if (values.check) {
   if (readFileSync(output, "utf8") !== json) {
     throw Error("Basket JSON is stale. Run npm run generate:basket-data");
