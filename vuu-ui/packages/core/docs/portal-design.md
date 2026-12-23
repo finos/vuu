@@ -827,7 +827,8 @@ the list with `usePortalNotifications().publish`. For custom UI, use
 `useLatestNotification`.
 
 In local mode, servers are always online and notifications come from local
-servers that include `notificationsModule` from `@vuu-ui/vuu-data-test`.
+servers that include a `SimulatedNotificationsModule()` from
+`@vuu-ui/vuu-data-test`.
 `@vuu-ui/vuu-data-remote` and `@vuu-ui/vuu-notifications` must be shared
 singletons, so the portal sees remotes' connections and notifications.
 
