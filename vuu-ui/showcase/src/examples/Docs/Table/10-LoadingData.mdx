@@ -1,5 +1,9 @@
 import { LivePreview } from "../components/LivePreview";
-import { LargeDataset, ScrollToRow } from "./10-LoadingData.examples";
+import {
+  FollowNewRows,
+  LargeDataset,
+  ScrollToRow,
+} from "./10-LoadingData.examples";
 
 # Loading data
 
@@ -134,6 +138,79 @@ export const ScrollToRow = () => {
 `noScrolling` gives the ref a safe starting value, so a call before the Table has rendered does nothing.
 
 > `ScrollingAPI` also has a `scrollToKey` method. It isn't implemented yet, and does nothing.
+
+## Following new rows
+
+For rows that arrive over time, like a log or a blotter of fills, set `followNewRows`. The Table opens at its last row. While it is scrolled to the end, it stays there as rows are added, so the newest row is always in view:
+
+<LivePreview stacked>
+  <FollowNewRows />
+
+```tsx
+import {
+  buildDataColumnMapFromSchema,
+  Table as LocalTable,
+  TickingArrayDataSource,
+} from "@vuu-ui/vuu-data-test";
+
+const logRow = (id: number) => [id, `Order ${1000 + id} filled`];
+
+/** A table that rows can be added to, and a data source that shows them. */
+const useOrderLog = () =>
+  useMemo(() => {
+    const table = new LocalTable(
+      logSchema,
+      Array.from({ length: 40 }, (_, id) => logRow(id)),
+      buildDataColumnMapFromSchema(logSchema),
+    );
+    const dataSource = new TickingArrayDataSource({
+      columnDescriptors: logConfig.columns,
+      keyColumn: "id",
+      table,
+    });
+    return { dataSource, table };
+  }, []);
+
+export const FollowNewRows = () => {
+  const { dataSource, table } = useOrderLog();
+  const [follow, setFollow] = useState(true);
+
+  const addRows = (count: number) => {
+    for (let i = 0; i < count; i++) {
+      table.insert(logRow(table.data.length));
+    }
+  };
+
+  return (
+    <div className="docs-loading-data">
+      <div className="docs-loading-data-controls">
+        <Button onClick={() => addRows(1)}>Add a row</Button>
+        <Button onClick={() => addRows(10)}>Add 10 rows</Button>
+        <Switch
+          checked={follow}
+          label="Follow new rows"
+          onChange={(evt) => setFollow(evt.target.checked)}
+        />
+      </div>
+      <Table
+        config={logConfig}
+        dataSource={dataSource}
+        followNewRows={follow}
+        height={300}
+        width={400}
+      />
+    </div>
+  );
+};
+```
+
+</LivePreview>
+
+The rows here come from a table in `@vuu-ui/vuu-data-test`, so the example can add them. In an app they come from the server.
+
+- **Scrolled away from the end**, the Table stays where it is, so a user can read earlier rows while new ones arrive. Scrolling back to the end resumes following.
+- **Resizing** the Table while it is at the end keeps the last row in view.
+- **Sorting** decides which row is last. Follow new rows in a table sorted by arrival, for example by an id or timestamp ascending, or with no sort. Sorted newest first, new rows arrive at the top: leave `followNewRows` off.
 
 ## Paging
 
