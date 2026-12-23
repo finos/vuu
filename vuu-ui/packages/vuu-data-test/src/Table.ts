@@ -36,9 +36,23 @@ export class Table extends EventEmitter<TableEvents> {
     updateGenerator?.setRange({ from: 0, to: 100 });
   }
 
+  private indexOfRow(key: string) {
+    const index = this.#index.get(key);
+    if (
+      index !== undefined &&
+      String(this.#data[index]?.[this.#indexOfKey]) === key
+    ) {
+      return index;
+    }
+    // The index is out of date if the data array was changed directly
+    return this.#data.findIndex(
+      (row) => String(row[this.#indexOfKey]) === key,
+    );
+  }
+
   private buildIndex() {
     for (let i = 0; i < this.#data.length; i++) {
-      const key = this.#data[i][this.#indexOfKey] as string;
+      const key = String(this.#data[i][this.#indexOfKey]);
       this.#index.set(key, i);
     }
   }
@@ -66,7 +80,7 @@ export class Table extends EventEmitter<TableEvents> {
       this.#data.splice(index, 1);
 
       for (let i = index; i < this.#data.length; i++) {
-        this.#index.set(this.#data[i][this.#indexOfKey] as string, i);
+        this.#index.set(String(this.#data[i][this.#indexOfKey]), i);
       }
 
       if (emitEvent) {
@@ -79,8 +93,16 @@ export class Table extends EventEmitter<TableEvents> {
 
   insert(row: Array<bigint | VuuRowDataItemType>, emitEvent = true) {
     const index = this.#data.length;
+    const createdTime = Date.now();
+    const { vuuCreatedTimestamp, vuuUpdatedTimestamp } = this.#dataMap;
+    if (vuuUpdatedTimestamp !== undefined) {
+      row[vuuUpdatedTimestamp] = createdTime;
+    }
+    if (vuuCreatedTimestamp !== undefined) {
+      row[vuuCreatedTimestamp] = createdTime;
+    }
     this.#data.push(row);
-    const key = row[this.#indexOfKey] as string;
+    const key = String(row[this.#indexOfKey]);
     this.#index.set(key, index);
     if (emitEvent) {
       this.emit("insert", row);
@@ -93,9 +115,7 @@ export class Table extends EventEmitter<TableEvents> {
   }
 
   update(key: string, columnName: string, value: bigint | VuuRowDataItemType) {
-    const rowIndex = this.#data.findIndex(
-      (row) => row[this.#indexOfKey] === key,
-    );
+    const rowIndex = this.indexOfRow(key);
     const colIndex = this.#dataMap[columnName];
     if (rowIndex !== -1) {
       const row = this.#data[rowIndex];
@@ -114,9 +134,7 @@ export class Table extends EventEmitter<TableEvents> {
   }
   updateRow(row: Array<bigint | VuuRowDataItemType>) {
     const key = row[this.#indexOfKey];
-    const rowIndex = this.#data.findIndex(
-      (row) => row[this.#indexOfKey] === key,
-    );
+    const rowIndex = this.indexOfRow(String(key));
     if (rowIndex !== -1) {
       const tsIndex = this.#dataMap.vuuUpdatedTimestamp;
       const lastUpdated = Date.now();
