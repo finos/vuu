@@ -12,13 +12,10 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "devDependencies": {
-    "@vuu-ui/vuu-data-types": "5.0.0",
-    "@vuu-ui/vuu-filter-types": "5.0.0",
-    "@vuu-ui/vuu-table-types": "5.0.0"
+    "@vuu-ui/vuu-filter-types": "5.0.0"
   },
   "dependencies": {
     "@lezer/common": "^1.0.2",
-    "@lezer/lr": "1.4.14",
-    "@vuu-ui/vuu-utils": "5.0.0"
+    "@lezer/lr": "1.4.14"
   }
 }

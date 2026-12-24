@@ -12,7 +12,6 @@ import type {
   RpcResponseHandler,
   TableSchema,
 } from "@vuu-ui/vuu-data-types";
-import { getFilterPredicate } from "@vuu-ui/vuu-filter-parser";
 import { NotificationType, useNotifications } from "@vuu-ui/vuu-notifications";
 import type {
   ClientToServerMenuCellRPC,
@@ -38,6 +37,7 @@ import type {
 } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
 import {
+  getFilterPredicate,
   getLayoutComponent,
   getServerNotificationStatus,
   isActionMessage,

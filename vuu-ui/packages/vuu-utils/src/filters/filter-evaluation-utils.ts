@@ -6,19 +6,18 @@ import type {
   MultiValueFilterClause,
   SingleValueFilterClause,
 } from "@vuu-ui/vuu-filter-types";
-import {
-  type ColumnMap,
-  getScaledDecimalScale,
-  isFilter,
-  isScaledDecimalFilterClause,
-  type ScaledDecimalScale,
-  stringIsValidLong,
-  toDecimalString,
-  toScaledInteger,
-} from "@vuu-ui/vuu-utils";
-import { parseFilter } from "./FilterParser";
+import { parseFilter } from "@vuu-ui/vuu-filter-parser";
 import type { VuuDataRow } from "@vuu-ui/vuu-protocol-types";
 import type { DataRow } from "@vuu-ui/vuu-table-types";
+import type { ColumnMap } from "../column-utils";
+import { stringIsValidLong } from "../data-utils";
+import { isFilter, isScaledDecimalFilterClause } from "./filter-utils";
+import {
+  getScaledDecimalScale,
+  type ScaledDecimalScale,
+  toDecimalString,
+  toScaledInteger,
+} from "./scaled-decimal-filter";
 
 const filterPredicateMap = new Map<string, FilterPredicate>();
 const dataRowFilterPredicateMap = new Map<string, DataRowFilterPredicate>();
