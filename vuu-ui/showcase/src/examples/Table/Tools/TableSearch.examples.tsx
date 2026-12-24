@@ -1,9 +1,6 @@
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
-import {
-  DragDropProvider,
-  TableSearch,
-  useDragDropProvider,
-} from "@vuu-ui/vuu-ui-controls";
+import { TableSearch } from "@vuu-ui/vuu-table-extras";
+import { DragDropProvider, useDragDropProvider } from "@vuu-ui/vuu-ui-controls";
 import type { DataSourceRow, TableSchema } from "@vuu-ui/vuu-data-types";
 import type { GlobalDropHandler } from "@vuu-ui/vuu-ui-controls";
 import {

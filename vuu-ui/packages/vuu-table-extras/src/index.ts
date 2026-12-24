@@ -109,11 +109,13 @@ export {
   type ConfirmSubmitPromptProps,
 } from "./editable-table/ConfirmSubmitPrompt";
 export * from "./table-editor";
+export * from "./table-picker";
 export {
   TableSchemaViewer,
   type TableSchemaView,
   type TableSchemaViewerProps,
 } from "./table-schema-viewer/TableSchemaViewer";
+export * from "./table-search";
 export {
   TableSettings,
   type TableSettingsProps,

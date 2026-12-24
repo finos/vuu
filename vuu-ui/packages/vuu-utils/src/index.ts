@@ -3,6 +3,7 @@ import { KeyboardSensor, PointerSensor } from "@dnd-kit/dom";
 import { DragDropProvider, DragOverlay, useInstance } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
 
+export { applyHighlighting } from "./applyHighlighting";
 export * from "./array-utils";
 export * from "./box-utils";
 export * from "./broadcast-channel";
