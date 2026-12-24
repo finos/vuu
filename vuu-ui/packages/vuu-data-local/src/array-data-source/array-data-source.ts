@@ -15,7 +15,7 @@ import type {
   WithBaseFilter,
   WithFullConfig,
 } from "@vuu-ui/vuu-data-types";
-import { filterPredicate, parseFilter } from "@vuu-ui/vuu-filter-parser";
+import { parseFilter } from "@vuu-ui/vuu-filter-parser";
 import type {
   ColumnDescriptorsByName,
   Filter,
@@ -46,6 +46,7 @@ import {
   buildColumnMap,
   combineFilters,
   filterAsQuery,
+  filterPredicate,
   filterRequiresResolution,
   getColumnsByName,
   getColumnsByNameForFilter,
