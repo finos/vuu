@@ -7,7 +7,11 @@ import type {
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import type { DataRow } from "@vuu-ui/vuu-table-types";
 import { useData } from "@vuu-ui/core";
-import { NoFilter, useLayoutEffectSkipFirst } from "@vuu-ui/vuu-utils";
+import {
+  getDataSourceFilterColumnNames,
+  NoFilter,
+  useLayoutEffectSkipFirst,
+} from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   EditSession,
@@ -144,7 +148,13 @@ export const useEditableTable = ({
         editSessionApi,
         rowDefaults,
       }),
-    [createCopySource, deleteMode, editSessionApi, rowDefaults, sourceDataSource],
+    [
+      createCopySource,
+      deleteMode,
+      editSessionApi,
+      rowDefaults,
+      sourceDataSource,
+    ],
   );
   const [lifecycle, setLifecycle] = useState<EditLifecycle>(
     editSession.lifecycle,
@@ -248,18 +258,22 @@ export const useEditableTable = ({
   // When the session holds every row (inside a FilterProvider, copied from
   // an unfiltered viewport), its filter follows the source's, and also
   // passes the rows changed in the session, so they stay visible until Save
-  // or Cancel. A session table with its own columns has no filter, as the
-  // source's may name columns it doesn't have.
+  // or Cancel. A session table with its own columns follows only a filter
+  // whose columns it has; while the source's filter names any other column,
+  // the session shows every row.
   useEffect(() => {
-    if (
-      !sessionDataSource ||
-      !editSession.copySource ||
-      sourceDataSource.session?.columns
-    ) {
+    if (!sessionDataSource || !editSession.copySource) {
       return;
     }
+    const sessionColumns = sourceDataSource.session?.columns;
     const applySourceFilter = () => {
-      const filter = sessionFilter(sourceDataSource.filter);
+      const sourceFilter = sourceDataSource.filter;
+      const followable =
+        sessionColumns === undefined ||
+        getDataSourceFilterColumnNames(sourceFilter).every((name) =>
+          sessionColumns.includes(name),
+        );
+      const filter = followable ? sessionFilter(sourceFilter) : NoFilter;
       if (filter.filter !== sessionDataSource.filter.filter) {
         sessionDataSource.filter = filter;
       }

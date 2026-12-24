@@ -1,6 +1,8 @@
+import { FilterProvider } from "@vuu-ui/vuu-filters";
 import { EntityLimitsPage } from "./trader-limits/EntityLimitsPage";
 import { TraderLimitsActionsMenuPage } from "./trader-limits/TraderLimitsActionsMenuPage";
 import { TraderLimitsConfirmPromptsPage } from "./trader-limits/TraderLimitsConfirmPromptsPage";
+import { TraderLimitsFiltersPage } from "./trader-limits/TraderLimitsFiltersPage";
 import { TraderLimitsHeaderTogglePage } from "./trader-limits/TraderLimitsHeaderTogglePage";
 import { TraderLimitsOneMetricPage } from "./trader-limits/TraderLimitsOneMetricPage";
 import { TraderLimitsPage } from "./trader-limits/TraderLimitsPage";
@@ -52,6 +54,22 @@ export const TraderLimitsOneMetric = () => <TraderLimitsOneMetricPage />;
  * @tags data-consumer @title Trader limits, confirm save and cancel
  */
 export const TraderLimitsConfirmPrompts = () => <TraderLimitsConfirmPromptsPage />;
+
+/**
+ * As Trader limits, starting with 1000 Active limits on local data, and with
+ * filters. The FilterToggleButton in the toolbar shows the current filter,
+ * and opens or closes a TabbedFilterContainer in the context panel, with
+ * filters on entity, metric, scope, period, currency and the hard threshold,
+ * and the saved filters. The FilterProvider around the page holds the
+ * current and saved filters. Each filter column is in the edit session too,
+ * so the current filter applies in View and Edit mode. On remote data the page shows the limits the server
+ * holds. @tags data-consumer @title Trader limits, with filters
+ */
+export const TraderLimitsWithFilters = () => (
+  <FilterProvider>
+    <TraderLimitsFiltersPage />
+  </FilterProvider>
+);
 
 /**
  * Limits by entity, shown as a tree from the entityLimits table's parent_id

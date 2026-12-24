@@ -23,6 +23,7 @@ import {
   resolveEntityLimits,
   validateEntityLimitValue,
 } from "./entity-limits";
+import { seededLimits } from "./seeded-limits";
 
 export type LimitsTableName = "limitDefinitions" | "entities" | "entityLimits";
 
@@ -570,6 +571,30 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
    */
   activatePendingLimits() {
     this.#editHandler.activatePending();
+  }
+
+  /**
+   * Adds `count` Active limits, the same ones every time, when the
+   * limitDefinitions table holds none. Not a Vuu service: a showcase page
+   * calls it to start with limits in place.
+   */
+  seedLimits(count: number) {
+    const table = this.#tables.limitDefinitions;
+    if (table.data.length > 0) return;
+    const now = Date.now();
+    for (const limit of seededLimits(count)) {
+      const row: Record<string, VuuRowDataItemType> = {
+        ...limit,
+        active: true,
+        change: "",
+        changed_by: "",
+        limit_key: this.createRowKey(),
+        vuuCreatedTimestamp: now,
+        vuuMsg: "",
+        vuuUpdatedTimestamp: now,
+      };
+      table.insert(table.schema.columns.map(({ name }) => row[name] ?? ""));
+    }
   }
 
   get menus() {
