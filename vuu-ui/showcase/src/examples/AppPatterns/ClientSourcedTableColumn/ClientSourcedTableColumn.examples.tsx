@@ -15,7 +15,8 @@ import {
   ClientTableColumnProvider,
   useClientTableColumn,
 } from "./ClientTableColumnProvider/ClientTableColumnProvider";
-import { IconButton, TableSearch } from "@vuu-ui/vuu-ui-controls";
+import { TableSearch } from "@vuu-ui/vuu-table-extras";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
 
 registerComponent("pin-button", PinButtonCell, "cell-renderer", {
   userCanAssign: false,

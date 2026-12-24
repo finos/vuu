@@ -1,6 +1,7 @@
 import { GroupColumnDescriptor, TableCellProps } from "@vuu-ui/vuu-table-types";
 import { Icon, ToggleIconButton } from "@vuu-ui/vuu-ui-controls";
 import {
+  applyHighlighting,
   getGroupAdornment,
   getGroupIcon,
   getGroupValue,
@@ -14,7 +15,6 @@ import { useCell } from "../useCell";
 
 import tableCellCss from "./TableCell.css";
 import tableGroupCellCss from "./TableGroupCell.css";
-import { applyHighlighting } from "../applyHighlighting";
 
 const classBase = "vuuTableGroupCell";
 

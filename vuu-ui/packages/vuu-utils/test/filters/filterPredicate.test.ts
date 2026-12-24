@@ -1,8 +1,8 @@
 import type { Filter } from "@vuu-ui/vuu-filter-types";
 import type { DataRow } from "@vuu-ui/vuu-table-types";
 import { describe, expect, it } from "vitest";
-import { filterPredicate } from "../src/filter-evaluation-utils";
-import { parseFilter } from "../src/FilterParser";
+import { filterPredicate } from "../../src/filters/filter-evaluation-utils";
+import { parseFilter } from "@vuu-ui/vuu-filter-parser";
 
 /**
  * Long filter values are held as strings (see getTypedValue), long values in

@@ -1,9 +1,5 @@
-import {
-  Prompt,
-  TablePicker,
-  TablePickerProps,
-  VuuInput,
-} from "@vuu-ui/vuu-ui-controls";
+import { TablePicker, TablePickerProps } from "@vuu-ui/vuu-table-extras";
+import { Prompt, VuuInput } from "@vuu-ui/vuu-ui-controls";
 import { FormField, FormFieldLabel } from "@salt-ds/core";
 import cx from "clsx";
 import { HTMLAttributes, RefCallback, useCallback, useMemo } from "react";

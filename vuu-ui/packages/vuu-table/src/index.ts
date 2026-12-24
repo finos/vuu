@@ -41,7 +41,8 @@ export {
 } from "./table-provider/TableProvider";
 export * from "./useControlledTableNavigation";
 export * from "./useEditableCell";
-export * from "./applyHighlighting";
+/** @deprecated import from @vuu-ui/vuu-utils */
+export { applyHighlighting } from "@vuu-ui/vuu-utils";
 export * from "./useKeyboardNavigation";
 export * from "./useTableContextMenu";
 export * from "./useTableModel";

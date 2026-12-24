@@ -10,7 +10,7 @@ import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import { forwardRef, useMemo, type HTMLAttributes } from "react";
-import { IconButton } from "../icon-button";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import tablePickerCss from "./TablePicker.css";
 import { useTablePicker } from "./useTablePicker";
 import { DataRow } from "@vuu-ui/vuu-table-types";
