@@ -1,8 +1,6 @@
-import {
-  authenticate as vuuAuthenticate,
-  ConnectionManager,
-} from "@vuu-ui/vuu-data-remote";
 import { useEffect, useState } from "react";
+import { authenticate as vuuAuthenticate } from "../authenticate";
+import ConnectionManager from "../ConnectionManager";
 
 export const useAutoLoginToVuuServer = ({
   authenticate = true,

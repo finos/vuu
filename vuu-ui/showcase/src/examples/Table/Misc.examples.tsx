@@ -1,6 +1,6 @@
 import { Button, FlexLayout, Input, InputProps } from "@salt-ds/core";
 import { ArrayDataSource } from "@vuu-ui/vuu-data-local";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
+import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 import {
   getSchema,
   LocalDataSourceProvider,

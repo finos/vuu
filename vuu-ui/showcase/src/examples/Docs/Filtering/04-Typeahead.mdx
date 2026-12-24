@@ -50,8 +50,8 @@ outside it are never suggested.
 
 ## Typeahead in the UI
 
-Filter components get suggestions with the `useTypeaheadSuggestions` hook from `@vuu-ui/vuu-utils` (also exported
-from `@vuu-ui/vuu-data-react`). It returns a `SuggestionFetcher`:
+Filter components get suggestions with the `useTypeaheadSuggestions` hook from `@vuu-ui/vuu-utils`.
+It returns a `SuggestionFetcher`:
 
 ```ts
 type SuggestionFetcher = (params: TypeaheadParams) => Promise<string[] | false>;

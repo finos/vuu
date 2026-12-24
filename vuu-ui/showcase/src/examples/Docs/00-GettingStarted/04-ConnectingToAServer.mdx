@@ -6,7 +6,7 @@ data provider. Components then create their data sources from `useData()`, and
 don't need to know about the connection.
 
 ```bash
-npm install @vuu-ui/core @vuu-ui/vuu-data-remote @vuu-ui/vuu-data-react
+npm install @vuu-ui/core @vuu-ui/vuu-data-remote
 ```
 
 ## Sign in
@@ -62,7 +62,7 @@ Render the application inside `VuuDataSourceProvider`. It puts the server's
 `VuuDataSource` and server API in the data context:
 
 ```tsx
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
+import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 
 root.render(
   <VuuDataSourceProvider>
@@ -99,9 +99,6 @@ waits for the connection, then subscribes.
 `websocketUrl` props, which sign in and connect for you. They are for demos and
 sample apps only: they sign in with fixed test credentials. Sign in and connect
 yourself, as above.
-
-> `VuuDataSourceProvider` is in `@vuu-ui/vuu-data-react`, which is being
-> retired. It is still the way to provide server data until it moves.
 
 ## Local data in tests
 

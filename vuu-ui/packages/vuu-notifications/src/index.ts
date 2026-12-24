@@ -21,6 +21,10 @@ export {
   type ToastNotificationProps,
 } from "./ToastNotification";
 export {
+  type ConnectionStatusSource,
+  useLostConnection,
+} from "./lost-connection/useLostConnection";
+export {
   type ServerNotificationSource,
   useServerNotifications,
 } from "./useServerNotifications";

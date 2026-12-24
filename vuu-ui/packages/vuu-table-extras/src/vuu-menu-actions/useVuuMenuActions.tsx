@@ -49,7 +49,7 @@ import {
   type FormConfig,
   type FormFieldDescriptor,
   SessionEditingForm,
-} from "../session-editing-form";
+} from "../session-editing-form/SessionEditingForm";
 import { useModal } from "@vuu-ui/vuu-ui-controls";
 
 export interface MenuActionConfig {

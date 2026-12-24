@@ -1,5 +1,5 @@
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
-import { useVuuMenuActions } from "@vuu-ui/vuu-data-react";
+import { useVuuMenuActions } from "@vuu-ui/vuu-table-extras";
 import { BasketsTableName, getSchema } from "@vuu-ui/vuu-data-test";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { useData } from "@vuu-ui/core";

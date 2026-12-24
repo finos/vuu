@@ -1,7 +1,7 @@
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { useMemo, useState } from "react";
 import { TestTableName, getSchema } from "@vuu-ui/vuu-data-test";
-import { useVuuMenuActions } from "@vuu-ui/vuu-data-react";
+import { useVuuMenuActions } from "@vuu-ui/vuu-table-extras";
 import { SchemaColumn } from "@vuu-ui/vuu-data-types";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { DemoTableContainer } from "./DemoTableContainer";

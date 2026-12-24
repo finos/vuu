@@ -1,9 +1,5 @@
 import { useIdMemo } from "@salt-ds/core";
-import {
-  MenuActionConfig,
-  useSessionDataSource,
-  useVuuMenuActions,
-} from "@vuu-ui/vuu-data-react";
+import { useSessionDataSource } from "@vuu-ui/core";
 import {
   DataSourceConfig,
   DataSourceConfigChangeHandler,
@@ -27,6 +23,8 @@ import {
   removeDataTypeDefaults,
   useColumnSetsState,
   useDataFormattingDefaults,
+  MenuActionConfig,
+  useVuuMenuActions,
 } from "@vuu-ui/vuu-table-extras";
 import { useContextPanelAvailable } from "@vuu-ui/vuu-ui-controls";
 import {

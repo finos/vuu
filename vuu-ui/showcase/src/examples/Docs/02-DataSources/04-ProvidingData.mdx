@@ -39,7 +39,7 @@ Outside a provider, creating a data source throws
 
 | Provider                  | Package                    | Data                                         |
 | ------------------------- | -------------------------- | -------------------------------------------- |
-| `VuuDataSourceProvider`   | `@vuu-ui/vuu-data-react`   | A Vuu server. See [Connecting to a Vuu server](../00-GettingStarted/04-ConnectingToAServer.mdx). |
+| `VuuDataSourceProvider`   | `@vuu-ui/vuu-data-remote`  | A Vuu server. See [Connecting to a Vuu server](../00-GettingStarted/04-ConnectingToAServer.mdx). |
 | `LocalDataSourceProvider` | `@vuu-ui/vuu-data-test`    | The test modules, in the browser. See [Developing without a server](./05-LocalDevelopment.mdx). |
 
 ## Switch between server and local data
@@ -57,7 +57,7 @@ const DataSourceProvider = lazy(async () =>
           .LocalDataSourceProvider,
       }
     : {
-        default: (await import("@vuu-ui/vuu-data-react")).VuuDataSourceProvider,
+        default: (await import("@vuu-ui/vuu-data-remote")).VuuDataSourceProvider,
       },
 );
 

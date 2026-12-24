@@ -40,7 +40,7 @@ Bulk edit uses the same cell.
 
 ## Forms and edit controls
 
-`getDataItemEditControl` (in `@vuu-ui/vuu-data-react`) chooses a control with `getTemporalInfo`:
+`getDataItemEditControl` (in `@vuu-ui/vuu-data-editing`) chooses a control with `getTemporalInfo`:
 
 - **`date` and `datetime`** use a `VuuDatePicker`. Picking a date keeps the existing time of day (including nanoseconds) of a `datetime` value.
 - **`time`** uses a `VuuTimePicker`, in milliseconds mode when the column uses the `hh:mm:ss.ms` pattern. When editing an existing timestamp, the new time is applied to that timestamp's date. When there is no timestamp, as in a filter, it commits a time string.

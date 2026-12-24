@@ -1,4 +1,4 @@
-import { useLookupValues } from "@vuu-ui/vuu-data-react";
+import { useLookupValues } from "../useLookupValues";
 import type { VuuColumnDataType } from "@vuu-ui/vuu-protocol-types";
 import { ListOption, TableCellRendererProps } from "@vuu-ui/vuu-table-types";
 import {

@@ -64,7 +64,7 @@ and handler from `useVuuMenuActions`:
 
 ```tsx
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
-import { useVuuMenuActions } from "@vuu-ui/vuu-data-react";
+import { useVuuMenuActions } from "@vuu-ui/vuu-table-extras";
 
 const { menuBuilder, menuActionHandler } = useVuuMenuActions({ dataSource });
 
@@ -79,9 +79,6 @@ const { menuBuilder, menuActionHandler } = useVuuMenuActions({ dataSource });
 The builder offers the items whose context and filter match what the user
 right-clicked. When the user picks one, the handler sends it to the server with
 `dataSource.menuRpcCall`, and acts on the response.
-
-> `useVuuMenuActions` is in `@vuu-ui/vuu-data-react`, which is being retired.
-> It is still the way to show server menus until it moves.
 
 See [Menu items](https://vuu.finos.org/desktop/docs/rpc/Menu_items)
 in the server docs, and

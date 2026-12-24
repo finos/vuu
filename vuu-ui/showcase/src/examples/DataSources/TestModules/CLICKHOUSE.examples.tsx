@@ -4,7 +4,7 @@ import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useMemo } from "react";
 import { DemoTableContainer } from "../../Table/DemoTableContainer";
 import { DataSource, TableSchema } from "@vuu-ui/vuu-data-types";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
+import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 import { DataSourceStats, TableFooter } from "@vuu-ui/vuu-table-extras";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
 

@@ -6,13 +6,13 @@ import {
   PortalPersistenceProvider,
 } from "@vuu-ui/core";
 import {
-  useLostConnection,
+  ConnectionManager,
   VuuDataSourceProvider,
-} from "@vuu-ui/vuu-data-react";
-import { ConnectionManager } from "@vuu-ui/vuu-data-remote";
+} from "@vuu-ui/vuu-data-remote";
 import {
   NotificationsProvider,
   useServerNotifications,
+  useLostConnection,
 } from "@vuu-ui/vuu-notifications";
 import { DragDropProvider, ModalProvider } from "@vuu-ui/vuu-ui-controls";
 import type { VuuUser } from "@vuu-ui/vuu-utils";
@@ -61,7 +61,7 @@ const shellContext = { getDefaultColumnConfig };
 
 /** Reports a lost connection, and messages sent by the server. */
 const ServerNotifications = () => {
-  useLostConnection();
+  useLostConnection(ConnectionManager);
   useServerNotifications(ConnectionManager);
   return null;
 };
