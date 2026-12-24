@@ -7,9 +7,11 @@ import {
 } from "@vuu-ui/core";
 import { VuuShellLocation } from "@vuu-ui/vuu-utils";
 import {
+  createContext,
   isValidElement,
   type ReactNode,
   useCallback,
+  useContext,
   useState,
 } from "react";
 
@@ -21,9 +23,14 @@ export interface LimitsPageLayoutProps {
   headerEnd?: ReactNode;
 }
 
+const ContextPanelTitleContext = createContext<ReactNode>(undefined);
+
+/** The title of the content the context panel shows, if it is open. */
+export const useContextPanelTitle = () => useContext(ContextPanelTitleContext);
+
 /**
  * The page around the limits table: a header, and a context panel beside the
- * table, where the column picker opens.
+ * table, where the column picker, and on some pages the filters, open.
  */
 export const LimitsPageLayout = ({
   children,
@@ -46,19 +53,21 @@ export const LimitsPageLayout = ({
       hideContextPanel={hideContextPanel}
       showContextPanel={showContextPanel}
     >
-      <div className="TraderLimits">
-        <div className="TraderLimits-main">
-          <div className="TraderLimits-header">
-            <Text styleAs="h2">Limits</Text>
-            {headerEnd}
+      <ContextPanelTitleContext.Provider value={contextPanelProps?.title}>
+        <div className="TraderLimits">
+          <div className="TraderLimits-main">
+            <div className="TraderLimits-header">
+              <Text styleAs="h2">Limits</Text>
+              {headerEnd}
+            </div>
+            {children}
           </div>
-          {children}
+          <ContextPanel
+            {...contextPanelProps}
+            id={VuuShellLocation.ContextPanel}
+          />
         </div>
-        <ContextPanel
-          {...contextPanelProps}
-          id={VuuShellLocation.ContextPanel}
-        />
-      </div>
+      </ContextPanelTitleContext.Provider>
     </ContextPanelProvider>
   );
 };
