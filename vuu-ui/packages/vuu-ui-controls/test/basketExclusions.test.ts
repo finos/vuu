@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { filterPredicate, parseFilter } from "@vuu-ui/vuu-filter-parser";
+import { parseFilter } from "@vuu-ui/vuu-filter-parser";
+import { filterPredicate } from "@vuu-ui/vuu-utils";
 import constituents from "../../vuu-data-test/src/basket/reference-data/constituent-data.json";
 import { constituentFilter } from "../../../portal-examples/basket-trading/src/cell-renderers/col-header-add-symbol/constituentFilter";
 
