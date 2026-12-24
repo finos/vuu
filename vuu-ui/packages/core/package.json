@@ -17,7 +17,7 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "dependencies": {
-    "@module-federation/enhanced": "2.8.0",
+    "@module-federation/enhanced": "2.9.7",
     "@salt-ds/core": "1.77.0",
     "@salt-ds/icons": "1.20.0",
     "@salt-ds/styles": "0.4.3",
