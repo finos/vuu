@@ -12,7 +12,7 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "dependencies": {
-    "@vuu-ui/vuu-filter-parser": "5.0.0",
+    "@vuu-ui/vuu-filter-parser": "5.0.0-alpha.5",
     "@internationalized/date": "^3.0.0"
   },
   "devDependencies": {
