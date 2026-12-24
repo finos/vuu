@@ -14,7 +14,8 @@ new cycles.
 | B4 `table → table-extras` | **Done.** `TableProvider`, `ColumnMenu`, `useColumnActions` and `ColumnModel` moved into `vuu-table`; `vuu-table-extras` re-exports them. |
 | B6, B7 `layout → data-react`, `layout → datatable` | **Done.** `vuu-datatable` and `vuu-data-react` no longer import `vuu-layout`, so these edges close no cycle. `LinkedTableView` deleted; `usePersistFilterState` and `useVisualLinks` moved into `feature-filter-table`, their only user. |
 | B2 `ui-controls → layout` | **Done.** `vuu-layout` and `vuu-shell` removed. `vuu-ui-controls` re-exports `core`'s `ContextPanelProvider`. |
-| B3, B5, `utils → filter-parser` | Open. 3 runtime edges in the allow-list. |
+| B5 `table → data-react` | **Done.** The edit validation checker and built-in rules moved into `vuu-data-editing`; `vuu-data-react` re-exports them. |
+| B3, `utils → filter-parser` | Open. 2 runtime edges in the allow-list. |
 | Saved state on `main` | **Done.** `usePersistedState` and the persistence service are in `@vuu-ui/core`. They replace `View`'s `ViewContext` `load`/`save`, a prerequisite for removing `vuu-layout`. |
 | T1–T7 type-only edges | Open. 2 deep imports in the allow-list. |
 | `package.json` hygiene | Open |
@@ -64,7 +65,7 @@ upward edges (B4, B6 and B7 are done and kept in the table for reference):
 | B2 | ui-controls → layout | `layoutFromJson`, `useLayoutOperation`, `isUnconfiguredProperty` in `ContextPanelProvider.tsx` | **Gone**: `ContextPanelProvider` is in `core`, the one here only adds the vuu-layout fallback |
 | B3 | ui-controls → table | `Table`, `useControlledTableNavigation`, `isNavigationKey`, `isRowSelectionKey`, `applyHighlighting` in `TablePicker`, `useTablePicker`, `TableSearch`, `SearchCell`, `ItemPicker` | **Still needed** |
 | B4 | table → table-extras | `TableProvider`, `ColumnMenu`, `ColumnModel` (+ change-handler types), `useColumnActions` in `Table.tsx`, `HeaderCell.tsx`, `PinnedRows.tsx`, `useTableConfig.ts`, `useTable.ts` | **Done** |
-| B5 | table → data-react | `buildValidationChecker`, `getEditValidationRules` in `bulk-edit/*`, `useTableModel.ts` | Done as part of removing `vuu-data-react` |
+| B5 | table → data-react | `buildValidationChecker`, `getEditValidationRules` in `bulk-edit/*`, `useTableModel.ts` | **Done** |
 | B6 | layout → data-react | `useSessionDataSource` in `useViewActionDispatcher.ts` | **Done**: still imported, but no longer closes a cycle |
 | B7 | layout → datatable | `TreeTable` in the devtools `layout-tree-viewer.jsx` | **Done**: still imported, but no longer closes a cycle |
 
@@ -110,8 +111,7 @@ is chosen so that it can't create a new cycle.
 
 | From | Used by | What | Destination |
 |---|---|---|---|
-| `vuu-data-react` | `table` | `buildValidationChecker`, `getEditValidationRules` and the edit-rule modules | `vuu-data-editing` (B5) |
-| | `table-extras` | `OK`, `useLookupValues`, `useTypeaheadSuggestions`, `getTypeaheadParams` | `vuu-data-editing` or `vuu-utils`. Anything at or below `table-extras` is fine. |
+| `vuu-data-react` | `table-extras` | `useLookupValues` | Anything at or below `table-extras` is fine. `vuu-data-editing` has a different hook of the same name. |
 | | apps | `VuuDataSourceProvider`, `useAutoLoginToVuuServer`, `useVisualLinks`, `useVuuMenuActions`, `EditForm`, … | Decide per item. Anything that imports `table` must sit above it. |
 
 `grid-layout` imports only from `vuu-utils` and `vuu-ui-controls` and is not on any cycle,
@@ -121,7 +121,7 @@ Size of the remaining removals, by files importing the package outside itself:
 
 | Package | Own source files | Packages | Showcase | Sample apps |
 |---|---|---|---|---|
-| `vuu-data-react` | 20 | `table` 3, `table-extras` 5, `shell` 2, `layout` 1 | 13 | 8 |
+| `vuu-data-react` | 20 | `table-extras` 2 | 13 | 8 |
 | `vuu-layout` | 74 | `shell` 14, `datatable` 3, `ui-controls` 1, `data-react` 1 | 43 | 10 |
 
 ## Target layering (bottom → top)
@@ -160,7 +160,7 @@ job of `.github/workflows/test-ui.yml`.
   and the list only shrinks.
 - `--report` additionally prints the cycles counting type-only and test imports.
 
-The allow-list holds 3 runtime edges (B3, B5 and `vuu-utils → vuu-filter-parser`) and the
+The allow-list holds 2 runtime edges (B3 and `vuu-utils → vuu-filter-parser`) and the
 deep imports T2 and T3.
 
 Still to do: report imports that don't match `package.json` declared deps (see Phase 5).
@@ -170,7 +170,7 @@ Still to do: report imports that don't match `package.json` declared deps (see P
 Use the destinations in the table above. Separately
 from the removal itself, this step:
 
-- does B5 (validation code into `vuu-data-editing`)
+- does B5 (validation code into `vuu-data-editing`) (done)
 - makes B2 disappear, with the `ui-controls` wrapper of `core`'s `ContextPanelProvider`
 - moves the remaining `useViewContext` callers (sample apps) to
   `usePersistedState` as they are rewritten or deleted, so `View` and `ViewContext` go with
@@ -231,7 +231,7 @@ Extend the Phase 0 script so declared deps must match imports. Then
    `usePersistFilterState` and `useVisualLinks` into `feature-filter-table` (B6, B7)~~ (done)
 5. ~~Remove `vuu-layout` and `vuu-shell`, including B2; sample apps rewritten on `grid-layout`
    with `usePersistedState`~~ (done)
-6. Remove `vuu-data-react`, including B5
+6. Remove `vuu-data-react`. B5 is done
 7. B3 (`applyHighlighting`, table-based pickers). Ship with a breaking release.
 8. Phase 3 (filter-parser)
 9. Phase 4 + Phase 5, and switch the checker from allow-list to "no cycles"

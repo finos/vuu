@@ -1,7 +1,11 @@
-import type { EditRuleValidator } from "@vuu-ui/vuu-data-types";
+import type {
+  EditRuleValidationSuccessResult,
+  EditRuleValidator,
+} from "@vuu-ui/vuu-data-types";
 import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { registerComponent } from "@vuu-ui/vuu-utils";
-import { OK } from "./edit-rule-validation-checker";
+
+export const OK: EditRuleValidationSuccessResult = { ok: true };
 
 const isString = (value?: VuuRowDataItemType): value is string =>
   typeof value === "string";

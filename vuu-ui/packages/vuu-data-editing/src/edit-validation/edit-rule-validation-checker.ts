@@ -3,13 +3,14 @@ import type {
   DataValueValidationChecker,
   DataValueValidationResult,
   EditPhase,
-  EditRuleValidationSuccessResult,
   EditValidationRule,
 } from "@vuu-ui/vuu-data-types";
 import type { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { getEditRuleValidator, isTypeDescriptor } from "@vuu-ui/vuu-utils";
+import { registerRules } from "./edit-validation-rules";
 
-export const OK: EditRuleValidationSuccessResult = { ok: true };
+// The built-in rules are available wherever values are validated.
+registerRules();
 
 const NO_VALIDATION_RULES: EditValidationRule[] = [] as const;
 

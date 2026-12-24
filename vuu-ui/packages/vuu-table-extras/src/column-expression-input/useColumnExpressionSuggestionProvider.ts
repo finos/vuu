@@ -10,7 +10,7 @@ import {
 import {
   getTypeaheadParams,
   useTypeaheadSuggestions,
-} from "@vuu-ui/vuu-data-react";
+} from "@vuu-ui/vuu-utils";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import {

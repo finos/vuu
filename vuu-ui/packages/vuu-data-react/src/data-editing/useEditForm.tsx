@@ -22,7 +22,7 @@ import { UnsavedChangesReport } from "./UnsavedChangesReport";
 import {
   buildValidationChecker,
   getEditValidationRules,
-} from "./edit-rule-validation-checker";
+} from "@vuu-ui/vuu-data-editing";
 import {
   CLEAN_FORM,
   FormEditState,

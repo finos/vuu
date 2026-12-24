@@ -1,7 +1,7 @@
 import {
   buildValidationChecker,
   getEditValidationRules,
-} from "@vuu-ui/vuu-data-react";
+} from "@vuu-ui/vuu-data-editing";
 import { DataValueDescriptor, EditPhase } from "@vuu-ui/vuu-data-types";
 import { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";

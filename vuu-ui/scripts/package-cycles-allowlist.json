@@ -1,8 +1,7 @@
 {
   "runtimeEdges": [
     "vuu-utils -> vuu-filter-parser",
-    "vuu-ui-controls -> vuu-table",
-    "vuu-table -> vuu-data-react"
+    "vuu-ui-controls -> vuu-table"
   ],
   "deepImports": [
     "vuu-utils -> @vuu-ui/vuu-filters/src/filter-container/ExtendedSingleValueFilterClause",
