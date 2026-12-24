@@ -15,7 +15,8 @@ new cycles.
 | B6, B7 `layout → data-react`, `layout → datatable` | **Done.** `vuu-datatable` and `vuu-data-react` no longer import `vuu-layout`, so these edges close no cycle. `LinkedTableView` deleted; `usePersistFilterState` and `useVisualLinks` moved into `feature-filter-table`, their only user. |
 | B2 `ui-controls → layout` | **Done.** `vuu-layout` and `vuu-shell` removed. `vuu-ui-controls` re-exports `core`'s `ContextPanelProvider`. |
 | B5 `table → data-react` | **Done.** The edit validation checker and built-in rules moved into `vuu-data-editing`; `vuu-data-react` re-exports them. |
-| B3, `utils → filter-parser` | Open. 2 runtime edges in the allow-list. |
+| B3 `ui-controls → table` | **Done.** `applyHighlighting` moved into `vuu-utils`; `TablePicker` and `TableSearch` moved into `vuu-table-extras`. |
+| `utils → filter-parser` | Open. The last runtime edge in the allow-list. |
 | Saved state on `main` | **Done.** `usePersistedState` and the persistence service are in `@vuu-ui/core`. They replace `View`'s `ViewContext` `load`/`save`, a prerequisite for removing `vuu-layout`. |
 | T1–T7 type-only edges | Open. 2 deep imports in the allow-list. |
 | `package.json` hygiene | Open |
@@ -32,7 +33,7 @@ from **type-only** edges. Strongly connected components (Tarjan) are computed on
 | View | Cycles today |
 |---|---|
 | All imports, source only | 1 SCC, 17 packages |
-| **Runtime only, source only** | **2 SCCs** (below) |
+| **Runtime only, source only** | **1 SCC**: A (below). B is broken. |
 
 The runtime/source view is what matters most: these cycles affect bundling, module
 initialisation order, and build order. The type-only edges glue everything else into one
@@ -53,17 +54,17 @@ Filter-only API. The only consumers of `BaseDataSource` / `combineFilters` /
 
 Removing `vuu-data-react` and `vuu-layout` does not affect this cycle.
 
-### SCC B: 8 UI packages
+### SCC B: 8 UI packages (broken)
 
 `data-editing, data-react, datatable, filters, layout, notifications, table, ui-controls`
 
-Most edges in this component point "downward" and are fine. The cycle comes from three
-upward edges (B4, B6 and B7 are done and kept in the table for reference):
+Most edges in this component pointed "downward" and were fine. The cycle came from these
+upward edges, all done and kept for reference:
 
 | # | Upward edge | What is imported | After the removals |
 |---|---|---|---|
 | B2 | ui-controls → layout | `layoutFromJson`, `useLayoutOperation`, `isUnconfiguredProperty` in `ContextPanelProvider.tsx` | **Gone**: `ContextPanelProvider` is in `core`, the one here only adds the vuu-layout fallback |
-| B3 | ui-controls → table | `Table`, `useControlledTableNavigation`, `isNavigationKey`, `isRowSelectionKey`, `applyHighlighting` in `TablePicker`, `useTablePicker`, `TableSearch`, `SearchCell`, `ItemPicker` | **Still needed** |
+| B3 | ui-controls → table | `Table`, `useControlledTableNavigation`, `isNavigationKey`, `isRowSelectionKey`, `applyHighlighting` in `TablePicker`, `useTablePicker`, `TableSearch`, `SearchCell`, `ItemPicker` | **Done** |
 | B4 | table → table-extras | `TableProvider`, `ColumnMenu`, `ColumnModel` (+ change-handler types), `useColumnActions` in `Table.tsx`, `HeaderCell.tsx`, `PinnedRows.tsx`, `useTableConfig.ts`, `useTable.ts` | **Done** |
 | B5 | table → data-react | `buildValidationChecker`, `getEditValidationRules` in `bulk-edit/*`, `useTableModel.ts` | **Done** |
 | B6 | layout → data-react | `useSessionDataSource` in `useViewActionDispatcher.ts` | **Done**: still imported, but no longer closes a cycle |
@@ -160,7 +161,7 @@ job of `.github/workflows/test-ui.yml`.
   and the list only shrinks.
 - `--report` additionally prints the cycles counting type-only and test imports.
 
-The allow-list holds 2 runtime edges (B3 and `vuu-utils → vuu-filter-parser`) and the
+The allow-list holds 1 runtime edge (`vuu-utils → vuu-filter-parser`) and the
 deep imports T2 and T3.
 
 Still to do: report imports that don't match `package.json` declared deps (see Phase 5).
@@ -184,8 +185,8 @@ from the removal itself, this step:
 | Fix | Change | Compatibility |
 |---|---|---|
 | B4 (done) | Moved `TableProvider`, `ColumnMenu` + `column-menu-utils`, `useColumnActions` and `ColumnModel` into `vuu-table`. `TableDisplayAttributeChangeHandler` moved to `vuu-table-types`. | `vuu-table-extras` re-exports them |
-| B3 (part) | Move `applyHighlighting` from `vuu-table` into `vuu-utils`. `ItemPicker` and `SearchCell` no longer need `vuu-table`. | `vuu-table` re-exports it |
-| B3 (rest) | Move `TablePicker`/`useTablePicker` (instrument-picker) and `TableSearch`/`SearchCell` out of `vuu-ui-controls` into `vuu-table-extras`. Move `isNavigationKey`, `isRowSelectionKey` to `vuu-utils` if anything below table needs them. | Breaking: `ui-controls` can't re-export them. Update showcase and sample-apps, and add a CHANGELOG note. |
+| B3 (part, done) | Move `applyHighlighting` from `vuu-table` into `vuu-utils`. `ItemPicker` and `SearchCell` no longer need `vuu-table`. | `vuu-table` re-exports it |
+| B3 (rest, done) | Move `TablePicker`/`useTablePicker` (instrument-picker) and `TableSearch`/`SearchCell` out of `vuu-ui-controls` into `vuu-table-extras`. Move `isNavigationKey`, `isRowSelectionKey` to `vuu-utils` if anything below table needs them. | Breaking: `ui-controls` can't re-export them. Update showcase and sample-apps, and add a CHANGELOG note. |
 
 If Phase 1 is a breaking release,
 ship B3 in the same release.
@@ -232,6 +233,6 @@ Extend the Phase 0 script so declared deps must match imports. Then
 5. ~~Remove `vuu-layout` and `vuu-shell`, including B2; sample apps rewritten on `grid-layout`
    with `usePersistedState`~~ (done)
 6. Remove `vuu-data-react`. B5 is done
-7. B3 (`applyHighlighting`, table-based pickers). Ship with a breaking release.
+7. ~~B3 (`applyHighlighting`, table-based pickers)~~ (done). Ship with a breaking release.
 8. Phase 3 (filter-parser)
 9. Phase 4 + Phase 5, and switch the checker from allow-list to "no cycles"

@@ -1,14 +1,18 @@
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { TableCellRendererProps } from "@vuu-ui/vuu-table-types";
-import { registerComponent } from "@vuu-ui/vuu-utils";
+import { Icon } from "@vuu-ui/vuu-ui-controls";
+import { applyHighlighting } from "@vuu-ui/vuu-utils";
 
 import searchCellCss from "./SearchCell.css";
 
 const classBase = "vuuSearchCell";
 
-// export to avoid tree shaking, component is not consumed directly
-export const SearchCell = ({ column, dataRow }: TableCellRendererProps) => {
+export const SearchCell = ({
+  column,
+  dataRow,
+  searchPattern = "",
+}: TableCellRendererProps) => {
   const targetWindow = useWindow();
   useComponentCssInjection({
     testId: "vuu-search-cell",
@@ -17,16 +21,16 @@ export const SearchCell = ({ column, dataRow }: TableCellRendererProps) => {
   });
 
   //TODO what about click handling
-  const value = dataRow[column.name];
+
+  const valueWithHighlighting = applyHighlighting(
+    column.valueFormatter(dataRow[column.name]),
+    searchPattern,
+  );
 
   return (
     <div className={classBase} tabIndex={-1}>
-      <span data-icon="draggable" />
-      {value}
+      <Icon name="draggable" />
+      {valueWithHighlighting}
     </div>
   );
 };
-
-registerComponent("search-cell", SearchCell, "cell-renderer", {
-  serverDataType: "private",
-});

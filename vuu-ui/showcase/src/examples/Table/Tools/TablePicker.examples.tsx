@@ -1,5 +1,5 @@
 import { getSchema } from "@vuu-ui/vuu-data-test";
-import { TablePicker, TablePickerProps } from "@vuu-ui/vuu-ui-controls";
+import { TablePicker, TablePickerProps } from "@vuu-ui/vuu-table-extras";
 
 const TablePickerTemplate = ({
   TableProps,

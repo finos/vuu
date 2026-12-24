@@ -7,8 +7,8 @@ import {
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import { applyHighlighting } from "@vuu-ui/vuu-table";
 import {
+  applyHighlighting,
   DragDropProvider,
   type ItemTypeName,
   pluralForm,

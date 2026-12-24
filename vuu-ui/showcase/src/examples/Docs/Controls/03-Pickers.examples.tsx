@@ -6,12 +6,8 @@ import type {
   TableConfig,
   TableRowSelectHandler,
 } from "@vuu-ui/vuu-table-types";
-import {
-  type ItemDescriptor,
-  ItemPicker,
-  TablePicker,
-  TableSearch,
-} from "@vuu-ui/vuu-ui-controls";
+import { TablePicker, TableSearch } from "@vuu-ui/vuu-table-extras";
+import { type ItemDescriptor, ItemPicker } from "@vuu-ui/vuu-ui-controls";
 import { useMemo, useState } from "react";
 import "./controls-examples.css";
 import "./pickers-examples.css";

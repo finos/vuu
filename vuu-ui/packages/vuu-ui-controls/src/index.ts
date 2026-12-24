@@ -16,7 +16,6 @@ export {
   type HoverOverlayProps,
 } from "./hover-overlay/HoverOverlay";
 export * from "./icon-button";
-export * from "./instrument-picker";
 export {
   type AvailableListItemProps,
   ItemPicker,
@@ -39,7 +38,6 @@ export { Prompt, type PromptProps } from "./prompt/Prompt";
 export { SortableList, SortableOption } from "./sortable-list/SortableList";
 export * from "./split-button";
 export * from "./split-pane";
-export * from "./table-search";
 export * from "./tabstrip";
 export {
   TimeInput,

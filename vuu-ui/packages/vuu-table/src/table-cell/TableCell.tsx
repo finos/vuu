@@ -12,9 +12,8 @@ import type {
   TableCellEditHandler,
   TableCellProps,
 } from "@vuu-ui/vuu-table-types";
-import { isDataValueEditable } from "@vuu-ui/vuu-utils";
+import { applyHighlighting, isDataValueEditable } from "@vuu-ui/vuu-utils";
 import { type MouseEventHandler, memo, useCallback } from "react";
-import { applyHighlighting } from "../applyHighlighting";
 import { useSelectedCellClassName } from "../cell-block/CellSelectionContext";
 import { useCell } from "../useCell";
 

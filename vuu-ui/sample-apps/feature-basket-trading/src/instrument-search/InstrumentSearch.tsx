@@ -1,6 +1,6 @@
 import { useData } from "@vuu-ui/core";
 import type { TableProps } from "@vuu-ui/vuu-table";
-import { TableSearch } from "@vuu-ui/vuu-ui-controls";
+import { TableSearch } from "@vuu-ui/vuu-table-extras";
 import { useEffect, useMemo } from "react";
 
 const searchColumns = ["description"];
