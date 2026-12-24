@@ -198,6 +198,21 @@ const isSessionType = (value: unknown): value is SessionType =>
 const isCopyOption = (value: unknown): value is CopyOption =>
   COPY_OPTIONS.includes(value as CopyOption);
 
+/** The values of a table row, by column name. Empty if the key is unknown. */
+const rowValues = (
+  table: Table,
+  key: string,
+): Record<string, VuuRowDataItemType> => {
+  const row = table.findByKey(key);
+  if (row === undefined) return {};
+  return Object.fromEntries(
+    table.schema.columns.map(({ name }) => [
+      name,
+      row[table.map[name]] as VuuRowDataItemType,
+    ]),
+  );
+};
+
 const errorResult = (errorMessage: string): RpcResultError => ({
   type: "ERROR_RESULT",
   errorMessage,
@@ -293,14 +308,17 @@ export abstract class VuuModule<T extends string = string>
   protected maxSessionTableSize = 10_000;
 
   /**
-   * Server-side validation applied to every value submitted by editCell and
-   * addRow. `tableName` is the source table, also when the edit targets a
-   * session table. Return a message to reject the value, undefined to accept.
+   * Server-side validation applied to every value submitted by editCell,
+   * addRow and applyBulkEdits. `tableName` is the source table, also when
+   * the edit targets a session table. `row` holds the values of the row as
+   * the edit would leave it, for rules across columns. Return a message to
+   * reject the value, undefined to accept.
    */
   protected validateEdit(
     _tableName: T,
     _column: string,
     _value: VuuRowDataItemType,
+    _row: Record<string, VuuRowDataItemType>,
   ): string | undefined {
     return undefined;
   }
@@ -934,7 +952,10 @@ export abstract class VuuModule<T extends string = string>
           const validationError =
             sourceTableName === undefined
               ? undefined
-              : this.validateEdit(sourceTableName, column as string, data);
+              : this.validateEdit(sourceTableName, column as string, data, {
+                  ...rowValues(targetTable, key as string),
+                  [column as string]: data,
+                });
           if (validationError !== undefined) {
             throw Error(validationError);
           }
@@ -1262,6 +1283,7 @@ export abstract class VuuModule<T extends string = string>
             sourceTableName,
             column,
             value,
+            data,
           );
           if (validationError !== undefined) {
             return { type: "ERROR_RESULT", errorMessage: validationError };
@@ -1472,19 +1494,30 @@ export abstract class VuuModule<T extends string = string>
         return errorResult((e as Error).message);
       }
       const sourceTableName = this.#sessionSourceTableMap[viewPortId];
-      const validationError =
-        sourceTableName === undefined
-          ? undefined
-          : this.validateEdit(sourceTableName, column, value);
-      if (validationError !== undefined) {
-        return errorResult(validationError);
-      }
       const { map } = sessionTable;
       const keyIndex = map[sessionTable.schema.key];
       const changedKeys = sessionTable.data
         .filter((row) => row[map[column]] !== value)
         .map((row) => String(row[keyIndex]))
         .filter((key) => getRowAction(sessionTable, key) !== "deleteRow");
+      if (sourceTableName !== undefined) {
+        // the value alone is checked when no row would change
+        const rows =
+          changedKeys.length > 0
+            ? changedKeys.map((key) => rowValues(sessionTable, key))
+            : [{}];
+        for (const row of rows) {
+          const validationError = this.validateEdit(
+            sourceTableName,
+            column,
+            value,
+            { ...row, [column]: value },
+          );
+          if (validationError !== undefined) {
+            return errorResult(validationError);
+          }
+        }
+      }
       for (const key of changedKeys) {
         sessionTable.update(key, column, value);
         if (getRowAction(sessionTable, key) !== "addRow") {

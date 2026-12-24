@@ -4,6 +4,7 @@ import { TraderLimitsActionsMenuPage } from "./trader-limits/TraderLimitsActions
 import { TraderLimitsConfirmPromptsPage } from "./trader-limits/TraderLimitsConfirmPromptsPage";
 import { TraderLimitsFiltersPage } from "./trader-limits/TraderLimitsFiltersPage";
 import { TraderLimitsHeaderTogglePage } from "./trader-limits/TraderLimitsHeaderTogglePage";
+import { TraderLimitsMinimumsPage } from "./trader-limits/TraderLimitsMinimumsPage";
 import { TraderLimitsOneMetricPage } from "./trader-limits/TraderLimitsOneMetricPage";
 import { TraderLimitsPage } from "./trader-limits/TraderLimitsPage";
 
@@ -70,6 +71,19 @@ export const TraderLimitsWithFilters = () => (
     <TraderLimitsFiltersPage />
   </FilterProvider>
 );
+
+/**
+ * As Trader limits, starting with 1000 Active limits on local data, with the
+ * minimum hard limits, from the LIMITS module's limitMinimums table, in the
+ * context panel. A minimum is set for an entity and metric, and applies to
+ * the entities below it that don't set their own. A hard value below the
+ * minimum in effect is refused as it is entered, in a cell, the inline add
+ * row, a bulk edit or an imported row, and no limit that breaks it is saved.
+ * The minimums apply on every limits page. Local data only: the Vuu server's
+ * LIMITS module has no limitMinimums table. @tags data-consumer @title Trader
+ * limits, with minimums
+ */
+export const TraderLimitsWithMinimums = () => <TraderLimitsMinimumsPage />;
 
 /**
  * Limits by entity, shown as a tree from the entityLimits table's parent_id
