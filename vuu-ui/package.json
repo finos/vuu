@@ -94,7 +94,7 @@
     "@biomejs/biome": "2.6.12",
     "@lezer/generator": "^1.2.2",
     "@playwright/test": "1.66.1",
-    "@module-federation/enhanced": "2.8.0",
+    "@module-federation/enhanced": "2.9.7",
     "@rollup/plugin-commonjs": "^29.0.0",
     "@rollup/plugin-json": "6.1.0",
     "@rollup/plugin-node-resolve": "15.3.1",

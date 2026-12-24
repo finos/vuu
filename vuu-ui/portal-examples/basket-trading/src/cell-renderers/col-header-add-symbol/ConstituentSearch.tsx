@@ -4,7 +4,7 @@ import type {
   DataSource,
   DataSourceSubscribeCallback,
 } from "@vuu-ui/vuu-data-types";
-import { TableSearch } from "@vuu-ui/vuu-ui-controls";
+import { TableSearch } from "@vuu-ui/vuu-table-extras";
 import { buildColumnMap, metadataKeys, Range } from "@vuu-ui/vuu-utils";
 import { createContext, useContext, useEffect, useState } from "react";
 import { constituentFilter } from "./constituentFilter";
