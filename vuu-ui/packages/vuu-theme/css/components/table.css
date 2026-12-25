@@ -1,6 +1,7 @@
 .salt-theme.vuu-theme {
   --vuuTableCell-contextOpen-outlineColor: var(--vuu-color-orange-50);
   --vuuTableRow-selected-background: rgb(51,52,54);
+  --vuuTable-scrollbarThumb-background: var(--vuu-color-gray-30);
 
   &.salt-density-high {
     --vuu-table-row-height: 20px;

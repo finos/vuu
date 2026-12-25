@@ -7,11 +7,11 @@
 }
 
 .vuuBasketSelectorRow:hover {
-  background-color: var(--vuu-color-gray-10);
+  background-color: var(--salt-container-secondary-background);
 }
 
 .vuuBasketSelectorRow-highlighted {
-  background-color: var(--vuu-color-gray-10);
+  background-color: var(--salt-container-secondary-background);
 }
 
 .vuuBasketSelectorRow-selected {
@@ -52,7 +52,7 @@
 }
 
 .vuuBasketSelectorRow-symbolLabel {
-  color: var(--vuu-color-gray-50);
+  color: var(--salt-content-primary-foreground);
 }
 .vuuBasketSelectorRow-basketId {
   color: var(--salt-color-gray-800);

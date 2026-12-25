@@ -31,7 +31,7 @@ width: 80px;
 }
 
 .vuuBasketTradingStatusCell-pending {
-    --status-borderColor: var(--vuu-color-gray-30);
+    --status-borderColor: var(--salt-container-bold-borderColor);
     --status-color: var(--salt-color-gray-800);
 }
 

@@ -23,7 +23,7 @@ export const vuuTheme = EditorView.theme(
       fontFamily: "var(--vuuFilterEditor-fontFamily)",
     },
     ".cm-completionLabel": {
-      color: "var(--vuu-color-gray-50)",
+      color: "var(--salt-content-primary-foreground)",
     },
     ".cm-completionMatchedText": {
       color: "var(--salt-color-gray-800)",
