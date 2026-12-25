@@ -1,8 +1,7 @@
-import { TreeSourceNode } from "./tree-types";
+import type { TreeIconProvider, TreeSourceNode } from "./tree-types";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { DataSourceRow } from "@vuu-ui/vuu-data-types";
 import { metadataKeys } from "./column-utils";
-import { IconProvider } from "@vuu-ui/vuu-data-local/src/tree-data-source/IconProvider";
 
 const { COUNT, DEPTH, IDX, KEY } = metadataKeys;
 
@@ -13,7 +12,7 @@ const isNew = false;
 
 export const treeToDataSourceRows = (
   treeSourceNodes: TreeSourceNode[],
-  iconProvider?: IconProvider,
+  iconProvider?: TreeIconProvider,
 ): [ColumnDescriptor[], DataSourceRow[]] => {
   const columns: ColumnDescriptor[] = [];
 
@@ -45,7 +44,7 @@ const addChildValues = (
   rows: DataSourceRow[],
   treeSourceNodes: TreeSourceNode[],
   cols: ColumnDescriptor[],
-  iconProvider: IconProvider | undefined,
+  iconProvider: TreeIconProvider | undefined,
   index: Index = { value: 0 },
   keyBase = "$root",
   depth = 1,

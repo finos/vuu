@@ -10,10 +10,10 @@ import {
   FilterWithPartialClause,
   MultiClauseFilter,
   MultiValueFilterClause,
+  SerializableSingleValueFilterClause,
   SingleValueFilterClause,
   SingleValueFilterClauseOp,
 } from "@vuu-ui/vuu-filter-types";
-import { SerializableFilter } from "@vuu-ui/vuu-filters/src/filter-container/ExtendedSingleValueFilterClause";
 import {
   ColumnDescriptor,
   RuntimeColumnDescriptor,
@@ -57,7 +57,9 @@ export const isScaledDecimalFilterClause = (
 ): f is SingleValueFilterClause<ScaledDecimal> =>
   f.value instanceof ScaledDecimal;
 
-export const isSerializableFilter = (f: object): f is SerializableFilter =>
+export const isSerializableFilter = (
+  f: object,
+): f is SerializableSingleValueFilterClause =>
   isSingleValueFilter(f) &&
   "asQuery" in f &&
   typeof f["asQuery"] === "function";

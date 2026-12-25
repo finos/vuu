@@ -1,4 +1,5 @@
 import type {
+  DataSourceConfigChanges,
   ConnectionQualityMetrics,
   CopyOption,
   SessionDataSourceOverrides,
@@ -114,16 +115,7 @@ export const stripVisualLink = (
   }
 };
 
-export type DataSourceConfigChanges = {
-  aggregationsChanged: boolean;
-  baseFilterChanged: boolean;
-  columnsChanged: boolean;
-  filterChanged: boolean;
-  groupByChanged: boolean;
-  sortChanged: boolean;
-  treeChanged: boolean;
-  visualLinkChanged: boolean;
-};
+export type { DataSourceConfigChanges };
 
 export type MaybeDataSourceConfigChanges = DataSourceConfigChanges & {
   noChanges: boolean;

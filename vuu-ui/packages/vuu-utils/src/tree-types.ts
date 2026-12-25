@@ -1,3 +1,5 @@
+import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
+
 export interface TreeSourceNode<T = unknown> {
   nodeData?: T;
   id: string;
@@ -13,4 +15,10 @@ export interface TreeSourceNode<T = unknown> {
   /** node is rendered expanded initially */
   expanded?: boolean;
   tags?: string[];
+}
+
+/** Holds the icons of tree nodes, by node key. */
+export interface TreeIconProvider {
+  getIcon: ColumnDescriptor["getIcon"];
+  setIcon: (key: string, icon: string) => void;
 }

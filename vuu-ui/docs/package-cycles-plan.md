@@ -19,7 +19,8 @@ new cycles.
 | `utils ⇄ filter-parser` | **Done.** `filter-evaluation-utils` moved into `vuu-utils`. `vuu-filter-parser` no longer imports `vuu-utils`. No runtime edges remain in the allow-list. |
 | Empty `vuu-data-react` | **Done.** The package only re-exports the four things client apps use. Delete it once they import from the new packages. |
 | Saved state on `main` | **Done.** `usePersistedState` and the persistence service are in `@vuu-ui/core`. They replace `View`'s `ViewContext` `load`/`save`, a prerequisite for removing `vuu-layout`. |
-| T1–T7 type-only edges | Open. 2 deep imports in the allow-list. |
+| T1–T6 type-only edges, deep imports | **Done.** The declarations moved into the types packages. The checker now fails on type-only cycles and on any deep import. |
+| T7, the types packages | Accepted. The three declaration-only packages refer to each other. |
 | `package.json` hygiene | Open |
 
 ## How this is measured
@@ -33,12 +34,11 @@ from **type-only** edges. Strongly connected components (Tarjan) are computed on
 
 | View | Cycles today |
 |---|---|
-| All imports, source only | 1 SCC, 17 packages |
+| All imports, source only | 1 SCC, the 3 types packages (T7, accepted) |
 | **Runtime only, source only** | **None** |
 
 The runtime/source view is what matters most: these cycles affect bundling, module
-initialisation order, and build order. The type-only edges glue everything else into one
-big component, so they need fixing too, but they're cheaper to fix.
+initialisation order, and build order.
 
 ## The runtime cycles, all broken
 
@@ -88,10 +88,10 @@ Simulated on today's runtime graph:
 After the removals and B3 the UI packages point one way: `ui-controls → data-editing →
 table → table-extras`.
 
-## Type-only cycles
+## Type-only cycles, all but T7 broken
 
-These don't affect runtime but they tie the type-def build and editor tooling into one
-knot, and deep `src/` imports bypass package entry points.
+These didn't affect runtime but they tied the type-def build and editor tooling into one
+knot, and deep `src/` imports bypass package entry points. This is what they were:
 
 | # | Edge | Where | What |
 |---|---|---|---|
@@ -102,9 +102,6 @@ knot, and deep `src/` imports bypass package entry points.
 | T5 | data-types → data-remote | `vuu-data-types/index.d.ts` | `PostMessageToClientCallback` |
 | T6 | table-types → utils | `vuu-table-types/index.d.ts` | `DateTimePattern` |
 | T7 | data-types ⇄ table-types ⇄ filter-types | the three `index.d.ts` files | mutual type references |
-
-`@vuu-ui/core` sits inside the type-only knot only because `core → data-types` is followed by
-T4. It has no runtime imports from other `@vuu-ui` packages.
 
 ## Where the code that survives the removals should go
 
@@ -148,16 +145,13 @@ create a cycle).
 job of `.github/workflows/test-ui.yml`.
 
 - It builds the graph as described above.
-- It fails on any runtime cycle in package source that the allow-list in
+- It fails on any cycle in package source, type-only imports included, that the allow-list in
   `scripts/package-cycles-allowlist.json` doesn't cover, and on any deep `@vuu-ui/*/src/`
-  import that isn't allow-listed. A subpath the target declares in its `exports` map is
-  public API, not a deep import.
-- It also fails on stale allow-list entries: an edge the graph no longer needs to break a
-  cycle, or a deep import that no longer exists. So each later step must delete its entries,
-  and the list only shrinks.
-- `--report` additionally prints the cycles counting type-only and test imports.
-
-The allow-list holds no runtime edges, only the deep imports T2 and T3.
+  import. A subpath the target declares in its `exports` map is public API, not a deep
+  import.
+- The allow-list holds only the edges between the three types packages (T7). An allow-listed
+  edge must be type-only, and one the graph no longer needs is reported as stale.
+- `--report` additionally prints the cycles counting test imports.
 
 Still to do: report imports that don't match `package.json` declared deps (see Phase 5).
 
@@ -195,17 +189,21 @@ is now a leaf package and `vuu-utils` depends on it.
 The TODO in `datasource-filter-utils.ts` to store `Filter` objects rather than strings is
 independent of this.
 
-### Phase 4: type-only edges
+### Phase 4: type-only edges (done)
 
-- **T1:** move the `TableModel` interface into `vuu-table-types`.
-- **T2, T3:** move `SerializableFilter` to `vuu-filter-types` and `IconProvider`'s interface
-  to `vuu-data-types`. Remove the deep `src/` imports.
-- **T4–T6:** move `DataSourceConfigChanges`, `IEventEmitter`, `Range` (the interface, not the
-  class), `PostMessageToClientCallback` and `DateTimePattern` declarations into the types
-  packages. `vuu-utils` and `vuu-data-remote` then import them from there.
-- **T7:** low priority. The three ambient `.d.ts` packages can stay mutually referential.
-  Merging them is possible, but the churn isn't justified unless the type-def build requires
-  it.
+- **T1:** `checkConfirmationPending` takes the `columns` it reads, so `vuu-utils` doesn't
+  need `TableModel`.
+- **T2:** `isSerializableFilter` uses `SerializableSingleValueFilterClause`, from
+  `vuu-filter-types`.
+- **T3:** `vuu-utils` declares the `TreeIconProvider` interface it uses. `vuu-data-local`'s
+  `IconProvider` implements it.
+- **T4, T5:** `DataSourceConfigChanges`, `EmittedEvents`, `IEventEmitter`, `Range` (the
+  interface) and `PostMessageToClientCallback` are declared in `vuu-data-types`.
+- **T6:** `DatePattern`, `TimePattern` and `DateTimePattern` are declared in
+  `vuu-table-types`.
+- **T7:** left alone. The three ambient `.d.ts` packages can stay mutually referential.
+
+`vuu-utils` and `vuu-data-remote` re-export the types they used to declare.
 
 ### Phase 5: `package.json` hygiene
 
@@ -227,4 +225,5 @@ Extend the Phase 0 script so declared deps must match imports. Then
 6. Remove `vuu-data-react`. Its code has moved; delete the package when client apps no longer import it
 7. ~~B3 (`applyHighlighting`, table-based pickers)~~ (done). Ship with a breaking release.
 8. ~~Phase 3 (filter-parser)~~ (done)
-9. Phase 4 + Phase 5, and switch the checker from allow-list to "no cycles"
+9. ~~Phase 4, and the checker covers type-only imports~~ (done)
+10. Phase 5

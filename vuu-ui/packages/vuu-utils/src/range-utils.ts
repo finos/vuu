@@ -1,3 +1,4 @@
+import type { Range as RangeType } from "@vuu-ui/vuu-data-types";
 import type { VuuRange } from "@vuu-ui/vuu-protocol-types";
 
 interface FromToRange {
@@ -5,11 +6,7 @@ interface FromToRange {
   to: number;
 }
 
-export interface Range extends VuuRange {
-  equals: (vuuRange: VuuRange) => boolean;
-  reset: Range;
-  withBuffer: VuuRange;
-}
+export type Range = RangeType;
 
 export interface RangeOptions {
   renderBufferSize?: number;

@@ -37,7 +37,6 @@ import type {
   TableHeadings,
   ValueListRenderer,
 } from "@vuu-ui/vuu-table-types";
-import type { TableModel } from "@vuu-ui/vuu-table";
 import type { CSSProperties, ReactNode } from "react";
 import { moveItem } from "./array-utils";
 import { getTemporalInfo } from "./date/temporal";
@@ -552,7 +551,9 @@ export const isGroupColumn = (
  * value of true is only reset by a follow-up value of false. Intermediary
  * values of undefined are discounted.
  */
-export const checkConfirmationPending = (previousConfig?: TableModel) => {
+export const checkConfirmationPending = (previousConfig?: {
+  columns: RuntimeColumnDescriptor[];
+}) => {
   if (previousConfig) {
     const [column] = previousConfig.columns;
     if (column !== undefined && isGroupColumn(column)) {

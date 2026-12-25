@@ -15,7 +15,6 @@ import type {
   VuuSortType,
   VuuTable,
 } from "@vuu-ui/vuu-protocol-types";
-import type { DateTimePattern } from "@vuu-ui/vuu-utils";
 import type {
   ComponentType,
   CSSProperties,
@@ -25,6 +24,22 @@ import type {
   MouseEvent,
   ReactNode,
 } from "react";
+
+export declare type DatePattern =
+  | "yyyy-mm-dd"
+  | "dd.mm.yyyy"
+  | "dd/mm/yyyy"
+  | "dd MMM yyyy"
+  | "dd MMMM yyyy"
+  | "mm/dd/yyyy"
+  | "MMM dd, yyyy"
+  | "MMMM dd, yyyy";
+
+export declare type TimePattern = "hh:mm:ss" | "hh:mm:ss a" | "hh:mm:ss.ms";
+
+export declare type DateTimePattern =
+  | { date?: DatePattern; time: TimePattern }
+  | { date: DatePattern; time?: TimePattern };
 
 export declare type ColumnMoveHandler = (
   columnName: string,

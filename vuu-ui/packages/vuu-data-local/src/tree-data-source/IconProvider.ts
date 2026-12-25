@@ -1,6 +1,7 @@
-import { DataRow } from "@vuu-ui/vuu-table-types";
+import type { DataRow } from "@vuu-ui/vuu-table-types";
+import type { TreeIconProvider } from "@vuu-ui/vuu-utils";
 
-export class IconProvider {
+export class IconProvider implements TreeIconProvider {
   #iconMap: Record<string, string> = {};
   getIcon = (dataRow: DataRow) => {
     const key = dataRow.key;

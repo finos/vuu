@@ -1,7 +1,7 @@
 {
-  "runtimeEdges": [],
-  "deepImports": [
-    "vuu-utils -> @vuu-ui/vuu-filters/src/filter-container/ExtendedSingleValueFilterClause",
-    "vuu-utils -> @vuu-ui/vuu-data-local/src/tree-data-source/IconProvider"
+  "typeOnlyEdges": [
+    "vuu-data-types -> vuu-filter-types",
+    "vuu-data-types -> vuu-table-types",
+    "vuu-filter-types -> vuu-table-types"
   ]
 }

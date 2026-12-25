@@ -40,18 +40,40 @@ import type {
   VuuTableMetaRequest,
 } from "@vuu-ui/vuu-protocol-types";
 import type {
-  DataSourceConfigChanges,
-  IEventEmitter,
-  Range,
-} from "@vuu-ui/vuu-utils";
-import type {
   ColumnDescriptor,
   ColumnTypeRendering,
   DataValueTypeDescriptor,
   LookupRenderer,
   ValueListRenderer,
 } from "@vuu-ui/vuu-table-types";
-import type { PostMessageToClientCallback } from "@vuu-ui/vuu-data-remote";
+
+// biome-ignore lint/suspicious/noExplicitAny: listeners take any event arguments
+export declare type EmittedEvents = Record<string, (...args: any[]) => void>;
+
+export declare interface IEventEmitter<Events extends EmittedEvents> {
+  addListener<E extends keyof Events>(event: E, listener: Events[E]): void;
+  emit<E extends keyof Events>(event: E, ...args: Parameters<Events[E]>): void;
+  on<E extends keyof Events>(event: E, listener: Events[E]): void;
+  removeListener<E extends keyof Events>(event: E, listener: Events[E]): void;
+  removeAllListeners<E extends keyof Events>(event?: E): void;
+}
+
+export declare interface Range extends VuuRange {
+  equals: (vuuRange: VuuRange) => boolean;
+  reset: Range;
+  withBuffer: VuuRange;
+}
+
+export declare type DataSourceConfigChanges = {
+  aggregationsChanged: boolean;
+  baseFilterChanged: boolean;
+  columnsChanged: boolean;
+  filterChanged: boolean;
+  groupByChanged: boolean;
+  sortChanged: boolean;
+  treeChanged: boolean;
+  visualLinkChanged: boolean;
+};
 
 /**
  * A value set by an edit in the UI. null clears the cell, which is allowed
@@ -1211,6 +1233,10 @@ export declare type ConnectOptions = {
   /** Max number of reconnect attempts in the event of a disconnected websocket connection */
   retryLimitDisconnect?: number;
 };
+
+export declare type PostMessageToClientCallback = (
+  msg: DataSourceCallbackMessage,
+) => void;
 
 export interface ServerAPI {
   destroy: (viewportId?: string) => void;

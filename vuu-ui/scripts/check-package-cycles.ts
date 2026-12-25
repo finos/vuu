@@ -1,21 +1,21 @@
 /**
- * Fails if the @vuu-ui packages have a runtime import cycle, or a deep
- * import into another package's internals, that is not in the allow-list.
+ * Fails if the source of the @vuu-ui packages has an import cycle, or a deep
+ * import into another package's internals. Type-only imports count: they tie
+ * the type builds of the packages together.
  *
  *   node ./scripts/check-package-cycles.ts            check (CI)
- *   node ./scripts/check-package-cycles.ts --report   also list every cross-package
- *                                                     edge inside each cycle, including
- *                                                     type-only and test imports
+ *   node ./scripts/check-package-cycles.ts --report   also list the cycles
+ *                                                     counting test imports
  *
- * Runtime edges are found by running each source file through Babel's
- * TypeScript transform, which drops imports that are only used as types, the
- * same way the build does. Test files are excluded from the gate.
+ * Test files are excluded from the check. In the output, an import is marked
+ * (type) if Babel's TypeScript transform drops it, as the build does.
  *
- * The allow-list (scripts/package-cycles-allowlist.json) names the edges that
- * are known to close today's cycles. With those edges removed the graph must be
- * acyclic. An allow-listed edge the graph no longer needs (it is gone, or the
- * graph stays acyclic without it) is reported as stale and must be removed, so
- * the list only shrinks.
+ * The allow-list (scripts/package-cycles-allowlist.json) names the edges
+ * between the declaration-only types packages, which refer to each other. With
+ * those edges removed the graph must be acyclic. An allow-listed edge that the
+ * graph no longer needs (it is gone, or the graph stays acyclic without it) is
+ * reported as stale and must be removed, so the list only shrinks. An
+ * allow-listed edge may only be type-only.
  */
 import { transformSync } from "@babel/core";
 import fs from "node:fs";
@@ -32,8 +32,7 @@ interface ImportRef {
 type Edges = Map<string, Map<string, ImportRef[]>>;
 
 interface AllowList {
-  runtimeEdges: string[];
-  deepImports: string[];
+  typeOnlyEdges: string[];
 }
 
 const SCOPE = "@vuu-ui/";
@@ -265,21 +264,36 @@ const printComponent = (
 
 const main = () => {
   const allowList: AllowList = JSON.parse(fs.readFileSync(allowListPath, "utf8"));
-  const allowedEdges = new Set(allowList.runtimeEdges);
-  const allowedDeepImports = new Set(allowList.deepImports);
+  const allowedEdges = new Set(allowList.typeOnlyEdges);
   const packages = readPackages();
   const edges = collectEdges(packages);
-  const gated = (ref: ImportRef) => ref.runtime && !ref.isTest;
+  const gated = (ref: ImportRef) => !ref.isTest;
   const problems: string[] = [];
 
   // Cycles that remain once the allow-listed edges are removed.
   const residual = buildGraph(edges, gated, allowedEdges);
   const newCycles = findCycles(residual);
   if (newCycles.length > 0) {
-    problems.push("runtime import cycle(s) not covered by the allow-list");
-    console.log("\nRuntime import cycles not covered by the allow-list:");
+    problems.push("import cycle(s) not covered by the allow-list");
+    console.log("\nImport cycles not covered by the allow-list:");
     for (const component of newCycles)
       printComponent(component, residual, edges, gated);
+  }
+
+  // Allow-listed edges that load code at run time.
+  const runtimeAllowed = [...edges].flatMap(([from, targets]) =>
+    [...targets]
+      .filter(
+        ([to, refs]) =>
+          allowedEdges.has(edgeKey(from, to)) &&
+          refs.some((ref) => gated(ref) && ref.runtime),
+      )
+      .map(([to]) => edgeKey(from, to)),
+  );
+  if (runtimeAllowed.length > 0) {
+    problems.push("runtime import(s) on a type-only allow-list edge");
+    console.log("\nAllow-listed edges that are not type-only:");
+    for (const key of runtimeAllowed) console.log(`  ${key}`);
   }
 
   // Allow-listed edges the graph no longer needs: put each one back in turn,
@@ -318,34 +332,21 @@ const main = () => {
           const key = `${shortName(from)} -> ${ref.specifier}`;
           deepImports.set(key, [...(deepImports.get(key) ?? []), ref]);
         }
-  const newDeepImports = [...deepImports].filter(
-    ([key]) => !allowedDeepImports.has(key),
-  );
-  if (newDeepImports.length > 0) {
+  if (deepImports.size > 0) {
     problems.push("deep import(s) into package internals");
     console.log(
       "\nDeep imports into another package's internals (import from the package entry point instead):",
     );
-    for (const [key, refs] of newDeepImports) {
+    for (const [key, refs] of deepImports) {
       console.log(`  ${key}`);
       printRefs(refs, "    ");
     }
-  }
-  const staleDeepImports = [...allowedDeepImports].filter(
-    (key) => !deepImports.has(key),
-  );
-  if (staleDeepImports.length > 0) {
-    problems.push("stale allow-list deep import(s)");
-    console.log(
-      "\nAllow-listed deep imports that no longer exist (remove them from the allow-list):",
-    );
-    for (const key of staleDeepImports) console.log(`  ${key}`);
   }
 
   if (report) {
     const everything = () => true;
     const all = buildGraph(edges, everything);
-    console.log("\nCycles counting every import (runtime, type-only and tests):");
+    console.log("\nCycles counting every import, including tests:");
     for (const component of findCycles(all))
       printComponent(component, all, edges, everything);
   }
@@ -357,7 +358,7 @@ const main = () => {
     process.exit(1);
   }
   console.log(
-    `check-package-cycles: OK (${allowedEdges.size} allow-listed cycle edges, ${allowedDeepImports.size} allow-listed deep imports)`,
+    `check-package-cycles: OK (${allowedEdges.size} allow-listed type-only edges)`,
   );
 };
 

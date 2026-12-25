@@ -1,4 +1,9 @@
-import { ColumnTypeFormatting } from "@vuu-ui/vuu-table-types";
+import type {
+  ColumnTypeFormatting,
+  DatePattern,
+  DateTimePattern,
+  TimePattern,
+} from "@vuu-ui/vuu-table-types";
 
 /**
  * In the code below we distinguish between an ISO date pattern (yyyy-mm-dd) and
@@ -14,13 +19,13 @@ const supportedDatePatterns = [
   "mm/dd/yyyy",
   "MMM dd, yyyy",
   "MMMM dd, yyyy",
-] as const;
+] as const satisfies readonly DatePattern[];
 
 const supportedTimePatterns = [
   "hh:mm:ss",
   "hh:mm:ss a",
   "hh:mm:ss.ms",
-] as const;
+] as const satisfies readonly TimePattern[];
 
 export const supportedDateTimePatterns = {
   date: supportedDatePatterns,
@@ -28,12 +33,7 @@ export const supportedDateTimePatterns = {
 };
 export const dateTimeLabelByType = { date: "Date", time: "Time" } as const;
 
-export type DatePattern = (typeof supportedDatePatterns)[number];
-export type TimePattern = (typeof supportedTimePatterns)[number];
-
-export type DateTimePattern =
-  | { date?: DatePattern; time: TimePattern }
-  | { date: DatePattern; time?: TimePattern };
+export type { DatePattern, DateTimePattern, TimePattern };
 
 export const isDatePattern = (pattern?: string): pattern is DatePattern =>
   supportedDatePatterns.includes(pattern as DatePattern);
