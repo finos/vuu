@@ -72,3 +72,13 @@
 .vuuConfirmSubmit {
   --vuuConfirmSubmit-minWidth: min(1100px, 90vw);
 }
+
+.TraderLimits-minimums {
+  height: 100%;
+  min-height: 240px;
+}
+
+/* wide enough for the entity, metric and minimum columns */
+.TraderLimits:has(.TraderLimits-minimums) {
+  --vuuContextPanel-width: 400px;
+}

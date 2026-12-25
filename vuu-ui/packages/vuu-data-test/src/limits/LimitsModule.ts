@@ -23,9 +23,15 @@ import {
   resolveEntityLimits,
   validateEntityLimitValue,
 } from "./entity-limits";
+import {
+  limitMinimumColumns,
+  limitMinimumRows,
+  minimumError,
+} from "./limit-minimums";
 import { seededLimits } from "./seeded-limits";
 
-export type LimitsTableName = "limitDefinitions" | "entities" | "entityLimits";
+export type LimitsTableName =
+  "limitDefinitions" | "limitMinimums" | "entities" | "entityLimits";
 
 export const LIMIT_DEFINITIONS_TABLE = {
   module: "LIMITS",
@@ -33,6 +39,11 @@ export const LIMIT_DEFINITIONS_TABLE = {
 } as const;
 
 export const ENTITIES_TABLE = { module: "LIMITS", table: "entities" } as const;
+
+export const LIMIT_MINIMUMS_TABLE = {
+  module: "LIMITS",
+  table: "limitMinimums",
+} as const;
 
 export const ENTITY_LIMITS_TABLE = {
   module: "LIMITS",
@@ -197,6 +208,11 @@ export const limitsSchemas: Record<LimitsTableName, TableSchema> = {
     key: "limit_key",
     table: LIMIT_DEFINITIONS_TABLE,
   },
+  limitMinimums: {
+    columns: limitMinimumColumns,
+    key: "minimum_key",
+    table: LIMIT_MINIMUMS_TABLE,
+  },
 };
 
 const isBlank = (value: unknown) =>
@@ -328,6 +344,9 @@ const entityLimitRows = (): TableRow[] =>
     ]),
   ]);
 
+/** The columns of a limit that decide whether it keeps its minimum. */
+const MINIMUM_COLUMNS = new Set(["entity_id", "metric", "hard"]);
+
 const startOfToday = () => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -372,7 +391,17 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
       [],
       buildDataColumnMap(limitsSchemas, "limitDefinitions"),
     ),
+    limitMinimums: tableContainer.createTable(
+      limitsSchemas.limitMinimums,
+      limitMinimumRows(),
+      buildDataColumnMap(limitsSchemas, "limitMinimums"),
+    ),
   };
+
+  /** A limit's own rules, then the minimum hard limit in effect. */
+  #validateLimit = (limit: Record<string, VuuRowDataItemType>) =>
+    validateLimitDefinition(limit) ??
+    minimumError(this.#tables.limitMinimums, limit);
 
   #editHandler = new EditHandler({
     columns: definitionColumns,
@@ -386,7 +415,7 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     }),
     table: this.#tables.limitDefinitions,
     user: LIMITS_USER,
-    validate: validateLimitDefinition,
+    validate: this.#validateLimit,
   });
 
   #saveEdits = this.#editHandler.endEditSession((viewPortId) =>
@@ -614,6 +643,7 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
         },
       ],
       limitDefinitions: [],
+      limitMinimums: [],
     };
   }
   get menuServices():
@@ -636,14 +666,26 @@ export class LimitsModule extends VuuModule<LimitsTableName> {
     return `LIM-${String(this.#nextLimitKey++).padStart(4, "0")}`;
   }
 
+  /**
+   * A limit whose hard value would be below the minimum in effect for its
+   * entity and metric is refused, as the hard value, entity or metric is
+   * entered.
+   */
   protected validateEdit(
     tableName: LimitsTableName,
     column: string,
     value: VuuRowDataItemType,
+    row: Record<string, VuuRowDataItemType>,
   ) {
-    return tableName === "entityLimits"
-      ? validateEntityLimitValue(column, value)
-      : validateLimitValue(column, value);
+    if (tableName === "entityLimits") {
+      return validateEntityLimitValue(column, value);
+    }
+    return (
+      validateLimitValue(column, value) ??
+      (tableName === "limitDefinitions" && MINIMUM_COLUMNS.has(column)
+        ? minimumError(this.#tables.limitMinimums, row)
+        : undefined)
+    );
   }
 }
 
