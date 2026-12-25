@@ -13,7 +13,9 @@
   "dependencies": {
     "@salt-ds/core": "1.77.0",
     "@vuu-ui/core": "5.0.0",
-    "@vuu-ui/vuu-filter-parser": "5.0.0"
+    "@vuu-ui/vuu-filter-parser": "5.0.0",
+    "clsx": "^2.0.0",
+    "@internationalized/date": "^3.0.0"
   },
   "devDependencies": {
     "@dnd-kit/react": "^0.5.0",
@@ -23,8 +25,6 @@
     "@vuu-ui/vuu-protocol-types": "5.0.0"
   },
   "peerDependencies": {
-    "@internationalized/date": "^3.0.0",
-    "clsx": "^2.0.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3"
   },
