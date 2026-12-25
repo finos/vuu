@@ -11,7 +11,6 @@
     "lezer-generate:column": "lezer-generator --output ./src/column-expression-input/column-language-parser/generated/column-parser.ts ./src/column-expression-input/column-language-parser/grammar/column.grammar"
   },
   "devDependencies": {
-    "@vuu-ui/vuu-filter-types": "5.0.0",
     "@vuu-ui/vuu-protocol-types": "5.0.0"
   },
   "dependencies": {
