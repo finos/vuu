@@ -106,7 +106,7 @@
   background-clip: padding-box;
   border-radius: 10px;
   border: 2px solid rgba(0, 0, 0, 0);
-  background-color: var(--vuu-color-gray-30);
+  background-color: var(--vuuTable-scrollbarThumb-background, var(--salt-separable-primary-borderColor));
 }
 
 .vuuTable-scrollbarContent {
@@ -521,7 +521,7 @@
   background-clip: padding-box;
   border-radius: 10px;
   border: 2px solid rgba(0, 0, 0, 0);
-  background-color: var(--vuu-color-gray-30);
+  background-color: var(--vuuTable-scrollbarThumb-background, var(--salt-separable-primary-borderColor));
 }
 
 .vuuTable-pinnedRowsScrollbarContent {

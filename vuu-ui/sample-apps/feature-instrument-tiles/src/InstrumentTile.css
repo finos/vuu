@@ -8,7 +8,7 @@
 }
 
 .vuuInstrumentTile-name {
-    color: var(--vuu-color-gray-50);
+    color: var(--salt-content-primary-foreground);
 }
 
 .vuuInstrumentTile-value {

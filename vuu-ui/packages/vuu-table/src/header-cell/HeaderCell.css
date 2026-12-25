@@ -69,8 +69,8 @@
 }
 
 .vuuTableHeaderCell-resizing {
-  --columnResizeThumb-color: var(--vuu-color-purple);
-  --columnResizer-color: var(--vuu-color-purple);
+  --columnResizeThumb-color: var(--salt-separable-background-active);
+  --columnResizer-color: var(--salt-separable-background-active);
   --columnResizer-height: var(--table-height);
 }
 

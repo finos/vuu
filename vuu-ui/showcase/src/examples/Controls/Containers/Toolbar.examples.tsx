@@ -25,7 +25,7 @@ export const DefaulToolbar = () => {
       <Toolbar
         onNavigateOutOfBounds={handleNavigateOutOfBounds}
         style={{
-          background: "var(--vuu-color-gray-30)",
+          background: "var(--salt-container-tertiary-background)",
           width: "100%",
           height: 44,
         }}
@@ -62,7 +62,7 @@ export const ToolbarWrapPriority = () => {
       <Toolbar
         onNavigateOutOfBounds={handleNavigateOutOfBounds}
         style={{
-          background: "var(--vuu-color-gray-30)",
+          background: "var(--salt-container-tertiary-background)",
           width: "100%",
           height: 44,
         }}
@@ -96,7 +96,7 @@ export const ToolbarControlledSelection = () => {
         onActiveChange={setActiveItem}
         selectionStrategy="deselectable"
         style={{
-          background: "var(--vuu-color-gray-30)",
+          background: "var(--salt-container-tertiary-background)",
           width: "100%",
           height: 44,
         }}
@@ -128,7 +128,7 @@ export const DefaulToolbarActivateSingle = () => {
         defaultActiveItemIndex={[0]}
         selectionStrategy="default"
         style={{
-          background: "var(--vuu-color-gray-30)",
+          background: "var(--salt-container-tertiary-background)",
           width: "100%",
           height: 44,
         }}
@@ -161,7 +161,7 @@ export const DefaulToolbarActivateSingleDeselectable = () => {
         defaultActiveItemIndex={[0]}
         selectionStrategy="deselectable"
         style={{
-          background: "var(--vuu-color-gray-30)",
+          background: "var(--salt-container-tertiary-background)",
           width: "100%",
           height: 44,
         }}
@@ -193,7 +193,7 @@ export const ToolbarActivateMultipleItems = () => {
       <Toolbar
         selectionStrategy="multiple"
         style={{
-          background: "var(--vuu-color-gray-30)",
+          background: "var(--salt-container-tertiary-background)",
           width: "100%",
           height: 44,
         }}
@@ -225,7 +225,7 @@ export const ToolbarShiftActivateMultipleItems = () => {
       <Toolbar
         selectionStrategy="multiple-special-key"
         style={{
-          background: "var(--vuu-color-gray-30)",
+          background: "var(--salt-container-tertiary-background)",
           width: "100%",
           height: 44,
         }}
@@ -257,7 +257,7 @@ export const ToolbarActivateMultipleItemsNonSelectableItem = () => {
       <Toolbar
         selectionStrategy="multiple"
         style={{
-          background: "var(--vuu-color-gray-30)",
+          background: "var(--salt-container-tertiary-background)",
           width: "100%",
           height: 44,
         }}
@@ -297,7 +297,7 @@ export const ToolbarItemsEventHandlers = () => {
     >
       <Toolbar
         style={{
-          background: "var(--vuu-color-gray-30)",
+          background: "var(--salt-container-tertiary-background)",
           width: "100%",
           height: 44,
         }}

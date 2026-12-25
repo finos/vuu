@@ -20,7 +20,7 @@ body {
 
 .vuuLogin-branding {
   align-items: center;
-  background: var(--vuu-color-deep-purple);
+  background: var(--salt-actionable-accented-bold-background);
   display: flex;
   flex: 0 0 368px;
   flex-direction: column;

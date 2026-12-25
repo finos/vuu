@@ -20,7 +20,7 @@
   max-width: 100%;
 }
 .vuuBasketSelector-label {
-  color: var(--vuu-color-gray-50);
+  color: var(--salt-content-primary-foreground);
   line-height: 1.5;
   position: relative;
 }
@@ -70,7 +70,7 @@
 .vuuBasketSelector-trigger {
   --saltButton-height: 24px;
   --saltButton-width: 24px;
-  --vuu-icon-color: var(--vuu-color-gray-50);
+  --vuu-icon-color: var(--salt-content-primary-foreground);
   --vuu-icon-height: 24px;
   --vuu-icon-size: 24px;
   --vuu-icon-width: 24px;

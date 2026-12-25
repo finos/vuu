@@ -20,7 +20,7 @@
 
 .vuuTableCell .vuuTableToggleCell:focus {
     /* TODO fix use of important */
-    border: solid 2px var(--vuu-color-purple) !important;
+    border: solid 2px var(--vuuTableCell-focus-outlineColor, var(--salt-focused-outlineColor)) !important;
     color: white !important;
     height: 18px !important;
     top: 0px !important;
