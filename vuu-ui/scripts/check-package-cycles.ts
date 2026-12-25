@@ -1,13 +1,14 @@
 /**
- * Fails if the source of the @vuu-ui packages has an import cycle, or a deep
- * import into another package's internals. Type-only imports count: they tie
- * the type builds of the packages together.
+ * Fails if the source of the @vuu-ui packages has an import cycle, a deep
+ * import into another package's internals, or imports that don't match the
+ * @vuu-ui dependencies its package.json declares. Type-only imports count: they
+ * tie the type builds of the packages together.
  *
  *   node ./scripts/check-package-cycles.ts            check (CI)
  *   node ./scripts/check-package-cycles.ts --report   also list the cycles
  *                                                     counting test imports
  *
- * Test files are excluded from the check. In the output, an import is marked
+ * Test files are excluded from the cycle and deep import checks. In the output, an import is marked
  * (type) if Babel's TypeScript transform drops it, as the build does.
  *
  * The allow-list (scripts/package-cycles-allowlist.json) names the edges
@@ -16,6 +17,13 @@
  * graph no longer needs (it is gone, or the graph stays acyclic without it) is
  * reported as stale and must be removed, so the list only shrinks. An
  * allow-listed edge may only be type-only.
+ *
+ * Declared dependencies follow the most demanding use of the imported package:
+ *   run time   dependencies or peerDependencies, so that it is installed with
+ *              the published package
+ *   type-only  any section
+ *   test-only  devDependencies, or not declared: the workspace resolves it
+ * A declared @vuu-ui package that nothing imports is an error.
  */
 import { transformSync } from "@babel/core";
 import fs from "node:fs";
@@ -143,6 +151,68 @@ const collectEdges = (packages: Map<string, string>): Edges => {
     }
   }
   return edges;
+};
+
+const DEPENDENCY_SECTIONS = [
+  "dependencies",
+  "peerDependencies",
+  "devDependencies",
+] as const;
+
+/** The @vuu-ui dependencies in a package.json, with the sections naming each. */
+const declaredDependencies = (packageDir: string) => {
+  const packageJson = JSON.parse(
+    fs.readFileSync(path.join(packageDir, "package.json"), "utf8"),
+  );
+  const declared = new Map<string, string[]>();
+  for (const section of DEPENDENCY_SECTIONS)
+    for (const name of Object.keys(packageJson[section] ?? {}))
+      if (name.startsWith(SCOPE))
+        declared.set(name, [...(declared.get(name) ?? []), section]);
+  return declared;
+};
+
+interface DependencyProblem {
+  message: string;
+  refs: ImportRef[];
+}
+
+const findDependencyProblems = (
+  packages: Map<string, string>,
+  edges: Edges,
+): DependencyProblem[] => {
+  const problems: DependencyProblem[] = [];
+  for (const [from, targets] of edges) {
+    const declared = declaredDependencies(packages.get(from)!);
+    for (const target of new Set([...targets.keys(), ...declared.keys()])) {
+      const refs = targets.get(target) ?? [];
+      const sections = declared.get(target) ?? [];
+      const installed = sections.some((name) => name !== "devDependencies");
+      const sourceRefs = refs.filter((ref) => !ref.isTest);
+      const runtimeRefs = sourceRefs.filter((ref) => ref.runtime);
+      const report = (problem: string, shown: ImportRef[]) =>
+        problems.push({
+          message: `${edgeKey(from, target)}: ${problem}`,
+          refs: shown,
+        });
+
+      if (refs.length === 0) {
+        report(`in ${sections.join(", ")} but not imported`, refs);
+      } else if (runtimeRefs.length > 0) {
+        if (!installed)
+          report(
+            "imported at run time, add it to dependencies or peerDependencies",
+            runtimeRefs,
+          );
+      } else if (sourceRefs.length > 0) {
+        if (sections.length === 0)
+          report("type-only import, add it to devDependencies", sourceRefs);
+      } else if (installed) {
+        report("only imported by tests, move it to devDependencies", refs);
+      }
+    }
+  }
+  return problems;
 };
 
 const buildGraph = (
@@ -339,6 +409,16 @@ const main = () => {
     );
     for (const [key, refs] of deepImports) {
       console.log(`  ${key}`);
+      printRefs(refs, "    ");
+    }
+  }
+
+  const dependencyProblems = findDependencyProblems(packages, edges);
+  if (dependencyProblems.length > 0) {
+    problems.push("package.json dependencies that don't match the imports");
+    console.log("\npackage.json dependencies that don't match the imports:");
+    for (const { message, refs } of dependencyProblems) {
+      console.log(`  ${message}`);
       printRefs(refs, "    ");
     }
   }

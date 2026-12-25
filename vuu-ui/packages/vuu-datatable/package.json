@@ -16,9 +16,11 @@
     "@vuu-ui/vuu-table-types": "5.0.0",
     "@vuu-ui/vuu-filters": "5.0.0",
     "@vuu-ui/vuu-table": "5.0.0",
-    "@vuu-ui/vuu-table-extras": "5.0.0",
     "@vuu-ui/vuu-ui-controls": "5.0.0",
     "@vuu-ui/vuu-utils": "5.0.0"
+  },
+  "devDependencies": {
+    "@vuu-ui/vuu-filter-types": "5.0.0"
   },
   "peerDependencies": {
     "clsx": "^2.0.0",

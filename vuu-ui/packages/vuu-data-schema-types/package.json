@@ -8,10 +8,6 @@
   "types": "index.d.ts",
   "author": "heswell",
   "license": "Apache-2.0",
-  "devDependencies": {
-    "@vuu-ui/vuu-filter-types": "5.0.0",
-    "@vuu-ui/vuu-protocol-types": "5.0.0"
-  },
   "dependencies": {},
   "peerDependencies": {}
 }

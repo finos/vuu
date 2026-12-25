@@ -21,7 +21,7 @@ new cycles.
 | Saved state on `main` | **Done.** `usePersistedState` and the persistence service are in `@vuu-ui/core`. They replace `View`'s `ViewContext` `load`/`save`, a prerequisite for removing `vuu-layout`. |
 | T1–T6 type-only edges, deep imports | **Done.** The declarations moved into the types packages. The checker now fails on type-only cycles and on any deep import. |
 | T7, the types packages | Accepted. The three declaration-only packages refer to each other. |
-| `package.json` hygiene | Open |
+| `package.json` hygiene | **Done.** `check:cycles` enforces it. |
 
 ## How this is measured
 
@@ -152,8 +152,8 @@ job of `.github/workflows/test-ui.yml`.
 - The allow-list holds only the edges between the three types packages (T7). An allow-listed
   edge must be type-only, and one the graph no longer needs is reported as stale.
 - `--report` additionally prints the cycles counting test imports.
-
-Still to do: report imports that don't match `package.json` declared deps (see Phase 5).
+- It fails when a package's declared `@vuu-ui/*` dependencies don't match its imports (see
+  Phase 5).
 
 ### Phase 1: remove `vuu-layout` and `vuu-data-react`
 
@@ -205,13 +205,21 @@ independent of this.
 
 `vuu-utils` and `vuu-data-remote` re-export the types they used to declare.
 
-### Phase 5: `package.json` hygiene
+### Phase 5: `package.json` hygiene (done)
 
-After the code moves, regenerate each package's `@vuu-ui/*` dependencies from its actual
-imports. Removing the two packages takes most of the stale declarations with it.
+Each package's `@vuu-ui/*` dependencies match its imports, and `check:cycles` enforces it:
 
-Extend the Phase 0 script so declared deps must match imports. Then
-`build-all-rslib`/`type-defs` can rely on a topological order.
+| Import | Must be declared in |
+|---|---|
+| Run time | `dependencies` or `peerDependencies` |
+| Type-only | Any section |
+| Test-only | `devDependencies`, or not at all |
+| None | Not declared |
+
+Test-only imports don't have to be declared, because doing so would put cycles back between
+the manifests.
+
+The check covers `packages/` only, not the sample apps or tools.
 
 ## Suggested PR sequence
 
@@ -226,4 +234,4 @@ Extend the Phase 0 script so declared deps must match imports. Then
 7. ~~B3 (`applyHighlighting`, table-based pickers)~~ (done). Ship with a breaking release.
 8. ~~Phase 3 (filter-parser)~~ (done)
 9. ~~Phase 4, and the checker covers type-only imports~~ (done)
-10. Phase 5
+10. ~~Phase 5~~ (done)
