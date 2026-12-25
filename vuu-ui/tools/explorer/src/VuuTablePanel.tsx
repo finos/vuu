@@ -4,6 +4,7 @@ import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import type { WorkspaceComponentRegistration } from "@vuu-ui/workspace";
 import VuuFilterTableFeature from "feature-vuu-filter-table";
 import { useEffect, useState } from "react";
+import { MessagesAction } from "./message-log";
 
 export const VUU_TABLE_COMPONENT_TYPE = "vuu-table";
 
@@ -72,6 +73,7 @@ const VuuTablePanel = ({
   return (
     <VuuFilterTableFeature
       componentId={componentId}
+      footerActions={<MessagesAction title={`${module}.${table}`} />}
       tableSchema={schema}
       title={table}
     />

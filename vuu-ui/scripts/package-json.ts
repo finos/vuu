@@ -6,7 +6,7 @@ type PackageExports = {
   ".": {
     import: string;
   };
-  ['./style']?: {
+  [subpath: string]: {
     import: string;
   };
 };
@@ -16,6 +16,8 @@ type Json = {
   files?: string[];
   main?: string;
   name: string;
+  /** Exports of the published package beyond "." and "./style". */
+  publishExports?: Record<string, { import: string }>;
   style?: string;
   [key: string]: unknown;
 };
@@ -35,6 +37,7 @@ export async function writePackageJSON(
     const {
       files: filesFromPackageJson = [],
       name: scopedPackageName,
+      publishExports,
       style,
       ...packageRest
     } = packageJson;
@@ -52,6 +55,7 @@ export async function writePackageJSON(
 
     const exports: PackageExports = {
       ".": { import: "./src/index.js" },
+      ...publishExports,
     };
 
     if (style) {

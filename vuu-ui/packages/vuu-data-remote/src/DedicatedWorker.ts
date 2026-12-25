@@ -5,7 +5,6 @@ import type {
   WithRequestId,
 } from "@vuu-ui/vuu-data-types";
 import { DeferredPromise, getLoggingConfigForWorker } from "@vuu-ui/vuu-utils";
-// Note: inlined-worker is a generated file, it must be built
 import type {
   SelectRequest,
   VuuLoginSuccessResponse,
@@ -14,12 +13,35 @@ import type {
   VuuRpcMenuRequest,
   VuuRpcServiceRequest,
 } from "@vuu-ui/vuu-protocol-types";
-import { workerSourceCode } from "./inlined-worker";
+// Note: inlined-worker is a generated file, it must be built
+import { inspectorSourceCode, workerSourceCode } from "./inlined-worker";
+import { getEnabledInspector, offerWorkerToInspector } from "./inspector-hook";
 
-const workerBlob = new Blob([getLoggingConfigForWorker() + workerSourceCode], {
-  type: "text/javascript",
-});
-const workerBlobUrl = URL.createObjectURL(workerBlob);
+type WorkerScript = { inspected: boolean; url: string };
+let workerScript: WorkerScript | undefined;
+
+/**
+ * Made when the first worker starts, so that an inspector enabled by
+ * importing "@vuu-ui/vuu-data-remote/inspector" is included.
+ */
+const getWorkerScript = (): WorkerScript => {
+  if (workerScript === undefined) {
+    // Written so that a bundler drops the inspector from a production build.
+    const inspector =
+      process.env.NODE_ENV !== "production"
+        ? inspectorSourceCode
+        : (getEnabledInspector() ?? "");
+    const blob = new Blob(
+      [getLoggingConfigForWorker(), inspector, workerSourceCode],
+      { type: "text/javascript" },
+    );
+    workerScript = {
+      inspected: inspector !== "",
+      url: URL.createObjectURL(blob),
+    };
+  }
+  return workerScript;
+};
 
 export class DedicatedWorker {
   #deferredConnection?: DeferredPromise<
@@ -29,12 +51,17 @@ export class DedicatedWorker {
       }
     | { status: "rejected" }
   >;
+  #stopInspection?: () => void;
   #worker: Promise<Worker>;
 
   constructor(onMessage: (msg: VuuUIMessageIn) => void) {
     const deferredWorker = new DeferredPromise<Worker>();
     this.#worker = deferredWorker.promise;
-    const worker = new Worker(workerBlobUrl);
+    const { inspected, url } = getWorkerScript();
+    const worker = new Worker(url);
+    if (inspected) {
+      this.#stopInspection = offerWorkerToInspector(worker);
+    }
     const timer: number | null = window.setTimeout(() => {
       console.warn("timed out waiting for worker to load");
     }, 1000);
@@ -87,6 +114,7 @@ export class DedicatedWorker {
   }
 
   async terminate() {
+    this.#stopInspection?.();
     (await this.#worker).terminate();
   }
 }

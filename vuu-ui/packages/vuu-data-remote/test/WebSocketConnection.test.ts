@@ -262,4 +262,39 @@ describe("WebSocketConnection", () => {
     expect(websocketConnection.connectionPhase).toEqual("initial-connection");
     expect(websocketConnection.confirmedOpen).toEqual(false);
   });
+
+  it("reports messages and status to the inspector, when there is one", async () => {
+    const inspector = {
+      connectionStatus: vi.fn(),
+      received: vi.fn(),
+      sent: vi.fn(),
+    };
+    vi.stubGlobal("vuuInspector", inspector);
+    vi.stubGlobal("WebSocket", MockWebSocketLoginSucceeds);
+    const websocketConnection = new WebSocketConnection({
+      callback: () => undefined,
+      protocols: "",
+      url: "wss://test",
+    });
+    vi.stubGlobal("vuuInspector", undefined);
+
+    await websocketConnection.openWebSocket();
+    const login = {
+      requestId: "",
+      module: "CORE",
+      sessionId: "",
+      body: { type: "LOGIN" as const, token: "token-1" },
+    };
+    websocketConnection.send(login);
+
+    expect(inspector.sent).toHaveBeenCalledWith(JSON.stringify(login), login);
+    expect(inspector.received).toHaveBeenCalledWith(
+      expect.stringContaining("LOGIN_SUCCESS"),
+      expect.objectContaining({ body: { type: "LOGIN_SUCCESS" } }),
+    );
+    expect(inspector.connectionStatus.mock.calls).toEqual([
+      ["wss://test", "websocket-open"],
+      ["wss://test", "connected"],
+    ]);
+  });
 });
