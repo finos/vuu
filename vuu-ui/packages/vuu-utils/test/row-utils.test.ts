@@ -1,4 +1,3 @@
-// import { DataRow, dataRowFactory } from "@vuu-ui/vuu-table";
 import { describe, expect, it } from "vitest";
 import { actualRowPositioning, virtualRowPositioning } from "../src/row-utils";
 import { type DataRow } from "@vuu-ui/vuu-table-types";

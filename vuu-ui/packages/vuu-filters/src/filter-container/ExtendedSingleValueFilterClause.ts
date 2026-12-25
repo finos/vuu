@@ -20,10 +20,6 @@ export const isTimeToday = (
 ): options is TimeTodayFilterOptions =>
   options.type === "TimeString" && options.date === "today";
 
-export interface SerializableFilter {
-  asQuery: () => string;
-}
-
 const timeStringWithFraction = /^\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?$/;
 
 /**

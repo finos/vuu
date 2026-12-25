@@ -1,6 +1,8 @@
-// biome-ignore lint/suspicious/noExplicitAny: listeners take any event arguments
-type Listener = (...args: any[]) => void;
-export type EmittedEvents = Record<string, Listener>;
+import type { EmittedEvents, IEventEmitter } from "@vuu-ui/vuu-data-types";
+
+export type { EmittedEvents, IEventEmitter };
+
+type Listener = EmittedEvents[string];
 
 function isArrayOfListeners(
   listeners: EventListener | EventListener[],
@@ -12,14 +14,6 @@ function isOnlyListener(
   listeners: EventListener | EventListener[],
 ): listeners is EventListener {
   return !Array.isArray(listeners);
-}
-
-export interface IEventEmitter<Events extends EmittedEvents> {
-  addListener<E extends keyof Events>(event: E, listener: Events[E]): void;
-  emit<E extends keyof Events>(event: E, ...args: Parameters<Events[E]>): void;
-  on<E extends keyof Events>(event: E, listener: Events[E]): void;
-  removeListener<E extends keyof Events>(event: E, listener: Events[E]): void;
-  removeAllListeners<E extends keyof Events>(event?: E): void;
 }
 
 export class EventEmitter<Events extends EmittedEvents>

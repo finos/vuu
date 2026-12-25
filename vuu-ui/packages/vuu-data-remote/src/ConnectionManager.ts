@@ -5,6 +5,7 @@ import type {
   ServerProxySubscribeMessage,
   TableSchema,
   VuuUIMessageIn,
+  PostMessageToClientCallback,
 } from "@vuu-ui/vuu-data-types";
 import type {
   SelectRequest,
@@ -44,9 +45,7 @@ import { shouldMessageBeRoutedToDataSource } from "./data-source";
  */
 export const DEFAULT_CONNECTION_ID = "default";
 
-export type PostMessageToClientCallback = (
-  msg: DataSourceCallbackMessage,
-) => void;
+export type { PostMessageToClientCallback };
 
 export type ConnectionEvents = WebSocketConnectionEvents & {
   "connection-metrics": (message: ConnectionQualityMetrics) => void;
