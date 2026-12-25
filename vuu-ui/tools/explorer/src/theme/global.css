@@ -1,0 +1,17 @@
+/* The theme's base text, colour scheme (which light-dark() follows) and focus outline. */
+.salt-theme.explorer-theme {
+  color: var(--salt-content-primary-foreground);
+  font-family: var(--salt-text-fontFamily);
+  font-size: var(--salt-text-fontSize);
+  letter-spacing: var(--salt-text-letterSpacing);
+  line-height: var(--salt-text-lineHeight);
+}
+.salt-theme.explorer-theme[data-mode="light"] {
+  color-scheme: light;
+}
+.salt-theme.explorer-theme[data-mode="dark"] {
+  color-scheme: dark;
+}
+:where(.salt-theme.explorer-theme) :focus-visible {
+  outline: var(--salt-focused-outline);
+}

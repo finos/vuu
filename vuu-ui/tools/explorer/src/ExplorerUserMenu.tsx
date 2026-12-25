@@ -35,6 +35,14 @@ const COLOUR_MODES: { label: string; mode: ColourMode }[] = [
   { label: "System", mode: "system" },
 ];
 
+/** The class of the theme, as SaltProviderNext takes it. */
+export type ExplorerTheme = "vuu-theme" | "explorer-theme";
+
+const THEMES: { label: string; theme: ExplorerTheme }[] = [
+  { label: "Vuu", theme: "vuu-theme" },
+  { label: "Salt", theme: "explorer-theme" },
+];
+
 const MINUTE = 60_000;
 
 /** When saved state was last written, as "Saved 2m ago". */
@@ -129,16 +137,19 @@ export interface ExplorerUserMenuProps {
   compact?: boolean;
   onColourModeChange?: (mode: ColourMode) => void;
   onLogout?: () => void;
+  onThemeChange?: (theme: ExplorerTheme) => void;
   /** The name of the Vuu server signed in to. */
   serverLabel?: string;
   /** The Vuu server's websocket url, shown in the popup. */
   serverUrl?: string;
+  /** The theme chosen. With onThemeChange, the popup offers it. */
+  theme?: ExplorerTheme;
   username: string;
 }
 
 /**
  * The signed-in user, at the foot of the side panel. Their avatar opens a
- * popup with who and where they are signed in, the colour mode, Default
+ * popup with who and where they are signed in, the colour mode and theme, Default
  * data formatting, Saved state, and Log out. To sign in to another Vuu server, the user logs out.
  */
 export const ExplorerUserMenu = ({
@@ -146,8 +157,10 @@ export const ExplorerUserMenu = ({
   compact = false,
   onColourModeChange,
   onLogout,
+  onThemeChange,
   serverLabel,
   serverUrl,
+  theme,
   username,
 }: ExplorerUserMenuProps) => {
   const [open, setOpen] = useState(false);
@@ -206,6 +219,27 @@ export const ExplorerUserMenu = ({
               >
                 {COLOUR_MODES.map(({ label, mode }) => (
                   <ToggleButton key={mode} value={mode}>
+                    {label}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+            </div>
+          ) : null}
+          {onThemeChange ? (
+            <div className="vuuExplorerUser-section">
+              <Text color="secondary" styleAs="label">
+                Theme
+              </Text>
+              <ToggleButtonGroup
+                aria-label="Theme"
+                className="vuuExplorerUser-modes"
+                onChange={(evt: SyntheticEvent<HTMLButtonElement>) =>
+                  onThemeChange(evt.currentTarget.value as ExplorerTheme)
+                }
+                value={theme}
+              >
+                {THEMES.map(({ label, theme: value }) => (
+                  <ToggleButton key={value} value={value}>
                     {label}
                   </ToggleButton>
                 ))}

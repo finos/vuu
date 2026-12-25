@@ -1,0 +1,14 @@
+.salt-theme.explorer-theme {
+  --salt-overlayable-shadow-scroll: var(--salt-shadow-lowest);
+  --salt-overlayable-shadow-scroll-reverse: var(--salt-shadow-lowest-reverse);
+  --salt-overlayable-shadow-region: var(--salt-shadow-lower);
+  --salt-overlayable-shadow: var(--salt-shadow-lower);
+  --salt-overlayable-shadow-hover: var(--salt-shadow-low);
+  --salt-overlayable-shadow-popout: var(--salt-shadow-mediumLow);
+  --salt-overlayable-shadow-drag: var(--salt-shadow-mediumLow);
+  --salt-overlayable-shadow-modal: var(--salt-shadow-medium);
+  --salt-overlayable-background: light-dark(var(--salt-color-white-65a), var(--salt-color-black-65a));
+  --salt-overlayable-background-hover: light-dark(var(--salt-color-black-5a), var(--salt-color-white-5a));
+  --salt-overlayable-background-highlight: light-dark(var(--salt-color-black-30a), var(--salt-color-white-30a));
+  --salt-overlayable-background-rangeSelection: light-dark(var(--salt-color-black-20a), var(--salt-color-white-20a));
+}

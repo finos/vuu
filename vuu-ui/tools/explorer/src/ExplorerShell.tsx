@@ -23,7 +23,11 @@ import { ExplorerContextPanel } from "./ExplorerContextPanel";
 import { ExplorerDataFormatting } from "./ExplorerDataFormatting";
 import { ExplorerNav } from "./ExplorerNav";
 import { ExplorerStart } from "./ExplorerStart";
-import { type ColourMode, ExplorerUserMenu } from "./ExplorerUserMenu";
+import {
+  type ColourMode,
+  type ExplorerTheme,
+  ExplorerUserMenu,
+} from "./ExplorerUserMenu";
 import { SavedStateWorkspaces } from "./SavedStateWorkspaces";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
 
@@ -55,6 +59,9 @@ export interface ExplorerShellProps {
    */
   colourMode?: ColourMode;
   onColourModeChange?: (mode: ColourMode) => void;
+  /** The theme chosen. With onThemeChange, the user menu offers it. */
+  theme?: ExplorerTheme;
+  onThemeChange?: (theme: ExplorerTheme) => void;
   /** Adds Log out to the user menu. */
   onLogout?: () => void;
   /**
@@ -92,6 +99,8 @@ export interface ExplorerShellProps {
 export const ExplorerShell = ({
   colourMode,
   onColourModeChange,
+  onThemeChange,
+  theme,
   app,
   environment,
   environmentCount = 1,
@@ -193,6 +202,8 @@ export const ExplorerShell = ({
   const userMenuProps = {
     colourMode,
     onColourModeChange,
+    onThemeChange,
+    theme,
     onLogout: onLogout ? () => void leaveAfterSaving(onLogout) : undefined,
     serverLabel,
     serverUrl: websocketUrl,

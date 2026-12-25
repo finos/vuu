@@ -1,0 +1,9 @@
+.salt-theme.explorer-theme {
+  --salt-focused-outlineColor: light-dark(var(--salt-color-accent-700), var(--salt-color-accent-300));
+  --salt-focused-onSolid-outlineColor: var(--salt-color-white-80a);
+  --salt-focused-outlineStyle: var(--salt-borderStyle-dotted);
+  --salt-focused-outlineWidth: var(--salt-size-fixed-200);
+  --salt-focused-outlineInset: 0px;
+  --salt-focused-outlineOffset: 0px;
+  --salt-focused-outline: var(--salt-focused-outlineWidth) var(--salt-focused-outlineStyle) var(--salt-focused-outlineColor);
+}

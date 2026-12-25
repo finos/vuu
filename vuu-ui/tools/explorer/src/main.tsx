@@ -17,7 +17,7 @@ import {
   serverName,
 } from "./config";
 import { ExplorerShell } from "./ExplorerShell";
-import type { ColourMode } from "./ExplorerUserMenu";
+import type { ColourMode, ExplorerTheme } from "./ExplorerUserMenu";
 import { KeycloakSignInPanel } from "./KeycloakSignInPanel";
 import { canSignInHere, createKeycloakSignIn } from "./keycloakSignIn";
 import { LoginPanel } from "./LoginPanel";
@@ -31,10 +31,39 @@ import "@vuu-ui/vuu-data-remote/inspector";
 
 import "@vuu-ui/vuu-icons/index.css";
 import "@vuu-ui/vuu-theme/index.css";
+import "@fontsource/open-sans/300.css";
+import "@fontsource/open-sans/400.css";
+import "@fontsource/open-sans/500.css";
+import "@fontsource/open-sans/600.css";
+import "@fontsource/open-sans/700.css";
+import "@fontsource/open-sans/800.css";
+import "./theme/index.css";
 import "./app.css";
 
 // The vuu-theme defines a purple accent, which Salt's Accent type omits.
 const vuuPurple = "purple" as Accent;
+
+/** Each theme's own accent. */
+const accents: Record<ExplorerTheme, Accent> = {
+  "explorer-theme": "blue",
+  "vuu-theme": vuuPurple,
+};
+
+const THEME_KEY = "vuu-explorer:theme";
+
+/** The theme chosen, kept in the browser. */
+const useExplorerTheme = () => {
+  const [theme, setTheme] = useState<ExplorerTheme>(() =>
+    localStorage.getItem(THEME_KEY) === "explorer-theme"
+      ? "explorer-theme"
+      : "vuu-theme",
+  );
+  const changeTheme = useCallback((value: ExplorerTheme) => {
+    localStorage.setItem(THEME_KEY, value);
+    setTheme(value);
+  }, []);
+  return { changeTheme, theme } as const;
+};
 
 const COLOUR_MODE_KEY = "vuu-explorer:colour-mode";
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -91,6 +120,7 @@ const connect = async ({ websocketUrl }: ExplorerServer, token: string) => {
 
 const Explorer = ({ servers }: ExplorerConfig) => {
   const { changeColourMode, colourMode, mode } = useColourMode();
+  const { changeTheme, theme } = useExplorerTheme();
   const [username, setUsername] = useState<string>();
   // Signing in to a server in this tab before: Keycloak's redirect back, or
   // a reload. Sign-in carries on with that server.
@@ -246,17 +276,19 @@ const Explorer = ({ servers }: ExplorerConfig) => {
 
   return (
     <SaltProviderNext
-      accent={vuuPurple}
+      accent={accents[theme]}
       corner="rounded"
       density="high"
       mode={mode}
-      theme="vuu-theme"
+      theme={theme}
     >
       {signedIn ? (
         <VuuDataSourceProvider key={server.id}>
           <ExplorerShell
             colourMode={colourMode}
             onColourModeChange={changeColourMode}
+            onThemeChange={changeTheme}
+            theme={theme}
             app={server.app}
             environment={server.environment}
             environmentCount={environmentCount}

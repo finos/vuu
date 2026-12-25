@@ -50,6 +50,32 @@ The entry may be either a tree of files linked by `@import` (e.g.
 `@vuu-ui/vuu-theme`) or a bundled file containing `/* css/... */` source marker
 comments (e.g. `@salt-ds/theme`).
 
+## A theme with no palette
+
+```sh
+node tools/vuu-theme-model/src/remove-palette-cli.ts \
+  --entry node_modules/@salt-ds/theme/css/theme-next.css \
+  --theme-class my-theme --out path/to/my-theme
+```
+
+writes a copy of a Salt theme that has foundations and characteristics only,
+as a starting point for a theme of your own. Every token keeps its value, so
+it looks the same as Salt until you edit it.
+
+- A characteristic refers directly to a foundation. Where it differs by mode,
+  it is `light-dark(<light>, <dark>)`, which follows `color-scheme`. Vite
+  rewrites `light-dark()` for browsers that lack it.
+- `foundations/accent.css` has one accent ramp, `--salt-color-accent-*`.
+  Replace it to brand the theme. An accent the theme doesn't know gets blue.
+- `foundations/corner.css` keeps the four `--salt-palette-corner*` tokens that
+  Salt components use by name.
+- Rules apply under `<SaltProviderNext theme="my-theme">`, so the theme can be
+  loaded beside another.
+
+The theme also needs base styles: text, `color-scheme` and focus outline. See
+`global.css` in the Explorer's theme, `tools/explorer/src/theme`. The folder
+given by `--out` must be empty, so edits are never overwritten.
+
 ## What is modelled
 
 Only the **shared foundations** (`css/foundations`) and the **next** theme
