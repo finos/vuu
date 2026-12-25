@@ -4,7 +4,7 @@ import {
   type HeadingFont,
   SaltProviderNext,
 } from "@salt-ds/core";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
+import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import {
   type Density,

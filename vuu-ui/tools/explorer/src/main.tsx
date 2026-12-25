@@ -5,8 +5,11 @@ import {
   StackLayout,
   Text,
 } from "@salt-ds/core";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
-import { ConnectionManager, authenticate } from "@vuu-ui/vuu-data-remote";
+import {
+  ConnectionManager,
+  authenticate,
+  VuuDataSourceProvider,
+} from "@vuu-ui/vuu-data-remote";
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { version } from "../package.json";

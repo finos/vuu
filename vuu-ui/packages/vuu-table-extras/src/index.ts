@@ -108,6 +108,12 @@ export {
   ConfirmSubmitPrompt,
   type ConfirmSubmitPromptProps,
 } from "./editable-table/ConfirmSubmitPrompt";
+export {
+  type FormConfig,
+  type FormFieldDescriptor,
+  SessionEditingForm,
+  type SessionEditingFormProps,
+} from "./session-editing-form/SessionEditingForm";
 export * from "./table-editor";
 export * from "./table-picker";
 export {
@@ -122,3 +128,10 @@ export {
   TableSettingsSection,
   type TableSettingsSectionProps,
 } from "./table-settings/TableSettings";
+export {
+  isRowMenu,
+  isSelectionMenu,
+  type MenuActionConfig,
+  useVuuMenuActions,
+  type VuuMenuActionHookProps,
+} from "./vuu-menu-actions/useVuuMenuActions";

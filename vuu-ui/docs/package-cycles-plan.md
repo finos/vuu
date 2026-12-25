@@ -14,9 +14,10 @@ new cycles.
 | B4 `table → table-extras` | **Done.** `TableProvider`, `ColumnMenu`, `useColumnActions` and `ColumnModel` moved into `vuu-table`; `vuu-table-extras` re-exports them. |
 | B6, B7 `layout → data-react`, `layout → datatable` | **Done.** `vuu-datatable` and `vuu-data-react` no longer import `vuu-layout`, so these edges close no cycle. `LinkedTableView` deleted; `usePersistFilterState` and `useVisualLinks` moved into `feature-filter-table`, their only user. |
 | B2 `ui-controls → layout` | **Done.** `vuu-layout` and `vuu-shell` removed. `vuu-ui-controls` re-exports `core`'s `ContextPanelProvider`. |
-| B5 `table → data-react` | **Done.** The edit validation checker and built-in rules moved into `vuu-data-editing`; `vuu-data-react` re-exports them. |
+| B5 `table → data-react` | **Done.** The edit validation checker and built-in rules moved into `vuu-data-editing`. |
 | B3 `ui-controls → table` | **Done.** `applyHighlighting` moved into `vuu-utils`; `TablePicker` and `TableSearch` moved into `vuu-table-extras`. |
 | `utils ⇄ filter-parser` | **Done.** `filter-evaluation-utils` moved into `vuu-utils`. `vuu-filter-parser` no longer imports `vuu-utils`. No runtime edges remain in the allow-list. |
+| Empty `vuu-data-react` | **Done.** The package only re-exports the four things client apps use. Delete it once they import from the new packages. |
 | Saved state on `main` | **Done.** `usePersistedState` and the persistence service are in `@vuu-ui/core`. They replace `View`'s `ViewContext` `load`/`save`, a prerequisite for removing `vuu-layout`. |
 | T1–T7 type-only edges | Open. 2 deep imports in the allow-list. |
 | `package.json` hygiene | Open |
@@ -107,23 +108,19 @@ T4. It has no runtime imports from other `@vuu-ui` packages.
 
 ## Where the code that survives the removals should go
 
-These are the runtime uses of `vuu-data-react` by other packages. Each destination
-is chosen so that it can't create a new cycle.
+No package or app in the repo imports `vuu-data-react`. Its code moved as follows:
 
-| From | Used by | What | Destination |
-|---|---|---|---|
-| `vuu-data-react` | `table-extras` | `useLookupValues` | Anything at or below `table-extras` is fine. `vuu-data-editing` has a different hook of the same name. |
-| | apps | `VuuDataSourceProvider`, `useAutoLoginToVuuServer`, `useVisualLinks`, `useVuuMenuActions`, `EditForm`, … | Decide per item. Anything that imports `table` must sit above it. |
+| What | Now in | Still exported by `vuu-data-react` |
+|---|---|---|
+| `useSessionDataSource`, `useVuuTables` | `core` | Yes, deprecated |
+| `VuuDataSourceProvider`, `useAutoLoginToVuuServer` (internal) | `vuu-data-remote`. `core` can't have it: `core → data-remote → utils → core` | Yes, deprecated |
+| `useLostConnection` | `vuu-notifications`, taking `ConnectionManager` as an argument, like `useServerNotifications` | Yes, deprecated, with no argument |
+| `useVuuMenuActions`, `SessionEditingForm` | `vuu-table-extras`, because they need `vuu-table` | No |
+| `useLookupValues` | `vuu-table-extras`, internal to its cell renderers | No |
+| `EditForm`, `useEditForm`, `UnsavedChangesReport` | Deleted. `vuu-data-editing` has the current `EditForm` | No |
 
 `grid-layout` imports only from `vuu-utils` and `vuu-ui-controls` and is not on any cycle,
 so it fits as the layout replacement.
-
-Size of the remaining removals, by files importing the package outside itself:
-
-| Package | Own source files | Packages | Showcase | Sample apps |
-|---|---|---|---|---|
-| `vuu-data-react` | 20 | `table-extras` 2 | 13 | 8 |
-| `vuu-layout` | 74 | `shell` 14, `datatable` 3, `ui-controls` 1, `data-react` 1 | 43 | 10 |
 
 ## Target layering (bottom → top)
 
@@ -137,8 +134,7 @@ Size of the remaining removals, by files importing the package outside itself:
 6  vuu-data-editing · vuu-notifications · grid-layout
 7  vuu-table
 8  vuu-table-extras · vuu-filters
-9  vuu-shell
-10 vuu-datatable
+9  vuu-datatable
 ```
 
 A package may import only from lower layers (or the same layer, as long as it doesn't
@@ -228,7 +224,7 @@ Extend the Phase 0 script so declared deps must match imports. Then
    `usePersistFilterState` and `useVisualLinks` into `feature-filter-table` (B6, B7)~~ (done)
 5. ~~Remove `vuu-layout` and `vuu-shell`, including B2; sample apps rewritten on `grid-layout`
    with `usePersistedState`~~ (done)
-6. Remove `vuu-data-react`. B5 is done
+6. Remove `vuu-data-react`. Its code has moved; delete the package when client apps no longer import it
 7. ~~B3 (`applyHighlighting`, table-based pickers)~~ (done). Ship with a breaking release.
 8. ~~Phase 3 (filter-parser)~~ (done)
 9. Phase 4 + Phase 5, and switch the checker from allow-list to "no cycles"

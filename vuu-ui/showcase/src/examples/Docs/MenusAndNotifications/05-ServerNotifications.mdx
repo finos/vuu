@@ -9,7 +9,7 @@ There are two routes, depending on what made the request:
 
 | The request came from                           | The notification is shown by                                |
 | ----------------------------------------------- | ----------------------------------------------------------- |
-| A menu item that the server defined             | `useVuuMenuActions`, from `@vuu-ui/vuu-data-react`          |
+| A menu item that the server defined             | `useVuuMenuActions`, from `@vuu-ui/vuu-table-extras`        |
 | Any other call, such as `dataSource.rpcRequest` | `useServerNotifications`, from `@vuu-ui/vuu-notifications`  |
 
 Both need a [`NotificationsProvider`](./04-Notifications.mdx) above them.
@@ -64,8 +64,6 @@ The client knows nothing about cancelling orders. The server sent the menu item,
 The hook also needs a `ModalProvider`, because some menu items open a dialog.
 
 The `orders` table here is a [test module](../02-DataSources/05-LocalDevelopment.mdx) in the browser. With a real server the code is the same.
-
-> `@vuu-ui/vuu-data-react` is being retired. `useVuuMenuActions` is still the way to show server menus until it moves.
 
 ## Other requests
 
@@ -151,6 +149,17 @@ The toast shows the server's message. Its status and header come from the rest o
 - Call `useServerNotifications` in one place only. Each use shows its own copy of every toast.
 - When a component already shows the error from a failed request, the user sees it twice: in the component and as a toast. Leave the toast to report it, or use an [interceptor](./04-Notifications.mdx#keep-a-history) to suppress it.
 - Write server messages for the user. They are shown as they are.
+
+## Lost connection
+
+`useLostConnection` covers the workspace with a "Connection lost" message while the connection to the server is down, and removes it when the connection returns. Call it once, next to `useServerNotifications`:
+
+```tsx
+import { ConnectionManager } from "@vuu-ui/vuu-data-remote";
+import { useLostConnection } from "@vuu-ui/vuu-notifications";
+
+useLostConnection(ConnectionManager);
+```
 
 ## Next steps
 

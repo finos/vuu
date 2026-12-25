@@ -1,5 +1,5 @@
 import type { TableSchema } from "@vuu-ui/vuu-data-types";
-import { useData } from "@vuu-ui/core";
+import { useData } from "../context-definitions/DataProvider";
 import { useCallback, useEffect, useState } from "react";
 
 export const useVuuTables = () => {

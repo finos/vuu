@@ -23,7 +23,6 @@
   "dependencies": {
     "@vuu-ui/core": "5.0.0",
     "@vuu-ui/vuu-data-remote": "5.0.0",
-    "@vuu-ui/vuu-data-react": "5.0.0",
     "@vuu-ui/vuu-filters": "5.0.0",
     "@vuu-ui/vuu-notifications": "5.0.0",
     "@vuu-ui/vuu-table": "5.0.0",

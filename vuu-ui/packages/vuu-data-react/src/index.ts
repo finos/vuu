@@ -1,17 +1,12 @@
-export * from "./data-editing";
-export * from "./datasource-provider";
-export { useLookupValues } from "./hooks/useLookupValues";
-export { useSessionDataSource } from "./hooks/useSessionDataSource";
-export {
-  getTypeaheadParams,
-  useTypeaheadSuggestions,
-} from "@vuu-ui/vuu-utils";
-export {
-  isRowMenu,
-  isSelectionMenu,
-  useVuuMenuActions,
-  type MenuActionConfig,
-} from "./hooks/useVuuMenuActions";
-export { useVuuTables } from "./hooks/useVuuTables";
-export { useLostConnection } from "./lost-connection-indicator/useLostConnection";
-export * from "./session-editing-form";
+import { ConnectionManager } from "@vuu-ui/vuu-data-remote";
+import { useLostConnection as useLostConnectionToSource } from "@vuu-ui/vuu-notifications";
+
+/** @deprecated import from @vuu-ui/core */
+export { useSessionDataSource, useVuuTables } from "@vuu-ui/core";
+
+/** @deprecated import from @vuu-ui/vuu-data-remote */
+export { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
+
+/** @deprecated use `useLostConnection(ConnectionManager)` from @vuu-ui/vuu-notifications */
+export const useLostConnection = () =>
+  useLostConnectionToSource(ConnectionManager);

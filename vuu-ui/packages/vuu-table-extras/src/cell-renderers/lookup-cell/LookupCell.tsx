@@ -1,4 +1,4 @@
-import { useLookupValues } from "@vuu-ui/vuu-data-react";
+import { useLookupValues } from "../useLookupValues";
 import { TableCellRendererProps } from "@vuu-ui/vuu-table-types";
 import { dataAndColumnUnchanged, registerComponent } from "@vuu-ui/vuu-utils";
 import { memo } from "react";

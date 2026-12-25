@@ -1,7 +1,7 @@
 import { Button } from "@salt-ds/core";
 import { useData } from "@vuu-ui/core";
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
-import { useVuuMenuActions } from "@vuu-ui/vuu-data-react";
+import { useVuuMenuActions } from "@vuu-ui/vuu-table-extras";
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import {
   NotificationsProvider,

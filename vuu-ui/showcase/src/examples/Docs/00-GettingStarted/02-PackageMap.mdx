@@ -76,7 +76,7 @@ with it.
 
 | Package                  | Replacement                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------- |
-| `@vuu-ui/vuu-data-react` | Its parts are moving to other packages. Until they move, `VuuDataSourceProvider` is still the way to provide server data; see [Connecting to a Vuu server](./04-ConnectingToAServer.mdx). |
+| `@vuu-ui/vuu-data-react` | `VuuDataSourceProvider` from `@vuu-ui/vuu-data-remote`; `useSessionDataSource` and `useVuuTables` from `@vuu-ui/core`; `useLostConnection(ConnectionManager)` from `@vuu-ui/vuu-notifications`. |
 
 `DataProvider` and `useData` are also exported by `@vuu-ui/vuu-utils`. Those
 exports are deprecated: import them from `@vuu-ui/core`.

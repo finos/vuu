@@ -1,4 +1,4 @@
-import { useVuuMenuActions } from "@vuu-ui/vuu-data-react";
+import { useVuuMenuActions } from "@vuu-ui/vuu-table-extras";
 import {
   RpcResponseHandler,
   DataSourceSubscribeCallback,

@@ -48,7 +48,7 @@ The saved `filterSpec` includes `filterStruct`, so the restored filter keeps its
 of `false` marks a change the server has not yet acknowledged. Saving only confirmed changes avoids persisting a
 config the server rejects.
 
-`useSessionDataSource` in `@vuu-ui/vuu-data-react` takes an `onConfigChange` prop for this. The filter table
+`useSessionDataSource` in `@vuu-ui/core` takes an `onConfigChange` prop for this. The filter table
 sample app (`sample-apps/feature-filter-table`) uses it to persist its DataSource config.
 
 ### Restoring filter components

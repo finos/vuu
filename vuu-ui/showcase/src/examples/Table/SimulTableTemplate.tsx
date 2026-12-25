@@ -1,5 +1,4 @@
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
-import { useVuuMenuActions } from "@vuu-ui/vuu-data-react";
 import { getSchema, SimulTableName } from "@vuu-ui/vuu-data-test";
 import { Table, TableProps, useTableConfig } from "@vuu-ui/vuu-table";
 import {
@@ -8,6 +7,7 @@ import {
   TableFooter,
   TabbedTableSettingsAction,
   TableFooterTray,
+  useVuuMenuActions,
 } from "@vuu-ui/vuu-table-extras";
 import {
   ColumnDescriptor,

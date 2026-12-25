@@ -8,7 +8,7 @@ import {
 } from "@salt-ds/core";
 import { type CSSProperties, useMemo } from "react";
 import { SimulTable } from "./SimulTableTemplate";
-import { useSessionDataSource } from "@vuu-ui/vuu-data-react";
+import { useSessionDataSource } from "@vuu-ui/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { toColumnName } from "@vuu-ui/vuu-utils";
 import { DataSource } from "@vuu-ui/vuu-data-types";

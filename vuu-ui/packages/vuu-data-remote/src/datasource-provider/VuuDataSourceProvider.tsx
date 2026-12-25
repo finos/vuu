@@ -1,6 +1,7 @@
-import { ConnectionManager, VuuDataSource } from "@vuu-ui/vuu-data-remote";
 import { DataProvider } from "@vuu-ui/core";
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
+import ConnectionManager from "../ConnectionManager";
+import { VuuDataSource } from "../VuuDataSource";
 import { useAutoLoginToVuuServer } from "./useAutoLoginToVuuServer";
 
 const getServerAPI = () => ConnectionManager.serverAPI;
