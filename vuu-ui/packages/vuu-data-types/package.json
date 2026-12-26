@@ -11,8 +11,6 @@
   "devDependencies": {
     "@vuu-ui/vuu-filter-types": "5.0.0-alpha.5",
     "@vuu-ui/vuu-protocol-types": "5.0.0-alpha.5",
-    "@vuu-ui/vuu-table-types": "5.0.0"
-  },
-  "dependencies": {},
-  "peerDependencies": {}
+    "@vuu-ui/vuu-table-types": "5.0.0-alpha.5"
+  }
 }

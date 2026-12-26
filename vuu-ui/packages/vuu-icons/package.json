@@ -14,11 +14,11 @@
     "build": "node ../../scripts/run-build-rslib.ts",
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
-  "dependencies": {
-    "clsx": "^2.0.0"
-  },
   "peerDependencies": {
     "react": "^19.2.3",
     "react-dom": "^19.2.3"
+  },
+  "dependencies": {
+    "clsx": "^2.0.0"
   }
 }

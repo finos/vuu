@@ -3,7 +3,7 @@ import type {
   OpenDialogActionWithSchema,
   TableSchema,
 } from "@vuu-ui/vuu-data-types";
-import type { FormConfig, FormFieldDescriptor } from "@vuu-ui/vuu-data-react";
+import type { FormConfig, FormFieldDescriptor } from "@vuu-ui/vuu-table-extras";
 
 const static_config: { [key: string]: Partial<FormConfig> } = {
   OPEN_EDIT_RESET_FIX: {

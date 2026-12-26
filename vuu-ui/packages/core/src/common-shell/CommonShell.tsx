@@ -6,7 +6,7 @@ import {
   type Mode,
   type ThemeName,
 } from "@salt-ds/core";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
+import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 import type { ComponentType, ReactNode } from "react";
 import { ModalProvider } from "../modal-provider/ModalProvider";
 import type { RemoteModuleDescriptor } from "../RemoteModuleDescriptor";

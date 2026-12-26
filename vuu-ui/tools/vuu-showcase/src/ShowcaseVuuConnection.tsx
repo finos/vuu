@@ -8,7 +8,7 @@ import {
   VUU_AUTH_TOKEN_STORAGE_KEY,
   VuuConnectionRegistry,
 } from "@vuu-ui/core";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
+import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 import type { ReactNode } from "react";
 
 const SHOWCASE_CONNECTION_ID = "vuu-showcase";

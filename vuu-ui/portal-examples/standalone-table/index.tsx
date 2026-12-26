@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { App } from "./src/App";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
+import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 
 const container = document.getElementById("root");
 if (container) {

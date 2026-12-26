@@ -1,7 +1,7 @@
 import { ModalProvider } from "@vuu-ui/core";
 import { createRoot } from "react-dom/client";
 import { SaltProviderNext } from "@salt-ds/core";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-react";
+import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import UserAdmin from "./UserAdmin";

@@ -237,4 +237,32 @@ describe("ConnectionManager", () => {
       expect(mocks.workers.length).toBe(workerCount);
     });
   });
+
+  describe("connectionStatusSourceFor", () => {
+    it("follows only its own connection, until the listener is removed", async () => {
+      const id = nextConnectionId();
+      const otherId = nextConnectionId();
+      const source = ConnectionManager.connectionStatusSourceFor(id);
+      expect(ConnectionManager.connectionStatusSourceFor(id)).toBe(source);
+      expect(source.connected).toBe(false);
+
+      await ConnectionManager.connectTo(id, connectOptions);
+      const worker = lastWorker();
+      await ConnectionManager.connectTo(otherId, connectOptions);
+      const otherWorker = lastWorker();
+
+      const listener = vi.fn();
+      source.on("connection-status", listener);
+      otherWorker.onMessage("disconnected");
+      expect(listener).not.toHaveBeenCalled();
+      worker.onMessage("disconnected");
+      expect(listener.mock.calls).toEqual([["disconnected"]]);
+      expect(source.connected).toBe(false);
+
+      source.removeListener("connection-status", listener);
+      worker.onMessage("reconnected");
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(source.connected).toBe(true);
+    });
+  });
 });
