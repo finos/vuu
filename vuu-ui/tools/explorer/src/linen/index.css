@@ -1,0 +1,9 @@
+/*
+ * Linen: warm, muted and flat. Applied with the palette-free Salt theme in
+ * ../theme, it holds only what differs from that theme. Most of the look comes
+ * from the foundations; the characteristics that point at them are unchanged
+ * unless they are listed here.
+ */
+@import url("./foundations.css");
+@import url("./characteristics.css");
+@import url("./components.css");

@@ -35,12 +35,13 @@ const COLOUR_MODES: { label: string; mode: ColourMode }[] = [
   { label: "System", mode: "system" },
 ];
 
-/** The class of the theme, as SaltProviderNext takes it. */
-export type ExplorerTheme = "vuu-theme" | "explorer-theme";
+/** The themes offered, each named by its own class. */
+export type ExplorerTheme = "vuu-theme" | "explorer-theme" | "linen-theme";
 
 const THEMES: { label: string; theme: ExplorerTheme }[] = [
   { label: "Vuu", theme: "vuu-theme" },
   { label: "Salt", theme: "explorer-theme" },
+  { label: "Linen", theme: "linen-theme" },
 ];
 
 const MINUTE = 60_000;

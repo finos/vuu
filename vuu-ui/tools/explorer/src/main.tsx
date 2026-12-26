@@ -1,6 +1,7 @@
 import {
   type Accent,
   SaltProviderNext,
+  type SaltProviderNextProps,
   Spinner,
   StackLayout,
   Text,
@@ -37,27 +38,47 @@ import "@fontsource/open-sans/500.css";
 import "@fontsource/open-sans/600.css";
 import "@fontsource/open-sans/700.css";
 import "@fontsource/open-sans/800.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
 import "./theme/index.css";
+import "./linen/index.css";
 import "./app.css";
 
 // The vuu-theme defines a purple accent, which Salt's Accent type omits.
 const vuuPurple = "purple" as Accent;
 
-/** Each theme's own accent. */
-const accents: Record<ExplorerTheme, Accent> = {
-  "explorer-theme": "blue",
-  "vuu-theme": vuuPurple,
+/** What each theme gives the provider. */
+const themeProps: Record<
+  ExplorerTheme,
+  Pick<SaltProviderNextProps, "accent" | "density" | "theme">
+> = {
+  "explorer-theme": {
+    accent: "blue",
+    density: "high",
+    theme: "explorer-theme",
+  },
+  // Linen holds only its differences from the Salt theme, so has both classes.
+  "linen-theme": {
+    accent: "blue",
+    density: "medium",
+    theme: "explorer-theme linen-theme",
+  },
+  "vuu-theme": { accent: vuuPurple, density: "high", theme: "vuu-theme" },
 };
+
+const isExplorerTheme = (value: string | null): value is ExplorerTheme =>
+  value !== null && value in themeProps;
 
 const THEME_KEY = "vuu-explorer:theme";
 
 /** The theme chosen, kept in the browser. */
 const useExplorerTheme = () => {
-  const [theme, setTheme] = useState<ExplorerTheme>(() =>
-    localStorage.getItem(THEME_KEY) === "explorer-theme"
-      ? "explorer-theme"
-      : "vuu-theme",
-  );
+  const [theme, setTheme] = useState<ExplorerTheme>(() => {
+    const value = localStorage.getItem(THEME_KEY);
+    return isExplorerTheme(value) ? value : "vuu-theme";
+  });
   const changeTheme = useCallback((value: ExplorerTheme) => {
     localStorage.setItem(THEME_KEY, value);
     setTheme(value);
@@ -275,13 +296,7 @@ const Explorer = ({ servers }: ExplorerConfig) => {
   };
 
   return (
-    <SaltProviderNext
-      accent={accents[theme]}
-      corner="rounded"
-      density="high"
-      mode={mode}
-      theme={theme}
-    >
+    <SaltProviderNext {...themeProps[theme]} corner="rounded" mode={mode}>
       {signedIn ? (
         <VuuDataSourceProvider key={server.id}>
           <ExplorerShell
