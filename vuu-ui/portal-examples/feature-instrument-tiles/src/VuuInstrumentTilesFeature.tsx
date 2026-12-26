@@ -4,8 +4,8 @@ import {
   useData,
   usePersistedState,
   usePortalModuleInstanceId,
+  useSessionDataSource,
 } from "@vuu-ui/core";
-import { useSessionDataSource } from "@vuu-ui/vuu-data-react";
 import type {
   DataSource,
   DataSourceConfig,

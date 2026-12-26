@@ -1,5 +1,5 @@
 import { useIdMemo } from "@salt-ds/core";
-import { useSessionDataSource } from "@vuu-ui/vuu-data-react";
+import { useSessionDataSource } from "@vuu-ui/core";
 import type {
   DataSource,
   DataSourceSubscribeCallback,

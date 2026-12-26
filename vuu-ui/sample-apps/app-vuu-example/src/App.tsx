@@ -7,6 +7,7 @@ import {
   PortalPersistenceProvider,
   useAuthenticatedUser,
   useLogout,
+  useVuuConnectionId,
 } from "@vuu-ui/core";
 import {
   ConnectionManager,
@@ -63,7 +64,8 @@ const shellContext = { getDefaultColumnConfig };
 
 /** Reports a lost connection, and messages sent by the server. */
 const ServerNotifications = () => {
-  useLostConnection(ConnectionManager);
+  const connectionId = useVuuConnectionId();
+  useLostConnection(ConnectionManager.connectionStatusSourceFor(connectionId));
   useServerNotifications(ConnectionManager);
   return null;
 };

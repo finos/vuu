@@ -26,6 +26,6 @@
     "react-dom": "^19.2.3"
   },
   "devDependencies": {
-    "@vuu-ui/vuu-filter-types": "5.0.0"
+    "@vuu-ui/vuu-filter-types": "5.0.0-alpha.5"
   }
 }

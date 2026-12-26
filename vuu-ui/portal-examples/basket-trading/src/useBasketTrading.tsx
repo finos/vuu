@@ -1,5 +1,5 @@
 import { type JsonValue, usePersistedState } from "@vuu-ui/core";
-import { useVuuMenuActions } from "@vuu-ui/vuu-data-react";
+import { useVuuMenuActions } from "@vuu-ui/vuu-table-extras";
 import type {
   DataSourceRowWithBigint,
   DataSourceSubscribeCallback,

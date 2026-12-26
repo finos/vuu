@@ -14,7 +14,6 @@
     "**/*.css"
   ],
   "main": "index.ts",
-  "devDependencies": {},
   "dependencies": {
     "@vuu-ui/vuu-data-remote": "5.0.0-alpha.5",
     "@vuu-ui/vuu-context-menu": "5.0.0-alpha.5",

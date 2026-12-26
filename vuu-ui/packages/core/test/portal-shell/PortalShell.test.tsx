@@ -77,7 +77,8 @@ vi.mock("../../src/modal-provider/ModalProvider", () => ({
     <div data-provider="modal">{children}</div>
   ),
 }));
-vi.mock("@vuu-ui/vuu-data-react", () => ({
+vi.mock("@vuu-ui/vuu-data-remote", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@vuu-ui/vuu-data-remote")>()),
   VuuDataSourceProvider: ({ children }: { children: ReactNode }) => (
     <div data-provider="remote">{children}</div>
   ),

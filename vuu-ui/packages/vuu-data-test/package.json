@@ -14,8 +14,7 @@
     "@vuu-ui/vuu-data-local": "5.0.0-alpha.5",
     "@vuu-ui/vuu-utils": "5.0.0-alpha.5",
     "@heswell/module-admin": "1.1.0",
-    "@heswell/user-admin": "1.1.0",
-    "@vuu-ui/vuu-data-editing": "5.0.0-alpha.5"
+    "@heswell/user-admin": "1.1.0"
   },
   "devDependencies": {
     "@vuu-ui/vuu-protocol-types": "5.0.0-alpha.5",

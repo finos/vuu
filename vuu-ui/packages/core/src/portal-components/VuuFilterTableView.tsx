@@ -1,4 +1,4 @@
-import { useVuuMenuActions } from "@vuu-ui/vuu-data-react";
+import { useVuuMenuActions } from "@vuu-ui/vuu-table-extras";
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
 import type { DataSource, TableSchema } from "@vuu-ui/vuu-data-types";
 import { FilterTable } from "@vuu-ui/vuu-datatable";

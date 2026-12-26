@@ -11,7 +11,5 @@
   "devDependencies": {
     "@vuu-ui/vuu-data-types": "5.0.0-alpha.5",
     "@vuu-ui/vuu-table-types": "5.0.0-alpha.5"
-  },
-  "dependencies": {},
-  "peerDependencies": {}
+  }
 }

@@ -27,7 +27,6 @@
   },
   "dependencies": {
     "@vuu-ui/vuu-data-editing": "5.0.0-alpha.5",
-    "@vuu-ui/vuu-data-react": "5.0.0-alpha.5",
     "@vuu-ui/vuu-data-test": "5.0.0-alpha.5",
     "@vuu-ui/vuu-notifications": "5.0.0-alpha.5",
     "@vuu-ui/vuu-ui-controls": "5.0.0-alpha.5",
@@ -38,7 +37,8 @@
     "@vuu-ui/vuu-table-extras": "5.0.0-alpha.5",
     "@vuu-ui/core": "5.0.0-alpha.5",
     "@salt-ds/core": "1.77.0",
-    "react-router-dom": "7.18.3"
+    "react-router-dom": "7.18.3",
+    "@vuu-ui/vuu-data-remote": "5.0.0-alpha.5"
   },
   "peerDependencies": {
     "clsx": "^2.0.0",

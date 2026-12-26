@@ -17,8 +17,7 @@
   },
   "dependencies": {
     "@vuu-ui/vuu-utils": "5.0.0-alpha.5",
-    "@vuu-ui/vuu-data-editing": "5.0.0-alpha.5",
-    "@vuu-ui/core": "5.0.0"
+    "@vuu-ui/core": "5.0.0-alpha.5"
   },
   "publishExports": {
     "./inspector": {
