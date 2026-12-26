@@ -1,3 +1,4 @@
+import { useData } from "@vuu-ui/core";
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import { TableSearch } from "@vuu-ui/vuu-table-extras";
 import { DragDropProvider, useDragDropProvider } from "@vuu-ui/vuu-ui-controls";
@@ -10,7 +11,6 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useData } from "@vuu-ui/core";
 import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import {

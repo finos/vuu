@@ -172,7 +172,6 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
     subscribeProps: DataSourceSubscribeProps,
     callback: DataSourceSubscribeCallback,
   ) {
-    // super.subscribe(subscribeProps, this.handleMessageFromServer);
     if (subscribeProps.columns) {
       this.#requestedColumns = subscribeProps.columns;
     }
@@ -188,9 +187,11 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
       },
       callback,
     );
-    // biome-ignore lint/suspicious/noAssignInExpressions: <ignore>
-    const { viewport = this.viewport || (this.viewport = uuid()) } =
-      subscribeProps;
+    let viewport = subscribeProps.viewport ?? this.viewport;
+    if (!viewport) {
+      viewport = uuid();
+      this.viewport = viewport;
+    }
 
     if (
       this.#status === "disabled" ||

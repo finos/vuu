@@ -1,8 +1,3 @@
-export {
-  authenticate,
-  getVuuAuthToken,
-  parseVuuUserFromToken,
-} from "./authenticate";
 export * from "./ConnectionManager";
 export { default as ConnectionManager } from "./ConnectionManager";
 export * from "./constants";
@@ -17,9 +12,6 @@ export type {
 } from "./inspector-hook";
 export type * from "./inspector/inspector-messages";
 export { INSPECTOR_VERSION } from "./inspector/inspector-messages";
-export { LostConnectionHandler, RetryOptions } from "./LostConnectionHandler";
 export * from "./message-utils";
-export { VuuAuthenticator, VuuAuthTokenIssuePolicy } from "./VuuAuthenticator";
-export { VuuAuthProvider, type AuthProvider } from "./VuuAuthProvider";
 export * from "./VuuDataSource";
 export { isConnected, type ConnectionStatus } from "./WebSocketConnection";

@@ -57,6 +57,15 @@ export type ConnectionEvents = WebSocketConnectionEvents & {
   "server-notification": (action: ShowNotificationAction) => void;
 };
 export type ConnectionStatusListener = (status: ConnectionStatus) => void;
+
+export interface ConnectionStatusSource {
+  readonly connected: boolean;
+  on(event: "connection-status", listener: ConnectionStatusListener): void;
+  removeListener(
+    event: "connection-status",
+    listener: ConnectionStatusListener,
+  ): void;
+}
 export type VuuConnectionResult =
   | {
       loginResponse: VuuLoginSuccessResponse & { sessionId: string };
@@ -334,6 +343,7 @@ class ConnectionManager extends EventEmitter<ConnectionEvents> {
   static #instance: ConnectionManager;
   #connections = new Map<string, ConnectionChannel>();
   #connectionStatusListeners = new Map<string, Set<ConnectionStatusListener>>();
+  #connectionStatusSources = new Map<string, ConnectionStatusSource>();
 
   private constructor() {
     super();
@@ -397,12 +407,42 @@ class ConnectionManager extends EventEmitter<ConnectionEvents> {
       new Set<ConnectionStatusListener>();
     listeners.add(listener);
     this.#connectionStatusListeners.set(connectionId, listeners);
-    return () => {
-      listeners.delete(listener);
-      if (listeners.size === 0) {
-        this.#connectionStatusListeners.delete(connectionId);
-      }
-    };
+    return () => this.#removeConnectionStatusListener(connectionId, listener);
+  }
+
+  /**
+   * The status of one connection, in the form `useLostConnection` takes. The
+   * same object is returned for each call with the same id.
+   */
+  connectionStatusSourceFor(connectionId: string): ConnectionStatusSource {
+    let source = this.#connectionStatusSources.get(connectionId);
+    if (source === undefined) {
+      const isConnected = () => this.connectedFor(connectionId);
+      source = {
+        get connected() {
+          return isConnected();
+        },
+        on: (_, listener) => {
+          this.onConnectionStatus(connectionId, listener);
+        },
+        removeListener: (_, listener) => {
+          this.#removeConnectionStatusListener(connectionId, listener);
+        },
+      };
+      this.#connectionStatusSources.set(connectionId, source);
+    }
+    return source;
+  }
+
+  #removeConnectionStatusListener(
+    connectionId: string,
+    listener: ConnectionStatusListener,
+  ) {
+    const listeners = this.#connectionStatusListeners.get(connectionId);
+    listeners?.delete(listener);
+    if (listeners?.size === 0) {
+      this.#connectionStatusListeners.delete(connectionId);
+    }
   }
 
   async connect(options: ConnectOptions, throwOnRejected = false) {

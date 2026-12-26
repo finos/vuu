@@ -1,6 +1,6 @@
-import { EditRuleValidator } from "@vuu-ui/vuu-data-types";
-import { VuuColumnDataType } from "@vuu-ui/vuu-protocol-types";
-import {
+import type { EditRuleValidator } from "@vuu-ui/vuu-data-types";
+import type { VuuColumnDataType } from "@vuu-ui/vuu-protocol-types";
+import type {
   ColumnDescriptor,
   ColumnDescriptorCustomRenderer,
   ColumnTypeRendering,
@@ -8,7 +8,7 @@ import {
   HeaderCellProps,
   TableCellRendererProps,
 } from "@vuu-ui/vuu-table-types";
-import { FunctionComponent as FC, HTMLAttributes } from "react";
+import type { FunctionComponent as FC, HTMLAttributes } from "react";
 import {
   hasCustomRenderer,
   isColumnTypeRenderer,

@@ -3,24 +3,25 @@ import { useData } from "@vuu-ui/core";
 import { VuuLogo } from "@vuu-ui/vuu-icons";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
-import {
-  type DynamicFeatureDescriptor,
-  isCustomFeature,
-  isWildcardSchema,
-  wordify,
-} from "@vuu-ui/vuu-utils";
+import { isWildcardSchema, wordify } from "@vuu-ui/vuu-utils";
 import {
   useWorkspace,
   useWorkspaceDragSource,
   WorkspaceDragSourceScope,
 } from "@vuu-ui/workspace";
 import { type SyntheticEvent, useEffect, useMemo, useState } from "react";
-import { featurePanelTemplate, features } from "./FeaturePanel";
+import {
+  type AppFeature,
+  featurePanelTemplate,
+  features,
+} from "./FeaturePanel";
 import { SavedWorkspaces } from "./SavedWorkspaces";
 
 type NavView = "features" | "tables" | "workspaces";
 
-const customFeatures = features.filter(isCustomFeature);
+const customFeatures = features.filter(
+  ({ leftNavLocation = "vuu-features" }) => leftNavLocation === "vuu-features",
+);
 /** The feature that shows any table. */
 const tableFeature = features.find(({ featureProps }) =>
   isWildcardSchema(featureProps?.vuuTables),
@@ -53,7 +54,7 @@ const FeatureItem = ({
   feature,
   table,
 }: {
-  feature: DynamicFeatureDescriptor;
+  feature: AppFeature;
   table?: VuuTable;
 }) => {
   const template = useMemo(
@@ -80,7 +81,7 @@ const TableItems = ({
   feature,
   tables,
 }: {
-  feature: DynamicFeatureDescriptor;
+  feature: AppFeature;
   tables: VuuTable[];
 }) => {
   const modules = [...new Set(tables.map(({ module }) => module))];

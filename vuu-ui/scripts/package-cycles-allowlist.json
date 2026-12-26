@@ -3,5 +3,17 @@
     "vuu-data-types -> vuu-filter-types",
     "vuu-data-types -> vuu-table-types",
     "vuu-filter-types -> vuu-table-types"
+  ],
+  "runtimeEdges": [
+    "core -> grid-layout",
+    "core -> vuu-data-remote",
+    "core -> vuu-datatable",
+    "core -> vuu-filters",
+    "core -> vuu-notifications",
+    "core -> vuu-table",
+    "core -> vuu-table-extras",
+    "core -> vuu-ui-controls",
+    "core -> workspace",
+    "vuu-utils -> core"
   ]
 }

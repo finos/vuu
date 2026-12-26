@@ -1,7 +1,7 @@
 import { useData } from "@vuu-ui/core";
-import { DataSourceFilter, TableSchema } from "@vuu-ui/vuu-data-types";
+import type { DataSourceFilter, TableSchema } from "@vuu-ui/vuu-data-types";
 import { buildColumnMap, metadataKeys } from "@vuu-ui/vuu-utils";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { InstrumentTile } from "./InstrumentTile";
 import { InstrumentTileContainer } from "./InstrumentTileContainer";
 import { useDataSource } from "./useDataSource";
@@ -10,13 +10,9 @@ import "./VuuInstrumentTilesFeature.css";
 
 const classBase = "VuuInstrumentTilesFeature";
 
-export interface InstrumentTilesFeatureProps {
-  instrumentPricesSchema: TableSchema;
-}
-
 const { KEY } = metadataKeys;
 
-const instrumentKeys = ["AAA.L", "AAV.L", "ABB.MC", "ABK.N", "CDQ.L"];
+const instrumentKeys = ["AAOO.L", "AAPZ.AS", "ABB.MC", "ABK.N", "CDQ.L"];
 
 const filterSpec: DataSourceFilter = {
   filter: `ric in [${instrumentKeys.map((i) => `"${i}"`).join(",")}]`,
@@ -27,9 +23,11 @@ const filterSpec: DataSourceFilter = {
   },
 };
 
-const VuuInstrumentTilesFeature = ({
+const InstrumentTiles = ({
   instrumentPricesSchema,
-}: InstrumentTilesFeatureProps) => {
+}: {
+  instrumentPricesSchema: TableSchema;
+}) => {
   const { VuuDataSource } = useData();
 
   const dataSource = useMemo(
@@ -59,16 +57,39 @@ const VuuInstrumentTilesFeature = ({
   );
 
   return (
+    <InstrumentTileContainer>
+      {instruments.map((instrument) => (
+        <InstrumentTile
+          columnMap={columnMap}
+          instrument={instrument}
+          key={instrument[KEY]}
+        />
+      ))}
+    </InstrumentTileContainer>
+  );
+};
+
+const VuuInstrumentTilesFeature = () => {
+  const { getServerAPI } = useData();
+  const [instrumentPricesSchema, setInstrumentPricesSchema] =
+    useState<TableSchema>();
+
+  useEffect(() => {
+    getServerAPI()
+      .then((serverAPI) =>
+        serverAPI.getTableSchema({
+          module: "SIMUL",
+          table: "instrumentPrices",
+        }),
+      )
+      .then(setInstrumentPricesSchema);
+  }, [getServerAPI]);
+
+  return (
     <div className={classBase}>
-      <InstrumentTileContainer>
-        {instruments.map((instrument) => (
-          <InstrumentTile
-            columnMap={columnMap}
-            instrument={instrument}
-            key={instrument[KEY]}
-          />
-        ))}
-      </InstrumentTileContainer>
+      {instrumentPricesSchema ? (
+        <InstrumentTiles instrumentPricesSchema={instrumentPricesSchema} />
+      ) : null}
     </div>
   );
 };
