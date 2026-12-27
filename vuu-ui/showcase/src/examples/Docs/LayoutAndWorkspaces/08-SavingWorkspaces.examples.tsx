@@ -7,7 +7,7 @@ import {
   useWorkspace,
   WorkspaceHost,
   WorkspaceProvider,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { useMemo } from "react";
 import { renderers, settingsCodecs } from "./panels";
 

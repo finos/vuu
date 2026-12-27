@@ -5,7 +5,7 @@ import {
   useOptionalWorkspacePersistentStateStore,
   WorkspacePersistentStateProvider,
   WorkspacePersistentStateStore,
-} from "../src";
+} from "../../src/workspace";
 
 const Probe = ({
   onResult,

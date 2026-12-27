@@ -27,7 +27,7 @@ import {
   LocalWorkspacePersistenceService,
   WorkspaceHost,
   WorkspaceProvider,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { useMemo } from "react";
 import { AppContextPanel } from "./AppContextPanel";
 import { AppNav } from "./AppNav";

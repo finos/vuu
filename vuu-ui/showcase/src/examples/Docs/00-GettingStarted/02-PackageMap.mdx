@@ -49,7 +49,7 @@ To find where each package's API is documented, see the
 | Package               | What it gives you                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------------ |
 | `@vuu-ui/grid-layout` | `GridLayout`: panels on a CSS grid that users can resize, drag and stack.                  |
-| `@vuu-ui/workspace`   | Workspaces built on `GridLayout`: open, save and restore layouts, with workspace tabs.     |
+| `@vuu-ui/core/workspace` | Workspaces built on `GridLayout`: open, save and restore layouts, with workspace tabs. |
 
 See [Layout and workspaces](../LayoutAndWorkspaces/Index.mdx).
 
@@ -71,12 +71,13 @@ These are development dependencies, not part of the app.
 
 ## Being retired
 
-This package is still published, but is being replaced. Don't start new work
-with it.
+These packages are still published, but are being replaced. Don't start new work
+with them.
 
 | Package                  | Replacement                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------- |
 | `@vuu-ui/vuu-data-react` | `VuuDataSourceProvider` from `@vuu-ui/vuu-data-remote`; `useSessionDataSource` and `useVuuTables` from `@vuu-ui/core`; `useLostConnection(ConnectionManager)` from `@vuu-ui/vuu-notifications`. |
+| `@vuu-ui/workspace` | The same exports, from `@vuu-ui/core/workspace`. |
 
-`DataProvider` and `useData` are also exported by `@vuu-ui/vuu-utils`. Those
-exports are deprecated: import them from `@vuu-ui/core`.
+`DataProvider` and `useData` are also exported by `@vuu-ui/vuu-utils`. In an
+application, import them from `@vuu-ui/core`.

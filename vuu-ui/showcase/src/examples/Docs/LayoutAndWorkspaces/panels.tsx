@@ -4,7 +4,7 @@ import {
   type TypedComponentTemplate,
   useGridComponentSettingsUpdater,
 } from "@vuu-ui/grid-layout";
-import { createWorkspaceComponentRegistries } from "@vuu-ui/workspace";
+import { createWorkspaceComponentRegistries } from "@vuu-ui/core/workspace";
 import type { ReactNode } from "react";
 
 import "./layout-examples.css";

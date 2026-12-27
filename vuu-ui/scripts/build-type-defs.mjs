@@ -3,7 +3,7 @@ import { readPackageJson } from "./utils.mjs";
 import { execWait } from "./utils.mjs";
 
 const packageJson = readPackageJson();
-const { name: scopedPackageName } = packageJson;
+const { exports: sourceExports = {}, name: scopedPackageName } = packageJson;
 const [, packageName] = scopedPackageName.split("/");
 
 const DIST_PATH = `../../dist`;
@@ -44,11 +44,25 @@ async function createTypeDefs() {
 function writePackageJSON() {
   return new Promise((resolve, reject) => {
     const packageJson = readPackageJson(`${outdir}/package.json`);
+    const subpathExports = Object.fromEntries(
+      Object.entries(sourceExports)
+        .filter(([subpath]) => subpath !== ".")
+        .map(([subpath, sourceFile]) => [
+          subpath,
+          {
+            types: sourceFile
+              .replace(/^\.\/src\//, "./types/")
+              .replace(/\.tsx?$/, ".d.ts"),
+            ...packageJson.exports[subpath],
+          },
+        ]),
+    );
     const newPackage = {
       ...packageJson,
       files: (packageJson.files || []).concat("/types"),
       exports: {
         ...packageJson.exports,
+        ...subpathExports,
         ".": {
           ...packageJson.exports["."],
           default: "./src/index.js",

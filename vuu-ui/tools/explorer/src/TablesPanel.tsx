@@ -7,7 +7,7 @@ import {
   WorkspaceDragSourceScope,
   useWorkspace,
   useWorkspaceDragSource,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { useEffect, useMemo, useState } from "react";
 import { VUU_TABLE_COMPONENT_TYPE } from "./VuuTablePanel";
 

@@ -1,14 +1,2 @@
-export * from "./LocalWorkspacePersistenceService";
-export * from "./MemoryWorkspacePersistenceService";
-export * from "./RemoteWorkspacePersistenceService";
-export * from "./WorkspaceController";
-export * from "./WorkspaceDragSource";
-export * from "./WorkspaceHost";
-export * from "./WorkspacePersistenceContext";
-export * from "./WorkspacePersistenceService";
-export * from "./WorkspacePersistentState";
-export * from "./WorkspaceProvider";
-export * from "./WorkspaceRepository";
-export * from "./WorkspaceStartPanel";
-export * from "./workspace-component-registry";
-export * from "./workspace-schemas";
+/** @deprecated Import from `@vuu-ui/core/workspace`. */
+export * from "@vuu-ui/core/workspace";

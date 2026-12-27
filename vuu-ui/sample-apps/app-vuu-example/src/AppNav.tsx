@@ -13,7 +13,7 @@ import {
   useWorkspace,
   useWorkspaceDragSource,
   WorkspaceDragSourceScope,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { type SyntheticEvent, useEffect, useMemo, useState } from "react";
 import { featurePanelTemplate, features } from "./FeaturePanel";
 import { SavedWorkspaces } from "./SavedWorkspaces";

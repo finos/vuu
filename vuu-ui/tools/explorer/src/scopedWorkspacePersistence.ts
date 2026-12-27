@@ -6,7 +6,7 @@ import {
   type UserPersistenceScope,
   type WorkspacePersistenceService,
   type WorkspaceSnapshotRecordV1,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 
 /**
  * Where a workspace is kept: for the app in every environment, or for the

@@ -19,7 +19,7 @@ import {
   WorkspaceHost,
   WorkspaceProvider,
   emptyWorkspaceSnapshot,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { type ReactNode, useMemo, useState } from "react";
 import { filterTableRegistries } from "../../VuuFeatures/filterTablePanel";
 import { LayoutComponentsPanel } from "./LayoutComponentsPanel";

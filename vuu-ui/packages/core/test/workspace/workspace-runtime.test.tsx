@@ -7,7 +7,7 @@ import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { UserPersistenceScope, WorkspacePersistenceService } from "../src";
+import type { UserPersistenceScope, WorkspacePersistenceService } from "../../src/workspace";
 import {
   WorkspaceController,
   WorkspaceProvider,
@@ -18,7 +18,7 @@ import {
   type WorkspaceContextValue,
   type WorkspaceSnapshotRecordV1,
   type WorkspaceSnapshotV1,
-} from "../src";
+} from "../../src/workspace";
 
 const layout = (id: string): GridLayoutDocument => ({
   components: [],

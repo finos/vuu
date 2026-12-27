@@ -2,8 +2,9 @@ export {
   DataContext,
   type DataContextProps,
   type DataSourceConstructor,
-} from "./context-definitions/DataContext";
-export { DataProvider, useData } from "./context-definitions/DataProvider";
+  DataProvider,
+  useData,
+} from "@vuu-ui/vuu-utils";
 export {
   type SessionStateHookProps,
   useSessionDataSource,
@@ -13,4 +14,7 @@ export * from "./context-panel";
 export * from "./persistence";
 export * from "./saved-state";
 export * from "./auth";
-export type { LocalVuuServer, VuuServerDescriptor } from "./VuuServerDescriptor";
+export type {
+  LocalVuuServer,
+  VuuServerDescriptor,
+} from "./VuuServerDescriptor";

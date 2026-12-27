@@ -10,7 +10,7 @@ import {
   jsonValueWorkspaceComponentCodec,
   useWorkspace,
   useWorkspaceDragSource,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import { Button, FlexLayout, StackLayout } from "@salt-ds/core";
 import { useMemo, useState } from "react";

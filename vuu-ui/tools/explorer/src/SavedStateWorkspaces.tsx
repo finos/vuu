@@ -4,7 +4,7 @@ import {
   type SavedStateWorkspacesClearResult,
   useOptionalSavedState,
 } from "@vuu-ui/core";
-import { useWorkspace } from "@vuu-ui/workspace";
+import { useWorkspace } from "@vuu-ui/core/workspace";
 import { useCallback, useEffect, useMemo } from "react";
 
 /**

@@ -12,7 +12,8 @@ type PackageExports = {
 };
 
 type Json = {
-  exports?: PackageExports;
+  /** In a source package.json, the source file of each entry point. */
+  exports?: PackageExports | Record<string, string>;
   files?: string[];
   main?: string;
   name: string;
@@ -27,6 +28,15 @@ export const readJson = (path: string) => {
   return JSON.parse(rawdata.toString()) as Json;
 };
 
+/** The built file for each source file named in `exports`. */
+const builtExports = (sourceExports: Record<string, string> = {}) =>
+  Object.fromEntries(
+    Object.entries(sourceExports).map(([subpath, sourceFile]) => [
+      subpath,
+      { import: sourceFile.replace(/\.tsx?$/, ".js") },
+    ]),
+  );
+
 export async function writePackageJSON(
   packageJson: Json,
   outdir: string,
@@ -35,6 +45,7 @@ export async function writePackageJSON(
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const {
+      exports: sourceExports,
       files: filesFromPackageJson = [],
       name: scopedPackageName,
       publishExports,
@@ -55,6 +66,7 @@ export async function writePackageJSON(
 
     const exports: PackageExports = {
       ".": { import: "./src/index.js" },
+      ...builtExports(sourceExports as Record<string, string>),
       ...publishExports,
     };
 

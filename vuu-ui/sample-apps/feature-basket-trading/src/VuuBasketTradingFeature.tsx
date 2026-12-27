@@ -1,5 +1,5 @@
 import { FlexItem, StackLayout } from "@salt-ds/core";
-import { ContextPanelProvider } from "@vuu-ui/vuu-ui-controls";
+import { ContextPanelProvider } from "@vuu-ui/core";
 import { BasketTableEdit } from "./basket-table-edit";
 import { BasketTableLive } from "./basket-table-live";
 import { BasketToolbar } from "./basket-toolbar";
@@ -13,7 +13,7 @@ const classBase = "VuuBasketTradingFeature";
 export type BasketStatus = "design" | "on-market";
 
 export interface VuuBasketTradingFeatureProps {
-  /** Identifies the saved state of the feature, in a @vuu-ui/workspace. */
+  /** Identifies the saved state of the feature, in a workspace. */
   componentId?: string;
 }
 

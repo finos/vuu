@@ -83,12 +83,16 @@ export {
   useSortable,
 };
 
+/**
+ * Context declarations hosted in utils to minimize intra package dependencies.
+ * Applications import the data context from @vuu-ui/core, which exports it too.
+ */
 export {
   DataContext,
-  DataProvider,
-  useData,
-} from "./context-definitions/DataProvider";
-/** Context declarations hosted in utils to minimize intra package dependencies */
+  type DataContextProps,
+  type DataSourceConstructor,
+} from "./context-definitions/DataContext";
+export { DataProvider, useData } from "./context-definitions/DataProvider";
 export {
   DataSourceProvider,
   useDataSource,

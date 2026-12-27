@@ -1,5 +1,4 @@
 import { useIdMemo } from "@salt-ds/core";
-import { useSessionDataSource } from "@vuu-ui/core";
 import {
   DataSourceConfig,
   DataSourceConfigChangeHandler,
@@ -26,7 +25,7 @@ import {
   MenuActionConfig,
   useVuuMenuActions,
 } from "@vuu-ui/vuu-table-extras";
-import { useContextPanelAvailable } from "@vuu-ui/vuu-ui-controls";
+import { useSessionDataSource, useContextPanelAvailable } from "@vuu-ui/core";
 import {
   ColumnDescriptor,
   TableConfig,
@@ -87,7 +86,7 @@ const DisableOnSuspend: DataSourceSuspenseProps = {
 export interface VuuFilterTableFeatureProps extends FilterTableFeatureProps {
   /**
    * The id of the panel hosting the feature. With it, the feature's state is
-   * saved with the enclosing @vuu-ui/workspace; without it, state is not
+   * saved with the enclosing workspace; without it, state is not
    * saved.
    */
   componentId?: string;
