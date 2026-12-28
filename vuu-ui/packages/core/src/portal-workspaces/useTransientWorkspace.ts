@@ -9,7 +9,7 @@ import {
   useWorkspace,
   WorkspaceController,
   type WorkspaceSnapshotV1,
-} from "../workspace";
+} from "@vuu-ui/core/workspace";
 
 export interface TransientWorkspaceOptions {
   /** Defaults to the renderers of the enclosing `WorkspaceProvider`. */

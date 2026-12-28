@@ -7,8 +7,8 @@ import {
   parseVuuUserFromToken,
   VUU_AUTH_TOKEN_STORAGE_KEY,
   VuuConnectionRegistry,
+  VuuDataSourceProvider,
 } from "@vuu-ui/core";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 import type { ReactNode } from "react";
 
 const SHOWCASE_CONNECTION_ID = "vuu-showcase";

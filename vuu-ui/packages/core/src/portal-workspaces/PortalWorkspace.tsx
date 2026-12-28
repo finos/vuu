@@ -34,7 +34,7 @@ import {
   type WorkspaceController,
   WorkspacePersistentStateProvider,
   WorkspaceStartPanel,
-} from "../workspace";
+} from "@vuu-ui/core/workspace";
 import { PortalWorkspaceHeader } from "./PortalWorkspaceHeader";
 import {
   getWorkspaceIdFromPath,

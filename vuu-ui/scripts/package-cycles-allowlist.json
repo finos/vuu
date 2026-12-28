@@ -5,7 +5,6 @@
     "vuu-filter-types -> vuu-table-types"
   ],
   "runtimeEdges": [
-    "core -> vuu-data-remote",
     "core -> vuu-datatable",
     "core -> vuu-filters",
     "core -> vuu-table",

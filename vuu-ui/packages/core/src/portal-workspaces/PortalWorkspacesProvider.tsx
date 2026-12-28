@@ -13,7 +13,7 @@ import {
   type NamedWorkspaceDefinitionV1,
   type WorkspacePersistenceService,
   WorkspaceProvider,
-} from "../workspace";
+} from "@vuu-ui/core/workspace";
 import { SavedStateWorkspaces } from "./SavedStateWorkspaces";
 
 /** Workspace persistence namespace of portal workspaces. */

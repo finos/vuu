@@ -2,7 +2,7 @@ import {
   createWorkspaceComponentRegistries,
   type WorkspaceComponentRegistration,
   type WorkspaceComponentRegistries,
-} from "../workspace";
+} from "@vuu-ui/core/workspace";
 import {
   createPortalModuleComponentRegistration,
   type PortalModuleComponentOptions,
