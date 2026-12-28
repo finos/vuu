@@ -109,8 +109,7 @@ No package or app in the repo imports `vuu-data-react`. Its code moved as follow
 
 | What | Now in | Still exported by `vuu-data-react` |
 |---|---|---|
-| `useSessionDataSource`, `useVuuTables` | `core` | Yes, deprecated |
-| `VuuDataSourceProvider`, `useAutoLoginToVuuServer` (internal) | `vuu-data-remote`. `core` can't have it: `core → data-remote → utils → core` | Yes, deprecated |
+| `useSessionDataSource`, `useVuuTables`, `VuuDataSourceProvider`, `useAutoLoginToVuuServer` (internal) | `core` | Yes, deprecated, apart from the internal hook |
 | `useLostConnection` | `vuu-notifications`, taking `ConnectionManager` as an argument, like `useServerNotifications` | Yes, deprecated, with no argument |
 | `useVuuMenuActions`, `SessionEditingForm` | `vuu-table-extras`, because they need `vuu-table` | No |
 | `useLookupValues` | `vuu-table-extras`, internal to its cell renderers | No |

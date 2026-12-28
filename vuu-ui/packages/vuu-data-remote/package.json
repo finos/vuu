@@ -20,11 +20,6 @@
     "@vuu-ui/vuu-protocol-types": "5.0.0"
   },
   "dependencies": {
-    "@vuu-ui/core": "5.0.0",
     "@vuu-ui/vuu-utils": "5.0.0"
-  },
-  "peerDependencies": {
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3"
   }
 }
