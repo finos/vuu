@@ -150,7 +150,7 @@ jobs:
         if: always()
         run: ./.github/scripts/generate-playwright-summary.sh playwright-report/test-results.json >> $GITHUB_STEP_SUMMARY
 
-  # ensure the vuu example still builds
+  # ensure the vuu example still builds, and starts
   vuu-app-build:
     runs-on: ubuntu-latest
     steps:
@@ -162,3 +162,18 @@ jobs:
         run: cd ./vuu-ui && npm run build
       - name: Build Vuu app
         run: cd ./vuu-ui && npm run build:mf
+      - name: Install Playwright Browser
+        run: cd ./vuu-ui && npm exec -- playwright install --with-deps chromium
+      - name: Open the built portal
+        run: cd ./vuu-ui && npm run test:portal -- --project=sign-in
+      - name: Build Vuu app with local data
+        run: cd ./vuu-ui && npm run build:mf:local
+      - name: Open the built portal and its modules with local data
+        run: cd ./vuu-ui && npm run test:portal -- --project=local-data
+      - name: Upload Playwright traces
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: failure()
+        with:
+          name: portal-traces
+          path: vuu-ui/playwright/test-results/portal/
+          retention-days: 10

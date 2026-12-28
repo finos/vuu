@@ -550,6 +550,16 @@ npm run build:mf -- --portal-host
 The local and authenticated host builds both write
 `dist_portal/portal-host`. Building one replaces the other.
 
+Open the built portal in Chromium and check that it starts and loads its
+modules:
+
+```sh
+npm run build:mf && npm run test:portal -- --project=sign-in
+npm run build:mf:local && npm run test:portal -- --project=local-data
+```
+
+The tests read `dist_portal` directly, so they need no server. CI runs both.
+
 The current local example uses:
 
 | Port | Artifact |
