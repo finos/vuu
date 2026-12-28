@@ -30,6 +30,11 @@
         "requiredVersion": "package:@vuu-ui/core",
         "strictVersion": true
       },
+      "@vuu-ui/core/workspace": {
+        "singleton": true,
+        "requiredVersion": "package:@vuu-ui/core",
+        "strictVersion": true
+      },
       "@vuu-ui/grid-layout": {
         "requiredVersion": "package:@vuu-ui/core",
         "singleton": true,

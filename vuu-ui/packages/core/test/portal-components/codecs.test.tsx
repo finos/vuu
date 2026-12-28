@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   jsonValueWorkspaceComponentCodec,
   type WorkspaceComponentRegistration,
-} from "@vuu-ui/workspace";
+} from "../../src/workspace";
 import {
   createPortalComponentRegistries,
   portalModuleSettingsCodec,

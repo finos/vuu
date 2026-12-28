@@ -5,7 +5,7 @@ import type {
   ServerAPI,
 } from "@vuu-ui/vuu-data-types";
 import { metadataKeys, Range } from "@vuu-ui/vuu-utils";
-import type { DataSourceConstructor } from "../context-definitions/DataContext";
+import type { DataSourceConstructor } from "@vuu-ui/vuu-utils";
 import {
   NOTIFICATIONS_TABLE,
   type ServerNotificationRow,

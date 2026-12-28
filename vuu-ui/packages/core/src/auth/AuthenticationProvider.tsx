@@ -5,7 +5,7 @@ import type {
 } from "@vuu-ui/vuu-data-types";
 import type { LoginErrorMessage } from "@vuu-ui/vuu-protocol-types";
 import { isLoginErrorMessage } from "@vuu-ui/vuu-utils";
-import { DataProvider } from "../context-definitions/DataProvider";
+import { DataProvider } from "@vuu-ui/vuu-utils";
 import type { PortalModuleRegistry } from "../RemoteModuleDescriptor";
 import type {
   LocalVuuServer,

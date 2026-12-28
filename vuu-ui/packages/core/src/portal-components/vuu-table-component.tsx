@@ -35,9 +35,9 @@ import {
   useOptionalVuuConnectionId,
   useVuuServers,
 } from "../auth/AuthenticationProvider";
-import { useData } from "../context-definitions/DataProvider";
+import { useData } from "@vuu-ui/vuu-utils";
 import { useManualVuuServers } from "../portal-servers/ManualVuuServers";
-import type { WorkspaceComponentRegistration } from "@vuu-ui/workspace";
+import type { WorkspaceComponentRegistration } from "../workspace";
 import {
   invalidSettings,
   isJsonValue,

@@ -55,7 +55,7 @@ import {
   type WorkspacePersistenceService,
   WorkspaceProvider,
   type WorkspaceSnapshotRecordV1,
-} from "@vuu-ui/workspace";
+} from "../../src/workspace";
 
 const layout = (id: string): GridLayoutDocument => ({
   components: [],

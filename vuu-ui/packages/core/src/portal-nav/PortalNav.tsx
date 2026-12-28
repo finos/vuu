@@ -25,7 +25,7 @@ import {
   WORKSPACES_SECTION_ID,
 } from "../portal-workspaces/PortalNavWorkspaces";
 import { useServerMonitor } from "../server-monitor/VuuServerMonitorProvider";
-import { useOptionalWorkspace } from "@vuu-ui/workspace";
+import { useOptionalWorkspace } from "../workspace";
 import { describedBy, IndicatorDot } from "./PortalNavEntry";
 import { PortalNavSection } from "./PortalNavSection";
 import {

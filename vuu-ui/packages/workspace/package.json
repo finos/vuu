@@ -12,7 +12,7 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "dependencies": {
-    "@vuu-ui/core": "5.0.0"
+    "@vuu-ui/core": "5.0.0-alpha.5"
   },
   "peerDependencies": {
     "react": "^19.2.3",

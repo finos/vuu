@@ -3,7 +3,7 @@ import {
   AuthenticationProvider,
   type PortalModuleRegistry,
 } from "@vuu-ui/core";
-import type { NamedWorkspaceDefinitionV1 } from "@vuu-ui/workspace";
+import type { NamedWorkspaceDefinitionV1 } from "@vuu-ui/core/workspace";
 import {
   AddPanelButton,
   createPortalComponentRegistries,

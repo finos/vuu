@@ -14,7 +14,7 @@ import {
   useOptionalWorkspace,
   useWorkspace,
   type WorkspaceSnapshotV1,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import {
   AddPanelButton,
   createPortalComponentRegistries,

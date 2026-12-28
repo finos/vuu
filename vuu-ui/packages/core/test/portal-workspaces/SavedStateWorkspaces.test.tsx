@@ -19,7 +19,7 @@ import {
   type WorkspacePersistenceService,
   WorkspaceProvider,
   type WorkspaceSnapshotRecordV1,
-} from "@vuu-ui/workspace";
+} from "../../src/workspace";
 
 const definition = (id: string, name: string): NamedWorkspaceDefinitionV1 => ({
   createdAt: "2026-01-01T00:00:00.000Z",

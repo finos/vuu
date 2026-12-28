@@ -139,6 +139,11 @@ const shared = {
     strictVersion: true,
     requiredVersion: vuuVersion,
   },
+  "@vuu-ui/core/workspace": {
+    singleton: true,
+    strictVersion: true,
+    requiredVersion: vuuVersion,
+  },
   "@vuu-ui/vuu-data-editing": {
     singleton: true,
     strictVersion: true,
@@ -167,8 +172,11 @@ Use the complete consumer/producer declarations from
 In a separate repository, create an equivalent helper that reads versions from
 your dependency manifests.
 
-`@vuu-ui/core` must be a singleton because it owns authentication and data
-contexts. `@vuu-ui/vuu-data-test` must be a singleton in local mode because it
+`@vuu-ui/core` must be a singleton because it owns the authentication context
+and exports the data context. Import `useData` and `DataProvider` from
+`@vuu-ui/core`, not from `@vuu-ui/vuu-utils`, which is not shared.
+`@vuu-ui/core/workspace` must be a singleton for a module that reads the
+workspace it is shown in. `@vuu-ui/vuu-data-test` must be a singleton in local mode because it
 owns the local `ModuleContainer`. Duplicating either package can produce a
 successfully loaded remote that cannot see the host's context or registered
 local modules.

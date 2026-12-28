@@ -23,7 +23,7 @@ import {
   type VuuServerMonitorProviderProps,
   type VuuServerStatus,
 } from "@vuu-ui/core/portal";
-import type { NamedWorkspaceDefinitionV1 } from "@vuu-ui/workspace";
+import type { NamedWorkspaceDefinitionV1 } from "@vuu-ui/core/workspace";
 import { VuuLogo } from "@vuu-ui/vuu-icons";
 import {
   type ReactNode,

@@ -10,7 +10,7 @@ import {
 import {
   MemoryWorkspacePersistenceService,
   WorkspaceProvider,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import {
   ApplicationStateProvider,
   type ApplicationStateStore,

@@ -17,7 +17,7 @@ import {
   useState,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import { useWorkspace, type WorkspaceSummary } from "@vuu-ui/workspace";
+import { useWorkspace, type WorkspaceSummary } from "../workspace";
 import { WorkspaceNameInput } from "./WorkspaceNameInput";
 import { getWorkspacePath } from "./workspace-routing";
 

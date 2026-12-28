@@ -39,7 +39,7 @@ import type {
 import type {
   WorkspaceContextValue,
   WorkspaceSummary,
-} from "@vuu-ui/workspace";
+} from "../workspace";
 import { WorkspaceNameInput } from "./WorkspaceNameInput";
 import {
   getWorkspaceIdFromPath,
