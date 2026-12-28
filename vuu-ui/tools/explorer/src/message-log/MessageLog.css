@@ -1,9 +1,5 @@
-/*
- * The log needs more room than the column settings, and a shaded
- * background sets it apart from the app's own data.
- */
+/* The log needs more room than the column settings. */
 .vuuExplorerContextPanel:has(.vuuMessageLog) {
-  background: var(--salt-container-secondary-background);
   width: 540px;
 }
 

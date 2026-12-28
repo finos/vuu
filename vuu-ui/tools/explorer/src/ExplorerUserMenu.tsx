@@ -94,6 +94,14 @@ const MenuButton = ({
   </Button>
 );
 
+const hostOf = (url?: string) => {
+  try {
+    return url ? new URL(url).host : undefined;
+  } catch {
+    return url;
+  }
+};
+
 const Identity = ({
   serverLabel,
   serverUrl,
@@ -192,10 +200,15 @@ export const ExplorerUserMenu = ({
           }
           type="button"
         >
-          {/* 1.5, as --vuuExplorerNav-avatarSize in explorer.css. */}
           <Avatar name={username} size={compact ? 1 : 1.5} />
           {compact ? null : (
-            <Identity serverLabel={serverLabel} username={username} />
+            <>
+              <Identity
+                serverLabel={serverLabel ?? hostOf(serverUrl)}
+                username={username}
+              />
+              <Icon className="vuuExplorerUser-triggerIcon" name="more-vert" />
+            </>
           )}
         </button>
       </OverlayTrigger>

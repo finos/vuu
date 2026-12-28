@@ -77,10 +77,10 @@ export interface ExplorerShellProps {
   environment?: string;
   /** How many environments the app is deployed in. Default 1. */
   environmentCount?: number;
-  /** The Vuu server's name, beside the connection state. */
+  /** The Vuu server's name, under the user's. Default is its host. */
   serverLabel?: string;
   username: string;
-  /** The app's version, shown under the user menu in the side panel. */
+  /** The app's version, shown at the foot of the side panel. */
   version?: string;
   /**
    * The Vuu server's websocket url. With it, the side panel shows the state
@@ -234,21 +234,26 @@ export const ExplorerShell = ({
                       <ExplorerNav
                         footer={
                           <>
-                            {websocketUrl ? (
-                              <ConnectionStatusPill
-                                label={serverLabel}
-                                url={websocketUrl}
-                              />
-                            ) : null}
                             <ExplorerUserMenu {...userMenuProps} />
-                            {version ? (
-                              <Text
-                                className="vuuExplorerNav-version"
-                                color="secondary"
-                                styleAs="label"
-                              >
-                                Version {version}
-                              </Text>
+                            {websocketUrl || version ? (
+                              <div className="vuuExplorerNav-status">
+                                {websocketUrl ? (
+                                  <ConnectionStatusPill
+                                    label={serverLabel}
+                                    url={websocketUrl}
+                                  />
+                                ) : null}
+                                {version ? (
+                                  <Text
+                                    aria-label={`Version ${version}`}
+                                    className="vuuExplorerNav-version"
+                                    color="secondary"
+                                    styleAs="label"
+                                  >
+                                    v{version}
+                                  </Text>
+                                ) : null}
+                              </div>
                             ) : null}
                           </>
                         }

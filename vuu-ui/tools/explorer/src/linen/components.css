@@ -236,3 +236,7 @@
     --saltAvatar-size: 36px;
   }
 }
+
+.linen-theme .vuuExplorerUser-trigger:not(.vuuExplorerUser-trigger-compact) .saltAvatar {
+  --saltAvatar-size: 36px;
+}

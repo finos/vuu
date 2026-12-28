@@ -17,9 +17,12 @@
     background-color: transparent;
   }
 
+  .vuuGridLayoutItem {
+    background: var(--salt-container-primary-background);
+  }
+
   .vuuGridLayoutItem,
   .vuuExplorerContextPanel {
-    background: var(--salt-container-primary-background);
     border: 1px solid var(--salt-separable-tertiary-borderColor);
     border-radius: var(--linen-panel-corner);
     box-shadow: var(--linen-panel-shadow);
@@ -27,6 +30,7 @@
   }
 
   .vuuExplorerContextPanel {
+    border-color: var(--salt-separable-secondary-borderColor);
     margin: var(--linen-gap) var(--linen-gap) var(--linen-gap) 0;
   }
 
