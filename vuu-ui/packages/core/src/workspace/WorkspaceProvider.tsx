@@ -1,6 +1,6 @@
 import {
-  type GRID_LAYOUT_DOCUMENT_KIND,
-  type GRID_LAYOUT_DOCUMENT_VERSION,
+  GRID_LAYOUT_DOCUMENT_KIND,
+  GRID_LAYOUT_DOCUMENT_VERSION,
   createSequentialGridLayoutIdAllocator,
   remapGridLayoutDocumentIds,
   type GridComponentRendererRegistry,
@@ -44,12 +44,9 @@ import {
   type WorkspaceSnapshotV1,
 } from "./workspace-schemas";
 
-// Literals, not the grid-layout constants: @vuu-ui/grid-layout imports
-// @vuu-ui/core indirectly, so its bindings may not be initialised when this
-// module is evaluated.
 const emptyLayout: GridLayoutDocument = {
   components: [],
-  kind: "grid-layout" satisfies typeof GRID_LAYOUT_DOCUMENT_KIND,
+  kind: GRID_LAYOUT_DOCUMENT_KIND,
   layout: {
     columns: ["1fr"],
     id: "empty-workspace",
@@ -64,7 +61,7 @@ const emptyLayout: GridLayoutDocument = {
     rows: ["1fr"],
     stacks: [],
   },
-  version: 2 satisfies typeof GRID_LAYOUT_DOCUMENT_VERSION,
+  version: GRID_LAYOUT_DOCUMENT_VERSION,
 };
 
 export const emptyWorkspaceSnapshot: WorkspaceSnapshotV1 = {

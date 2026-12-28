@@ -3,7 +3,7 @@ import { getSchema, type VuuTableName } from "@vuu-ui/vuu-data-test";
 import {
   type WorkspaceSnapshotV1,
   createWorkspaceComponentRegistries,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import FilterTableFeature from "../../features/FilterTable.feature";
 
 interface FilterTablePanelSettings {
@@ -35,7 +35,7 @@ const filterTablePanelCodec: GridComponentSettingsCodec<FilterTablePanelSettings
     version: 1,
   };
 
-/** Renders `filter-table` components in a @vuu-ui/workspace. */
+/** Renders `filter-table` components in a workspace. */
 export const filterTableRegistries = createWorkspaceComponentRegistries([
   {
     codec: filterTablePanelCodec,

@@ -1,7 +1,7 @@
 import type { GridComponentSettingsCodec } from "@vuu-ui/grid-layout";
 import { useData } from "@vuu-ui/core";
 import type { TableSchema } from "@vuu-ui/vuu-data-types";
-import type { WorkspaceComponentRegistration } from "@vuu-ui/workspace";
+import type { WorkspaceComponentRegistration } from "@vuu-ui/core/workspace";
 import VuuFilterTableFeature from "feature-vuu-filter-table";
 import { useEffect, useState } from "react";
 import { MessagesAction } from "./message-log";

@@ -1,7 +1,7 @@
 import {
   useOptionalWorkspacePersistentStateStore,
   WorkspacePersistentStateStore,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { useMemo } from "react";
 
 const COMPONENT_TYPE = "vuu-basket-trading";
@@ -44,7 +44,7 @@ const createPanelState = (
 };
 
 /**
- * The saved state of the feature. In a @vuu-ui/workspace panel (when the host
+ * The saved state of the feature. In a workspace panel (when the host
  * passes `componentId`) it is saved with the workspace. Otherwise it is kept
  * until the page is reloaded.
  */

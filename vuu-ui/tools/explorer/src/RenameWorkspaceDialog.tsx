@@ -10,7 +10,7 @@ import {
   FormFieldLabel,
   Input,
 } from "@salt-ds/core";
-import { useWorkspace } from "@vuu-ui/workspace";
+import { useWorkspace } from "@vuu-ui/core/workspace";
 import { type FormEvent, useState } from "react";
 
 export interface RenameWorkspaceDialogProps {

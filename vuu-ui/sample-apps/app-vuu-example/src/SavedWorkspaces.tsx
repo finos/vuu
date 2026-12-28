@@ -7,7 +7,7 @@ import {
   Text,
 } from "@salt-ds/core";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
-import { useWorkspace } from "@vuu-ui/workspace";
+import { useWorkspace } from "@vuu-ui/core/workspace";
 import { useState } from "react";
 
 /**

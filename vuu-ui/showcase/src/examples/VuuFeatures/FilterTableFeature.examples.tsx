@@ -5,7 +5,7 @@ import {
   MemoryWorkspacePersistenceService,
   WorkspaceHost,
   WorkspaceProvider,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { Button } from "@salt-ds/core";
 import { useMemo, useState } from "react";
 import FilterTableFeature from "../../features/FilterTable.feature";
@@ -66,7 +66,7 @@ export const FilterTableFeatureFlexBox = () => {
 };
 
 /**
- * The feature in a @vuu-ui/workspace panel. Its table and filter settings
+ * The feature in a workspace panel. Its table and filter settings
  * are saved with the workspace, in memory here. Reload workspace remounts
  * the workspace from what was saved, as reopening the application would.
  *

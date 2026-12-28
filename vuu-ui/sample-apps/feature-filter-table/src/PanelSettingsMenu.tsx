@@ -16,12 +16,8 @@ import type {
   TableDisplayAttributeChangeHandler,
   TableDisplayAttributes,
 } from "@vuu-ui/vuu-table-types";
-import {
-  Icon,
-  IconButton,
-  useContextPanel,
-  useContextPanelAvailable,
-} from "@vuu-ui/vuu-ui-controls";
+import { useContextPanel, useContextPanelAvailable } from "@vuu-ui/core";
+import { Icon, IconButton } from "@vuu-ui/vuu-ui-controls";
 import { useState } from "react";
 import { FilterTableSettings } from "./FilterTableSettings";
 import type { PanelDisplaySettings } from "./usePanelDisplaySettings";

@@ -13,7 +13,7 @@ import {
   isVuuTables,
   wordify,
 } from "@vuu-ui/vuu-utils";
-import type { WorkspaceComponentRegistration } from "@vuu-ui/workspace";
+import type { WorkspaceComponentRegistration } from "@vuu-ui/core/workspace";
 import {
   Component,
   type ComponentType,

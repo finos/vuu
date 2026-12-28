@@ -1,9 +1,6 @@
 import { Text } from "@salt-ds/core";
-import {
-  ContextPanelProvider,
-  IconButton,
-  type ShowContextPanel,
-} from "@vuu-ui/vuu-ui-controls";
+import { ContextPanelProvider, type ShowContextPanel } from "@vuu-ui/core";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import {
   isValidElement,
   type ReactElement,

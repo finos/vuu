@@ -7,7 +7,7 @@ import {
   Text,
 } from "@salt-ds/core";
 import { Icon, IconButton } from "@vuu-ui/vuu-ui-controls";
-import { useWorkspace } from "@vuu-ui/workspace";
+import { useWorkspace } from "@vuu-ui/core/workspace";
 import { useMemo, useState } from "react";
 import { DeleteWorkspaceDialog } from "./DeleteWorkspaceDialog";
 import { RenameWorkspaceDialog } from "./RenameWorkspaceDialog";

@@ -2,7 +2,7 @@ import type { JsonValue } from "@vuu-ui/core";
 import {
   useOptionalWorkspacePersistentStateStore,
   type WorkspacePersistentStateStore,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { useMemo } from "react";
 
 export const FILTER_TABLE_COMPONENT_TYPE = "vuu-filter-table";
@@ -65,7 +65,7 @@ const createWorkspacePanelState = (
 
 /**
  * The id, title and saved state of the panel hosting the feature. State is
- * saved in the enclosing WorkspacePersistentStateProvider (a @vuu-ui/workspace
+ * saved in the enclosing WorkspacePersistentStateProvider (a workspace
  * has one), when the host passes `componentId`. Otherwise nothing is saved.
  */
 export const usePanelState = (

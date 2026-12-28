@@ -151,7 +151,7 @@ export const priceTemplate: TypedComponentTemplate = {
 
 `componentRenderers` and `settingsCodecs` say how to turn a type into a component. They are the same two objects that [saving a layout](./06-SavingLayouts.mdx#describe-the-components) uses, and that page shows how to create them.
 
-- `useWorkspaceDragSource`, from `@vuu-ui/workspace`, returns the props that make an element draggable. It works with any `GridLayout`, not only in a workspace.
+- `useWorkspaceDragSource`, from `@vuu-ui/core/workspace`, returns the props that make an element draggable. It works with any `GridLayout`, not only in a workspace.
 - Put `WorkspaceDragSourceScope` around drag sources that are outside the grid.
 - `options={{ newChildItem: { header: true } }}` gives new panels a header. Without it, users can't move or close them.
 

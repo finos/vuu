@@ -1,4 +1,5 @@
-import { IconButton, useContextPanel } from "@vuu-ui/vuu-ui-controls";
+import { useContextPanel } from "@vuu-ui/core";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
 import { useDataSource } from "@vuu-ui/vuu-utils";
 import { MessageLogPanel } from "./MessageLogPanel";
 

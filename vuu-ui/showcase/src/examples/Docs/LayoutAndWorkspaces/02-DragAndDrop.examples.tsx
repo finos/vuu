@@ -8,7 +8,7 @@ import {
 import {
   useWorkspaceDragSource,
   WorkspaceDragSourceScope,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { Panel, priceTemplate, renderers, settingsCodecs } from "./panels";
 
 export const MovePanels = () => (

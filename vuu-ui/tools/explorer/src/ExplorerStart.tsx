@@ -1,5 +1,5 @@
 import { InteractableCard, Text } from "@salt-ds/core";
-import { useWorkspace } from "@vuu-ui/workspace";
+import { useWorkspace } from "@vuu-ui/core/workspace";
 import { useMemo } from "react";
 import { useTableList } from "./TablesPanel";
 

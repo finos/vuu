@@ -7,7 +7,7 @@ import {
   DialogHeader,
   Text,
 } from "@salt-ds/core";
-import { useWorkspace } from "@vuu-ui/workspace";
+import { useWorkspace } from "@vuu-ui/core/workspace";
 import { useState } from "react";
 
 export interface DeleteWorkspaceDialogProps {

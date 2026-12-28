@@ -9,16 +9,17 @@ import {
   ToggleButton,
   ToggleButtonGroup,
 } from "@salt-ds/core";
-import { usePortalSaveStatus, useSavedStateDialog } from "@vuu-ui/core";
 import {
   DataFormattingDefaultsPanel,
   useDataFormattingDefaults,
 } from "@vuu-ui/vuu-table-extras";
 import {
-  Icon,
+  usePortalSaveStatus,
+  useSavedStateDialog,
   useContextPanel,
   useContextPanelAvailable,
-} from "@vuu-ui/vuu-ui-controls";
+} from "@vuu-ui/core";
+import { Icon } from "@vuu-ui/vuu-ui-controls";
 import {
   type ReactNode,
   type SyntheticEvent,

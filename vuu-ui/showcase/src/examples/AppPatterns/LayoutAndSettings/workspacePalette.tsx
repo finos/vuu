@@ -6,7 +6,7 @@ import {
   type NamedWorkspaceDefinitionV1,
   useWorkspace,
   useWorkspaceDragSource,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { useMemo } from "react";
 import { createFilterTableWorkspace } from "../../VuuFeatures/filterTablePanel";
 

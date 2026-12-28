@@ -16,7 +16,7 @@ import {
   createWorkspaceComponentRegistries,
   emptyWorkspaceSnapshot,
   type WorkspaceSnapshotV1,
-} from "@vuu-ui/workspace";
+} from "@vuu-ui/core/workspace";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ConnectionStatusPill } from "./ConnectionStatusPill";
 import { ExplorerContextPanel } from "./ExplorerContextPanel";
