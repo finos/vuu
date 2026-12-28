@@ -557,6 +557,8 @@ Cancel; Done returns the form to read-only.
 
 ## Props
 
+Every prop, with its type and default, is in the [API reference](./13-ApiReference.mdx#editabletablecontainer).
+
 ### All strategies
 
 | Prop | Description |
@@ -579,7 +581,7 @@ Other `Table` props are passed through.
 | ---- | ----------- |
 | `showEditModeToggle` | Show the View/Edit toggle. Default `true`, or `false` for direct editing. |
 | `allowDelete` | Session only. Adds checkbox selection and a Delete button. |
-| `undoColumn` | Session only. Adds a column with an undo button on each changed row. Pass a partial column descriptor to customise it. |
+| `undoColumn` | Session only. Adds a column with an undo button on each changed row. To customise the column, compose your own layout and pass a partial column descriptor to `EditableTable`. |
 | `showInlineAddRow` | Session only; not with `createStrategy="form"`. |
 | `copyOption` | Session only. Rows copied into the session table: `All` (default), `Selected` or `Empty`. |
 | `saveLabel` | Session only. Label for the Save button. |
@@ -593,6 +595,7 @@ Other `Table` props are passed through.
 | `formTitle` | Panel title for the selected row: a string, or a function of the row. |
 | `allowCreate` | Show New and the create form. Default `true`. |
 | `placeholder` | Text shown in the panel when no row is selected. |
+| `panelVisibility` | `"on-select"` (default): the panel opens with the selection, Edit or New, and closes when the selection is cleared or its close button is clicked. `"always"`: always shown, with no close button. With inline editing and a create form, the panel is open only while a row is being created. |
 
 ### With a create form (`editStrategy="form"` or `createStrategy="form"`)
 
@@ -601,7 +604,6 @@ Other `Table` props are passed through.
 | `createFields` | Create form fields. Default: `fields`, or generated. |
 | `validateCreate` | Validation on Create or Add. Defaults to `validate`. |
 | `createTitle` | Panel title while creating. Default `"New"`. |
-| `panelVisibility` | `"on-select"` (default): the panel opens with the selection, Edit or New, and closes when the selection is cleared or its close button is clicked. `"always"`: always shown, with no close button. |
 | `panelClassName` | Class for the `SidePanel`, e.g. to set `--saltSidePanel-width` (default `320px`). Any CSS length works, including a percentage; the form keeps its width while the panel slides open. |
 
 ### Edit session (session model)
