@@ -1,0 +1,78 @@
+/*
+ * What divides the panels. Linen has lines; linen-panels and linen-cards put
+ * space between the panels instead, on the theme's ground colour.
+ */
+.linen-theme:is(.linen-panels, .linen-cards) .vuuExplorer {
+  --linen-gap: 8px;
+  --linen-panel-corner: calc(var(--salt-palette-corner-weak) * 1.4);
+  --linen-panel-shadow: none;
+  background: var(--linen-color-ground);
+
+  .vuuGridLayout {
+    --vuu-grid-gap: var(--linen-gap);
+    background: transparent;
+  }
+
+  .vuuGridPlaceholder {
+    background-color: transparent;
+  }
+
+  .vuuGridLayoutItem,
+  .vuuExplorerContextPanel {
+    background: var(--salt-container-primary-background);
+    border: 1px solid var(--salt-separable-tertiary-borderColor);
+    border-radius: var(--linen-panel-corner);
+    box-shadow: var(--linen-panel-shadow);
+    overflow: hidden;
+  }
+
+  .vuuExplorerContextPanel {
+    margin: var(--linen-gap) var(--linen-gap) var(--linen-gap) 0;
+  }
+
+  .vuuExplorerNav,
+  .vuuExplorerNav-rail {
+    border-right-color: transparent;
+  }
+
+  .vuuWorkspaceHost {
+    --vuuWorkspaceHost-tabBar-background: transparent;
+  }
+
+  .vuuWorkspaceHost-tabBar {
+    border-bottom-color: transparent;
+  }
+
+  /* The gap is the divider: the splitter shows when it can be dragged. */
+  .vuuGridSplitter:not(:hover, :focus-visible, .vuuGridSplitter-active) {
+    --splitter-background: transparent;
+    --splitter-borderColor: transparent;
+  }
+}
+
+/* The side panel is on the ground too. For cards, it stands apart. */
+.linen-theme.linen-panels .vuuExplorer :is(.vuuExplorerNav, .vuuExplorerNav-rail) {
+  background: transparent;
+}
+
+.linen-theme.linen-cards .vuuExplorer {
+  --linen-gap: 10px;
+}
+
+.linen-theme.linen-cards[data-mode="light"] .vuuExplorer {
+  --linen-panel-shadow: 0 1px 2px rgb(50 42 45 / 7%), 0 4px 14px rgb(50 42 45 / 5%);
+}
+
+/* The chosen workspace tab: filled, rather than underlined. */
+.linen-theme.linen-cards .vuuExplorer .vuuWorkspaceHost-tab.saltTab-selected {
+  background: var(--salt-selectable-background-selected);
+  border-radius: var(--salt-palette-corner-weak);
+  height: 32px;
+  margin-block: 6px;
+  min-height: 32px;
+
+  &::before,
+  &::after {
+    display: none;
+  }
+}

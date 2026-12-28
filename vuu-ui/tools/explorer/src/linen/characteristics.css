@@ -26,7 +26,7 @@
 
 /* Neutral buttons: soft tones, never a solid grey. */
 .salt-theme.explorer-theme.linen-theme {
-  --salt-actionable-bold-background: light-dark(#edeae4, #39352f);
+  --salt-actionable-bold-background: var(--linen-color-soft);
   --salt-actionable-bold-background-hover: light-dark(var(--salt-color-accent-100), var(--salt-color-accent-900));
   --salt-actionable-bold-background-active: light-dark(var(--salt-color-accent-200), var(--salt-color-accent-800));
   --salt-actionable-bold-borderColor: transparent;
@@ -36,23 +36,23 @@
   --salt-actionable-bold-foreground-hover: var(--salt-content-primary-foreground);
   --salt-actionable-background-hover: light-dark(var(--salt-color-accent-100), var(--salt-color-accent-900));
   --salt-actionable-background-active: light-dark(var(--salt-color-accent-200), var(--salt-color-accent-800));
-  --salt-actionable-bold-background-disabled: light-dark(#d9d4cb, #3d3934);
+  --salt-actionable-bold-background-disabled: var(--linen-color-disabled);
   --salt-actionable-bold-foreground-disabled: var(--salt-content-secondary-foreground);
-  --salt-actionable-accented-bold-background-disabled: light-dark(#d9d4cb, #3d3934);
+  --salt-actionable-accented-bold-background-disabled: var(--linen-color-disabled);
   --salt-actionable-accented-bold-foreground-disabled: var(--salt-content-secondary-foreground);
 
   /* The chosen toggle button: raised off its track. */
-  --salt-actionable-background-selected: light-dark(var(--salt-color-background-snow), #39352f);
+  --salt-actionable-background-selected: light-dark(var(--salt-color-background-snow), var(--linen-color-soft));
   --salt-actionable-borderColor-selected: transparent;
   --salt-actionable-foreground-selected: var(--salt-content-primary-foreground);
 }
 
 /* Lines, lighter than Salt's. */
 .salt-theme.explorer-theme.linen-theme {
-  --salt-separable-primary-borderColor: light-dark(#c9c2b7, #57514a);
-  --salt-separable-secondary-borderColor: light-dark(#dedad2, #4a453e);
-  --salt-separable-tertiary-borderColor: light-dark(#e6e2db, #383430);
-  --salt-container-borderColor: light-dark(#d6d0c6, #4a453e);
+  --salt-separable-primary-borderColor: var(--linen-color-line-strong);
+  --salt-separable-secondary-borderColor: var(--linen-color-line);
+  --salt-separable-tertiary-borderColor: var(--linen-color-line-weak);
+  --salt-container-borderColor: var(--linen-color-outline);
 }
 
 /* Focus is a solid line. Dashes are kept for a cell being edited. */
@@ -70,16 +70,16 @@
   --salt-navigable-accent-background-active: light-dark(var(--salt-color-gray-200), var(--salt-color-gray-800));
 }
 
-/* Sentence case, in IBM Plex Sans. The heading and action font settings don't change it. */
+/* Sentence case, in one typeface. The heading and action font settings don't change it. */
 .salt-theme.explorer-theme.linen-theme,
 .salt-theme.explorer-theme.linen-theme[data-action-font],
 .salt-theme.explorer-theme.linen-theme[data-heading-font] {
-  --salt-text-fontFamily: var(--salt-typography-fontFamily-plexSans);
-  --salt-text-action-fontFamily: var(--salt-typography-fontFamily-plexSans);
-  --salt-text-heading-fontFamily: var(--salt-typography-fontFamily-plexSans);
-  --salt-text-display-fontFamily: var(--salt-typography-fontFamily-plexSans);
-  --salt-text-editorial-fontFamily: var(--salt-typography-fontFamily-plexSans);
-  --salt-text-eyebrow-fontFamily: var(--salt-typography-fontFamily-plexSans);
+  --salt-text-fontFamily: var(--linen-fontFamily);
+  --salt-text-action-fontFamily: var(--linen-fontFamily);
+  --salt-text-heading-fontFamily: var(--linen-fontFamily);
+  --salt-text-display-fontFamily: var(--linen-fontFamily);
+  --salt-text-editorial-fontFamily: var(--linen-fontFamily);
+  --salt-text-eyebrow-fontFamily: var(--linen-fontFamily);
   --salt-text-code-fontFamily: var(--salt-typography-fontFamily-mono);
   --salt-text-action-letterSpacing: 0;
   --salt-text-action-textTransform: none;

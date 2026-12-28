@@ -10,5 +10,7 @@ export default defineConfig({
       "tools/explorer/test/**/*.test.ts",
     ],
     environment: "happy-dom",
+    // Vitest empties stylesheets, except those imported to be read as text.
+    css: { include: [/\.css\?raw$/] },
   },
 });

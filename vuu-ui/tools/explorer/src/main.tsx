@@ -23,6 +23,7 @@ import { KeycloakSignInPanel } from "./KeycloakSignInPanel";
 import { canSignInHere, createKeycloakSignIn } from "./keycloakSignIn";
 import { LoginPanel } from "./LoginPanel";
 import { clearLogin, loadLogin, saveLogin } from "./loginCookie";
+import { LinenLevers, useStoredLevers } from "./linen/LinenLevers";
 import { messageLog } from "./message-log";
 import { ServerField } from "./ServerField";
 
@@ -42,6 +43,14 @@ import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/500.css";
 import "@fontsource/ibm-plex-sans/600.css";
 import "@fontsource/ibm-plex-sans/700.css";
+import "@fontsource/nunito-sans/400.css";
+import "@fontsource/nunito-sans/500.css";
+import "@fontsource/nunito-sans/600.css";
+import "@fontsource/nunito-sans/700.css";
+import "@fontsource/source-sans-3/400.css";
+import "@fontsource/source-sans-3/500.css";
+import "@fontsource/source-sans-3/600.css";
+import "@fontsource/source-sans-3/700.css";
 import "./theme/index.css";
 import "./linen/index.css";
 import "./app.css";
@@ -142,6 +151,8 @@ const connect = async ({ websocketUrl }: ExplorerServer, token: string) => {
 const Explorer = ({ servers }: ExplorerConfig) => {
   const { changeColourMode, colourMode, mode } = useColourMode();
   const { changeTheme, theme } = useExplorerTheme();
+  const isLinen = theme === "linen-theme";
+  const linenLevers = useStoredLevers();
   const [username, setUsername] = useState<string>();
   // Signing in to a server in this tab before: Keycloak's redirect back, or
   // a reload. Sign-in carries on with that server.
@@ -296,30 +307,41 @@ const Explorer = ({ servers }: ExplorerConfig) => {
   };
 
   return (
-    <SaltProviderNext {...themeProps[theme]} corner="rounded" mode={mode}>
-      {signedIn ? (
-        <VuuDataSourceProvider key={server.id}>
-          <ExplorerShell
-            colourMode={colourMode}
-            onColourModeChange={changeColourMode}
-            onThemeChange={changeTheme}
-            theme={theme}
-            app={server.app}
-            environment={server.environment}
-            environmentCount={environmentCount}
-            onLogout={logout}
-            serverLabel={serverName(server)}
-            username={username}
-            version={version}
-            websocketUrl={server.vuuWebsocketUrl ?? server.websocketUrl}
-          />
-        </VuuDataSourceProvider>
-      ) : (
-        // Sign-in is sized for a form filled in once, not for dense data.
-        <SaltProviderNext density="low">
-          <main className="vuuExplorerSignIn">{signInScreen()}</main>
-        </SaltProviderNext>
-      )}
+    <SaltProviderNext
+      {...themeProps[theme]}
+      corner="rounded"
+      mode={mode}
+      theme={
+        isLinen
+          ? `${themeProps[theme].theme} linen-${linenLevers.levers.separation}`
+          : themeProps[theme].theme
+      }
+    >
+      <LinenLevers value={isLinen ? linenLevers : undefined}>
+        {signedIn ? (
+          <VuuDataSourceProvider key={server.id}>
+            <ExplorerShell
+              colourMode={colourMode}
+              onColourModeChange={changeColourMode}
+              onThemeChange={changeTheme}
+              theme={theme}
+              app={server.app}
+              environment={server.environment}
+              environmentCount={environmentCount}
+              onLogout={logout}
+              serverLabel={serverName(server)}
+              username={username}
+              version={version}
+              websocketUrl={server.vuuWebsocketUrl ?? server.websocketUrl}
+            />
+          </VuuDataSourceProvider>
+        ) : (
+          // Sign-in is sized for a form filled in once, not for dense data.
+          <SaltProviderNext density="low">
+            <main className="vuuExplorerSignIn">{signInScreen()}</main>
+          </SaltProviderNext>
+        )}
+      </LinenLevers>
     </SaltProviderNext>
   );
 };

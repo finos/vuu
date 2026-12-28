@@ -27,6 +27,9 @@ import {
   useState,
 } from "react";
 
+import { LeversPanel } from "./linen/LeversPanel";
+import { useLinenLevers } from "./linen/LinenLevers";
+
 export type ColourMode = "light" | "dark" | "system";
 
 const COLOUR_MODES: { label: string; mode: ColourMode }[] = [
@@ -150,8 +153,8 @@ export interface ExplorerUserMenuProps {
 
 /**
  * The signed-in user, at the foot of the side panel. Their avatar opens a
- * popup with who and where they are signed in, the colour mode and theme, Default
- * data formatting, Saved state, and Log out. To sign in to another Vuu server, the user logs out.
+ * popup with who and where they are signed in, the colour mode and theme, with
+ * Adjust theme for Linen, Default data formatting, Saved state, and Log out. To sign in to another Vuu server, the user logs out.
  */
 export const ExplorerUserMenu = ({
   colourMode,
@@ -170,6 +173,7 @@ export const ExplorerUserMenu = ({
   const contextPanelAvailable = useContextPanelAvailable();
   const { onChange: onChangeDefaults } = useDataFormattingDefaults();
   const savedText = useSavedText();
+  const linenLevers = useLinenLevers();
   /** Closes the popup, then acts. */
   const choose = (action: () => void) => () => {
     setOpen(false);
@@ -245,6 +249,15 @@ export const ExplorerUserMenu = ({
                   </ToggleButton>
                 ))}
               </ToggleButtonGroup>
+              {contextPanelAvailable && linenLevers ? (
+                <MenuButton
+                  onClick={choose(() =>
+                    showContextPanel(<LeversPanel />, "Adjust theme"),
+                  )}
+                >
+                  Adjust theme…
+                </MenuButton>
+              ) : null}
             </div>
           ) : null}
           {contextPanelAvailable && onChangeDefaults ? (
