@@ -40,7 +40,7 @@
   }
 
   /* A switch fills the row: its label on the left, the switch on the right. */
-  .vuuTableSettings-section .saltSwitch {
+  .vuuTableSettings-fields .saltSwitch {
     flex-direction: row-reverse;
     justify-content: space-between;
     width: 100%;

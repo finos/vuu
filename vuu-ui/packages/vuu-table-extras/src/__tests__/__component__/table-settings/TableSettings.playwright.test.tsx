@@ -35,14 +35,19 @@ test.describe("TableSettings", () => {
     ).toBeVisible();
   });
 
-  test("Fit to table sizes the columns to fill the table", async ({
+  test("Fit available space sizes the columns to fill the table", async ({
     mount,
     page,
   }) => {
     await mount(story("TableSettingsBesideTable"));
     const isin = page.getByRole("columnheader", { name: "isin" });
     const before = (await isin.boundingBox())?.width ?? 0;
-    await settings(page).getByRole("radio", { name: "Fit to table" }).click();
+    const fit = settings(page).getByRole("switch", {
+      name: "Fit available space",
+    });
+    await expect(fit).not.toBeChecked();
+    await fit.click();
+    await expect(fit).toBeChecked();
     // The 12 columns, 110px each, are squeezed to the table's width.
     await expect
       .poll(async () => {
@@ -56,7 +61,7 @@ test.describe("TableSettings", () => {
       })
       .toBe(true);
     expect((await isin.boundingBox())?.width ?? 0).toBeLessThan(before);
-    await settings(page).getByRole("radio", { name: "As set" }).click();
+    await fit.click();
     await expect
       .poll(async () => Math.round((await isin.boundingBox())?.width ?? 0))
       .toBe(Math.round(before));
