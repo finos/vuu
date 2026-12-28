@@ -1,6 +1,5 @@
 import { Button, FlexLayout, Input, InputProps } from "@salt-ds/core";
 import { ArrayDataSource } from "@vuu-ui/vuu-data-local";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
 import {
   getSchema,
   LocalDataSourceProvider,
@@ -33,6 +32,7 @@ import {
   ContextPanelProvider,
   type ShowContextPanel,
   useData,
+  VuuDataSourceProvider,
 } from "@vuu-ui/core";
 import {
   applyDefaultColumnConfig,

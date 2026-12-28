@@ -5,6 +5,7 @@ export {
   DataProvider,
   useData,
 } from "@vuu-ui/vuu-utils";
+export { VuuDataSourceProvider } from "./datasource-provider/VuuDataSourceProvider";
 export {
   type SessionStateHookProps,
   useSessionDataSource,

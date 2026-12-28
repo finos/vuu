@@ -7,7 +7,6 @@ export * from "./ConnectionManager";
 export { default as ConnectionManager } from "./ConnectionManager";
 export * from "./constants";
 export * from "./data-source";
-export { VuuDataSourceProvider } from "./datasource-provider/VuuDataSourceProvider";
 export type {
   ConnectionInspector,
   InspectorAvailable,
