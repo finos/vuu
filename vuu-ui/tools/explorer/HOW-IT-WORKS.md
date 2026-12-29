@@ -203,6 +203,8 @@ browser and per origin (the host and port the app is served from):
 - The colour mode chosen in the user menu (Light, Dark or System), for
   every user of the browser: `vuu-explorer:colour-mode`. With none, the
   app follows the system.
+- The theme chosen, `vuu-explorer:theme`, and how Linen has been adjusted,
+  `vuu-explorer:linen-levers`, also for every user of the browser.
 
 A username and password sign-in is kept in a cookie for each Vuu server,
 `vuu-explorer-login-<server>`: the user name and the Vuu token the server

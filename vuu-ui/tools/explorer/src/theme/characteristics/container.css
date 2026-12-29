@@ -1,0 +1,16 @@
+.salt-theme.explorer-theme {
+  --salt-container-primary-background: light-dark(var(--salt-color-background-snow), var(--salt-color-background-jet));
+  --salt-container-primary-background-disabled: light-dark(var(--salt-color-background-snow-40a), var(--salt-color-background-jet-40a));
+  --salt-container-secondary-background: light-dark(var(--salt-color-background-marble), var(--salt-color-background-granite));
+  --salt-container-secondary-background-disabled: light-dark(var(--salt-color-background-marble-40a), var(--salt-color-background-granite-40a));
+  --salt-container-tertiary-background: light-dark(var(--salt-color-background-limestone), var(--salt-color-background-leather));
+  --salt-container-tertiary-background-disabled: light-dark(var(--salt-color-background-limestone-40a), var(--salt-color-background-leather-40a));
+  --salt-container-ghost-background: light-dark(var(--salt-color-white-30a), var(--salt-color-black-30a));
+  --salt-container-bold-borderColor: light-dark(var(--salt-color-black-30a), var(--salt-color-white-30a));
+  --salt-container-bold-borderColor-disabled: light-dark(var(--salt-color-black-10a), var(--salt-color-white-10a));
+  --salt-container-borderColor: light-dark(var(--salt-color-black-20a), var(--salt-color-white-20a));
+  --salt-container-subtle-borderColor: light-dark(var(--salt-color-black-10a), var(--salt-color-white-10a));
+  --salt-container-ghost-bold-borderColor: light-dark(var(--salt-color-black-30a), var(--salt-color-white-30a));
+  --salt-container-ghost-borderColor: light-dark(var(--salt-color-black-20a), var(--salt-color-white-20a));
+  --salt-container-ghost-subtle-borderColor: light-dark(var(--salt-color-black-10a), var(--salt-color-white-10a));
+}

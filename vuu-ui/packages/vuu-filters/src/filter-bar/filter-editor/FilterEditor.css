@@ -134,7 +134,7 @@
 /* A compact menu: the focused item is a soft fill rather than a dashed
    focus outline. */
 .vuuFilterEditor-menu {
-  --filter-menu-highlight: var(--salt-actionable-subtle-background-active, var(--salt-palette-alpha-contrast-low));
+  --filter-menu-highlight: var(--salt-actionable-subtle-background-active);
   --salt-focused-outlineStyle: none;
   border: 1px solid var(--salt-separable-tertiary-borderColor);
   border-radius: 4px;

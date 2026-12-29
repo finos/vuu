@@ -1,0 +1,6 @@
+.salt-theme.explorer-theme {
+  --salt-navigable-indicator-hover: var(--salt-color-gray-500);
+  --salt-navigable-accent-indicator-active: var(--salt-color-accent-500);
+  --salt-navigable-accent-background-active: light-dark(var(--salt-color-accent-100), var(--salt-color-accent-900));
+  --salt-navigable-accent-borderColor-active: var(--salt-color-accent-500);
+}

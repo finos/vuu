@@ -1,0 +1,33 @@
+/* The accent ramp. Replace it to brand the theme. */
+.salt-theme.explorer-theme {
+  --salt-color-accent-100: var(--salt-color-blue-100);
+  --salt-color-accent-200: var(--salt-color-blue-200);
+  --salt-color-accent-200-40a: var(--salt-color-blue-200-40a);
+  --salt-color-accent-300: var(--salt-color-blue-300);
+  --salt-color-accent-400: var(--salt-color-blue-400);
+  --salt-color-accent-400-40a: var(--salt-color-blue-400-40a);
+  --salt-color-accent-500: var(--salt-color-blue-500);
+  --salt-color-accent-500-40a: var(--salt-color-blue-500-40a);
+  --salt-color-accent-600: var(--salt-color-blue-600);
+  --salt-color-accent-600-40a: var(--salt-color-blue-600-40a);
+  --salt-color-accent-700: var(--salt-color-blue-700);
+  --salt-color-accent-800: var(--salt-color-blue-800);
+  --salt-color-accent-800-40a: var(--salt-color-blue-800-40a);
+  --salt-color-accent-900: var(--salt-color-blue-900);
+}
+.salt-theme.explorer-theme[data-accent="teal"] {
+  --salt-color-accent-100: var(--salt-color-teal-100);
+  --salt-color-accent-200: var(--salt-color-teal-200);
+  --salt-color-accent-200-40a: var(--salt-color-teal-200-40a);
+  --salt-color-accent-300: var(--salt-color-teal-300);
+  --salt-color-accent-400: var(--salt-color-teal-400);
+  --salt-color-accent-400-40a: var(--salt-color-teal-400-40a);
+  --salt-color-accent-500: var(--salt-color-teal-500);
+  --salt-color-accent-500-40a: var(--salt-color-teal-500-40a);
+  --salt-color-accent-600: var(--salt-color-teal-600);
+  --salt-color-accent-600-40a: var(--salt-color-teal-600-40a);
+  --salt-color-accent-700: var(--salt-color-teal-700);
+  --salt-color-accent-800: var(--salt-color-teal-800);
+  --salt-color-accent-800-40a: var(--salt-color-teal-800-40a);
+  --salt-color-accent-900: var(--salt-color-teal-900);
+}

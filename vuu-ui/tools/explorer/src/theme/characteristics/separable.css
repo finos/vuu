@@ -1,0 +1,10 @@
+.salt-theme.explorer-theme {
+  --salt-separable-primary-borderColor: light-dark(var(--salt-color-black-40a), var(--salt-color-white-40a));
+  --salt-separable-secondary-borderColor: light-dark(var(--salt-color-black-30a), var(--salt-color-white-30a));
+  --salt-separable-tertiary-borderColor: light-dark(var(--salt-color-black-20a), var(--salt-color-white-20a));
+  --salt-separable-foreground: light-dark(var(--salt-color-black), var(--salt-color-white));
+  --salt-separable-foreground-hover: light-dark(var(--salt-color-black), var(--salt-color-white));
+  --salt-separable-foreground-active: var(--salt-color-white);
+  --salt-separable-background-hover: light-dark(var(--salt-color-black-10a), var(--salt-color-white-10a));
+  --salt-separable-background-active: var(--salt-color-accent-500);
+}

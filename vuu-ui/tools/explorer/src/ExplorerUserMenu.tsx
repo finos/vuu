@@ -27,12 +27,24 @@ import {
   useState,
 } from "react";
 
+import { LeversPanel } from "./linen/LeversPanel";
+import { useLinenLevers } from "./linen/LinenLevers";
+
 export type ColourMode = "light" | "dark" | "system";
 
 const COLOUR_MODES: { label: string; mode: ColourMode }[] = [
   { label: "Light", mode: "light" },
   { label: "Dark", mode: "dark" },
   { label: "System", mode: "system" },
+];
+
+/** The themes offered, each named by its own class. */
+export type ExplorerTheme = "vuu-theme" | "explorer-theme" | "linen-theme";
+
+const THEMES: { label: string; theme: ExplorerTheme }[] = [
+  { label: "Vuu", theme: "vuu-theme" },
+  { label: "Salt", theme: "explorer-theme" },
+  { label: "Linen", theme: "linen-theme" },
 ];
 
 const MINUTE = 60_000;
@@ -82,6 +94,14 @@ const MenuButton = ({
   </Button>
 );
 
+const hostOf = (url?: string) => {
+  try {
+    return url ? new URL(url).host : undefined;
+  } catch {
+    return url;
+  }
+};
+
 const Identity = ({
   serverLabel,
   serverUrl,
@@ -129,25 +149,30 @@ export interface ExplorerUserMenuProps {
   compact?: boolean;
   onColourModeChange?: (mode: ColourMode) => void;
   onLogout?: () => void;
+  onThemeChange?: (theme: ExplorerTheme) => void;
   /** The name of the Vuu server signed in to. */
   serverLabel?: string;
   /** The Vuu server's websocket url, shown in the popup. */
   serverUrl?: string;
+  /** The theme chosen. With onThemeChange, the popup offers it. */
+  theme?: ExplorerTheme;
   username: string;
 }
 
 /**
  * The signed-in user, at the foot of the side panel. Their avatar opens a
- * popup with who and where they are signed in, the colour mode, Default
- * data formatting, Saved state, and Log out. To sign in to another Vuu server, the user logs out.
+ * popup with who and where they are signed in, the colour mode and theme, with
+ * Adjust theme for Linen, Default data formatting, Saved state, and Log out. To sign in to another Vuu server, the user logs out.
  */
 export const ExplorerUserMenu = ({
   colourMode,
   compact = false,
   onColourModeChange,
   onLogout,
+  onThemeChange,
   serverLabel,
   serverUrl,
+  theme,
   username,
 }: ExplorerUserMenuProps) => {
   const [open, setOpen] = useState(false);
@@ -156,6 +181,7 @@ export const ExplorerUserMenu = ({
   const contextPanelAvailable = useContextPanelAvailable();
   const { onChange: onChangeDefaults } = useDataFormattingDefaults();
   const savedText = useSavedText();
+  const linenLevers = useLinenLevers();
   /** Closes the popup, then acts. */
   const choose = (action: () => void) => () => {
     setOpen(false);
@@ -174,10 +200,15 @@ export const ExplorerUserMenu = ({
           }
           type="button"
         >
-          {/* 1.5, as --vuuExplorerNav-avatarSize in explorer.css. */}
           <Avatar name={username} size={compact ? 1 : 1.5} />
           {compact ? null : (
-            <Identity serverLabel={serverLabel} username={username} />
+            <>
+              <Identity
+                serverLabel={serverLabel ?? hostOf(serverUrl)}
+                username={username}
+              />
+              <Icon className="vuuExplorerUser-triggerIcon" name="more-vert" />
+            </>
           )}
         </button>
       </OverlayTrigger>
@@ -210,6 +241,36 @@ export const ExplorerUserMenu = ({
                   </ToggleButton>
                 ))}
               </ToggleButtonGroup>
+            </div>
+          ) : null}
+          {onThemeChange ? (
+            <div className="vuuExplorerUser-section">
+              <Text color="secondary" styleAs="label">
+                Theme
+              </Text>
+              <ToggleButtonGroup
+                aria-label="Theme"
+                className="vuuExplorerUser-modes"
+                onChange={(evt: SyntheticEvent<HTMLButtonElement>) =>
+                  onThemeChange(evt.currentTarget.value as ExplorerTheme)
+                }
+                value={theme}
+              >
+                {THEMES.map(({ label, theme: value }) => (
+                  <ToggleButton key={value} value={value}>
+                    {label}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+              {contextPanelAvailable && linenLevers ? (
+                <MenuButton
+                  onClick={choose(() =>
+                    showContextPanel(<LeversPanel />, "Adjust theme"),
+                  )}
+                >
+                  Adjust theme…
+                </MenuButton>
+              ) : null}
             </div>
           ) : null}
           {contextPanelAvailable && onChangeDefaults ? (

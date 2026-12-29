@@ -1,0 +1,25 @@
+.salt-theme.explorer-theme {
+  --salt-status-info-foreground-decorative: var(--salt-color-blue-500);
+  --salt-status-success-foreground-decorative: var(--salt-color-green-500);
+  --salt-status-warning-foreground-decorative: var(--salt-color-orange-500);
+  --salt-status-error-foreground-decorative: var(--salt-color-red-500);
+  --salt-status-info-foreground-informative: light-dark(var(--salt-color-blue-600), var(--salt-color-blue-400));
+  --salt-status-success-foreground-informative: light-dark(var(--salt-color-green-600), var(--salt-color-green-400));
+  --salt-status-warning-foreground-informative: light-dark(var(--salt-color-orange-600), var(--salt-color-orange-400));
+  --salt-status-error-foreground-informative: light-dark(var(--salt-color-red-600), var(--salt-color-red-400));
+  --salt-status-info-borderColor: var(--salt-color-blue-500);
+  --salt-status-success-borderColor: var(--salt-color-green-500);
+  --salt-status-warning-borderColor: var(--salt-color-orange-500);
+  --salt-status-error-borderColor: var(--salt-color-red-500);
+  --salt-status-info-background: light-dark(var(--salt-color-blue-100), var(--salt-color-blue-900));
+  --salt-status-success-background: light-dark(var(--salt-color-green-100), var(--salt-color-green-900));
+  --salt-status-warning-background: light-dark(var(--salt-color-orange-100), var(--salt-color-orange-900));
+  --salt-status-error-background: light-dark(var(--salt-color-red-100), var(--salt-color-red-900));
+  --salt-status-info-bold-background: var(--salt-color-blue-500);
+  --salt-status-error-bold-background: var(--salt-color-red-500);
+  --salt-status-warning-bold-background: var(--salt-color-orange-500);
+  --salt-status-success-bold-background: var(--salt-color-green-500);
+  --salt-status-success-background-selected: light-dark(var(--salt-color-green-200), var(--salt-color-green-800));
+  --salt-status-warning-background-selected: light-dark(var(--salt-color-orange-200), var(--salt-color-orange-800));
+  --salt-status-error-background-selected: light-dark(var(--salt-color-red-200), var(--salt-color-red-800));
+}

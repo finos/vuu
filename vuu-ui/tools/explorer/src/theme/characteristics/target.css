@@ -1,0 +1,5 @@
+.salt-theme.explorer-theme {
+  --salt-target-background-hover: light-dark(var(--salt-color-accent-100), var(--salt-color-accent-900));
+  --salt-target-borderColor: var(--salt-color-gray-500);
+  --salt-target-borderColor-hover: var(--salt-color-accent-500);
+}

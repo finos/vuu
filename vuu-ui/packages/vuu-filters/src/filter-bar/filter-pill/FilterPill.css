@@ -151,7 +151,7 @@
 /* A compact menu: the focused item is a soft fill rather than a dashed
    focus outline. */
 .vuuFilterPill-menu {
-  --filter-menu-highlight: var(--salt-actionable-subtle-background-active, var(--salt-palette-alpha-contrast-low));
+  --filter-menu-highlight: var(--salt-actionable-subtle-background-active);
   /* Delete is destructive, so it is set apart */
   .saltMenuItem.vuuFilterMenu-delete {
     margin-top: calc(var(--salt-spacing-50) + 1px);

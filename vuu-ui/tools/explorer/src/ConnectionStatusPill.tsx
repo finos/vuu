@@ -22,18 +22,9 @@ const describe = (
   }
 };
 
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).host;
-  } catch {
-    return url;
-  }
-};
-
 /**
- * The state of the connection to the Vuu server and the server's label, or
- * its host; the full websocket url is in the tooltip. Compact shows the
- * status dot alone.
+ * The state of the connection to the Vuu server; its websocket url is in
+ * the tooltip. Compact shows the status dot alone.
  */
 export const ConnectionStatusPill = ({
   compact = false,
@@ -59,7 +50,6 @@ export const ConnectionStatusPill = ({
   }, []);
 
   const { label, status } = describe(connectionStatus);
-  const dot = <span aria-hidden className="vuuExplorerConnection-dot" />;
   return (
     <span
       aria-label={`Server connection: ${label}, ${serverLabel ?? url}`}
@@ -68,23 +58,11 @@ export const ConnectionStatusPill = ({
       role="status"
       title={url}
     >
-      {compact ? (
-        dot
-      ) : (
-        <>
-          {/* The dot is in the text, centred on its lowercase letters. */}
-          <Text className="vuuExplorerConnection-state" styleAs="label">
-            {dot}
-            <strong>{label}</strong>
-          </Text>
-          <Text
-            className="vuuExplorerConnection-url"
-            color="secondary"
-            styleAs="label"
-          >
-            {serverLabel ?? hostOf(url)}
-          </Text>
-        </>
+      <span aria-hidden className="vuuExplorerConnection-dot" />
+      {compact ? null : (
+        <Text color="secondary" styleAs="label">
+          {label}
+        </Text>
       )}
     </span>
   );

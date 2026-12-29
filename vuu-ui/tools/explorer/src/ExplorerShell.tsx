@@ -23,7 +23,11 @@ import { ExplorerContextPanel } from "./ExplorerContextPanel";
 import { ExplorerDataFormatting } from "./ExplorerDataFormatting";
 import { ExplorerNav } from "./ExplorerNav";
 import { ExplorerStart } from "./ExplorerStart";
-import { type ColourMode, ExplorerUserMenu } from "./ExplorerUserMenu";
+import {
+  type ColourMode,
+  type ExplorerTheme,
+  ExplorerUserMenu,
+} from "./ExplorerUserMenu";
 import { SavedStateWorkspaces } from "./SavedStateWorkspaces";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
 
@@ -55,6 +59,9 @@ export interface ExplorerShellProps {
    */
   colourMode?: ColourMode;
   onColourModeChange?: (mode: ColourMode) => void;
+  /** The theme chosen. With onThemeChange, the user menu offers it. */
+  theme?: ExplorerTheme;
+  onThemeChange?: (theme: ExplorerTheme) => void;
   /** Adds Log out to the user menu. */
   onLogout?: () => void;
   /**
@@ -70,10 +77,10 @@ export interface ExplorerShellProps {
   environment?: string;
   /** How many environments the app is deployed in. Default 1. */
   environmentCount?: number;
-  /** The Vuu server's name, beside the connection state. */
+  /** The Vuu server's name, under the user's. Default is its host. */
   serverLabel?: string;
   username: string;
-  /** The app's version, shown under the user menu in the side panel. */
+  /** The app's version, shown at the foot of the side panel. */
   version?: string;
   /**
    * The Vuu server's websocket url. With it, the side panel shows the state
@@ -92,6 +99,8 @@ export interface ExplorerShellProps {
 export const ExplorerShell = ({
   colourMode,
   onColourModeChange,
+  onThemeChange,
+  theme,
   app,
   environment,
   environmentCount = 1,
@@ -193,6 +202,8 @@ export const ExplorerShell = ({
   const userMenuProps = {
     colourMode,
     onColourModeChange,
+    onThemeChange,
+    theme,
     onLogout: onLogout ? () => void leaveAfterSaving(onLogout) : undefined,
     serverLabel,
     serverUrl: websocketUrl,
@@ -223,21 +234,26 @@ export const ExplorerShell = ({
                       <ExplorerNav
                         footer={
                           <>
-                            {websocketUrl ? (
-                              <ConnectionStatusPill
-                                label={serverLabel}
-                                url={websocketUrl}
-                              />
-                            ) : null}
                             <ExplorerUserMenu {...userMenuProps} />
-                            {version ? (
-                              <Text
-                                className="vuuExplorerNav-version"
-                                color="secondary"
-                                styleAs="label"
-                              >
-                                Version {version}
-                              </Text>
+                            {websocketUrl || version ? (
+                              <div className="vuuExplorerNav-status">
+                                {websocketUrl ? (
+                                  <ConnectionStatusPill
+                                    label={serverLabel}
+                                    url={websocketUrl}
+                                  />
+                                ) : null}
+                                {version ? (
+                                  <Text
+                                    aria-label={`Version ${version}`}
+                                    className="vuuExplorerNav-version"
+                                    color="secondary"
+                                    styleAs="label"
+                                  >
+                                    v{version}
+                                  </Text>
+                                ) : null}
+                              </div>
                             ) : null}
                           </>
                         }
