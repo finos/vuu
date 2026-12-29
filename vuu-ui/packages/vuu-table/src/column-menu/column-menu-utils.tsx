@@ -41,6 +41,8 @@ export type DataSourceColumnMenuActionType =
   | "remove-column";
 
 export type ColumnDisplayColumnMenuActionType =
+  | "autosize-column"
+  | "autosize-all-columns"
   | "pin-column-left"
   | "pin-column-right"
   | "unpin-column"
@@ -75,6 +77,8 @@ export const isColumnMenuActionType = (
     "unpin-column",
     "hide-column",
     "remove-column",
+    "autosize-column",
+    "autosize-all-columns",
   ].includes(value);
 
 export const getColumnMenuActionType = (target: EventTarget | HTMLElement) => {
@@ -348,6 +352,34 @@ export const buildVisibilityMenuItems = (
 
   return menuItems;
 };
+
+/**
+ * Auto-size sizes columns to the cells that are rendered. When allowed, it
+ * is offered wherever the column can be resized.
+ */
+export const buildAutoSizeMenuItems = (
+  column: ColumnDescriptor,
+  menuActionClickHandler: MenuItemClickHandler,
+  isAllowed = false,
+): MenuElements =>
+  !isAllowed || column.resizeable === false
+    ? []
+    : [
+        <MenuItem
+          data-menu-action-id="autosize-column"
+          key="autosize-column"
+          onClick={menuActionClickHandler}
+        >
+          Auto-size column
+        </MenuItem>,
+        <MenuItem
+          data-menu-action-id="autosize-all-columns"
+          key="autosize-all-columns"
+          onClick={menuActionClickHandler}
+        >
+          Auto-size all columns
+        </MenuItem>,
+      ];
 
 export const buildPinMenuItems = (
   column: ColumnDescriptor,

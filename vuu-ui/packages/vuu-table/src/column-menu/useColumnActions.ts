@@ -164,6 +164,12 @@ export const useColumnActions = ({
             }),
             true
           );
+        case "autosize-column":
+          return (
+            onColumnDisplayAction?.({ type: "autoSizeColumn", column }), true
+          );
+        case "autosize-all-columns":
+          return onColumnDisplayAction?.({ type: "autoSizeAllColumns" }), true;
         case "unpin-column":
           return (
             onColumnDisplayAction?.({ type: "pinColumn", column, pin: false }),

@@ -6,7 +6,10 @@ import { createContext, ReactNode, useContext } from "react";
 import type { ColumnMenuActionType } from "../column-menu/column-menu-utils";
 
 export interface TableContextProps
-  extends Pick<TableProps, "dataSource" | "rowActionHandlers"> {
+  extends Pick<
+    TableProps,
+    "allowColumnAutoSize" | "dataSource" | "rowActionHandlers"
+  > {
   menuActionHandler: MenuActionHandler<ColumnMenuActionType, ColumnDescriptor>;
 }
 
@@ -24,6 +27,7 @@ export const TableContext = createContext<TableContextProps>({
 });
 
 export const TableProvider = ({
+  allowColumnAutoSize,
   children,
   dataSource,
   menuActionHandler,
@@ -34,6 +38,7 @@ export const TableProvider = ({
   return (
     <TableContext.Provider
       value={{
+        allowColumnAutoSize,
         dataSource,
         menuActionHandler,
         rowActionHandlers,
@@ -45,7 +50,8 @@ export const TableProvider = ({
 };
 
 export function useTableContext(throwIfNoDataSource = false) {
-  const { dataSource, menuActionHandler } = useContext(TableContext);
+  const { allowColumnAutoSize, dataSource, menuActionHandler } =
+    useContext(TableContext);
   if (
     dataSource === NullDataSource &&
     menuActionHandler == NullMenuActionHandler &&
@@ -54,6 +60,7 @@ export function useTableContext(throwIfNoDataSource = false) {
     throw Error(`[TableProvider] no DataSourceProvider has been declared`);
   } else {
     return {
+      allowColumnAutoSize,
       dataSource,
       menuActionHandler,
     };

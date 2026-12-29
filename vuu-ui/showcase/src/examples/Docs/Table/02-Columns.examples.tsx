@@ -148,3 +148,31 @@ export const HeaderOptions = () => {
     />
   );
 };
+
+export const AutoSizeColumns = () => {
+  const config = useMemo<TableConfig>(
+    () => ({
+      columns: [
+        { name: "ric", label: "RIC", width: 50 },
+        { name: "name", label: "Name", width: 70 },
+        { name: "sector", label: "Sector", width: 200 },
+        { name: "currency", label: "Ccy", width: 160 },
+        { name: "price", label: "Price", width: 50 },
+      ],
+      rowSeparators: true,
+    }),
+    [],
+  );
+
+  const dataSource = useStockDataSource();
+
+  return (
+    <Table
+      allowColumnAutoSize
+      config={config}
+      dataSource={dataSource}
+      height={300}
+      width={680}
+    />
+  );
+};
