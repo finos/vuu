@@ -51,6 +51,7 @@ See [Columns](./02-Columns.mdx).
 
 | Prop                    | Type                    | Default | Description                                                                                                     |
 | ----------------------- | ----------------------- | ------- | --------------------------------------------------------------------------------------------------------------- |
+| `allowColumnAutoSize`   | `boolean`               | `false` | Adds **Auto-size column** and **Auto-size all columns** to the menu of every column that can be resized, and auto-sizes a column when its resize handle is double-clicked. See [Resizing and reordering](./02-Columns.mdx#resizing-and-reordering). |
 | `allowDragColumnHeader` | `boolean`               | `true`  | Lets users drag column headers to reorder columns.                                                              |
 | `showColumnHeaderMenus` | `boolean \| ColumnMenuPermissions` | `true` | Shows a menu button on every column header. Pass [`ColumnMenuPermissions`](#columnmenupermissions) to choose which items it offers. |
 | `HeaderCell`            | `FC<HeaderCellProps>`   |         | Replaces the default header cell. Your component is then responsible for sorting, resizing and so on.           |
@@ -237,7 +238,7 @@ Event handlers and cell renderers receive rows as `DataRow` objects. Read column
 | `TableRowSelectHandler`    | `(dataRow: DataRow \| null, area?: TableRowArea) => void`                        |
 | `TableRowArea`             | `"pinned" \| "body"`, where the row is displayed. See [Pinned rows](./11-Rows.mdx#pinned-rows). |
 | `SelectionChangeHandler`   | `(selectionChange: SelectionChange, area?: TableRowArea) => void`. `selectionChange.type` is `"SELECT_ROW"`, `"DESELECT_ROW"`, `"SELECT_ROW_RANGE"`, `"SELECT_ALL"` or `"DESELECT_ALL"`. |
-| `TableConfigChangeHandler` | `(config: TableConfig, changeType: TableConfigChangeType) => void`. `changeType.type` is `"column-added"`, `"column-removed"`, `"column-moved"`, `"column-resized"`, `"column-pinned"`, `"columns-hidden"`, `"calculated-column-added"` or `"settings-panel"`. |
+| `TableConfigChangeHandler` | `(config: TableConfig, changeType: TableConfigChangeType) => void`. `changeType.type` is `"column-added"`, `"column-removed"`, `"column-moved"`, `"column-resized"`, `"columns-resized"`, `"column-pinned"`, `"columns-hidden"`, `"calculated-column-added"` or `"settings-panel"`. |
 | `RowActionHandler`         | `(rowActionId: string, dataRow: DataRow) => void`                               |
 | `TableCellBlock`           | `{ columnRange: VuuRange; rowRange: VuuRange }`                                 |
 

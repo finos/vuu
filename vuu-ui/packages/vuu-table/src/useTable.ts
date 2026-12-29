@@ -7,6 +7,7 @@ import type {
 import type { VuuSortType } from "@vuu-ui/vuu-protocol-types";
 import type { ColumnDisplayActionHandler } from "./column-menu/column-action-types";
 import { useColumnActions } from "./column-menu/useColumnActions";
+import { measureColumnContentWidths } from "./column-autosize";
 import type {
   ColumnDescriptor,
   ColumnMoveHandler,
@@ -571,10 +572,80 @@ export const useTable = ({
     [tableConfig, applyTableConfigChange],
   );
 
+  /**
+   * Sizes columns to their widest rendered cell, as if the user had dragged
+   * each one to that width. The widths are not recalculated when the table
+   * scrolls or the data changes.
+   */
+  const autoSizeColumns = useCallback(
+    (columnsToSize: RuntimeColumnDescriptor[]) => {
+      if (containerRef.current === null) {
+        return;
+      }
+      const measuredWidths = measureColumnContentWidths(
+        containerRef.current,
+        columnsToSize,
+      );
+      const widths = new Map(
+        Array.from(measuredWidths).filter(
+          ([name, width]) =>
+            columnsToSize.find((col) => col.name === name)?.width !== width,
+        ),
+      );
+      if (widths.size === 0) {
+        return;
+      }
+
+      dispatchTableModelAction({ type: "resizeColumns", widths });
+
+      if (onConfigChange) {
+        const resizedColumns = columnsToSize.filter((col) =>
+          widths.has(col.name),
+        );
+        const newTableConfig = resizedColumns.reduce(
+          (config, column) =>
+            updateTableConfig(config, {
+              type: "col-size",
+              column,
+              columns,
+              width: widths.get(column.name) as number,
+            }),
+          tableConfig,
+        );
+        if (resizedColumns.length === 1) {
+          const [column] = resizedColumns;
+          onConfigChange(newTableConfig, {
+            type: "column-resized",
+            column,
+            width: widths.get(column.name) as number,
+          });
+        } else {
+          onConfigChange(newTableConfig, {
+            type: "columns-resized",
+            columns: resizedColumns,
+          });
+        }
+      }
+    },
+    [columns, containerRef, dispatchTableModelAction, onConfigChange, tableConfig],
+  );
+
   const handleColumnDisplayAction = useCallback<ColumnDisplayActionHandler>(
     (action) => {
       const { type } = action;
       switch (type) {
+        case "autoSizeColumn": {
+          const column = columnsRef.current.find(
+            (col) => col.name === action.column.name,
+          );
+          return column ? autoSizeColumns([column]) : undefined;
+        }
+        case "autoSizeAllColumns":
+          return autoSizeColumns(
+            columnsRef.current.filter(
+              (col) => !col.hidden && col.resizeable !== false,
+            ),
+          );
         case "hideColumn":
           return hideColumns({
             type: "hideColumns",
@@ -592,7 +663,7 @@ export const useTable = ({
       }
       // }
     },
-    [hideColumns, pinColumn, removeColumn],
+    [autoSizeColumns, columnsRef, hideColumns, pinColumn, removeColumn],
   );
 
   const handleColumnAction = useColumnActions({
@@ -646,7 +717,15 @@ export const useTable = ({
         if (column) {
           if (phase === "end") {
             cellResizeState.current = undefined;
-            if (isValidNumber(width)) {
+            if (isValidNumber(width) && width === column.width) {
+              // A click on the resize handle, with no drag, leaves the width
+              // as it was: end the resize, with no change to report.
+              dispatchTableModelAction({
+                type: "updateColumnProp",
+                column,
+                resizing: false,
+              });
+            } else if (isValidNumber(width)) {
               dispatchTableModelAction({
                 type: "resizeColumn",
                 phase,
@@ -688,19 +767,6 @@ export const useTable = ({
               column,
               width,
             });
-            onConfigChange?.(
-              updateTableConfig(tableConfig, {
-                type: "col-size",
-                column,
-                columns,
-                width,
-              }),
-              {
-                type: "column-resized",
-                column,
-                width,
-              },
-            );
           }
         } else {
           throw Error(
