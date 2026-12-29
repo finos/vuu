@@ -1,7 +1,5 @@
-import { useVuuMenuActions } from "@vuu-ui/vuu-table-extras";
+import type { VuuTableViewProps } from "@vuu-ui/core/portal";
 import { ContextMenuProvider } from "@vuu-ui/vuu-context-menu";
-import type { DataSource, TableSchema } from "@vuu-ui/vuu-data-types";
-import { FilterTable } from "@vuu-ui/vuu-datatable";
 import type { FilterState } from "@vuu-ui/vuu-filter-types";
 import type { FilterBarProps, FilterMode } from "@vuu-ui/vuu-filters";
 import { useTableConfig } from "@vuu-ui/vuu-table";
@@ -10,6 +8,7 @@ import {
   TabbedTableSettingsAction,
   TableFooter,
   TableFooterTray,
+  useVuuMenuActions,
 } from "@vuu-ui/vuu-table-extras";
 import type {
   TableConfig,
@@ -17,32 +16,15 @@ import type {
 } from "@vuu-ui/vuu-table-types";
 import { applyDefaultColumnConfig, useShellContext } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { FilterTable } from "./FilterTable";
 
-/** The table display defaults of a FilterTable. */
-export const FILTER_TABLE_DEFAULT_CONFIG: Partial<TableConfig> = {
+/** The table display defaults of the view. */
+const DEFAULT_TABLE_CONFIG: Partial<TableConfig> = {
   columnDefaultWidth: 130,
   columnLayout: "fit",
   rowSeparators: true,
   zebraStripes: true,
 };
-
-/** What a FilterTable saves of its state, as `tableState` of its item. */
-export interface VuuFilterTableState {
-  config?: TableConfig;
-  filterMode?: FilterMode;
-  filterState?: FilterState;
-  quickFilterColumns?: string[];
-}
-
-export interface VuuFilterTableViewProps {
-  className?: string;
-  dataSource: DataSource;
-  /** Merged into the saved state of the item. */
-  onStateChange: (state: Partial<VuuFilterTableState>) => void;
-  /** The saved state, read when the view mounts. */
-  savedState?: VuuFilterTableState;
-  schema: TableSchema;
-}
 
 const NO_FILTERS: FilterState = { activeIndices: [], filters: [] };
 
@@ -50,21 +32,24 @@ const NO_FILTERS: FilterState = { activeIndices: [], filters: [] };
  * A Vuu table with a filter bar above it and a footer below: row counts
  * (DataSourceStats) and the table settings. Changes to columns, filters and
  * filter mode are reported with `onStateChange`, to be saved with the item.
+ *
+ * Pass it to `createPortalComponentRegistries` as `TableView`, to show the
+ * `vuu-table` items of portal workspaces.
  */
-const VuuFilterTableView = ({
+export const VuuFilterTableView = ({
   className,
   dataSource,
   onStateChange,
   savedState,
   schema,
-}: VuuFilterTableViewProps) => {
+}: VuuTableViewProps) => {
   // Read once: later changes come from the table and filter bar themselves.
   const saved = useRef(savedState).current;
   const { getDefaultColumnConfig, handleRpcResponse } = useShellContext();
 
   const initialConfig = useMemo<TableConfig>(
     () => ({
-      ...FILTER_TABLE_DEFAULT_CONFIG,
+      ...DEFAULT_TABLE_CONFIG,
       ...saved?.config,
       columns:
         saved?.config?.columns ??
@@ -164,5 +149,3 @@ const VuuFilterTableView = ({
     </ContextMenuProvider>
   );
 };
-
-export default VuuFilterTableView;

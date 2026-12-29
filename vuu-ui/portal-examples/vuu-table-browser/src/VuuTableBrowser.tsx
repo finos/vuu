@@ -27,7 +27,7 @@ import {
   WorkspaceDropZone,
 } from "@vuu-ui/core/portal";
 import { useNotifications } from "@vuu-ui/vuu-notifications";
-import { type FormEvent, type ReactNode, useMemo, useState } from "react";
+import { type FormEvent, lazy, type ReactNode, useMemo, useState } from "react";
 import { Route, Routes, useNavigate, useParams } from "react-router-dom";
 
 import "./VuuTableBrowser.css";
@@ -193,6 +193,11 @@ const SaveAsWorkspace = ({
   );
 };
 
+// Only needed outside a `WorkspaceProvider`, so loaded on demand.
+const TableView = lazy(async () => ({
+  default: (await import("@vuu-ui/vuu-datatable")).VuuFilterTableView,
+}));
+
 /** Component registries for a Browse page outside a `WorkspaceProvider`. */
 const useBrowseRegistries = () => {
   const workspace = useOptionalWorkspace();
@@ -200,7 +205,7 @@ const useBrowseRegistries = () => {
     () =>
       workspace?.componentRenderers && workspace.settingsCodecs
         ? undefined
-        : createPortalComponentRegistries(),
+        : createPortalComponentRegistries({ TableView }),
     [workspace?.componentRenderers, workspace?.settingsCodecs],
   );
   return {

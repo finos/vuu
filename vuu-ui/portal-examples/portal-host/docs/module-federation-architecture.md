@@ -168,7 +168,9 @@ location, with only unknown application routes returning the remote HTML.
 The example host enables named workspaces and the Panels palette:
 
 ```tsx
-const { renderers, settingsCodecs } = createPortalComponentRegistries();
+const { renderers, settingsCodecs } = createPortalComponentRegistries({
+  TableView: VuuFilterTableView,
+});
 
 <PortalShell
   contextPanel={{ placement: "inline" }}
@@ -192,7 +194,8 @@ const { renderers, settingsCodecs } = createPortalComponentRegistries();
 
 - `workspaces` adds the Workspaces nav section, `+ New workspace` and the
   `/workspaces/:id` route. Workspaces are saved with the portal's persistence
-  service. The registries render `portal-module` and `vuu-table` items.
+  service. The registries render `portal-module` and `vuu-table` items, the
+  tables with `VuuFilterTableView` from `@vuu-ui/vuu-datatable`.
 - `contextPanel.placement: "inline"` shows the Panels palette beside the
   content rather than over it.
 - `workspaces.palette: { tabs: ["tables"] }` makes the Panels palette offer

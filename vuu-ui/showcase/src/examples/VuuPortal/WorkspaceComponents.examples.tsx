@@ -13,6 +13,7 @@ import {
   vuuTableTemplate,
 } from "@vuu-ui/core/portal";
 import { createLocalVuuServer, simulModule } from "@vuu-ui/vuu-data-test";
+import { VuuFilterTableView } from "@vuu-ui/vuu-datatable";
 import {
   GridLayout,
   type GridLayoutDocument,
@@ -200,6 +201,7 @@ export const DragWorkspaceComponents = () => {
       createPortalComponentRegistries({
         onChangeServer: ({ setServerId }) => setServerId(SERVER_ID),
         renderModule,
+        TableView: VuuFilterTableView,
       }),
     [],
   );

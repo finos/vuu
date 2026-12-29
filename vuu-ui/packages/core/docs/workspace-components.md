@@ -49,7 +49,11 @@ a showcase without Module Federation remotes, can pass `renderModule` to
 { serverId: string; module: string; table: string; tableState?: JsonValue }
 ```
 
-Renders a Vuu `Table`. `serverId` is the `connectionId` of the Vuu server. It
+Renders a Vuu table with the `TableView` passed to
+`createPortalComponentRegistries`. Use `VuuFilterTableView` from
+`@vuu-ui/vuu-datatable`, a table with a filter bar and a footer, or your own
+component that takes `VuuTableViewProps`. Without a `TableView`, the item shows
+an error. `serverId` is the `connectionId` of the Vuu server. It
 is resolved, in order, as:
 
 1. the current Vuu connection;
@@ -61,7 +65,7 @@ is resolved, in order, as:
 
 The schema is fetched from the server every time the item mounts; settings
 that embed a `tableSchema` are rejected. The table's column configuration is
-saved in `tableState` as `{ config }` and persisted with the document (see
+saved in `tableState` as `{ config }`, with its filters, and persisted with the document (see
 `useGridComponentSettingsUpdater` below), so two items showing the same table
 keep separate state.
 
@@ -82,6 +86,7 @@ const { renderers, settingsCodecs } = createPortalComponentRegistries({
   onChangeServer,
   renderModule,
   resolveServer,
+  TableView: VuuFilterTableView,
 });
 
 <WorkspaceHost componentRenderers={renderers} settingsCodecs={settingsCodecs} />

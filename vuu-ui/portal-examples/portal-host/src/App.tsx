@@ -6,6 +6,7 @@ import {
   PortalShell,
   type PortalWorkspacesOptions,
 } from "@vuu-ui/core/portal";
+import { VuuFilterTableView } from "@vuu-ui/vuu-datatable";
 import { ColumnSettingsPanel } from "@vuu-ui/vuu-table-extras";
 import { registerComponent } from "@vuu-ui/vuu-utils";
 import {
@@ -23,7 +24,9 @@ import "./App.css";
 registerComponent("cancel-confirm", ConfirmSelectionPanel, "view");
 registerComponent("ColumnSettings", ColumnSettingsPanel, "view");
 
-const { renderers, settingsCodecs } = createPortalComponentRegistries();
+const { renderers, settingsCodecs } = createPortalComponentRegistries({
+  TableView: VuuFilterTableView,
+});
 
 const workspaces: PortalWorkspacesOptions = {
   componentRenderers: renderers,

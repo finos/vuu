@@ -21,6 +21,7 @@ import {
   type PortalPersistenceService,
   VuuServerMonitorProvider,
 } from "@vuu-ui/core/portal";
+import { VuuFilterTableView } from "@vuu-ui/vuu-datatable";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -65,7 +66,9 @@ const localServers: LocalVuuServer[] = [
   { connectionId: "basket", DataSourceProvider: LocalDataProvider },
 ];
 
-const { renderers, settingsCodecs } = createPortalComponentRegistries();
+const { renderers, settingsCodecs } = createPortalComponentRegistries({
+  TableView: VuuFilterTableView,
+});
 
 class TestDataTransfer {
   effectAllowed = "uninitialized";

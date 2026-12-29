@@ -42,6 +42,7 @@ export {
   type VuuTableComponentProps,
   type VuuTableComponentSettings,
   type VuuTableState,
+  type VuuTableViewProps,
   vuuTableSettingsCodec,
   vuuTableTemplate,
 } from "./vuu-table-component";

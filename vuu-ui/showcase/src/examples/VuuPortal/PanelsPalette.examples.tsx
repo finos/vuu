@@ -20,6 +20,7 @@ import {
   createLocalVuuServer,
   simulModule,
 } from "@vuu-ui/vuu-data-test";
+import { VuuFilterTableView } from "@vuu-ui/vuu-datatable";
 import type { GridLayoutDocument } from "@vuu-ui/grid-layout";
 import { chartIcon, ordersIcon, watchlistIcon } from "./portal-nav-icons";
 
@@ -92,6 +93,7 @@ const renderModule: PortalModuleRenderer = (module) => (
 const { renderers, settingsCodecs } = createPortalComponentRegistries({
   onChangeServer: ({ setServerId }) => setServerId(SERVER_ID),
   renderModule,
+  TableView: VuuFilterTableView,
 });
 
 const marketsLayout = {

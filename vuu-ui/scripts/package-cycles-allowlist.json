@@ -4,10 +4,5 @@
     "vuu-data-types -> vuu-table-types",
     "vuu-filter-types -> vuu-table-types"
   ],
-  "runtimeEdges": [
-    "core -> vuu-datatable",
-    "core -> vuu-filters",
-    "core -> vuu-table",
-    "core -> vuu-table-extras"
-  ]
+  "runtimeEdges": []
 }

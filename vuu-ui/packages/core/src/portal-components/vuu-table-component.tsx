@@ -16,11 +16,13 @@ import type {
   RemoteModuleConnection,
   TableSchema,
 } from "@vuu-ui/vuu-data-types";
-import { toColumnName } from "@vuu-ui/vuu-utils";
+import type { FilterState } from "@vuu-ui/vuu-filter-types";
+import type { TableConfig } from "@vuu-ui/vuu-table-types";
+import { toColumnName, useData } from "@vuu-ui/vuu-utils";
 import {
   Component,
+  type ComponentType,
   type ErrorInfo,
-  lazy,
   type ReactNode,
   Suspense,
   useCallback,
@@ -35,7 +37,6 @@ import {
   useOptionalVuuConnectionId,
   useVuuServers,
 } from "../auth/AuthenticationProvider";
-import { useData } from "@vuu-ui/vuu-utils";
 import { useManualVuuServers } from "../portal-servers/ManualVuuServers";
 import type { WorkspaceComponentRegistration } from "@vuu-ui/core/workspace";
 import {
@@ -44,13 +45,7 @@ import {
   isNonEmptyString,
   isRecord,
 } from "./settings-validation";
-import type { VuuFilterTableState } from "./VuuFilterTableView";
 import vuuTableComponentCss from "./VuuTableComponent.css";
-
-// Loaded lazily: the table, filter and footer packages depend, directly or
-// indirectly, on @vuu-ui/core, so a static import would make core evaluate
-// them before core itself has loaded.
-const VuuFilterTableView = lazy(() => import("./VuuFilterTableView"));
 
 export const VUU_TABLE_COMPONENT_TYPE = "vuu-table";
 
@@ -72,11 +67,26 @@ export interface VuuTableComponentSettings {
 }
 
 /**
- * The shape of `tableState` written by the `vuu-table` renderer: the
- * FilterTable's state, and the filter applied to the data source.
+ * The shape of `tableState` written by the `vuu-table` renderer: the state
+ * reported by its `TableView`, and the filter applied to the data source.
  */
-export interface VuuTableState extends VuuFilterTableState {
+export interface VuuTableState {
+  config?: TableConfig;
+  filterMode?: "custom-filter" | "quick-filter";
   filterSpec?: DataSourceFilter;
+  filterState?: FilterState;
+  quickFilterColumns?: string[];
+}
+
+/** The props the `vuu-table` renderer passes to its `TableView`. */
+export interface VuuTableViewProps {
+  className?: string;
+  dataSource: DataSource;
+  /** Merged into the saved state of the item. */
+  onStateChange: (state: Partial<VuuTableState>) => void;
+  /** The saved state, read when the view mounts. */
+  savedState?: VuuTableState;
+  schema: TableSchema;
 }
 
 export const isVuuTableComponentSettings = (
@@ -181,6 +191,12 @@ export interface VuuTableComponentOptions {
    * user added manually.
    */
   resolveServer?: (serverId: string) => RemoteModuleConnection | undefined;
+  /**
+   * Shows the table of a `vuu-table` item, e.g. `VuuFilterTableView` from
+   * `@vuu-ui/vuu-datatable`. May be lazy. Without it, `vuu-table` items show
+   * an error.
+   */
+  TableView?: ComponentType<VuuTableViewProps>;
 }
 
 type ServerResolution =
@@ -314,6 +330,7 @@ interface VuuTableContentProps
   extends Pick<VuuTableComponentSettings, "module" | "table" | "tableState"> {
   onStateChange: (state: Partial<VuuTableState>) => void;
   renderError: (message: string) => ReactNode;
+  TableView: ComponentType<VuuTableViewProps>;
 }
 
 const VuuTableContent = ({
@@ -322,6 +339,7 @@ const VuuTableContent = ({
   renderError,
   table,
   tableState,
+  TableView,
 }: VuuTableContentProps) => {
   const { getServerAPI, VuuDataSource } = useData();
   const [error, setError] = useState<string>();
@@ -403,7 +421,7 @@ const VuuTableContent = ({
   }
   return (
     <Suspense fallback={<VuuTableStatus>Loading table...</VuuTableStatus>}>
-      <VuuFilterTableView
+      <TableView
         className={`${classBase}-filterTable`}
         dataSource={dataSource}
         onStateChange={onStateChange}
@@ -422,9 +440,8 @@ export interface VuuTableComponentProps
 
 /**
  * Renders a Vuu table from `vuu-table` settings: connects to `serverId`,
- * fetches the table schema and shows it as a FilterTable (filter bar, table,
- * footer with row counts and settings), saving columns and filters in
- * `tableState`. If the server is unavailable or the table can't be
+ * fetches the table schema and shows the table with `TableView`, saving the
+ * state it reports, such as columns and filters, in `tableState`. If the server is unavailable or the table can't be
  * loaded, shows an error with Retry and Change server.
  */
 export const VuuTableComponent = ({
@@ -435,6 +452,7 @@ export const VuuTableComponent = ({
   serverId: serverIdProp,
   table,
   tableState,
+  TableView,
 }: VuuTableComponentProps) => {
   const targetWindow = useWindow();
   useComponentCssInjection({
@@ -534,7 +552,17 @@ export const VuuTableComponent = ({
   );
 
   let content: ReactNode;
-  if (resolution.status === "unavailable") {
+  if (!TableView) {
+    content = (
+      <div className={`${classBase}-error`} role="alert">
+        <span className={`${classBase}-errorMessage`}>
+          This portal has no TableView to show tables with. Pass one to
+          createPortalComponentRegistries, e.g. VuuFilterTableView from
+          @vuu-ui/vuu-datatable.
+        </span>
+      </div>
+    );
+  } else if (resolution.status === "unavailable") {
     content = renderError(`Vuu server ${serverId} is not available.`);
   } else if (resolution.status === "pending") {
     content = <VuuTableStatus>Connecting to {serverId}...</VuuTableStatus>;
@@ -546,6 +574,7 @@ export const VuuTableComponent = ({
         renderError={renderError}
         table={table}
         tableState={settingsRef.current.tableState}
+        TableView={TableView}
       />
     );
     content = (

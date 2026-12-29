@@ -15,27 +15,18 @@ import {
   createPortalComponentRegistries,
   VUU_TABLE_CHANGE_SERVER_EVENT,
   type VuuTableChangeServerRequest,
+  type VuuTableComponentOptions,
   type VuuTableComponentSettings,
+  type VuuTableViewProps,
 } from "../../src/portal";
 
-type ViewProps = {
-  dataSource: FakeDataSource;
-  onStateChange: (state: Record<string, unknown>) => void;
-  savedState?: { config?: TableConfig };
-  schema: TableSchema;
+const viewProps = vi.fn<(props: VuuTableViewProps) => void>();
+
+const TestTableView = (props: VuuTableViewProps) => {
+  viewProps(props);
+  const columns = props.savedState?.config?.columns ?? props.schema.columns;
+  return <div data-columns={columns.map(({ name }) => name).join()}>table</div>;
 };
-
-const viewProps = vi.fn<(props: ViewProps) => void>();
-
-vi.mock("../../src/portal-components/VuuFilterTableView", () => ({
-  default: (props: ViewProps) => {
-    viewProps(props);
-    const columns = props.savedState?.config?.columns ?? props.schema.columns;
-    return (
-      <div data-columns={columns.map(({ name }) => name).join()}>table</div>
-    );
-  },
-}));
 
 const schema: TableSchema = {
   columns: [
@@ -142,8 +133,10 @@ describe("vuu-table renderer", () => {
   const renderTable = async (
     settings: VuuTableComponentSettings,
     onChangeServer?: (request: VuuTableChangeServerRequest) => void,
+    options: VuuTableComponentOptions = { TableView: TestTableView },
   ) => {
     const { renderers, settingsCodecs } = createPortalComponentRegistries({
+      ...options,
       onChangeServer,
     });
     await act(async () => {
@@ -212,9 +205,10 @@ describe("vuu-table renderer", () => {
       table: "prices",
       tableState: { config: { columns: [{ name: "ric" }] } },
     });
-    const dataSource = viewProps.mock.lastCall?.[0].dataSource;
+    const dataSource = viewProps.mock.lastCall?.[0]
+      .dataSource as unknown as FakeDataSource;
     await act(async () => {
-      dataSource?.emitConfig({
+      dataSource.emitConfig({
         columns: ["ric"],
         filterSpec: { filter: 'ric = "AAA.L"' },
       });
@@ -224,7 +218,7 @@ describe("vuu-table renderer", () => {
       filterSpec: { filter: 'ric = "AAA.L"' },
     });
     await act(async () => {
-      dataSource?.emitConfig({ columns: ["ric"] });
+      dataSource.emitConfig({ columns: ["ric"] });
     });
     expect(lastSettings().tableState).toEqual({
       config: { columns: [{ name: "ric" }] },
@@ -238,9 +232,9 @@ describe("vuu-table renderer", () => {
       table: "prices",
       tableState: { filterSpec: { filter: 'ric = "AAA.L"' } },
     });
-    expect(viewProps.mock.lastCall?.[0].dataSource.options.filterSpec).toEqual({
-      filter: 'ric = "AAA.L"',
-    });
+    const dataSource = viewProps.mock.lastCall?.[0]
+      .dataSource as unknown as FakeDataSource;
+    expect(dataSource.options.filterSpec).toEqual({ filter: 'ric = "AAA.L"' });
   });
 
   it("uses a local server called local", async () => {
@@ -261,6 +255,18 @@ describe("vuu-table renderer", () => {
     expect(
       container.querySelector("[data-columns]")?.getAttribute("data-columns"),
     ).toBe("ric");
+  });
+
+  it("shows an error when the portal has no TableView", async () => {
+    await renderTable(
+      { module: "SIMUL", serverId: "server-a", table: "prices" },
+      undefined,
+      {},
+    );
+    expect(container.querySelector("[role='alert']")?.textContent).toContain(
+      "Pass one to createPortalComponentRegistries",
+    );
+    expect(getTableSchema).not.toHaveBeenCalled();
   });
 
   it("shows an error with Retry when the table can't be loaded", async () => {
