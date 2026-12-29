@@ -1,4 +1,10 @@
 .salt-theme.vuu-theme {
+  --option-background-active: var(--vuu-color-gray-15);
+
+  &[data-mode="dark"] {
+    --option-background-active: var(--salt-selectable-background-hover);
+  }
+
   .saltOptionList {
 
     .saltOption {
@@ -6,10 +12,10 @@
         padding-right: var(--salt-spacing-200);   
 
         &:hover {
-            background: var(--vuu-color-gray-15);
+            background: var(--option-background-active);
         }
         &.saltOption-focusVisible {
-            background: var(--vuu-color-gray-15);
+            background: var(--option-background-active);
         }
         &[aria-selected="true"]{
             background: inherit;
