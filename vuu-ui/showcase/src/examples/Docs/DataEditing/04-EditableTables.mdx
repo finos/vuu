@@ -113,9 +113,81 @@ Import the package that registers a cell editor before you use it by name.
 
 ### Validation
 
-A column's `clientSideEditValidationCheck` runs as the user types and before
-commit. Invalid values are never sent to the server; they show a warning and,
-in a session, put the session in the `invalid` state, which disables Save.
+To check values as the user edits a cell, give the column's `type` a list of
+`rules`. Each rule names a validator:
+
+```tsx
+const columns: ColumnDescriptor[] = [
+  {
+    name: "bbg",
+    editable: true,
+    type: {
+      name: "string",
+      rules: [
+        { name: "vuu-case", value: "upper" },
+        {
+          name: "vuu-pattern",
+          value: "^.{5,8}$",
+          message: "Value must contain between 5 and 8 characters",
+        },
+      ],
+    },
+  },
+  {
+    name: "lotSize",
+    editable: true,
+    type: {
+      name: "number",
+      rules: [{ name: "char-numeric", phase: "change" }],
+    },
+  },
+];
+```
+
+| Rule field | Description |
+| ---------- | ----------- |
+| `name` | Required. The name of a registered validator. |
+| `value` | Passed to the validator, e.g. the case for `vuu-case` or the pattern for `vuu-pattern`. |
+| `message` | The message shown when the value fails, for validators that use it, such as `vuu-pattern`. |
+| `phase` | `"commit"` (default): checked when the user commits the value, with Enter or Tab. `"change"`: checked on every keystroke too. |
+
+Invalid values are never sent to the server. The cell shows the message and,
+in a session, the session is in the `invalid` state, which disables Save. When
+several cells are edited at once, no cell changes unless the value is valid for
+all of them.
+
+These validators are built in:
+
+| Validator | Registered by | Checks |
+| --------- | ------------- | ------ |
+| `char-numeric` | `@vuu-ui/vuu-data-editing` | Only digits and `.` are typed. Use it with `phase: "change"`. |
+| `value-integer` | `@vuu-ui/vuu-data-editing` | The value is a whole number. |
+| `vuu-case` | `@vuu-ui/vuu-table-extras` | `value: "upper"` or `"lower"`: the text is all that case. |
+| `vuu-pattern` | `@vuu-ui/vuu-table-extras` | `value`: a regular expression the text must match. Shows `message`, or a default. |
+
+Each passes an empty value: use `required` for values that must be given.
+`@vuu-ui/vuu-table-extras` registers its validators when it is imported, so
+`EditableTableContainer` always has them.
+
+Register a validator of your own with `registerComponent`, before a table
+uses it. A rule that names a validator that isn't registered throws an error
+when a value is checked.
+
+```ts
+import { registerComponent } from "@vuu-ui/vuu-utils";
+import type { EditRuleValidator } from "@vuu-ui/vuu-data-types";
+
+const maxLength: EditRuleValidator = (rule, value) =>
+  typeof value === "string" && value.length > Number(rule.value)
+    ? { ok: false, message: rule.message ?? `At most ${rule.value} characters` }
+    : { ok: true };
+
+registerComponent("max-length", maxLength, "data-edit-validator", {});
+```
+
+Rules are applied in table cells, including the [bulk edit](./07-BulkEditing.mdx)
+dialog. Forms don't apply them: give a form `validate`, or an `EditField` a
+`clientSideEditValidationCheck`. See [Validation in forms](./05-EditForms.mdx#validation).
 
 ## Inline editing
 
@@ -373,6 +445,79 @@ the same generated (or composed) create form the form strategy uses.
   before Add or Create; the session validates as usual on Save.
 - `createStrategy="form"` replaces `showInlineAddRow`; using both is a type
   error.
+
+### Undoing changes
+
+In a session, the edits made to cells are kept in order. **Ctrl**+**Z**
+(**⌘**+**Z** on a Mac) in the table undoes the latest change: one cell, or
+several cells edited together. Pressed while a cell is being edited, it undoes
+typing in the cell instead. There is no redo.
+
+The default layout has no Undo button. Compose a `TableEditorUndoButton` into
+your own toolbar: it does what **Ctrl**+**Z** does, and is disabled when there
+is nothing to undo.
+
+```tsx
+import {
+  EditableTable,
+  EditableTableContainer,
+  EditableTableFooter,
+  EditableTableToolbar,
+  TableEditorModeToggle,
+  TableEditorUndoButton,
+} from "@vuu-ui/vuu-table-extras";
+
+<EditableTableContainer dataSource={dataSource}>
+  <EditableTableToolbar>
+    <TableEditorModeToggle />
+    <TableEditorUndoButton />
+  </EditableTableToolbar>
+  <EditableTable config={config} undoColumn />
+  <EditableTableFooter />
+</EditableTableContainer>;
+```
+
+Undo and the undo column do different things:
+
+| | **Ctrl**+**Z**, `TableEditorUndoButton` | The undo column |
+| - | -------------------------------------- | --------------- |
+| What it undoes | The latest change to cells, whichever row it was in. | Everything done to one row. |
+| Added and deleted rows | Not undone: adding or deleting a row isn't a change to cells. | An added row is removed; a deleted row is restored. |
+| Afterwards | The change before becomes the latest. | The row's edits are dropped from the changes **Ctrl**+**Z** undoes. |
+
+Changes are kept only for the session: saving or cancelling clears them.
+With direct editing, each edit is sent as it is made, so there is nothing to
+undo, and the button stays disabled.
+
+Outside an `EditableTableContainer`, `EditSession.undoLastChange()` does the
+same, and `useCanUndo(editSession)` says when there is a change to undo.
+
+### Editing several cells at once
+
+Set `allowCellBlockEditing` on `EditableTableContainer`, or on `EditableTable`
+in your own layout, to let users set one value on many cells. They select a
+block by dragging, or with **Shift** and the arrow keys, and add more cells
+with **Ctrl**+click (**⌘**+click on a Mac), then type the value. It works with
+inline editing, staged or direct, and only in Edit mode: in View mode, a block
+of cells can only be copied.
+
+```tsx
+<EditableTableContainer
+  allowCellBlockEditing
+  config={config}
+  dataSource={dataSource}
+/>
+```
+
+In a session, the edit is one change, which **Ctrl**+**Z** undoes. With direct
+editing, each cell is sent to the server, and an edit that fails leaves the
+others made.
+
+A selection that starts in an editable cell keeps to that column. A selection
+with a cell that can't be edited, or of a column marked `unique`, or of the key
+column, can be copied but not edited. See
+[Cell block selection](../Table/04-Selection.mdx#cell-block-selection) for every
+gesture.
 
 ## Form editing
 
@@ -657,6 +802,10 @@ call `useTableEditor()` for the state and actions: `mode`, `editStrategy`,
 `confirmSubmit`, so your own toolbar can save. It is for inline session editing,
 and does nothing otherwise. Outside an `EditableTableContainer`,
 `useTableEditor()` logs a warning and returns `undefined`.
+
+`useTableEditorColumns()` returns the columns of the container's
+`EditableTable`, hidden columns included. A cell renderer, which is given only
+its own column, can use it to show another column's label.
 
 ### Inline: your own toolbar
 
