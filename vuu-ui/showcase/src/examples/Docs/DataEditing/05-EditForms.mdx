@@ -166,6 +166,18 @@ Validation happens in three places:
 3. The server: when the edit or row is sent. Rejections are shown in the
    form's error banner. See [Error handling](./09-ErrorHandling.mdx).
 
+A form doesn't apply the `type.rules` of its columns, which a table checks
+its cells with (see [Validation](./04-EditableTables.mdx#validation)). To check
+a field with the same rules, build its check from them:
+
+```tsx
+import { buildValidationChecker, EditField } from "@vuu-ui/vuu-data-editing";
+
+const upperCase = buildValidationChecker([{ name: "vuu-case", value: "upper" }]);
+
+<EditField clientSideEditValidationCheck={upperCase} label="BBG" name="bbg" />;
+```
+
 ## Custom fields
 
 `EditField` handles text, checkbox and dropdown values. For anything else,
