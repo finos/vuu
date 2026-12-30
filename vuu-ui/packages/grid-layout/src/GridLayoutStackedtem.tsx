@@ -20,7 +20,6 @@ import {
 import type { GridLayoutItemProps } from "./GridLayoutItem";
 import { GridLayoutHeaderSlot } from "./GridLayoutItemHeader";
 import { resolveMinimumGridItemSize } from "./GridModel";
-import { IconButton as HeaderButton } from "./IconButton";
 import { TabMenu } from "./TabMenu";
 import { useEditTabName } from "./useEditTabName";
 import { useGridChildProps } from "./useGridChildProps";
@@ -218,7 +217,7 @@ export const GridLayoutStackedItem = ({
               location="end"
             />
             {maximizable && toggleMaximized ? (
-              <HeaderButton
+              <IconButton
                 appearance="transparent"
                 aria-label={maximized ? "Restore" : "Maximize"}
                 className={`${classBaseItem}-maximize`}
