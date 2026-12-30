@@ -4,7 +4,9 @@ import type { RuntimeColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { describe, expect, it } from "vitest";
 import {
   addColumnToSubscribedColumns,
+  applyGroupByToColumns,
   applyRuntimeColumnWidthsToConfig,
+  flattenColumnGroup,
   applyWidthToColumns,
   getColumnsInViewport,
   getTableHeadings,
@@ -710,5 +712,66 @@ describe("isValidPinLocation", () => {
   it("rejects floating and empty", () => {
     expect(isValidPinLocation("floating")).toBe(false);
     expect(isValidPinLocation("")).toBe(false);
+  });
+});
+
+describe("flattenColumnGroup", () => {
+  const column = (name: string, ariaColIndex: number, hidden = false) =>
+    ({
+      ariaColIndex,
+      hidden,
+      label: name,
+      name,
+      originalIdx: ariaColIndex,
+      width: 100,
+    }) as RuntimeColumnDescriptor;
+
+  const columns = [
+    column("ric", 1),
+    column("currency", 2),
+    column("price", 3),
+  ];
+
+  it("restores the grouped columns to their positions, indexed as they were before grouping", () => {
+    const grouped = applyGroupByToColumns({
+      availableWidth: 1000,
+      columns,
+      groupBy: ["currency"],
+    });
+    expect(grouped.map((c) => [c.name, c.ariaColIndex])).toEqual([
+      ["group-col", 1],
+      ["ric", 2],
+      ["price", 3],
+    ]);
+
+    expect(
+      flattenColumnGroup(grouped).map((c) => [c.name, c.ariaColIndex]),
+    ).toEqual([
+      ["ric", 1],
+      ["currency", 2],
+      ["price", 3],
+    ]);
+  });
+
+  it("leaves hidden columns out of the index", () => {
+    const withHidden = [
+      column("ric", 1),
+      column("bbg", -1, true),
+      column("currency", 2),
+      column("price", 3),
+    ];
+    const grouped = applyGroupByToColumns({
+      availableWidth: 1000,
+      columns: withHidden,
+      groupBy: ["currency"],
+    });
+    expect(
+      flattenColumnGroup(grouped).map((c) => [c.name, c.ariaColIndex]),
+    ).toEqual([
+      ["ric", 1],
+      ["bbg", -1],
+      ["currency", 2],
+      ["price", 3],
+    ]);
   });
 });
