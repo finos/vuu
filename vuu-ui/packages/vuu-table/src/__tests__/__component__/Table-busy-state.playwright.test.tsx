@@ -128,3 +128,59 @@ test.describe("WHEN the data source is busy", () => {
     await expect(table.locateColumnHeader(2)).toBeFocused();
   });
 });
+
+test.describe("WHEN grouping takes a while to apply", () => {
+  const SLOW_GROUPING = "Table/Layout/BusyState/SlowGrouping";
+  const columnHeaderLabels = (page: Page) =>
+    page.locator(".vuuTableHeaderCell, .vuuTableGroupHeaderCell");
+
+  test("THEN the table is busy until the grouping is applied, and ungrouping restores the columns", async ({
+    mount,
+    page,
+  }) => {
+    await mount(SLOW_GROUPING);
+    const table = page.getByRole("table");
+    const toggle = page.getByRole("button", {
+      name: "Toggle currency grouping",
+    });
+    await expect(columnHeaderLabels(page)).toHaveText([
+      "ric",
+      "currency",
+      "price",
+    ]);
+
+    await toggle.click();
+    await expect(table).toHaveAttribute("aria-busy", "true");
+    await expect(table).not.toHaveAttribute("aria-busy", { timeout: 5000 });
+    await expect(page.locator(".vuuTableGroupHeaderCell")).toBeVisible();
+    await expect(columnHeaderLabels(page)).toHaveCount(3);
+
+    await toggle.click();
+    await expect(table).toHaveAttribute("aria-busy", "true");
+    await expect(table).not.toHaveAttribute("aria-busy", { timeout: 5000 });
+    await expect(page.locator(".vuuTableGroupHeaderCell")).toHaveCount(0);
+    await expect(columnHeaderLabels(page)).toHaveCount(3);
+  });
+
+  test("THEN removing the grouping from the group header restores the columns", async ({
+    mount,
+    page,
+  }) => {
+    await mount(SLOW_GROUPING);
+    const table = page.getByRole("table");
+    await page
+      .getByRole("button", { name: "Toggle currency grouping" })
+      .click();
+    await expect(table).not.toHaveAttribute("aria-busy", { timeout: 5000 });
+
+    await page
+      .locator(
+        ".vuuTableGroupHeaderCell-removeAll .vuuColumnHeaderPill-removeButton",
+      )
+      .click();
+    await expect(table).toHaveAttribute("aria-busy", "true");
+    await expect(table).not.toHaveAttribute("aria-busy", { timeout: 5000 });
+    await expect(page.locator(".vuuTableGroupHeaderCell")).toHaveCount(0);
+    await expect(columnHeaderLabels(page)).toHaveCount(3);
+  });
+});

@@ -729,7 +729,9 @@ function updateTableConfig(
   } else if (
     result.columns.length > 0 &&
     isGroupColumn(result.columns[0]) &&
-    confirmed
+    // false while a remote data source awaits confirmation, undefined when
+    // the data source applies the change at once
+    confirmed !== false
   ) {
     result = {
       ...state,
