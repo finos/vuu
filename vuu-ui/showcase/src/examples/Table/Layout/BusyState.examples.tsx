@@ -77,3 +77,74 @@ const CustomBusy = () => <div data-testid="custom-busy">Working…</div>;
 export const BusyTableWithBusyDisplay = () => (
   <BusyTable BusyDisplay={CustomBusy} />
 );
+
+const instruments = [
+  ["AAPL.OQ", "USD", 227.52],
+  ["MSFT.OQ", "USD", 415.1],
+  ["NVDA.OQ", "USD", 131.4],
+  ["VOD.L", "GBP", 72.1],
+  ["BP.L", "GBP", 401.25],
+  ["HSBA.L", "GBP", 702.3],
+  ["SAP.DE", "EUR", 201.35],
+  ["SIE.DE", "EUR", 180.62],
+  ["AIR.PA", "EUR", 152.88],
+  ["7203.T", "JPY", 2731.5],
+  ["6758.T", "JPY", 3120.0],
+];
+
+/**
+ * An ArrayDataSource that takes two seconds to apply a change of grouping,
+ * the way a server can on a large table. It is busy until the grouping is
+ * applied.
+ */
+class SlowGroupingDataSource extends ArrayDataSource {
+  get config() {
+    return super.config;
+  }
+
+  set config(config: ArrayDataSource["config"]) {
+    if (JSON.stringify(config.groupBy) === JSON.stringify(super.config.groupBy)) {
+      super.config = config;
+    } else {
+      this.whileBusy(
+        new Promise<void>((resolve) => setTimeout(resolve, 2000)),
+      ).then(() => {
+        super.config = { ...super.config, groupBy: config.groupBy };
+      });
+    }
+  }
+}
+
+/**
+ * Grouping takes two seconds. The table is busy until the grouped rows
+ * arrive; group from the button or from a column header menu.
+ */
+export const SlowGrouping = () => {
+  const dataSource = useMemo(
+    () =>
+      new SlowGroupingDataSource({
+        columnDescriptors: columns.slice(),
+        data: instruments,
+      }),
+    [],
+  );
+  const config = useMemo<TableConfig>(() => ({ columns: columns.slice() }), []);
+
+  const toggleGrouping = useCallback(() => {
+    dataSource.groupBy = dataSource.groupBy?.length ? [] : ["currency"];
+  }, [dataSource]);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div>
+        <Button onClick={toggleGrouping}>Toggle currency grouping</Button>
+      </div>
+      <Table
+        config={config}
+        dataSource={dataSource}
+        height={300}
+        width={400}
+      />
+    </div>
+  );
+};
