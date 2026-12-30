@@ -17,7 +17,14 @@ import {
   metadataKeys,
   Range,
 } from "@vuu-ui/vuu-utils";
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import type { CsvValidationResult } from "../parse/csv-schema-validation";
 import {
   buildRowErrorMessage,
@@ -368,13 +375,19 @@ export const useImportSession = ({
       sessionDs: DataSource,
       expectedRowCount: number,
     ): Promise<SessionRowError[]> => {
-      return waitForSessionErrors(
-        sessionDs.isRemote ?? false,
-        sessionErrorsRef.current,
-        receivedRowKeysRef.current,
-        expectedRowCount,
-        sessionRowUpdateListenersRef.current,
-      );
+      try {
+        return await waitForSessionErrors(
+          sessionDs.isRemote ?? false,
+          sessionErrorsRef.current,
+          receivedRowKeysRef.current,
+          expectedRowCount,
+          sessionRowUpdateListenersRef.current,
+        );
+      } finally {
+        if (sessionDs.isRemote) {
+          sessionDs.suspend?.(false);
+        }
+      }
     },
     [],
   );
