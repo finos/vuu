@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { Filter, FilterState } from "@vuu-ui/vuu-filter-types";
-import { useControlled } from "@vuu-ui/vuu-ui-controls";
+import { useControlled } from "@salt-ds/core";
 
 export interface FiltersHookProps {
   defaultFilterState?: FilterState;
