@@ -16,6 +16,12 @@
   justify-content: center;
 }
 
+.docs-busy-display {
+  align-items: center;
+  display: flex;
+  gap: var(--salt-spacing-100);
+}
+
 .docs-type-header {
   background: var(--salt-container-secondary-background);
   color: var(--salt-content-secondary-foreground);

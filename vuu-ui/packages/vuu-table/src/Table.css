@@ -301,6 +301,46 @@
   z-index: 1;
 }
 
+/*
+ * Busy state API:
+ *   --vuuTable-busyDisplay-background  veil over the rows, default the table
+ *                                      background at 70% opacity
+ *   --vuuTable-busyDisplay-delay       how long the table is busy before the
+ *                                      BusyDisplay shows, default 300ms
+ *
+ * The overlay covers the whole table, column headers included, so the table
+ * takes no pointer input while busy. It is transparent: only the BusyDisplay,
+ * shown after the delay, is seen.
+ */
+.vuuTable-busyOverlay {
+  inset: 0;
+  position: absolute;
+  z-index: 3;
+}
+
+.vuuTable-busyDisplay {
+  align-items: center;
+  animation: vuuTable-busyDisplay-fadeIn var(--salt-duration-perceptible) var(--vuuTable-busyDisplay-delay, 300ms) both;
+  background: var(--vuuTable-busyDisplay-background, color-mix(in srgb, var(--table-background) 70%, transparent));
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+}
+
+.vuuTable-busyDisplay-belowHeaders {
+  inset: var(--total-header-height) 0 0 0;
+}
+
+@keyframes vuuTable-busyDisplay-fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .vuuRowProxy {
   position: absolute !important;
   visibility: hidden;

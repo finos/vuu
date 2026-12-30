@@ -58,6 +58,7 @@ import {
   isConfigChanged,
   isGroupByChanged,
   logger,
+  BusyOperations,
   metadataKeys,
   rangeNewItems,
   toSchemaColumn,
@@ -175,6 +176,8 @@ export class ArrayDataSource
   public viewport: string;
 
   protected processedData: DataSourceRowWithBigint[] | undefined = undefined;
+
+  #busyOperations = new BusyOperations((busy) => this.emit("busy", busy));
 
   constructor({
     aggregations,
@@ -501,6 +504,14 @@ export class ArrayDataSource
 
   get menu() {
     return this._menu;
+  }
+
+  get busy() {
+    return this.#busyOperations.busy;
+  }
+
+  whileBusy<T>(operation: Promise<T>): Promise<T> {
+    return this.#busyOperations.track(operation);
   }
 
   get status() {

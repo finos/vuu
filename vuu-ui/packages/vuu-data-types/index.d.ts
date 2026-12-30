@@ -644,6 +644,7 @@ export declare type DataSourceConfigChangeHandler = (
 export declare type RemoteUpdateHandler = (rows: DataSourceRow[]) => void;
 
 export declare type DataSourceEvents = {
+  busy: (busy: boolean) => void;
   config: DataSourceConfigChangeHandler;
   disabled: DataSourceEventHandler;
   enabled: DataSourceEventHandler;
@@ -838,6 +839,20 @@ export interface DataSourceBase<
    * see 'freeze' above. true if 'freeze' has previoulsy been called.
    */
   isFrozen?: boolean;
+  /**
+   * True while the data source is busy with an operation that the user must
+   * wait for, such as a change of groupBy the server has not yet applied, or
+   * an operation passed to `whileBusy`. A Table shows its busy display and
+   * does not respond to the user while its data source is busy. The `busy`
+   * event is emitted each time this changes.
+   */
+  readonly busy: boolean;
+  /**
+   * Marks the data source busy until `operation` settles, e.g. an RPC call
+   * whose result changes the rows. Operations may overlap. Returns a promise
+   * that settles as `operation` does.
+   */
+  whileBusy: <T>(operation: Promise<T>) => Promise<T>;
   /**
    * see 'freeze' above. If frozen, the time at which freeze was applied.
    */
