@@ -7,7 +7,6 @@ import "css/components/button.css";
 import "css/components/checkbox.css";
 import "css/components/dropdown.css";
 import "css/components/input.css";
-import "css/components/left-nav.css";
 import "css/components/listbox.css";
 import "css/components/menu.css";
 import "css/components/options-list.css";
