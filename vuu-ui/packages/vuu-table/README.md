@@ -1,47 +1,17 @@
-# Table interactions with dataSource
+# @vuu-ui/vuu-table
 
-`dataSource` is a required prop for `Table`.
+<!-- vuu-docs:start -->
+<!-- Written by npm run showcase:readmes, from the Package map and API index pages of the Vuu UI docs. Edit those pages, not this section. -->
 
-## useTable
+`Table` and its built-in cell renderers.
 
-it is used
+```bash
+npm install @vuu-ui/vuu-table
+```
 
-- to initialise the rowCount state value with `dataSource.size`
-- within tableModel hook
-- to build columnMap, using `dataSource.columns`
-- within dataSource hook
-- whenever tableModel is re-initialised ...
-  - handleConfigEditedInSettingsPanel
-  - useLayoutEffectSkipFirst, triggered by changes to availableWidth, selectionModel, config
-  - applyTableConfigChange, called when calculated column created, column(s) hidden or pinned
+**Main exports:** `Table`, `TableProvider`, `ColumnModel`, `useTableConfig`, the built-in cell renderers
 
-dataSource event handlers handled in `useTable`
+**Documented in:** [Table](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Table/Index.mdx), and its [API reference](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Table/20-ApiReference.mdx)
 
-- onSubscribed
-- handleConfigChange, updates tableModel when dataSource "config" event emitted
-
-### useDataSource
-
-dataSource.subscribe, invoken in first setRange call, passing the following parameters
-
-- range
-- revealSelected
-- selectedKeyValues
-
-dataSource.resume
-dataSource.enable
-
-dataSource event handlers
-
-- `resume`
-- DataSourceSubscribeCallback, handles:
-  - `subscribed`
-  - `viewport-update`
-  - `viewport=clear`
-
-### useTableModel
-
-Column Operations from Table Menu
-
-- remove columns, directly removes column from dataSource.columns. dataSOuce fires `config` event
-- hide column, updates tableModel config to set hidden flag true on columnDescriptor
+Vuu UI components are built on [Salt](https://www.saltdesignsystem.com/). The [Vuu UI guides](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/Index.mdx) cover every package. The guides are also published as markdown for AI assistants, indexed by [llms.txt](https://finos.github.io/vuu/ui-docs/llms.txt), see [AI assistants](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/07-AIAssistants.mdx).
+<!-- vuu-docs:end -->

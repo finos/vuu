@@ -1,5 +1,21 @@
 # @vuu-ui/core
 
+<!-- vuu-docs:start -->
+<!-- Written by npm run showcase:readmes, from the Package map and API index pages of the Vuu UI docs. Edit those pages, not this section. -->
+
+The data context (`DataProvider`, `useData`), authentication, saved state (`usePersistedState`), and the [context panel](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/LayoutAndWorkspaces/09-ContextPanel.mdx) (`ShellContextPanel`, `ModuleContextPanel`, `useContextPanel`).
+
+```bash
+npm install @vuu-ui/core
+```
+
+**Main exports:** `DataProvider`, `useData`, `VuuDataSourceProvider`, `usePersistedState`, `ShellContextPanel`, `useContextPanel`
+
+**Documented in:** [Your first table](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/03-FirstTable.mdx), [Providing data](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/02-DataSources/04-ProvidingData.mdx), [Context panel](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/LayoutAndWorkspaces/09-ContextPanel.mdx), [Column settings](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Table/13-ColumnSettings.mdx)
+
+Vuu UI components are built on [Salt](https://www.saltdesignsystem.com/). The [Vuu UI guides](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/Index.mdx) cover every package. The guides are also published as markdown for AI assistants, indexed by [llms.txt](https://finos.github.io/vuu/ui-docs/llms.txt), see [AI assistants](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/07-AIAssistants.mdx).
+<!-- vuu-docs:end -->
+
 Core Vuu APIs.
 
 ## Data context

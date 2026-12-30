@@ -36,6 +36,10 @@ export default async function main(customConfig) {
       } = packageJson;
 
       const files = [indexDTS];
+      // npm publishes a README whether or not files lists it
+      if (fs.existsSync("README.md")) {
+        fs.cpSync("README.md", `${outdir}/README.md`);
+      }
       files.forEach((fileName) => {
         const filePath = fileName.replace(/^\//, "./");
         const outPath = `${outdir}/${fileName}`;

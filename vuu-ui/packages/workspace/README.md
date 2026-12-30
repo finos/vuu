@@ -1,3 +1,13 @@
 # @vuu-ui/workspace
 
-Deprecated: import from `@vuu-ui/core/workspace`, which has the same exports.
+<!-- vuu-docs:start -->
+<!-- Written by npm run showcase:readmes, from the Package map and API index pages of the Vuu UI docs. Edit those pages, not this section. -->
+
+> **Being retired.** Don't start new work with this package. Replacement: The same exports, from `@vuu-ui/core/workspace`.
+
+**Still needed for:** Deprecated re-exports of everything in `@vuu-ui/core/workspace`
+
+**Documented in:** [Package map](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/02-PackageMap.mdx#being-retired)
+
+Vuu UI components are built on [Salt](https://www.saltdesignsystem.com/). The [Vuu UI guides](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/Index.mdx) cover every package. The guides are also published as markdown for AI assistants, indexed by [llms.txt](https://finos.github.io/vuu/ui-docs/llms.txt), see [AI assistants](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/07-AIAssistants.mdx).
+<!-- vuu-docs:end -->

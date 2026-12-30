@@ -1,3 +1,21 @@
+# @vuu-ui/vuu-filters
+
+<!-- vuu-docs:start -->
+<!-- Written by npm run showcase:readmes, from the Package map and API index pages of the Vuu UI docs. Edit those pages, not this section. -->
+
+The filter bar, column filters and filter panels. See [Filtering](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Filtering/Index.mdx).
+
+```bash
+npm install @vuu-ui/vuu-filters
+```
+
+**Main exports:** `FilterProvider`, `FilterBar`, `ColumnFilter`, `FilterContainer`, `FilterPanel`, `FilterDisplay`, `QuickFilters`, `SavedFilterPanel`
+
+**Documented in:** [Choosing a filter component](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Filtering/05-FilterComponents.mdx) and the chapters after it, and its [API reference](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Filtering/14-ApiReference.mdx), [Filtering dates and times](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/DateTime/03-Filtering.mdx)
+
+Vuu UI components are built on [Salt](https://www.saltdesignsystem.com/). The [Vuu UI guides](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/Index.mdx) cover every package. The guides are also published as markdown for AI assistants, indexed by [llms.txt](https://finos.github.io/vuu/ui-docs/llms.txt), see [AI assistants](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/07-AIAssistants.mdx).
+<!-- vuu-docs:end -->
+
 # Life of a filter
 
 ## Filter

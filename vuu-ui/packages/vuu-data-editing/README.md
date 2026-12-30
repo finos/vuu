@@ -1,5 +1,21 @@
 # @vuu-ui/vuu-data-editing
 
+<!-- vuu-docs:start -->
+<!-- Written by npm run showcase:readmes, from the Package map and API index pages of the Vuu UI docs. Edit those pages, not this section. -->
+
+Edit sessions, edit forms and lookups, for editing server data. See [Data editing](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/DataEditing/Index.mdx).
+
+```bash
+npm install @vuu-ui/vuu-data-editing
+```
+
+**Main exports:** `EditSession`, `DirectEditSession`, `DataEditingProvider`, `EditForm`, `EditField`, `useEditableTable`, `useEditForm`
+
+**Documented in:** [Data editing](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/DataEditing/Index.mdx), and its [API reference](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/DataEditing/13-ApiReference.mdx)
+
+Vuu UI components are built on [Salt](https://www.saltdesignsystem.com/). The [Vuu UI guides](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/Index.mdx) cover every package. The guides are also published as markdown for AI assistants, indexed by [llms.txt](https://finos.github.io/vuu/ui-docs/llms.txt), see [AI assistants](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/07-AIAssistants.mdx).
+<!-- vuu-docs:end -->
+
 Shared data editing APIs, state management, and React components for VUU UI.
 
 This package coordinates edit-session state with editable data sources (both in-memory and remote Vuu session tables) and provides React hooks and UI controls for table editing.
@@ -413,4 +429,3 @@ export const EditableTableFeature = ({ sourceDataSource, tableConfig }) => {
   );
 };
 ```
-

@@ -9,6 +9,7 @@ import { treeSourceFromFileSystem } from "./treeSourceFromFileSystem.ts";
 import { applyFixtureUsage } from "./test-fixtures.ts";
 import { DOCS_INDEX_URL, writeDocsSearchIndex } from "./docs-search-index.ts";
 import { writeHighlightedSources } from "./highlight-source.ts";
+import { writeLlmsDocs } from "./llms-docs.ts";
 import { createFolder, writeFile } from "./utils.ts";
 
 /**
@@ -229,6 +230,15 @@ async function main() {
       DOCS_INDEX_URL,
     );
     console.log(`indexed ${docCount} doc sections for search`);
+    // SHOWCASE_URL, where the Showcase is deployed, makes llms.txt links
+    // absolute, otherwise they are root relative
+    const markdownCount = writeLlmsDocs(
+      treeSourceJson,
+      showcaseDir,
+      outDir,
+      (process.env.SHOWCASE_URL ?? "").replace(/\/$/, ""),
+    );
+    console.log(`wrote llms.txt and ${markdownCount} markdown documents`);
   } catch (e) {
     console.error(e);
     process.exit(1);
