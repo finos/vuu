@@ -112,9 +112,9 @@ import { EditField, EditForm } from "@vuu-ui/vuu-data-editing";
 - In edit mode, the row must be the one selected in `dataSource`. Fields are
   read-only until `isEditMode` is true (or, if omitted, until the nearest
   `EditModeProvider` is in edit mode).
-- For create mode, pass `mode="create"`, `columns` and `requiredColumns`, and
-  give each field `dataRow={{ key: EditSession.newRowKey }}` and `deferNewRow`.
-  `CreateRowForm` does all this for you.
+- For create mode, pass `mode="create"`, `columns` and `requiredColumns`.
+  `CreateRowForm` does this for you.
+- Fields use the form's row, so `dataRow` on a field is optional.
 - A component inside the form can call `useEditFormContext()` for the form
   state, for example to show fields depending on other values:
 
@@ -137,7 +137,8 @@ import { EditField, EditForm } from "@vuu-ui/vuu-data-editing";
   `submit()`, `cancel()`, `canSave` and the rest of the form state. If the
   buttons must live outside the form, such as in a dialog footer, use
   `useEditForm` instead (see below).
-- `saveLabel` defaults to "Save", or "Create" in create mode.
+- `saveLabel` defaults to "Save", "Done" with direct editing, "Create" in create
+  mode, or "Add" when adding to an `editSession` you pass in.
 
 ## Validation
 
@@ -218,7 +219,7 @@ field uses Enter for something else, call `event.preventDefault()`.
 same props and returns the form state and actions: `submit(force?)`,
 `cancel()`, `setValue(name, value)`, `getValues()`, `fieldErrors`, `saving`,
 `error`, `isDirty`, `canSave` and the `editSession`. Wrap your fields in a
-`DataEditingProvider` with the returned `editSession`.
+`DataEditingProvider` with the returned `fieldEditSession`.
 
 ## Things to know
 

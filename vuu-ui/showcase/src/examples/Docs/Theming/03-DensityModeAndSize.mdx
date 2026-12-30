@@ -115,21 +115,7 @@ A component that uses [tokens for its colours](./01-SaltAndTheVuuTheme.mdx#using
 }
 ```
 
-### Making dark mode readable
-
-In dark mode the Vuu theme has some light colours behind light text. Selected rows, rows under the mouse, and Salt's default `Button` can't be read. Until the theme is fixed, add this to your application's CSS, after the theme's style sheet:
-
-```css
-.salt-theme.salt-theme-next.vuu-theme[data-mode="dark"] {
-  --salt-palette-accent-weaker: var(--salt-color-teal-800);
-  --salt-palette-accent-weakest: var(--salt-color-teal-900);
-  --salt-palette-neutral: var(--salt-color-gray-500);
-}
-```
-
-They are the values Salt's own dark theme uses. The examples in this guide have them. If you use [your own colours](./01-SaltAndTheVuuTheme.mdx#using-your-own-colours), those still win.
-
-Charts need help as well when the user switches mode. See [Switching between light and dark](../Charts/05-Theming.mdx#switching-between-light-and-dark).
+Charts need help when the user switches mode. See [Switching between light and dark](../Charts/05-Theming.mdx#switching-between-light-and-dark).
 
 ## Filling the space
 
