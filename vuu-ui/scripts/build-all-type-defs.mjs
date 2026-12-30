@@ -18,7 +18,6 @@ const packages = [
   "vuu-chart",
   "vuu-data-editing",
   "vuu-data-local",
-  "vuu-data-react",
   "vuu-data-remote",
   "vuu-data-test",
   "vuu-datatable",
