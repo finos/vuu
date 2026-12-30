@@ -51,7 +51,6 @@ function cssInline(): PluginOption {
     "**/packages/vuu-chart/**/*.{tsx,jsx}",
     "**/packages/vuu-context-menu/**/*.{tsx,jsx}",
     "**/packages/vuu-datatable/**/*.{tsx,jsx}",
-    "**/packages/vuu-data-react/**/*.{tsx,jsx}",
     "**/packages/vuu-filters/**/*.{tsx,jsx}",
     "**/packages/vuu-notifications/**/*.{tsx,jsx}",
     "**/packages/vuu-table/**/*.{tsx,jsx}",

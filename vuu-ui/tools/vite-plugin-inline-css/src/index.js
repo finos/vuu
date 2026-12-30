@@ -10,7 +10,6 @@ export function cssInline() {
   const include = [
     "**/packages/grid-layout/**/*.{tsx,jsx}",
     "**/packages/vuu-datatable/**/*.{tsx,jsx}",
-    "**/packages/vuu-data-react/**/*.{tsx,jsx}",
     "**/packages/vuu-filters/**/*.{tsx,jsx}",
     "**/packages/vuu-notifications/**/*.{tsx,jsx}",
     "**/packages/vuu-chart/**/*.{tsx,jsx}",
