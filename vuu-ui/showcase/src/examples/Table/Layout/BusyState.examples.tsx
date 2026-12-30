@@ -143,7 +143,7 @@ export const SlowGrouping = () => {
         config={config}
         dataSource={dataSource}
         height={300}
-        width={400}
+        width={500}
       />
     </div>
   );
