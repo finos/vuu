@@ -78,12 +78,19 @@ class TableDef(val name: String,
                val options: BaseTableDefOptions = TableDefOptions()
                ) extends VuuInMemPluginLocator {
 
+  require(
+    customColumns.map(_.name).distinct.length == customColumns.length,
+    s"Duplicate columns in table '$name': " +
+      customColumns.groupBy(_.name)
+        .collect { case (n, cols) if cols.length > 1 => n }
+        .mkString(", ")
+  )
+  
   private val defaultColumns: Array[Column] = if (options.includeDefaultColumns) DefaultColumn.getDefaultColumns(customColumns) else Array.empty
   private val columns: Array[Column] = if (options.includeDefaultColumns) customColumns ++ defaultColumns else customColumns
   private val columnsByName: Map[String, Column] = getColumns.map(c => c.name -> c).toMap
   private val deletedColumnName: String = s"$name._isDeleted"
   private var module: ViewServerModule = null
-
   val defaultColumnNames: Set[String] = defaultColumns.map(v => v.name).toSet
 
   def permissionFilter(viewPort: ViewPort, tableContainer: TableContainer): PermissionFilter = {
