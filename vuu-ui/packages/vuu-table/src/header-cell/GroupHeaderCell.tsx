@@ -4,7 +4,7 @@ import {
   HeaderCellProps,
   RuntimeColumnDescriptor,
 } from "@vuu-ui/vuu-table-types";
-import { OverflowContainer } from "@vuu-ui/vuu-ui-controls";
+import { OverflowContainer } from "../overflow-container";
 import { useLayoutEffectSkipFirst } from "@vuu-ui/vuu-utils";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";

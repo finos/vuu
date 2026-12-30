@@ -1,5 +1,5 @@
 import { LivePreview } from "../components/LivePreview";
-import { MeasureTheSpace, OrdersToolbar, ResizablePanes, TagsThatOverflow } from "./04-Containers.examples";
+import { MeasureTheSpace, OrdersToolbar, ResizablePanes } from "./04-Containers.examples";
 
 # Containers
 
@@ -94,45 +94,6 @@ export const OrdersToolbar = () => {
 When there isn't room, a whole tray moves into a menu at the end of the toolbar. The buttons in that menu are the real buttons, so picking one presses it. Trays with a higher `overflowPriority` move first, so give the less important actions the higher number.
 
 Salt's `Toolbar` gives itself the `toolbar` role. Give it an `aria-label`. With the keyboard, Tab moves to the toolbar, and Left and Right Arrow move along it. See the [Salt Toolbar documentation](https://www.saltdesignsystem.com/salt/components/toolbar) for the other props.
-
-## OverflowContainer
-
-Salt's `Toolbar` handles overflow for buttons. For other things, such as tags, use `OverflowContainer`:
-
-<LivePreview stacked>
-  <TagsThatOverflow />
-
-```tsx
-const CurrencyTag = ({ label }: { label: string }) => (
-  <Tag bordered>{label}</Tag>
-);
-
-const currencies = ["EUR", "GBP", "USD", "CAD", "JPY", "CHF", "AUD", "SEK"];
-
-export const TagsThatOverflow = () => (
-  <div className="docs-resizable" style={{ width: 260 }}>
-    <OverflowContainer>
-      {currencies.map((currency) => (
-        <CurrencyTag key={currency} label={currency} />
-      ))}
-    </OverflowContainer>
-  </div>
-);
-```
-
-</LivePreview>
-
-Items are hidden from the end first. To keep one in view, set `data-overflow-priority="1"` on it. Higher numbers stay longer, and the default is 0:
-
-```tsx
-<OverflowContainer>
-  <CurrencyTag label="EUR" />
-  <CurrencyTag label="GBP" />
-  <CurrencyTag data-overflow-priority="1" label="SEK" />
-</OverflowContainer>
-```
-
-The menu takes its text from the `label` prop of each item.
 
 ## Measuring the space
 

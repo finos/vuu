@@ -1,8 +1,7 @@
-import { Button, Tag, Text, Toolbar, Tooltray } from "@salt-ds/core";
+import { Button, Text, Toolbar, Tooltray } from "@salt-ds/core";
 import {
   MeasuredContainer,
   type MeasuredSize,
-  OverflowContainer,
   SplitPane,
   type SplitPaneSizes,
 } from "@vuu-ui/vuu-ui-controls";
@@ -61,22 +60,6 @@ export const OrdersToolbar = () => {
     </>
   );
 };
-
-const CurrencyTag = ({ label }: { label: string }) => (
-  <Tag bordered>{label}</Tag>
-);
-
-const currencies = ["EUR", "GBP", "USD", "CAD", "JPY", "CHF", "AUD", "SEK"];
-
-export const TagsThatOverflow = () => (
-  <div className="docs-resizable" style={{ width: 260 }}>
-    <OverflowContainer>
-      {currencies.map((currency) => (
-        <CurrencyTag key={currency} label={currency} />
-      ))}
-    </OverflowContainer>
-  </div>
-);
 
 export const MeasureTheSpace = () => {
   const [size, setSize] = useState<MeasuredSize>();
