@@ -91,13 +91,19 @@ async function main() {
     );
   }
 
+  // Features load into index.html, which already links the css chunks
+  // it shares with them.
+  const appCss = new Set(entryCss(manifest, "app-vuu-example/index"));
+
   const features: FeatureConfig[] = [];
   for (const folder of featureFolders) {
     const { description, vuu } = await readJson(
       path.join(appDir, "..", folder, "package.json"),
     );
     const name = folder.replace(/^feature-/, "");
-    const css = entryCss(manifest, `${folder}/index`);
+    const css = entryCss(manifest, `${folder}/index`).filter(
+      (file) => !appCss.has(file),
+    );
     if (css.length > 1) {
       throw Error(`feature ${folder} has more than one css file`);
     }
