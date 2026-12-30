@@ -137,9 +137,6 @@ export const ExampleHeader = ({ treeNode, treeSource }: ExampleHeaderProps) => {
             </Tooltip>
           ) : null}
         </div>
-        {nodeData.description && !compact ? (
-          <p className={`${classBase}-description`}>{nodeData.description}</p>
-        ) : null}
       </div>
       <div className={`${classBase}-actions`}>
         <Button
@@ -203,6 +200,9 @@ export const ExampleHeader = ({ treeNode, treeSource }: ExampleHeaderProps) => {
           </Button>
         ) : null}
       </div>
+      {nodeData.description && !compact ? (
+        <p className={`${classBase}-description`}>{nodeData.description}</p>
+      ) : null}
     </header>
   );
 };
