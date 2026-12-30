@@ -612,7 +612,7 @@ Owns the edit session of a table: begins it when edit mode is entered, and switc
 | `onDelete`               | `() => Promise<void>`                                | Deletes the selected rows.                                                               |
 | `onUndoRowChange`        | `(key: string, action: EditActionType) => void`      | Undoes the change to a row.                                                              |
 | `isRowSelectable`        | `((dataRow: DataRow) => boolean) \| undefined`       | For `Table`, in edit mode: rows deleted in the session can't be selected.                |
-| `rowClassNameGenerators` | `string[] \| undefined`                              | For `Table`, in edit mode: styles added, edited and deleted rows.                        |
+| `rowClassNameGenerators` | `string[] \| undefined`                              | For `Table`, in edit mode: styles added and deleted rows.                                |
 
 ### useEditableColumns
 

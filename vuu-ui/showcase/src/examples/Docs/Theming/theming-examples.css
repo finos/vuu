@@ -27,9 +27,3 @@
   gap: var(--salt-spacing-200);
   padding: var(--salt-spacing-200);
 }
-
-.salt-theme.salt-theme-next.vuu-theme[data-mode="dark"] {
-  --salt-palette-accent-weaker: var(--salt-color-teal-800);
-  --salt-palette-accent-weakest: var(--salt-color-teal-900);
-  --salt-palette-neutral: var(--salt-color-gray-500);
-}

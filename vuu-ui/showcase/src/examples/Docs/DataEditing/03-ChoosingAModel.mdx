@@ -54,8 +54,8 @@ const editSession = useMemo(
 );
 const columns = useEditableColumns({
   columns: config.columns,
-  editable: { notes: true, status: true },
   isEditing: true,
+  schema: dataSource.tableSchema,
 });
 
 <DataEditingProvider editSession={editSession}>
