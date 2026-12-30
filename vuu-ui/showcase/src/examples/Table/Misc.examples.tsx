@@ -1,4 +1,11 @@
-import { Button, FlexLayout, Input, InputProps } from "@salt-ds/core";
+import {
+  Button,
+  FlexLayout,
+  Input,
+  InputProps,
+  Toolbar,
+  Tooltray,
+} from "@salt-ds/core";
 import { ArrayDataSource } from "@vuu-ui/vuu-data-local";
 import {
   getSchema,
@@ -26,7 +33,6 @@ import {
   TableConfig,
   TableRowSelectHandler,
 } from "@vuu-ui/vuu-table-types";
-import { Toolbar } from "@vuu-ui/vuu-ui-controls";
 import {
   ContextPanel,
   ContextPanelProvider,
@@ -315,12 +321,14 @@ export const ControlledNavigation = () => {
   return (
     <LocalDataSourceProvider>
       <Toolbar>
-        <Button variant="secondary" onClick={handlePrevClick}>
-          Previous
-        </Button>
-        <Button variant="secondary" onClick={handleNextClick}>
-          Next
-        </Button>
+        <Tooltray>
+          <Button variant="secondary" onClick={handlePrevClick}>
+            Previous
+          </Button>
+          <Button variant="secondary" onClick={handleNextClick}>
+            Next
+          </Button>
+        </Tooltray>
       </Toolbar>
       <TableTemplate
         highlightedIndex={highlightedIndex}

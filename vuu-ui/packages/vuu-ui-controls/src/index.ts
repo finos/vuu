@@ -31,14 +31,12 @@ export { Prompt, type PromptProps } from "./prompt/Prompt";
 export { SortableList, SortableOption } from "./sortable-list/SortableList";
 export * from "./split-button";
 export * from "./split-pane";
-export * from "./tabstrip";
 export {
   TimeInput,
   type TimeInputMillisecondsProps,
   type TimeInputProps,
   type TimeInputSecondsProps,
 } from "./time-input/TimeInput";
-export * from "./toolbar";
 export * from "./utils";
 export * from "./vuu-date-picker";
 export * from "./vuu-input";

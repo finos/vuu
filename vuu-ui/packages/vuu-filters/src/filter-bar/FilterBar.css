@@ -41,10 +41,6 @@
   --vuu-icon-size: 16px;
 }
 
-.vuuFilterBar .vuuToolbar {
-  flex: 0 1 auto;
-}
-
 .vuuCustomFilters {
   align-items: center;
   display: flex;

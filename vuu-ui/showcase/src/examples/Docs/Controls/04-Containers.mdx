@@ -59,32 +59,28 @@ The splitter takes the keyboard focus. Arrow keys move it by 1 pixel, or 10 with
 
 ## Toolbar
 
-A row of buttons. Drag the corner of the box to make it narrower:
+Use Salt's `Toolbar` for a row of buttons. Put the buttons in one or more `Tooltray`s. Drag the corner of the box to make it narrower:
 
 <LivePreview stacked>
   <OrdersToolbar />
 
 ```tsx
-const ToolbarButton = ({
-  label,
-  ...props
-}: ButtonProps & { label: string }) => <Button {...props}>{label}</Button>;
-
-const actions = ["New", "Amend", "Cancel", "Allocate", "Export"];
-
 export const OrdersToolbar = () => {
   const [message, setMessage] = useState("Pick an action");
+  const pick = (action: string) => () => setMessage(`Picked ${action}`);
   return (
     <>
       <div className="docs-resizable">
-        <Toolbar aria-label="Orders" role="toolbar">
-          {actions.map((action) => (
-            <ToolbarButton
-              key={action}
-              label={action}
-              onClick={() => setMessage(`Picked ${action}`)}
-            />
-          ))}
+        <Toolbar aria-label="Orders">
+          <Tooltray aria-label="Order actions">
+            <Button onClick={pick("New")}>New</Button>
+            <Button onClick={pick("Amend")}>Amend</Button>
+            <Button onClick={pick("Cancel")}>Cancel</Button>
+          </Tooltray>
+          <Tooltray aria-label="Post-trade" overflowPriority={1}>
+            <Button onClick={pick("Allocate")}>Allocate</Button>
+            <Button onClick={pick("Export")}>Export</Button>
+          </Tooltray>
         </Toolbar>
       </div>
       <Text aria-live="polite">{message}</Text>
@@ -95,22 +91,13 @@ export const OrdersToolbar = () => {
 
 </LivePreview>
 
-Buttons that don't fit go into a menu at the end. Picking one there **brings it into view**, in place of another. It doesn't press it: the user then clicks the button itself. So put the most important actions first.
+When there isn't room, a whole tray moves into a menu at the end of the toolbar. The buttons in that menu are the real buttons, so picking one presses it. Trays with a higher `overflowPriority` move first, so give the less important actions the higher number.
 
-The menu shows each item's `label` prop. A Salt `Button` has no such prop, which is why the example wraps it. Without a label, the menu says "Item 4".
-
-With the keyboard, Tab moves to the toolbar, and Left and Right Arrow move along it.
-
-| Prop                                                          | Effect                                                                     |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `alignItems`                                                  | `"start"`, the default, `"center"` or `"end"`.                             |
-| `showSeparators`                                              | Draws a line between items.                                                |
-| `selectionStrategy`                                           | Lets items stay selected, like tabs. The default is `"none"`.              |
-| `activeItemIndex`, `defaultActiveItemIndex`, `onActiveChange` | The selected items, when there's a `selectionStrategy`.                    |
+Salt's `Toolbar` gives itself the `toolbar` role. Give it an `aria-label`. With the keyboard, Tab moves to the toolbar, and Left and Right Arrow move along it. See the [Salt Toolbar documentation](https://www.saltdesignsystem.com/salt/components/toolbar) for the other props.
 
 ## OverflowContainer
 
-`Toolbar` uses `OverflowContainer` to handle the items that don't fit. Use it directly for things that aren't buttons:
+Salt's `Toolbar` handles overflow for buttons. For other things, such as tags, use `OverflowContainer`:
 
 <LivePreview stacked>
   <TagsThatOverflow />
@@ -145,7 +132,7 @@ Items are hidden from the end first. To keep one in view, set `data-overflow-pri
 </OverflowContainer>
 ```
 
-As in a toolbar, the menu takes its text from the `label` prop of each item.
+The menu takes its text from the `label` prop of each item.
 
 ## Measuring the space
 
@@ -199,7 +186,7 @@ You don't need this for a `Table`, which [measures its own space](../Table/06-La
 
 - Try CSS first. Flexbox, grid and container queries cover most layouts without measuring anything.
 - Use `resizeStrategy="defer"` when drawing the content is slow.
-- Give a toolbar a `role` and an `aria-label`, as the example does.
+- Give a toolbar an `aria-label`, as the example does.
 - Save the sizes from `onSplitterMoved`, so that the panes are as the user left them.
 
 ## Next steps

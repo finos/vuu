@@ -16,6 +16,5 @@ import "css/components/splitter.css";
 import "css/components/split-button.css";
 import "css/components/switch.css";
 import "css/components/table.css";
-import "css/components/tabstrip.css";
 import "css/components/toast.css";
 import "css/components/toggle-button.css";
