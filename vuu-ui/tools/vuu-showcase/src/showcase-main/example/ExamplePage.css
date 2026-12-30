@@ -9,9 +9,11 @@
 
 .ShowcaseExampleHeader {
   align-items: flex-start;
+  column-gap: var(--sc-space-6);
   display: flex;
   flex: 0 0 auto;
-  gap: var(--sc-space-6);
+  flex-wrap: wrap;
+  row-gap: var(--sc-space-2);
   padding: var(--sc-space-6) var(--sc-space-8) var(--sc-space-4);
 }
 
@@ -103,8 +105,8 @@
 .ShowcaseExampleHeader-description {
   color: var(--sc-text-2);
   font: 400 14px/1.55 var(--sc-font);
+  flex: 1 0 100%;
   margin: 0;
-  max-width: 80ch;
 }
 
 .ShowcaseExampleHeader-actions {

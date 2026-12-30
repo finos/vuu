@@ -1,6 +1,11 @@
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import { RefCallback, useCallback, useRef } from "react";
+import {
+  type MouseEventHandler,
+  RefCallback,
+  useCallback,
+  useRef,
+} from "react";
 
 import columnResizerCss from "./ColumnResizer.css";
 
@@ -8,6 +13,10 @@ const NOOP = () => undefined;
 
 const baseClass = "vuuColumnResizer";
 export interface TableColumnResizerProps {
+  /**
+   * When provided, a double-click on the resize handle calls it.
+   */
+  onDoubleClick?: () => void;
   onDrag: (evt: MouseEvent, moveBy: number, totalDistanceMoved: number) => void;
   onDragEnd: (evt: MouseEvent, totalDistanceMoved: number) => void;
   /**
@@ -19,6 +28,7 @@ export interface TableColumnResizerProps {
 }
 
 export const ColumnResizer = ({
+  onDoubleClick,
   onDrag,
   onDragEnd = NOOP,
   onDragStart = NOOP,
@@ -99,5 +109,21 @@ export const ColumnResizer = ({
     [handlePointerDown],
   );
 
-  return <div className={baseClass} ref={setRef} role="separator" />;
+  const handleDoubleClick = useCallback<MouseEventHandler<HTMLDivElement>>(
+    (e) => {
+      // The header cell must not act on a double-click meant for the handle
+      e.stopPropagation();
+      onDoubleClick?.();
+    },
+    [onDoubleClick],
+  );
+
+  return (
+    <div
+      className={baseClass}
+      onDoubleClick={onDoubleClick ? handleDoubleClick : undefined}
+      ref={setRef}
+      role="separator"
+    />
+  );
 };

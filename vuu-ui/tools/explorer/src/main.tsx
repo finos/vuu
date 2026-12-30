@@ -1,15 +1,13 @@
 import {
   type Accent,
   SaltProviderNext,
+  type SaltProviderNextProps,
   Spinner,
   StackLayout,
   Text,
 } from "@salt-ds/core";
-import {
-  ConnectionManager,
-  authenticate,
-  VuuDataSourceProvider,
-} from "@vuu-ui/vuu-data-remote";
+import { VuuDataSourceProvider } from "@vuu-ui/core";
+import { ConnectionManager, authenticate } from "@vuu-ui/vuu-data-remote";
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { version } from "../package.json";
@@ -20,11 +18,12 @@ import {
   serverName,
 } from "./config";
 import { ExplorerShell } from "./ExplorerShell";
-import type { ColourMode } from "./ExplorerUserMenu";
+import type { ColourMode, ExplorerTheme } from "./ExplorerUserMenu";
 import { KeycloakSignInPanel } from "./KeycloakSignInPanel";
 import { canSignInHere, createKeycloakSignIn } from "./keycloakSignIn";
 import { LoginPanel } from "./LoginPanel";
 import { clearLogin, loadLogin, saveLogin } from "./loginCookie";
+import { LinenLevers, useStoredLevers } from "./linen/LinenLevers";
 import { messageLog } from "./message-log";
 import { ServerField } from "./ServerField";
 
@@ -34,10 +33,67 @@ import "@vuu-ui/vuu-data-remote/inspector";
 
 import "@vuu-ui/vuu-icons/index.css";
 import "@vuu-ui/vuu-theme/index.css";
+import "@fontsource/open-sans/300.css";
+import "@fontsource/open-sans/400.css";
+import "@fontsource/open-sans/500.css";
+import "@fontsource/open-sans/600.css";
+import "@fontsource/open-sans/700.css";
+import "@fontsource/open-sans/800.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
+import "@fontsource/nunito-sans/400.css";
+import "@fontsource/nunito-sans/500.css";
+import "@fontsource/nunito-sans/600.css";
+import "@fontsource/nunito-sans/700.css";
+import "@fontsource/source-sans-3/400.css";
+import "@fontsource/source-sans-3/500.css";
+import "@fontsource/source-sans-3/600.css";
+import "@fontsource/source-sans-3/700.css";
+import "./theme/index.css";
+import "./linen/index.css";
 import "./app.css";
 
 // The vuu-theme defines a purple accent, which Salt's Accent type omits.
 const vuuPurple = "purple" as Accent;
+
+/** What each theme gives the provider. */
+const themeProps: Record<
+  ExplorerTheme,
+  Pick<SaltProviderNextProps, "accent" | "density" | "theme">
+> = {
+  "explorer-theme": {
+    accent: "blue",
+    density: "high",
+    theme: "explorer-theme",
+  },
+  // Linen holds only its differences from the Salt theme, so has both classes.
+  "linen-theme": {
+    accent: "blue",
+    density: "medium",
+    theme: "explorer-theme linen-theme",
+  },
+  "vuu-theme": { accent: vuuPurple, density: "high", theme: "vuu-theme" },
+};
+
+const isExplorerTheme = (value: string | null): value is ExplorerTheme =>
+  value !== null && value in themeProps;
+
+const THEME_KEY = "vuu-explorer:theme";
+
+/** The theme chosen, kept in the browser. */
+const useExplorerTheme = () => {
+  const [theme, setTheme] = useState<ExplorerTheme>(() => {
+    const value = localStorage.getItem(THEME_KEY);
+    return isExplorerTheme(value) ? value : "vuu-theme";
+  });
+  const changeTheme = useCallback((value: ExplorerTheme) => {
+    localStorage.setItem(THEME_KEY, value);
+    setTheme(value);
+  }, []);
+  return { changeTheme, theme } as const;
+};
 
 const COLOUR_MODE_KEY = "vuu-explorer:colour-mode";
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
@@ -94,6 +150,9 @@ const connect = async ({ websocketUrl }: ExplorerServer, token: string) => {
 
 const Explorer = ({ servers }: ExplorerConfig) => {
   const { changeColourMode, colourMode, mode } = useColourMode();
+  const { changeTheme, theme } = useExplorerTheme();
+  const isLinen = theme === "linen-theme";
+  const linenLevers = useStoredLevers();
   const [username, setUsername] = useState<string>();
   // Signing in to a server in this tab before: Keycloak's redirect back, or
   // a reload. Sign-in carries on with that server.
@@ -249,33 +308,40 @@ const Explorer = ({ servers }: ExplorerConfig) => {
 
   return (
     <SaltProviderNext
-      accent={vuuPurple}
+      {...themeProps[theme]}
       corner="rounded"
-      density="high"
       mode={mode}
-      theme="vuu-theme"
+      theme={
+        isLinen
+          ? `${themeProps[theme].theme} linen-${linenLevers.levers.separation}`
+          : themeProps[theme].theme
+      }
     >
-      {signedIn ? (
-        <VuuDataSourceProvider key={server.id}>
-          <ExplorerShell
-            colourMode={colourMode}
-            onColourModeChange={changeColourMode}
-            app={server.app}
-            environment={server.environment}
-            environmentCount={environmentCount}
-            onLogout={logout}
-            serverLabel={serverName(server)}
-            username={username}
-            version={version}
-            websocketUrl={server.vuuWebsocketUrl ?? server.websocketUrl}
-          />
-        </VuuDataSourceProvider>
-      ) : (
-        // Sign-in is sized for a form filled in once, not for dense data.
-        <SaltProviderNext density="low">
-          <main className="vuuExplorerSignIn">{signInScreen()}</main>
-        </SaltProviderNext>
-      )}
+      <LinenLevers value={isLinen ? linenLevers : undefined}>
+        {signedIn ? (
+          <VuuDataSourceProvider key={server.id}>
+            <ExplorerShell
+              colourMode={colourMode}
+              onColourModeChange={changeColourMode}
+              onThemeChange={changeTheme}
+              theme={theme}
+              app={server.app}
+              environment={server.environment}
+              environmentCount={environmentCount}
+              onLogout={logout}
+              serverLabel={serverName(server)}
+              username={username}
+              version={version}
+              websocketUrl={server.vuuWebsocketUrl ?? server.websocketUrl}
+            />
+          </VuuDataSourceProvider>
+        ) : (
+          // Sign-in is sized for a form filled in once, not for dense data.
+          <SaltProviderNext density="low">
+            <main className="vuuExplorerSignIn">{signInScreen()}</main>
+          </SaltProviderNext>
+        )}
+      </LinenLevers>
     </SaltProviderNext>
   );
 };

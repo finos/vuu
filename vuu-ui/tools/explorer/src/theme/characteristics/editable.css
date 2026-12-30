@@ -1,0 +1,14 @@
+.salt-theme.explorer-theme {
+  --salt-editable-borderColor: var(--salt-color-gray-500);
+  --salt-editable-borderColor-active: light-dark(var(--salt-color-accent-700), var(--salt-color-accent-300));
+  --salt-editable-borderColor-disabled: var(--salt-color-gray-500-40a);
+  --salt-editable-borderColor-hover: var(--salt-color-accent-500);
+  --salt-editable-borderColor-readonly: var(--salt-color-gray-500-10a);
+  --salt-editable-background-readonly: var(--salt-color-transparent);
+  --salt-editable-primary-background: light-dark(var(--salt-color-background-snow), var(--salt-color-background-jet));
+  --salt-editable-primary-background-disabled: light-dark(var(--salt-color-background-snow-40a), var(--salt-color-background-jet-40a));
+  --salt-editable-secondary-background: light-dark(var(--salt-color-background-marble), var(--salt-color-background-granite));
+  --salt-editable-secondary-background-disabled: light-dark(var(--salt-color-background-marble-40a), var(--salt-color-background-granite-40a));
+  --salt-editable-tertiary-background: light-dark(var(--salt-color-background-limestone), var(--salt-color-background-leather));
+  --salt-editable-tertiary-background-disabled: light-dark(var(--salt-color-background-limestone-40a), var(--salt-color-background-leather-40a));
+}

@@ -85,8 +85,9 @@ Filter controls are unchanged: their suggestions come from the filtered table.
 - This applies to sessions that copy `All` rows. Sessions that copy
   `Selected` or `Empty`, such as the bulk edit dialog, are unaffected.
 - A session table with its own columns (see
-  [Divergent edit tables](./08-DivergentEditTables.mdx)) doesn't take the
-  table's filter, since it may name columns the edit table doesn't have.
+  [Divergent edit tables](./08-DivergentEditTables.mdx)) follows the table's
+  filter only when it has every column the filter names. While the filter
+  names any other column, the session shows every row.
 
 The showcase example is **Data Editing › Editable Table › Filter In Edit
 Mode**. See `DESIGN.md` in `@vuu-ui/vuu-data-editing` for the details.

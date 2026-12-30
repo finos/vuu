@@ -21,6 +21,7 @@ import {
 import { useTableContext } from "../table-provider/TableProvider";
 import {
   buildAggregationMenuItems,
+  buildAutoSizeMenuItems,
   buildGroupMenu,
   buildPinMenuItems,
   buildSortMenu,
@@ -141,7 +142,8 @@ const ColumnMenuContent = ({
   focusTriggerOnMount: boolean;
   openOnMount: boolean;
 }) => {
-  const { dataSource, menuActionHandler } = useTableContext(true);
+  const { allowColumnAutoSize, dataSource, menuActionHandler } =
+    useTableContext(true);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   // runs on mount only, the props are fixed for the life of this component
@@ -187,6 +189,11 @@ const ColumnMenuContent = ({
     allowRemove,
   );
   const pinMenu = buildPinMenuItems(column, menuActionClickHandler, allowPin);
+  const autoSizeMenuItems = buildAutoSizeMenuItems(
+    column,
+    menuActionClickHandler,
+    allowColumnAutoSize,
+  );
 
   return (
     <Menu defaultOpen={openOnMount}>
@@ -203,6 +210,7 @@ const ColumnMenuContent = ({
         {aggregationMenu}
         {visibilityMenuItems}
         {pinMenu}
+        {autoSizeMenuItems}
       </MenuPanel>
     </Menu>
   );

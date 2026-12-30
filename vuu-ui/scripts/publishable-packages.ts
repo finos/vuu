@@ -7,7 +7,6 @@ export const packages = [
   "vuu-data-editing",
   "vuu-data-local",
   "vuu-data-remote",
-  "vuu-data-react",
   "vuu-data-test",
   "vuu-data-types",
   "vuu-datatable",

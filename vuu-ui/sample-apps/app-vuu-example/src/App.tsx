@@ -4,11 +4,9 @@ import {
   createPortalPersistenceService,
   LocalStoragePersistenceBackend,
   PortalPersistenceProvider,
-} from "@vuu-ui/core";
-import {
-  ConnectionManager,
   VuuDataSourceProvider,
-} from "@vuu-ui/vuu-data-remote";
+} from "@vuu-ui/core";
+import { ConnectionManager } from "@vuu-ui/vuu-data-remote";
 import {
   NotificationsProvider,
   useServerNotifications,

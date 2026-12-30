@@ -77,8 +77,10 @@ each time. A starting point:
   the same component works with a Vuu server (`VuuDataSource`) or local data.
 - Styling: set the `--vuu<Component>-*` CSS variables a component documents,
   and use Salt tokens for colours and spacing. Don't hard-code colours.
-- Don't use `@vuu-ui/vuu-data-react` or `@vuu-ui/workspace`, they are being
-  retired. See the Vuu package map for their replacements.
+- Workspaces: import from `@vuu-ui/core/workspace`, not `@vuu-ui/workspace`,
+  which is being retired. `@vuu-ui/vuu-data-react` no longer exists: import
+  `VuuDataSourceProvider`, `useSessionDataSource` and `useVuuTables` from
+  `@vuu-ui/core`, and `useLostConnection` from `@vuu-ui/vuu-notifications`.
 - Vuu guides, as markdown: https://finos.github.io/vuu/ui-docs/llms.txt
 ```
 

@@ -2,6 +2,7 @@ import {
   FormField,
   FormFieldLabel,
   Input,
+  Switch,
   ToggleButton,
   ToggleButtonGroup,
   Tooltip,
@@ -47,8 +48,9 @@ export interface TableSettingsProps
 }
 
 /**
- * The display settings of a Table, for a context panel: column labels, grid
- * lines and default column width. Changes apply at once.
+ * The display settings of a Table, for a context panel: column labels,
+ * whether columns fit the available space, grid lines and default column
+ * width. Changes apply at once.
  */
 export const TableSettings = ({
   children,
@@ -109,24 +111,13 @@ export const TableSettings = ({
             <ToggleButton value="uppercase">UPPER CASE</ToggleButton>
           </ToggleButtonGroup>
         </FormField>
-        <FormField>
-          <FormFieldLabel>Column widths</FormFieldLabel>
-          <ToggleButtonGroup
-            onChange={(evt) => {
-              const button = queryClosest<HTMLButtonElement>(
-                evt.target,
-                "button",
-              );
-              change({
-                columnLayout: button?.value === "fit" ? "fit" : "static",
-              });
-            }}
-            value={attributes.columnLayout === "fit" ? "fit" : "static"}
-          >
-            <ToggleButton value="static">As set</ToggleButton>
-            <ToggleButton value="fit">Fit to table</ToggleButton>
-          </ToggleButtonGroup>
-        </FormField>
+        <Switch
+          checked={attributes.columnLayout === "fit"}
+          label="Fit available space"
+          onChange={(evt) =>
+            change({ columnLayout: evt.target.checked ? "fit" : "static" })
+          }
+        />
         <FormField>
           <FormFieldLabel>Grid lines</FormFieldLabel>
           <div

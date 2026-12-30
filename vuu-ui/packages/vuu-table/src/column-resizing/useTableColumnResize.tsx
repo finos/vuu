@@ -4,6 +4,7 @@ import {
   ResizePhase,
 } from "@vuu-ui/vuu-table-types";
 import { RefObject, useCallback, useRef, useState } from "react";
+import { useTableContext } from "../table-provider/TableProvider";
 
 export type ResizeHandler = (evt: MouseEvent, moveBy: number) => void;
 export interface CellResizeHookProps {
@@ -14,6 +15,11 @@ export interface CellResizeHookProps {
 
 export interface CellResizeHookResult {
   isResizing: boolean;
+  /**
+   * Auto-sizes the column, as the column menu item does. Only provided when
+   * the Table has allowColumnAutoSize.
+   */
+  onDoubleClick?: () => void;
   onDrag: (evt: MouseEvent, moveBy: number, totalDistanceMoved: number) => void;
   onDragStart: (evt: MouseEvent) => void;
   onDragEnd: (evt: MouseEvent) => void;
@@ -28,6 +34,11 @@ export const useTableColumnResize = ({
 
   const [isResizing, setResizing] = useState(false);
   const { name } = column;
+  const { allowColumnAutoSize, menuActionHandler } = useTableContext();
+
+  const handleDoubleClick = useCallback(() => {
+    menuActionHandler("autosize-column", column as ColumnDescriptor);
+  }, [column, menuActionHandler]);
 
   const handleResizeStart = useCallback(() => {
     if (onResize && rootRef.current) {
@@ -70,6 +81,7 @@ export const useTableColumnResize = ({
 
   return {
     isResizing,
+    onDoubleClick: allowColumnAutoSize ? handleDoubleClick : undefined,
     onDrag: handleResize,
     onDragStart: handleResizeStart,
     onDragEnd: handleResizeEnd,

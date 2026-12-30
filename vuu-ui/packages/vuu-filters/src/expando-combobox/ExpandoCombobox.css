@@ -54,7 +54,7 @@
 /* A compact option list: the active option is a soft fill rather than a
    dashed focus outline. Qualified to outrank the vuu theme option list. */
 .salt-theme.salt-theme .vuuExpandoCombobox-overlay.saltOptionList {
-  --filter-menu-highlight: var(--salt-actionable-subtle-background-active, var(--salt-palette-alpha-contrast-low));
+  --filter-menu-highlight: var(--salt-actionable-subtle-background-active);
   --salt-focused-outlineStyle: none;
   border-color: var(--salt-separable-tertiary-borderColor);
   border-radius: 4px;

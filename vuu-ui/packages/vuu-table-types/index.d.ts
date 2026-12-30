@@ -684,6 +684,13 @@ export interface TableConfigColumnsReplaced {
   type: "columns-replaced";
   columns: ColumnDescriptor[];
 }
+/**
+ * More than one column resized at once, e.g. by auto-sizing all columns.
+ */
+export interface TableConfigColumnsResized {
+  type: "columns-resized";
+  columns: ColumnDescriptor[];
+}
 export interface TableConfigColumnsHidden {
   type: "columns-hidden";
   columns: ColumnDescriptor[];
@@ -703,6 +710,7 @@ export declare type TableConfigChangeType =
   | TableConfigColumnMoved
   | TableConfigColumnRemoved
   | TableConfigColumnResized
+  | TableConfigColumnsResized
   | TableConfigColumnPinned
   | TableConfigColumnsHidden
   | TableConfigColumnsReplaced
@@ -769,7 +777,25 @@ export interface ColumnRemoveAction {
   column: ColumnDescriptor;
 }
 
+/**
+ * Size a column to its widest rendered cell, header included. Rows and
+ * columns that are not rendered are not measured.
+ */
+export interface ColumnAutoSizeAction {
+  type: "autoSizeColumn";
+  column: ColumnDescriptor;
+}
+/**
+ * Size every resizeable column to its widest rendered cell, as
+ * ColumnAutoSizeAction does for one column.
+ */
+export interface ColumnAutoSizeAllAction {
+  type: "autoSizeAllColumns";
+}
+
 export type ColumnDisplayAction =
+  | ColumnAutoSizeAction
+  | ColumnAutoSizeAllAction
   | ColumnPinAction
   | ColumnHideAction
   | ColumnRemoveAction;

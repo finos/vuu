@@ -1,0 +1,11 @@
+.salt-theme.explorer-theme {
+  --salt-content-primary-foreground: light-dark(var(--salt-color-black), var(--salt-color-white));
+  --salt-content-primary-foreground-disabled: light-dark(var(--salt-color-black-40a), var(--salt-color-white-40a));
+  --salt-content-secondary-foreground: light-dark(var(--salt-color-gray-700), var(--salt-color-gray-300));
+  --salt-content-secondary-foreground-disabled: light-dark(var(--salt-color-gray-700-40a), var(--salt-color-gray-300-40a));
+  --salt-content-accent-foreground: light-dark(var(--salt-color-accent-600), var(--salt-color-accent-400));
+  --salt-content-attention-foreground: light-dark(var(--salt-color-red-600), var(--salt-color-red-400));
+  --salt-content-brand-foreground: light-dark(var(--salt-color-jpmBrown), var(--salt-color-brown-400));
+  --salt-content-bold-foreground: var(--salt-color-white);
+  --salt-content-foreground-visited: light-dark(var(--salt-color-purple-800), var(--salt-color-purple-200));
+}

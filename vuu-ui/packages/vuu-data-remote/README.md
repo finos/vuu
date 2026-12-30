@@ -9,7 +9,7 @@
 npm install @vuu-ui/vuu-data-remote
 ```
 
-**Main exports:** `ConnectionManager`, `VuuDataSource`, `VuuDataSourceProvider`
+**Main exports:** `ConnectionManager`, `VuuDataSource`
 
 **Documented in:** [Connecting to a Vuu server](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/04-ConnectingToAServer.mdx), [Remote data](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/02-DataSources/02-RemoteData.mdx)
 

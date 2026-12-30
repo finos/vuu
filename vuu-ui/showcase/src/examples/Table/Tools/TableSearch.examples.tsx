@@ -10,8 +10,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useData } from "@vuu-ui/core";
-import { VuuDataSourceProvider } from "@vuu-ui/vuu-data-remote";
+import { useData, VuuDataSourceProvider } from "@vuu-ui/core";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import {
   Accordion,

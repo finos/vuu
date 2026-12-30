@@ -2,9 +2,8 @@
 
 Status as of `main` @ `386889465` plus B6/B7 (December 2026).
 
-`vuu-layout` and `vuu-shell` have been removed, and `vuu-data-react` is due to be. The
-plan assumes it goes, and lists where the code that survives them can go without creating
-new cycles.
+`vuu-layout`, `vuu-shell` and `vuu-data-react` have been removed. The plan lists where the
+code that survived them went, without creating new cycles.
 
 ## Progress
 
@@ -17,7 +16,7 @@ new cycles.
 | B5 `table → data-react` | **Done.** The edit validation checker and built-in rules moved into `vuu-data-editing`. |
 | B3 `ui-controls → table` | **Done.** `applyHighlighting` moved into `vuu-utils`; `TablePicker` and `TableSearch` moved into `vuu-table-extras`. |
 | `utils ⇄ filter-parser` | **Done.** `filter-evaluation-utils` moved into `vuu-utils`. `vuu-filter-parser` no longer imports `vuu-utils`. No runtime edges remain in the allow-list. |
-| Empty `vuu-data-react` | **Done.** The package only re-exports the four things client apps use. Delete it once they import from the new packages. |
+| Remove `vuu-data-react` | **Done.** Its code moved to `core`, `vuu-notifications`, `vuu-table-extras` and `vuu-data-editing`, and the package is deleted. |
 | Saved state on `main` | **Done.** `usePersistedState` and the persistence service are in `@vuu-ui/core`. They replace `View`'s `ViewContext` `load`/`save`, a prerequisite for removing `vuu-layout`. |
 | T1–T6 type-only edges, deep imports | **Done.** The declarations moved into the types packages. The checker now fails on type-only cycles and on any deep import. |
 | T7, the types packages | Accepted. The three declaration-only packages refer to each other. |
@@ -105,16 +104,15 @@ knot, and deep `src/` imports bypass package entry points. This is what they wer
 
 ## Where the code that survives the removals should go
 
-No package or app in the repo imports `vuu-data-react`. Its code moved as follows:
+The code of `vuu-data-react` moved as follows:
 
-| What | Now in | Still exported by `vuu-data-react` |
-|---|---|---|
-| `useSessionDataSource`, `useVuuTables` | `core` | Yes, deprecated |
-| `VuuDataSourceProvider`, `useAutoLoginToVuuServer` (internal) | `vuu-data-remote`. `core` can't have it: `core → data-remote → utils → core` | Yes, deprecated |
-| `useLostConnection` | `vuu-notifications`, taking `ConnectionManager` as an argument, like `useServerNotifications` | Yes, deprecated, with no argument |
-| `useVuuMenuActions`, `SessionEditingForm` | `vuu-table-extras`, because they need `vuu-table` | No |
-| `useLookupValues` | `vuu-table-extras`, internal to its cell renderers | No |
-| `EditForm`, `useEditForm`, `UnsavedChangesReport` | Deleted. `vuu-data-editing` has the current `EditForm` | No |
+| What | Now in |
+|---|---|
+| `useSessionDataSource`, `useVuuTables`, `VuuDataSourceProvider`, `useAutoLoginToVuuServer` (internal) | `core` |
+| `useLostConnection` | `vuu-notifications`, taking `ConnectionManager` as an argument, like `useServerNotifications` |
+| `useVuuMenuActions`, `SessionEditingForm` | `vuu-table-extras`, because they need `vuu-table` |
+| `useLookupValues` | `vuu-table-extras`, internal to its cell renderers |
+| `EditForm`, `useEditForm`, `UnsavedChangesReport` | Deleted. `vuu-data-editing` has the current `EditForm` |
 
 `grid-layout` imports only from `vuu-utils` and `vuu-ui-controls` and is not on any cycle,
 so it fits as the layout replacement.
@@ -230,7 +228,7 @@ The check covers `packages/` only, not the sample apps or tools.
    `usePersistFilterState` and `useVisualLinks` into `feature-filter-table` (B6, B7)~~ (done)
 5. ~~Remove `vuu-layout` and `vuu-shell`, including B2; sample apps rewritten on `grid-layout`
    with `usePersistedState`~~ (done)
-6. Remove `vuu-data-react`. Its code has moved; delete the package when client apps no longer import it
+6. ~~Remove `vuu-data-react`~~ (done)
 7. ~~B3 (`applyHighlighting`, table-based pickers)~~ (done). Ship with a breaking release.
 8. ~~Phase 3 (filter-parser)~~ (done)
 9. ~~Phase 4, and the checker covers type-only imports~~ (done)

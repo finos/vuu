@@ -1,0 +1,18 @@
+.salt-theme.explorer-theme {
+  --salt-sentiment-negative-foreground-informative: light-dark(var(--salt-color-red-600), var(--salt-color-red-400));
+  --salt-sentiment-positive-foreground-informative: light-dark(var(--salt-color-green-600), var(--salt-color-green-400));
+  --salt-sentiment-neutral-foreground-informative: light-dark(var(--salt-color-gray-600), var(--salt-color-gray-400));
+  --salt-sentiment-negative-foreground-decorative: var(--salt-color-red-500);
+  --salt-sentiment-positive-foreground-decorative: var(--salt-color-green-500);
+  --salt-sentiment-neutral-foreground-decorative: var(--salt-color-gray-500);
+  --salt-sentiment-neutral-track: light-dark(var(--salt-color-black-50a), var(--salt-color-white-50a));
+  --salt-sentiment-accent-track: var(--salt-color-accent-500);
+  --salt-sentiment-caution-dataviz: var(--salt-color-orange-500);
+  --salt-sentiment-negative-dataviz: var(--salt-color-red-500);
+  --salt-sentiment-positive-dataviz: var(--salt-color-green-500);
+  --salt-sentiment-neutral-dataviz: var(--salt-color-gray-500);
+  --salt-sentiment-accent-dataviz: var(--salt-color-accent-500);
+  --salt-sentiment-neutral-background: var(--salt-color-gray-500);
+  --salt-sentiment-accent-background: var(--salt-color-accent-500);
+  --salt-sentiment-accent-borderColor: var(--salt-color-accent-500);
+}

@@ -1,0 +1,242 @@
+/* What tokens can't reach: component shapes, and Vuu's own settings. */
+
+/* Table */
+.salt-theme.explorer-theme.linen-theme {
+  --vuuTable-row-selection-borderRadius: var(--linen-corner-selection);
+  --vuuTable-zebraColor: var(--linen-color-zebra);
+  --vuuTableHeader-background: var(--salt-container-tertiary-background);
+  --vuuTableHeaderCell-background: var(--salt-container-tertiary-background);
+  --vuuTableRow-background-highlighted: var(--linen-color-highlighted);
+  --vuuTableRow-background-selected: var(--linen-color-selected);
+  --vuuTableRow-bookend-background-selected: var(--linen-color-selected);
+  --vuuTableRow-borderColor-selected: var(--linen-color-selection-line);
+  --vuuTableCell-textSelected-background: var(--linen-color-text-selected);
+  --vuuTableCell-textSelected-color: var(--salt-content-primary-foreground);
+  --vuuTableInputCell-edited-color: var(--salt-status-info-foreground-informative);
+}
+
+/* The lines between the rows of a selected block. */
+.linen-theme .vuuTable-rowLines .vuuTableRow[aria-selected="true"]:not([data-selection-end="true"]) {
+  border-bottom-color: color-mix(in srgb, var(--vuuTableRow-borderColor-selected) 22%, var(--vuuTableRow-background-selected));
+}
+
+/* Editable values weigh the same as the rest. */
+.linen-theme .vuuTable .vuuTableCell-editable :is(.saltInput, .saltInput-input, .saltDropdown) {
+  font-weight: var(--salt-text-fontWeight);
+}
+
+/* Filters, which have their own blues by default. On the theme element, so
+   they reach the panels that open outside the filter bar. */
+.salt-theme.explorer-theme.linen-theme {
+  --vuuFilterBar-accent: var(--salt-color-accent-500);
+  --vuuFilterBar-accentForeground: var(--salt-color-on-solid);
+  --vuuFilterBar-pressedBackground: light-dark(var(--salt-color-accent-100), var(--salt-color-accent-900));
+  --vuuFilterBar-selectedBackground: var(--linen-color-soft);
+  --vuuFilterBar-selectedForeground: var(--salt-content-primary-foreground);
+  --vuuFilterBar-tint: var(--linen-color-soft);
+  --vuuQuickFilter-grey: var(--salt-separable-tertiary-borderColor);
+  --vuuQuickFilter-setLabelBackground: var(--linen-color-label);
+}
+
+.linen-theme .vuuFilterBar {
+  background-color: var(--salt-container-primary-background);
+  border-bottom-color: var(--salt-separable-tertiary-borderColor);
+}
+
+.salt-theme.linen-theme :is(.vuuQuickFilters, .vuuQuickFilters-overflowPanel) {
+  --quickFilter-borderColor: var(--salt-editable-borderColor);
+  --quickFilter-focusFill: var(--salt-color-accent-500);
+  --quickFilter-setBorder: var(--salt-editable-borderColor);
+}
+
+/* A change in value: a soft wash behind the usual text colour. */
+.linen-theme .vuuBackgroundCell {
+  --vuuBackgroundCell-flash-color: var(--salt-content-primary-foreground);
+}
+
+.linen-theme .vuuBackgroundCell-flash {
+  --salt-sentiment-negative-foreground-informative: light-dark(var(--salt-color-red-200), var(--salt-color-red-800));
+  --salt-sentiment-positive-foreground-informative: light-dark(var(--salt-color-green-200), var(--salt-color-green-800));
+}
+
+/* The Explorer's panels: flat, with full-strength hairlines between them. */
+.linen-theme .vuuExplorer {
+  --vuuExplorer-dividerColor: var(--salt-separable-tertiary-borderColor);
+  --vuuExplorer-raisedBorderColor: var(--salt-separable-tertiary-borderColor);
+}
+
+.linen-theme .vuuExplorer .vuuGridLayout {
+  --vuuGridLayoutItemHeader-borderColor: transparent;
+  --vuuGridLayoutItemHeader-fontSize: 15px;
+  --vuuGridLayoutItemHeader-height: 40px;
+  --vuuGridLayoutItemHeader-title-fontWeight: var(--salt-text-fontWeight-strong);
+}
+
+.linen-theme .vuuExplorer .vuuWorkspaceHost {
+  --vuuWorkspaceHost-tabBar-background: var(--salt-container-secondary-background);
+}
+
+.linen-theme .vuuExplorer .vuuWorkspaceHost-tab {
+  color: var(--salt-content-secondary-foreground);
+  min-height: 44px;
+
+  &.saltTab-selected {
+    color: var(--salt-content-primary-foreground);
+  }
+}
+
+.linen-theme .vuuExplorer .vuuExplorerContextPanel-header {
+  height: 45px;
+}
+
+.linen-theme .vuuExplorerStart-heading,
+.linen-theme .vuuExplorerTables-module {
+  color: var(--salt-content-secondary-foreground);
+}
+
+/* Toggle button groups: a soft track, the chosen button raised on it. */
+.linen-theme .saltToggleButtonGroup,
+.linen-theme .vuuExplorer .vuuExplorerNav-views.saltToggleButtonGroup-horizontal {
+  background: var(--linen-color-track);
+  border-color: var(--salt-separable-tertiary-borderColor);
+}
+
+.linen-theme .saltToggleButtonGroup .saltToggleButton:not([aria-checked="true"], [aria-pressed="true"]) {
+  color: var(--salt-content-secondary-foreground);
+}
+
+.linen-theme .saltToggleButtonGroup .saltToggleButton:is([aria-checked="true"], [aria-pressed="true"]) {
+  box-shadow: 0 1px 2px rgb(40 35 30 / 16%);
+}
+
+/* Switch: a pill, solid when on. */
+.linen-theme .saltSwitch {
+  .saltSwitch-track {
+    background: var(--linen-color-track);
+    border-radius: 999px;
+  }
+
+  .saltSwitch-thumb {
+    border-color: transparent;
+    border-radius: 50%;
+  }
+
+  .saltSwitch-thumb .saltIcon {
+    display: none;
+  }
+
+  &.saltSwitch-checked .saltSwitch-track {
+    background: var(--salt-color-accent-500);
+  }
+
+  &.saltSwitch-checked .saltSwitch-thumb {
+    background: var(--salt-color-on-solid);
+  }
+}
+
+/* A bordered input has no second line below it. */
+.linen-theme .saltInput-bordered .saltInput-activationIndicator {
+  display: none;
+}
+
+.linen-theme .saltAvatar {
+  --saltAvatar-background: var(--linen-color-avatar);
+  --saltAvatar-foreground: var(--salt-content-primary-foreground);
+}
+
+/* Menus, lists and dialogs sit slightly above the page. */
+.linen-theme :is(.saltOverlayPanel, .saltMenuPanel, .saltOptionList, .saltDialog) {
+  --salt-container-primary-background: var(--linen-color-raised);
+  border-color: var(--salt-container-borderColor);
+}
+
+.linen-theme .saltMenuItem[role="menuitem"]:active {
+  box-shadow: none;
+}
+
+.linen-theme .saltTooltip {
+  --saltTooltip-background: var(--linen-color-tooltip);
+  --saltTooltip-borderColor: transparent;
+  --saltTooltip-text-color: var(--salt-color-on-solid);
+}
+
+/* Column set tabs in the table's footer: the chosen one is a soft tone. */
+.linen-theme .vuuTableFooter {
+  --vuuTableFooter-background: var(--salt-container-tertiary-background);
+  --vuuTableFooter-borderTop: 1px solid var(--salt-separable-tertiary-borderColor);
+  --vuuTableFooter-height: 40px;
+}
+
+.linen-theme .vuuColumnSetTabs {
+  align-items: center;
+  font-size: var(--salt-text-fontSize);
+}
+
+.linen-theme .vuuColumnSetTabs-list {
+  margin-top: 0;
+  padding: 0 var(--salt-spacing-100);
+}
+
+.linen-theme .vuuColumnSetTabs-tab {
+  border: 0;
+  border-radius: var(--salt-palette-corner-weak);
+  height: 28px;
+  padding: 0 12px;
+  transform: none;
+
+  &::after {
+    display: none;
+  }
+
+  &:hover {
+    background: var(--salt-selectable-background-hover);
+  }
+}
+
+.linen-theme .vuuColumnSetTabs-tab-selected {
+  background: var(--linen-color-soft);
+}
+
+/* The line above the footer belongs to the footer. */
+.linen-theme .vuuFilterTableFeature-footer {
+  border-top: 0;
+}
+
+.linen-theme .vuuDatasourceStats {
+  --vuuDatasourceStats-fontSize: var(--salt-text-label-fontSize);
+}
+
+/* Side panel */
+.linen-theme .vuuExplorerNav-title {
+  font-weight: var(--salt-typography-fontWeight-bold);
+}
+
+.linen-theme .vuuExplorerTables-module .saltText {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.linen-theme .vuuExplorerTables-search .saltInput {
+  background: var(--linen-color-field);
+  border: 1px solid var(--salt-separable-secondary-borderColor);
+
+  .saltInput-activationIndicator {
+    display: none;
+  }
+
+  &.saltInput-focused {
+    border-color: var(--salt-editable-borderColor-active);
+  }
+}
+
+.linen-theme .vuuExplorerUser-panel {
+  --salt-text-action-fontWeight: var(--salt-typography-fontWeight-regular);
+
+  .saltAvatar {
+    --saltAvatar-size: 36px;
+  }
+}
+
+.linen-theme .vuuExplorerUser-trigger:not(.vuuExplorerUser-trigger-compact) .saltAvatar {
+  --saltAvatar-size: 36px;
+}

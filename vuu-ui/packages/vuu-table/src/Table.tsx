@@ -135,6 +135,13 @@ export interface TableProps extends Omit<
    */
   allowCellBlockEditing?: boolean;
   /**
+   * Offer 'Auto-size column' and 'Auto-size all columns' in the column menu
+   * of every column that can be resized, and auto-size a column when its
+   * resize handle is double-clicked. Auto-size sets a column to the width of
+   * its widest rendered cell, header included. Default is false.
+   */
+  allowColumnAutoSize?: boolean;
+  /**
    * Allow columns to be manually resized by user. Default is true. This can also be
    * set on individual ColumnDescriptors for more fine grained control.
    */
@@ -387,6 +394,7 @@ const TableCore = ({
   Row = DefaultRow,
   allowCellBlockEditing,
   allowCellBlockSelection,
+  allowColumnAutoSize = false,
   allowDragColumnHeader = true,
   allowDragDrop,
   allowSelectAll,
@@ -556,6 +564,7 @@ const TableCore = ({
 
   return (
     <TableProvider
+      allowColumnAutoSize={allowColumnAutoSize}
       dataSource={dataSource}
       menuActionHandler={handleColumnAction}
       rowActionHandlers={rowActionHandlers}
@@ -775,6 +784,7 @@ export const Table = forwardRef(function Table(
     Row,
     allowCellBlockEditing,
     allowCellBlockSelection,
+    allowColumnAutoSize,
     allowDragColumnHeader,
     allowDragDrop,
     allowSelectAll,
@@ -945,6 +955,7 @@ export const Table = forwardRef(function Table(
           Row={Row}
           allowCellBlockEditing={allowCellBlockEditing}
           allowCellBlockSelection={allowCellBlockSelection}
+          allowColumnAutoSize={allowColumnAutoSize}
           allowDragColumnHeader={allowDragColumnHeader}
           allowDragDrop={allowDragDrop}
           allowSelectAll={allowSelectAll}

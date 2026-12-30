@@ -9,7 +9,7 @@ The data context (`DataProvider`, `useData`), authentication, saved state (`useP
 npm install @vuu-ui/core
 ```
 
-**Main exports:** `DataProvider`, `useData`, `usePersistedState`, `ShellContextPanel`, `useContextPanel`
+**Main exports:** `DataProvider`, `useData`, `VuuDataSourceProvider`, `usePersistedState`, `ShellContextPanel`, `useContextPanel`
 
 **Documented in:** [Your first table](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/03-FirstTable.mdx), [Providing data](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/02-DataSources/04-ProvidingData.mdx), [Context panel](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/LayoutAndWorkspaces/09-ContextPanel.mdx), [Column settings](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Table/13-ColumnSettings.mdx)
 

@@ -156,6 +156,15 @@ export interface ColumnActionResize {
   width?: number;
 }
 
+/**
+ * Set the width of several columns at once, as if each had been resized by
+ * the user.
+ */
+export interface ColumnActionResizeColumns {
+  type: "resizeColumns";
+  widths: Map<string, number>;
+}
+
 export interface ColumnActionSetTableSchema {
   type: "setTableSchema";
   tableSchema: TableSchema;
@@ -187,6 +196,7 @@ export type TableModelAction =
   | ColumnActionInit
   | ColumnActionMove
   | ColumnActionResize
+  | ColumnActionResizeColumns
   | ColumnActionSetTableSchema
   | ColumnActionShow
   | ColumnActionUpdate
@@ -224,6 +234,8 @@ const tableModelReducer: TableModelReducer = (state, action) => {
       return moveColumn(state, action);
     case "resizeColumn":
       return resizeColumn(state, action);
+    case "resizeColumns":
+      return resizeColumns(state, action);
     case "setTableSchema":
       return setTableSchema(state, action);
     case "hideColumns":
@@ -515,6 +527,48 @@ function resizeColumn(
     default:
       throw Error(`useTableModel.resizeColumn, invalid resizePhase ${phase}`);
   }
+}
+
+function resizeColumns(
+  state: InternalTableModel,
+  { widths }: ColumnActionResizeColumns,
+) {
+  const { tableConfig } = state;
+  let newState: InternalTableModel =
+    tableConfig.columnLayout === "fit"
+      ? {
+          ...state,
+          tableConfig: applyRuntimeColumnWidthsToConfig(
+            tableConfig,
+            state.columns,
+          ),
+        }
+      : state;
+
+  for (const [name, width] of widths) {
+    const column = newState.columns.find((col) => col.name === name);
+    if (column) {
+      newState = updateColumnProp(newState, {
+        type: "updateColumnProp",
+        column,
+        width,
+      });
+    }
+  }
+
+  // Pinned offsets are sums of pinned column widths, so lay out the pinned
+  // columns again with the new widths. The columns are already in pinned
+  // order, which this keeps.
+  const { columns } = newState;
+  return withUpdatedHeadings({
+    ...newState,
+    columns: columns.some((col) => col.pin)
+      ? sortPinnedColumns(
+          columns,
+          newState.tableConfig.selectionBookendWidth ?? 4,
+        )
+      : columns,
+  });
 }
 
 function setTableSchema(

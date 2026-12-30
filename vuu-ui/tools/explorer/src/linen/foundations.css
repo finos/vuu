@@ -1,0 +1,149 @@
+/* Ink and paper. Lines, hovers and washes are these, part transparent. */
+.salt-theme.explorer-theme.linen-theme {
+  --salt-color-black-rgb: 46, 43, 40;
+  --salt-color-white-rgb: 230, 225, 218;
+  --salt-color-background-snow-rgb: 252, 251, 249;
+  --salt-color-background-marble-rgb: 243, 240, 235;
+  --salt-color-background-limestone-rgb: 246, 244, 240;
+  --salt-color-background-jet-rgb: 33, 31, 29;
+  --salt-color-background-granite-rgb: 40, 37, 34;
+  --salt-color-background-leather-rgb: 40, 37, 34;
+}
+
+/* The ramps. */
+.salt-theme.explorer-theme.linen-theme {
+  --salt-color-gray-100-rgb: 235, 231, 224;
+  --salt-color-gray-200-rgb: 224, 219, 211;
+  --salt-color-gray-300-rgb: 168, 161, 151;
+  --salt-color-gray-400-rgb: 154, 145, 132;
+  --salt-color-gray-500-rgb: 138, 132, 122;
+  --salt-color-gray-600-rgb: 105, 100, 92;
+  --salt-color-gray-700-rgb: 105, 100, 92;
+  --salt-color-gray-800-rgb: 64, 59, 53;
+  --salt-color-gray-900-rgb: 47, 43, 40;
+  --salt-color-red-100-rgb: 245, 229, 225;
+  --salt-color-red-200-rgb: 224, 197, 192;
+  --salt-color-red-300-rgb: 233, 179, 170;
+  --salt-color-red-400-rgb: 220, 157, 147;
+  --salt-color-red-500-rgb: 154, 74, 65;
+  --salt-color-red-600-rgb: 154, 74, 65;
+  --salt-color-red-700-rgb: 131, 57, 47;
+  --salt-color-red-800-rgb: 92, 72, 68;
+  --salt-color-red-900-rgb: 69, 48, 44;
+  --salt-color-green-100-rgb: 226, 235, 228;
+  --salt-color-green-200-rgb: 191, 208, 198;
+  --salt-color-green-300-rgb: 176, 211, 191;
+  --salt-color-green-400-rgb: 147, 191, 166;
+  --salt-color-green-500-rgb: 61, 107, 85;
+  --salt-color-green-600-rgb: 61, 107, 85;
+  --salt-color-green-700-rgb: 46, 86, 67;
+  --salt-color-green-800-rgb: 67, 82, 74;
+  --salt-color-green-900-rgb: 42, 56, 48;
+  --salt-color-orange-100-rgb: 244, 234, 212;
+  --salt-color-orange-200-rgb: 230, 211, 168;
+  --salt-color-orange-300-rgb: 230, 202, 152;
+  --salt-color-orange-400-rgb: 217, 182, 115;
+  --salt-color-orange-500-rgb: 125, 92, 28;
+  --salt-color-orange-600-rgb: 125, 92, 28;
+  --salt-color-orange-700-rgb: 101, 73, 18;
+  --salt-color-orange-800-rgb: 90, 74, 38;
+  --salt-color-orange-900-rgb: 64, 54, 31;
+  --salt-color-blue-100-rgb: 228, 234, 237;
+  --salt-color-blue-200-rgb: 207, 219, 225;
+  --salt-color-blue-300-rgb: 191, 208, 216;
+  --salt-color-blue-400-rgb: 169, 190, 200;
+  --salt-color-blue-500-rgb: 79, 100, 114;
+  --salt-color-blue-600-rgb: 79, 100, 114;
+  --salt-color-blue-700-rgb: 61, 80, 92;
+  --salt-color-blue-800-rgb: 70, 85, 93;
+  --salt-color-blue-900-rgb: 45, 55, 60;
+}
+
+/*
+ * Step 500 is the solid colour, used alike in both modes. In dark mode a
+ * light solid with dark text on it is softer, so it follows the mode.
+ */
+.salt-theme.explorer-theme.linen-theme {
+  --salt-color-red-500: light-dark(#9a4a41, #dc9d93);
+  --salt-color-red-500-40a: color-mix(in srgb, var(--salt-color-red-500) 40%, transparent);
+  --salt-color-green-500: light-dark(#3d6b55, #93bfa6);
+  --salt-color-green-500-40a: color-mix(in srgb, var(--salt-color-green-500) 40%, transparent);
+  --salt-color-orange-500: light-dark(#7d5c1c, #d9b673);
+  --salt-color-orange-500-40a: color-mix(in srgb, var(--salt-color-orange-500) 40%, transparent);
+  --salt-color-blue-500: light-dark(#4f6472, #a9bec8);
+  --salt-color-blue-500-40a: color-mix(in srgb, var(--salt-color-blue-500) 40%, transparent);
+}
+
+/* The accent: a warm grey, for every data-accent. */
+.salt-theme.explorer-theme.linen-theme {
+  --salt-color-accent-100: #e3ded6;
+  --salt-color-accent-200: #d8d2c8;
+  --salt-color-accent-200-40a: color-mix(in srgb, var(--salt-color-accent-200) 40%, transparent);
+  --salt-color-accent-300: #e8e1d7;
+  --salt-color-accent-400: #d8d0c4;
+  --salt-color-accent-400-40a: color-mix(in srgb, var(--salt-color-accent-400) 40%, transparent);
+  --salt-color-accent-500: light-dark(#4a4540, #d8d0c4);
+  --salt-color-accent-500-40a: color-mix(in srgb, var(--salt-color-accent-500) 40%, transparent);
+  --salt-color-accent-600: #4a4540;
+  --salt-color-accent-600-40a: color-mix(in srgb, var(--salt-color-accent-600) 40%, transparent);
+  --salt-color-accent-700: #35312d;
+  --salt-color-accent-800: #504a42;
+  --salt-color-accent-800-40a: color-mix(in srgb, var(--salt-color-accent-800) 40%, transparent);
+  --salt-color-accent-900: #443f38;
+  /* Text and icons on a solid colour. */
+  --salt-color-on-solid: light-dark(#fcfbf9, #24211e);
+}
+
+/* Tones between the steps of the ramps, each used for one thing. */
+.salt-theme.explorer-theme.linen-theme {
+  /* Behind the panels. */
+  --linen-color-ground: light-dark(#fcfbf9, #211f1d);
+  /* Menus, lists and dialogs. */
+  --linen-color-raised: light-dark(#fffefd, #2d2a27);
+  /* Neutral buttons, pills and chosen tabs. */
+  --linen-color-soft: light-dark(#edeae4, #39352f);
+  --linen-color-disabled: light-dark(#d9d4cb, #3d3934);
+  /* Behind toggle buttons and switches. */
+  --linen-color-track: light-dark(#edeae4, #1b1917);
+  /* The search field in the side panel. */
+  --linen-color-field: light-dark(#eae6df, #322e2a);
+  /* The name in a quick filter that is set. */
+  --linen-color-label: light-dark(#e0dbd3, #403b35);
+  --linen-color-avatar: light-dark(#d9d3c9, #4a453e);
+  --linen-color-tooltip: light-dark(#35312d, #e6e1da);
+  /* Lines, strongest first. */
+  --linen-color-line-strong: light-dark(#c9c2b7, #57514a);
+  --linen-color-line: light-dark(#dedad2, #4a453e);
+  --linen-color-line-weak: light-dark(#e6e2db, #383430);
+  /* Round menus and dialogs. */
+  --linen-color-outline: light-dark(#d6d0c6, #4a453e);
+  /* Table rows. */
+  --linen-color-highlighted: light-dark(#f3efe9, #2a2724);
+  --linen-color-zebra: light-dark(#f9f7f4, #242220);
+  --linen-color-selected: light-dark(#ece8e1, #3b3630);
+  --linen-color-selection-line: light-dark(#8a847a, #9a9184);
+  --linen-color-text-selected: light-dark(#d5dde1, #46555d);
+}
+
+/* 3px controls, whatever the corner setting. */
+.salt-theme.explorer-theme.linen-theme,
+.salt-theme.explorer-theme.linen-theme[data-corner="rounded"] {
+  --salt-palette-corner-weaker: 2px;
+  --salt-palette-corner-weak: 3px;
+  --salt-palette-corner: 4px;
+  /* The outline round selected rows. */
+  --linen-corner-selection: 4px;
+}
+
+.salt-theme.explorer-theme.linen-theme[data-mode="light"] {
+  --salt-shadow-lower: 0 6px 20px rgb(50 40 30 / 13%);
+  --salt-shadow-mediumLow: 0 6px 20px rgb(50 40 30 / 13%);
+  --salt-shadow-medium: 0 12px 40px rgb(50 40 30 / 22%);
+}
+
+.salt-theme.explorer-theme.linen-theme {
+  --linen-fontFamily: "IBM Plex Sans", system-ui, sans-serif;
+  --salt-typography-fontFamily-mono: ui-monospace, monospace;
+  /* The table reads this one. */
+  --salt-typography-fontFamily: var(--linen-fontFamily);
+}

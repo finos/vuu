@@ -1,5 +1,6 @@
 import { LivePreview } from "../components/LivePreview";
 import {
+  AutoSizeColumns,
   ColumnDefinitions,
   FitColumnLayout,
   GroupedHeadings,
@@ -266,6 +267,8 @@ When `showColumnHeaderMenus` is `true`, each header has a menu with all the colu
 | `allowRemove`      | Remove column                                                     |
 | `allowPin`         | Pin left, pin right, unpin                                        |
 
+With `allowColumnAutoSize`, the menu of a column that can be resized (one without `resizeable: false`) also has **Auto-size column** and **Auto-size all columns**. See [Resizing and reordering](#resizing-and-reordering).
+
 Any change the user makes through the menu is reported through `onConfigChange` (for column changes) or applied to the `DataSource` (for sort, group and aggregation). See [Persisting configuration](./01-GettingStarted.mdx#persisting-configuration).
 
 ### Best practices
@@ -277,6 +280,43 @@ Any change the user makes through the menu is reported through `onConfigChange` 
 ## Resizing and reordering
 
 Users resize a column by dragging the handle on the right edge of its header. They reorder columns by dragging a header to a new position. Both actions are reported to `onConfigChange` with change types `"column-resized"` and `"column-moved"`, so your app can persist them.
+
+Set `allowColumnAutoSize` on the Table and the column menu can also size columns to their content. It is off by default. **Auto-size column** makes a column just wide enough for its widest cell, header included, and **Auto-size all columns** does the same for every column that can be resized. A double-click on a column's resize handle auto-sizes that column too. Because these are also menu items, keyboard users reach them as they reach any other column action.
+
+Auto-size measures only the rows and columns the Table has rendered, the ones in or near the viewport. The width is set once, as if the user had dragged the column to it: it does not change as the table scrolls or the data updates, so a wider value further down the table is cut off with an ellipsis. Auto-size respects each column's `minWidth` and `maxWidth`. A single column is reported to `onConfigChange` as `"column-resized"`, several at once as `"columns-resized"`.
+
+In this example the columns are sized badly on purpose. Open a column menu and choose **Auto-size all columns**, or double-click the edge of a single column header.
+
+<LivePreview>
+  <AutoSizeColumns />
+
+```tsx
+const config: TableConfig = {
+  columns: [
+    { name: "ric", label: "RIC", width: 50 },
+    { name: "name", label: "Name", width: 70 },
+    { name: "sector", label: "Sector", width: 200 },
+    { name: "currency", label: "Ccy", width: 160 },
+    { name: "price", label: "Price", width: 50 },
+  ],
+  rowSeparators: true,
+};
+
+export const AutoSizeColumns = () => {
+  const dataSource = useStockDataSource();
+  return (
+    <Table
+      allowColumnAutoSize
+      config={config}
+      dataSource={dataSource}
+      height={300}
+      width={680}
+    />
+  );
+};
+```
+
+</LivePreview>
 
 ## Next steps
 

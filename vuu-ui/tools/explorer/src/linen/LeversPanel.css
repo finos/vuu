@@ -1,0 +1,77 @@
+.vuuExplorerLevers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-300);
+  padding: var(--salt-spacing-200);
+}
+
+.vuuExplorerLevers-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--salt-spacing-100);
+}
+
+.vuuExplorerLevers .vuuExplorerLevers-heading {
+  font-weight: var(--salt-text-fontWeight-strong);
+}
+
+.vuuExplorerLevers-presets {
+  display: grid;
+  gap: var(--salt-spacing-75);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.vuuExplorerLevers .vuuExplorerLevers-preset {
+  gap: var(--salt-spacing-100);
+  justify-content: flex-start;
+  padding: 0 var(--salt-spacing-100);
+  white-space: nowrap;
+
+  &[aria-pressed="true"] {
+    border-color: var(--salt-content-primary-foreground);
+    font-weight: var(--salt-text-fontWeight-strong);
+  }
+}
+
+.vuuExplorerLevers-swatch {
+  border: var(--salt-size-border) solid var(--salt-separable-primary-borderColor);
+  border-radius: 3px;
+  display: flex;
+  flex: none;
+  height: 14px;
+  overflow: hidden;
+  width: 27px;
+
+  > span {
+    flex: 1;
+  }
+}
+
+.vuuExplorerLevers-label {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* The label is as wide as its slider, so the value ends where that does. */
+.vuuExplorerLevers .vuuExplorerLevers-lever .saltFormFieldLabel.saltText {
+  width: 100%;
+}
+
+.vuuExplorerLevers-choice {
+  width: 100%;
+
+  > * {
+    flex: 1;
+  }
+}
+
+/* The hues, round the circle the lever's degrees go round. */
+.vuuExplorerLevers [data-lever$="Hue"] {
+  --slider-track-background: transparent;
+  --slider-track-fill: transparent;
+
+  .saltSliderTrack-rail {
+    background: linear-gradient(in oklch longer hue to right, oklch(0.72 0.09 0), oklch(0.72 0.09 360));
+    border-radius: 2px;
+  }
+}

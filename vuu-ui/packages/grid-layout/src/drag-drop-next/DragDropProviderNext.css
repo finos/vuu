@@ -32,11 +32,11 @@
   }
 
   .vuuTabDropTarget-before {
-    box-shadow: inset 3px 0 var(--salt-status-info-foreground);
+    box-shadow: inset 3px 0 var(--salt-status-info-foreground-decorative);
   }
 
   .vuuTabDropTarget-after {
-    box-shadow: inset -3px 0 var(--salt-status-info-foreground);
+    box-shadow: inset -3px 0 var(--salt-status-info-foreground-decorative);
   }
 
   .vuuDraggableItem-hidden {
