@@ -1,0 +1,199 @@
+# Vuu UI
+
+> React components and data sources for building trading and other data
+> intensive applications on the Vuu server. Tables that scale to millions of
+> rows of live data, filters, data editing, charts and layouts, built on the
+> Salt design system.
+
+Packages are published on npm as `@vuu-ui/*`. Start with
+[What is Vuu](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/WhatIsVuu.md) and the
+[package map](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/PackageMap.md).
+
+Vuu components are built on Salt (`@salt-ds/core`). Use Salt components for
+anything Vuu does not provide. For Salt itself, use the Salt MCP server
+(`npx @salt-ds/mcp@latest`), these documents cover only Vuu and how it
+combines with Salt. Use the Vuu `Icon` from `@vuu-ui/vuu-ui-controls` rather
+than Salt icons.
+
+Every document listed here is also available in one file,
+[llms-full.txt](https://finos.github.io/vuu/ui-docs/llms-full.txt).
+
+## Getting started
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted.md): The Vuu UI libraries are React components and data sources for applications that show large, fast-changing data from a Vuu server: blotters, order books, risk…
+- [What is Vuu](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/WhatIsVuu.md): Vuu is a data server for user interfaces. It holds tables of data, such as instruments, prices, orders or positions, and serves views of those tables to many…
+- [Package map](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/PackageMap.md): The Vuu UI is published as a set of @vuu-ui/* packages on npm. Most applications need a handful of them.
+- [First table](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/FirstTable.md): A Table needs two things: a config that lists its columns, and a
+- [Connecting to A server](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/ConnectingToAServer.md): An application connects to a Vuu server in three steps: it signs in to get a token, opens the websocket with that token, then renders its components inside a…
+- [Theming](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/Theming.md): Vuu components are styled with Salt design tokens. To give an application the Vuu look, import two style sheets and wrap the application in Salt's provider…
+- [Showcase](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/Showcase.md): The showcase is where you are reading this. It holds the Vuu UI guides, and a runnable example of every component, each with its source.
+- [AI assistants](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/AIAssistants.md): AI coding assistants, such as Claude Code, Cursor or Copilot, can build Vuu applications.
+
+## Vuu concepts
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/VuuConcepts.md): The Vuu UI libraries are built around how a Vuu server works. These pages explain the server's ideas only as far as a UI developer needs them, and link to the…
+- [Tables and schemas](https://finos.github.io/vuu/ui-docs/Docs/VuuConcepts/TablesAndSchemas.md): A Vuu server holds its data in tables, and groups its tables into modules.
+- [Viewports](https://finos.github.io/vuu/ui-docs/Docs/VuuConcepts/Viewports.md): A viewport is one client's view of a server table: the rows it can see, and the columns, sort, filter and grouping it wants.
+- [Session tables](https://finos.github.io/vuu/ui-docs/Docs/VuuConcepts/SessionTables.md): A session table is a table the server creates for one user's connection.
+- [RPC and menus](https://finos.github.io/vuu/ui-docs/Docs/VuuConcepts/RPCAndMenus.md): Besides serving data, a Vuu server runs actions for the UI: cancel these orders, send this basket, recalculate this position.
+- [Visual links](https://finos.github.io/vuu/ui-docs/Docs/VuuConcepts/VisualLinks.md): A visual link connects two viewports so that selecting rows in one filters the other.
+- [Calculated columns](https://finos.github.io/vuu/ui-docs/Docs/VuuConcepts/CalculatedColumns.md): A calculated column is a column the UI adds to a viewport, whose value the server calculates from other columns in the same row.
+
+## Data sources
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/DataSources.md): A data source supplies the rows behind a component. A Table, a chart or a component of your own subscribes to one, tells it which rows are in view, and…
+- [The data source](https://finos.github.io/vuu/ui-docs/Docs/DataSources/TheDataSource.md): Every data source implements the DataSource interface, from
+- [Remote data](https://finos.github.io/vuu/ui-docs/Docs/DataSources/RemoteData.md): on a Vuu server. This page covers what it does beyond the DataSource interface. To sign in and open the connection, see Connecting to a Vuu server.
+- [Local data](https://finos.github.io/vuu/ui-docs/Docs/DataSources/LocalData.md): browser: one for rows, one for JSON and one for trees.
+- [Providing data](https://finos.github.io/vuu/ui-docs/Docs/DataSources/ProvidingData.md): Components don't decide where their data comes from. They ask the data context for a data source class, and the application decides which one it gets.
+- [Local development](https://finos.github.io/vuu/ui-docs/Docs/DataSources/LocalDevelopment.md): has modules, tables that tick, joins, RPC services, menus, visual links and edit sessions.
+- [Typing rows and columns](https://finos.github.io/vuu/ui-docs/Docs/DataSources/TypingRowsAndColumns.md): A table's columns are known at run time, when its schema arrives from the server.
+
+## Charts
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/Charts.md): The charts in @vuu-ui/vuu-chart. Each one reads its rows from a Vuu data source and updates as they change.
+- [Charts from data sources](https://finos.github.io/vuu/ui-docs/Docs/Charts/ChartsFromDataSources.md): A chart takes a data source, like a Table does. You name the columns to draw, and the chart subscribes, draws the rows and redraws them as they change.
+- [Chart types](https://finos.github.io/vuu/ui-docs/Docs/Charts/ChartTypes.md): Start from the question the user is asking:
+- [Ticking data](https://finos.github.io/vuu/ui-docs/Docs/Charts/TickingData.md): Every chart here updates as its data source does, with nothing to switch on.
+- [Interaction](https://finos.github.io/vuu/ui-docs/Docs/Charts/Interaction.md): Tooltips and zooming are built in. For selecting and context menus, the chart tells you which item was clicked and which row it came from, and you decide what…
+- [Theming](https://finos.github.io/vuu/ui-docs/Docs/Charts/Theming.md): Charts take their colours and fonts from the current Salt theme, in light or dark mode. Most need no styling.
+
+## Controls
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/Controls.md): The controls in @vuu-ui/vuu-ui-controls: the parts of a screen around your tables, for what Salt doesn't provide.
+- [Choosing controls](https://finos.github.io/vuu/ui-docs/Docs/Controls/ChoosingControls.md): Vuu's components are built on the Salt design system, and an app uses both. Start with Salt. Use a Vuu control when it does something Salt doesn't.
+- [Inputs](https://finos.github.io/vuu/ui-docs/Docs/Controls/Inputs.md): A Salt Input reports every key the user presses. Vuu inputs also have onCommit, which is called once the user has finished.
+- [Pickers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Pickers.md): For a short list of fixed choices, use a Salt Dropdown or ComboBox.
+- [Containers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Containers.md): These arrange other components, and deal with having too little space. For simple rows, columns and grids, use Salt's FlexLayout, StackLayout and GridLayout.
+- [Lists and labels](https://finos.github.io/vuu/ui-docs/Docs/Controls/ListsAndLabels.md): The smaller controls: reordering a list, renaming something in place, showing details on hover, and buttons and prices.
+
+## Data editing
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/DataEditing.md): in a table or in a form. Edits are made in a temporary, server-side _session table_ and applied to the source table only when the user saves, so other users…
+- [Getting started](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/GettingStarted.md): This guide adds editing to a table of instruments: first in the table itself, then with a form beside the table.
+- [Concepts](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/Concepts.md): Edits are made in an _edit session_. When a session begins, the Vuu server creates a _session table_: a temporary copy of the rows that can be edited.
+- [Choosing A model](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/ChoosingAModel.md): Not every edit needs a session table. There are two models.
+- [Editable tables](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/EditableTables.md): edited. One component covers every way of editing a table. Three props choose how:
+- [Edit forms](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/EditForms.md): There are three ways to edit a row in a form, from most to least complete:
+- [Lookups](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/Lookups.md): A lookup offers the user a choice of values held in another Vuu table, such as a list of exchanges or currencies.
+- [Bulk editing](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/BulkEditing.md): Bulk editing lets the user change many rows at once in a dialog.
+- [Divergent edit tables](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/DivergentEditTables.md): By default the session table has the same columns as the table being viewed.
+- [Error handling](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/ErrorHandling.md): Errors can occur when a session starts or ends, when a single edit is rejected, or when a save conflicts with someone else's changes.
+- [Testing](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/Testing.md): How to test editing. For testing components in general, see the Testing guide.
+- [Filtering while editing](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/FilteringWhileEditing.md): A session table is a copy of the rows the table shows when editing begins.
+- [Import and templates](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/ImportAndTemplates.md): Users often add rows in bulk from a file: they download a CSV _template_, fill it in, and _import_ it. EditableTableContainer provides both.
+- [API reference](https://finos.github.io/vuu/ui-docs/Docs/DataEditing/ApiReference.md): This page lists the components, hooks and types for editing data.
+
+## Date time
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/DateTime.md): Vuu tables often hold timestamps: trade times, settlement dates, execution times with nanosecond precision.
+- [Columns](https://finos.github.io/vuu/ui-docs/Docs/DateTime/Columns.md): The Vuu server provides a data type for each column of each table, which the UI refers to as serverDataType.
+- [Formatting](https://finos.github.io/vuu/ui-docs/Docs/DateTime/Formatting.md): A temporal column is formatted with options in type.formatting. The same options are used by the table cell, filter pills and tooltips.
+- [Filtering](https://finos.github.io/vuu/ui-docs/Docs/DateTime/Filtering.md): On the server, a filter on a temporal column compares it with epoch literals in the column's encoding: milliseconds for epochtimestamp, nanoseconds for…
+- [Editing](https://finos.github.io/vuu/ui-docs/Docs/DateTime/Editing.md): Temporal values are edited in the column time zone and committed in the column encoding: a number of epoch milliseconds for epochtimestamp, a string of epoch…
+- [API reference](https://finos.github.io/vuu/ui-docs/Docs/DateTime/ApiReference.md): All of the following are exported from @vuu-ui/vuu-utils unless stated otherwise.
+- [Migration](https://finos.github.io/vuu/ui-docs/Docs/DateTime/Migration.md): Date and time handling was consolidated around getTemporalInfo and EpochTimestamp.
+
+## Filtering
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/Filtering.md): Filtering in Vuu happens on the server. A client never downloads a table and filters it locally.
+- [Filter language](https://finos.github.io/vuu/ui-docs/Docs/Filtering/FilterLanguage.md): On the wire, a filter is a string. The client puts it in the filterSpec of a viewport request and the server parses it with an ANTLR grammar.
+- [Filter type](https://finos.github.io/vuu/ui-docs/Docs/Filtering/FilterType.md): The UI does not edit filter strings. It works with a Filter structure, defined in @vuu-ui/vuu-filter-types, which can express any filter the server supports.
+- [Data source filtering](https://finos.github.io/vuu/ui-docs/Docs/Filtering/DataSourceFiltering.md): A UI component never talks to a viewport directly. It uses a DataSource (see Vuu Data), and the DataSource owns the viewport's config: columns, sort, groupBy,…
+- [Typeahead](https://finos.github.io/vuu/ui-docs/Docs/Filtering/Typeahead.md): A user filtering on a string column usually wants to pick a value rather than type one exactly.
+- [Filter components](https://finos.github.io/vuu/ui-docs/Docs/Filtering/FilterComponents.md): Use a panel when users always filter on the same few columns. Use the filter bar when they need to build filters you can't predict.
+- [Filter provider](https://finos.github.io/vuu/ui-docs/Docs/Filtering/FilterProvider.md): A screen often has several things that change the same filter: a FilterPanel, a list of saved filters, a button showing how many clauses are set, and filter…
+- [Column filters](https://finos.github.io/vuu/ui-docs/Docs/Filtering/ColumnFilters.md): Pick a currency, or type a price and press Enter:
+- [Filter panels](https://finos.github.io/vuu/ui-docs/Docs/Filtering/FilterPanels.md): A filter panel is a form of column filters that make one filter together. There are three, each adding to the one before:
+- [Filter bar](https://finos.github.io/vuu/ui-docs/Docs/Filtering/FilterBar.md): Click Over 500. Then hold Shift and click Euro or sterling, to use both:
+- [Quick filters](https://finos.github.io/vuu/ui-docs/Docs/Filtering/QuickFilters.md): Quick filters are a search box and a row of column filters, above a table. They're part of the filter bar, and the user can choose which columns have one.
+- [Context menu](https://finos.github.io/vuu/ui-docs/Docs/Filtering/ContextMenu.md): Often the value a user wants to filter by is already on the screen. useFilterContextMenu adds filter actions to the menu of a table cell.
+- [Saved filters](https://finos.github.io/vuu/ui-docs/Docs/Filtering/SavedFilters.md): A saved filter is a filter with a name, held by the FilterProvider. Users save one from a filter panel. You can also start with some of your own.
+- [Filter persistence](https://finos.github.io/vuu/ui-docs/Docs/Filtering/FilterPersistence.md): Users expect two things of filters across sessions:
+- [API reference](https://finos.github.io/vuu/ui-docs/Docs/Filtering/ApiReference.md): This page lists the components, hooks and types of @vuu-ui/vuu-filters. For explanations and examples, follow the links to the topic pages.
+
+## Layout and workspaces
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces.md): Build a screen from panels that users can resize, move, stack as tabs, and save.
+- [Layout basics](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces/LayoutBasics.md): Drag the lines between the panels, then close one:
+- [Drag and drop](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces/DragAndDrop.md): Users can rearrange a layout by dragging, and add new panels to it.
+- [Panel headers](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces/PanelHeaders.md): With header, a panel has a title and a close button. The component inside the panel can add to this, and the layout can offer a button to maximise.
+- [Tabs](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces/Tabs.md): Panels can share a space, with a tab for each. Users make a stack by dropping one panel on the header of another. You can also start with one.
+- [Undo and redo](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces/UndoAndRedo.md): Every GridLayout remembers the user's changes, so a panel closed by mistake can be brought back. Close, move or resize a panel, then undo it:
+- [Saving layouts](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces/SavingLayouts.md): A layout can be saved as JSON and restored later. The JSON is called the layout document.
+- [Workspaces](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces/Workspaces.md): A workspace is a layout with a name that a user can keep. @vuu-ui/core/workspace shows the user's open workspaces as tabs, saves every change, and brings…
+- [Saving workspaces](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces/SavingWorkspaces.md): Workspaces are saved as the user works, with no Save button. You choose where, with a persistence service.
+- [Context panel](https://finos.github.io/vuu/ui-docs/Docs/LayoutAndWorkspaces/ContextPanel.md): The context panel is a drawer at the right edge of the app, for content that belongs with what the user is looking at: the details of a selected row, a column…
+
+## Menus and notifications
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications.md): The ways an application offers actions, asks questions and reports what happened, outside its main view.
+- [Context menus](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/ContextMenus.md): A context menu opens where the user right-clicks. @vuu-ui/vuu-context-menu adds one to any component.
+- [Popup menus](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/PopupMenus.md): When the items never change and nothing else shares them, a Salt Menu is simpler.
+- [Prompts and dialogs](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/PromptsAndDialogs.md): A Prompt is a Salt Dialog with its header and buttons already in place. Use it to confirm an action, or to ask for a value or two.
+- [Notifications](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/Notifications.md): A notification tells the user something without waiting for an answer.
+- [Server notifications](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/ServerNotifications.md): When the UI asks a Vuu server to do something, the response can carry a notification for the user, such as "Order cancelled" or the reason a request failed.
+
+## Reference
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/Reference.md): Where to look up an API, and how to work on the Vuu UI itself.
+- [API index](https://finos.github.io/vuu/ui-docs/Docs/Reference/ApiIndex.md): Where each @vuu-ui package's API is documented. For what the packages are for and which ones an application needs, see the Package map.
+- [Conventions](https://finos.github.io/vuu/ui-docs/Docs/Reference/Conventions.md): How code in the @vuu-ui packages is written, and what a pull request must pass. Follow these when you change a Vuu package.
+- [Writing examples](https://finos.github.io/vuu/ui-docs/Docs/Reference/WritingExamples.md): Examples are the components exported from *.examples.tsx files under showcase/src/examples.
+- [Diagrams](https://finos.github.io/vuu/ui-docs/Docs/Reference/Diagrams.md): Showcase documents can include Mermaid diagrams, authored as fenced code blocks with the mermaid language, the same form supported by GitHub and Docusaurus.
+
+## Table
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/Table.md): Use Table for:
+- [Getting started](https://finos.github.io/vuu/ui-docs/Docs/Table/GettingStarted.md): This page walks through rendering your first Table: installing the package, describing columns, supplying data and controlling size.
+- [Columns](https://finos.github.io/vuu/ui-docs/Docs/Table/Columns.md): Columns are described by an array of ColumnDescriptor objects in TableConfig.columns.
+- [Formatting](https://finos.github.io/vuu/ui-docs/Docs/Table/Formatting.md): By default, a cell displays its value as plain text. A column's type property changes how values are displayed. Use it to:
+- [Selection](https://finos.github.io/vuu/ui-docs/Docs/Table/Selection.md): The Table supports row selection, from a single row to large multi-row selections with checkboxes. It also supports selecting a rectangular block of cells.
+- [Sorting and grouping](https://finos.github.io/vuu/ui-docs/Docs/Table/SortingAndGrouping.md): The Table doesn't sort, filter or group data itself. These operations belong to the DataSource.
+- [Layout](https://finos.github.io/vuu/ui-docs/Docs/Table/Layout.md): This page covers:
+- [Anatomy](https://finos.github.io/vuu/ui-docs/Docs/Table/Anatomy.md): The anatomy shows how the Table is built and which theme variables style each part of it. Select an element in the picture or in the DOM structure.
+- [Styling](https://finos.github.io/vuu/ui-docs/Docs/Table/Styling.md): The Table is styled with plain CSS and Salt design tokens, so it follows the active Salt theme, mode (light or dark) and density with no extra work.
+- [Accessibility](https://finos.github.io/vuu/ui-docs/Docs/Table/Accessibility.md): The Table is built from div elements with ARIA roles, not from a native HTML .
+- [Loading data](https://finos.github.io/vuu/ui-docs/Docs/Table/LoadingData.md): A Table never loads a whole dataset. It asks its data source for the rows in view, and asks again as the user scrolls.
+- [Rows](https://finos.github.io/vuu/ui-docs/Docs/Table/Rows.md): This page covers the row itself: how to read its values, how to keep some rows fixed above the rest, and how to show rows as a tree.
+- [Cell renderers](https://finos.github.io/vuu/ui-docs/Docs/Table/CellRenderers.md): A cell renderer is a React component that draws the content of a cell. Formatting and renderers lists the built-in ones and shows how to write a simple one.
+- [Column settings](https://finos.github.io/vuu/ui-docs/Docs/Table/ColumnSettings.md): Users of wide tables want to choose their own columns. There are four ways to let them, from the simplest up:
+- [Context menus](https://finos.github.io/vuu/ui-docs/Docs/Table/ContextMenus.md): A context menu opens when the user right-clicks a cell. The Table handles the click and the menu. You say which items to show and what they do.
+- [Calculated columns](https://finos.github.io/vuu/ui-docs/Docs/Table/CalculatedColumns.md): Users can add their own columns to a table, worked out from the others: a notional from price and quantity, or a flag for large orders.
+- [Footer and freezing](https://finos.github.io/vuu/ui-docs/Docs/Table/FooterAndFreezing.md): These components, from @vuu-ui/vuu-table-extras, sit around a Table. They tell users what they are looking at, and let them hold it still.
+- [Csv export and upload](https://finos.github.io/vuu/ui-docs/Docs/Table/CsvExportAndUpload.md): Users can take a table's rows away as a CSV file, and bring rows in from one. Both are in @vuu-ui/vuu-table-extras.
+- [Ready made tables](https://finos.github.io/vuu/ui-docs/Docs/Table/ReadyMadeTables.md): Some tables come up again and again. Vuu has components that set up a Table for you, so check here before you build your own:
+- [Performance](https://finos.github.io/vuu/ui-docs/Docs/Table/Performance.md): The Table is built for large, fast-changing data, and needs no tuning for most screens. If a table feels slow, this page helps you find out why.
+- [API reference](https://finos.github.io/vuu/ui-docs/Docs/Table/ApiReference.md): This page lists the props of Table and the types used to configure it. For explanations and examples, follow the links to the topic pages.
+
+## Testing
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/Testing.md): How to test screens built with Vuu components, without a Vuu server. The same tools test the components themselves.
+- [Component tests](https://finos.github.io/vuu/ui-docs/Docs/Testing/ComponentTests.md): A component test opens one component in a real browser, uses it as a user would, and checks what it shows.
+- [Page objects](https://finos.github.io/vuu/ui-docs/Docs/Testing/PageObjects.md): A page object is a class that finds and works one component in a Playwright test.
+- [Unit tests](https://finos.github.io/vuu/ui-docs/Docs/Testing/UnitTests.md): A unit test calls a function and checks what it returns. It needs no browser and runs in milliseconds, so use Vitest for logic, and keep component tests for…
+- [Test data](https://finos.github.io/vuu/ui-docs/Docs/Testing/TestData.md): A test needs data it can rely on. @vuu-ui/vuu-data-test has modules ready to use, and lets you write your own. Developing without a server describes both.
+
+## Theming
+
+- [Overview](https://finos.github.io/vuu/ui-docs/Docs/Theming.md): How Vuu screens get their look, and how to change it: for a whole application, one part of a page, or a single component.
+- [Salt and the Vuu theme](https://finos.github.io/vuu/ui-docs/Docs/Theming/SaltAndTheVuuTheme.md): Every colour, size and font in a Vuu screen comes from a token: a CSS variable whose name says what it's for, such as --salt-content-primary-foreground for…
+- [Component variables](https://finos.github.io/vuu/ui-docs/Docs/Theming/ComponentVariables.md): Vuu components have CSS variables for the parts of their look you are likely to change. Set one and only that component changes.
+- [Density mode and size](https://finos.github.io/vuu/ui-docs/Docs/Theming/DensityModeAndSize.md): Density and mode are props of SaltProviderNext. Change one and everything inside the provider changes with it:
+- [Icons](https://finos.github.io/vuu/ui-docs/Docs/Theming/Icons.md): Icons are chosen by name. @vuu-ui/vuu-icons holds the shapes, and Icon from @vuu-ui/vuu-ui-controls shows one.
+
+## Optional
+
+Introductions to the example areas of the Showcase.
+
+- [Charts](https://finos.github.io/vuu/ui-docs/Charts.md): Examples of charts from @vuu-ui/vuu-chart, each fed by a data source: line, cartesian, candlestick, depth, heatmap and hierarchy charts.
+- [Controls](https://finos.github.io/vuu/ui-docs/Controls.md): Examples of the controls in @vuu-ui/vuu-ui-controls, the Vuu components that sit alongside Salt: inputs, pickers, containers and lists.
+- [Data editing](https://finos.github.io/vuu/ui-docs/DataEditing.md): hooks, fields and forms). @vuu-ui/vuu-table-extras composes them into ready made patterns.
+- [Editing](https://finos.github.io/vuu/ui-docs/DataEditing/BuildingBlocks/Editing.md): The pattern of data editing currently supported in Vuu tables revolves around the concept of an _edit session_.
+- [Data sources](https://finos.github.io/vuu/ui-docs/DataSources.md): Examples of the data behind a component: the DataSource a Table subscribes to, local data from the test modules, remote data from a Vuu server, loading and…
+- [Filtering](https://finos.github.io/vuu/ui-docs/Filtering.md): The full catalogue of filter component examples, grouped by component.
+- [Layout](https://finos.github.io/vuu/ui-docs/Layout.md): Examples of laying out an application: GridLayout, the CSS grid based layout from @vuu-ui/grid-layout, workspaces built on it with @vuu-ui/core/workspace, and…
+- [Menus and notifications](https://finos.github.io/vuu/ui-docs/MenusAndNotifications.md): Examples of the ways an application talks to its user outside the main view: context and popup menus, split buttons, prompts and modals, and notifications.
+- [Salt](https://finos.github.io/vuu/ui-docs/Salt.md): Examples of Salt components, from @salt-ds/core and @salt-ds/date-components, as they look in a Vuu application.
+- [Table](https://finos.github.io/vuu/ui-docs/Table.md): The full catalogue of Table examples, grouped by what you want to do. To learn the Table step by step, start with the Table guide.
+- [Column menu](https://finos.github.io/vuu/ui-docs/Table/Columns/ColumnMenu.md): The ColumnMenu is a Popup Menu designed to be embedded within the column header of a Table component. Out of the box it offers the following functionality:
