@@ -1,0 +1,73 @@
+name: Publish UI docs
+
+# The Vuu UI guides as plain markdown, for AI assistants and other tools that
+# read docs as text: llms.txt, llms-full.txt and a .md file per guide. On each
+# push to main that changes the guides or the generator, they are written to
+# the ui-docs/ folder of the gh-pages branch, replacing what was there
+# (https://finos.github.io/vuu/ui-docs/llms.txt).
+
+on:
+  push:
+    branches:
+      - "main"
+    paths:
+      - ".github/workflows/publish-ui-docs.yml"
+      - "vuu-ui/showcase/src/examples/**"
+      - "vuu-ui/tools/vuu-showcase/scripts/llms-docs.ts"
+      - "vuu-ui/tools/vuu-showcase/scripts/treeSourceFromFileSystem.ts"
+      - "vuu-ui/tools/vuu-showcase/scripts/example-exports.ts"
+      - "vuu-ui/tools/vuu-showcase/scripts/humanise.ts"
+  workflow_dispatch:
+
+# read-only by default, only the publish job can write
+permissions:
+  contents: read
+
+# one publish at a time, the latest wins
+concurrency:
+  group: publish-ui-docs
+  cancel-in-progress: true
+
+env:
+  DOCS_URL: https://finos.github.io/vuu/ui-docs
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'finos/vuu' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+
+      - name: Checkout gh-pages
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10
+        with:
+          ref: gh-pages
+          path: gh-pages
+
+      - name: Install Node & dependencies
+        uses: ./.github/actions/setup-vuu-ui
+
+      - name: Write markdown docs
+        env:
+          SHOWCASE_URL: ${{ env.DOCS_URL }}
+        run: cd ./vuu-ui && npm run showcase:llms -- --out "$GITHUB_WORKSPACE/llms"
+
+      - name: Push to gh-pages
+        working-directory: gh-pages
+        run: |
+          rm -rf ui-docs
+          cp -R "$GITHUB_WORKSPACE/llms" ui-docs
+          git add --all ui-docs
+          if git diff --cached --quiet; then
+            echo "UI docs unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "UI docs: ${GITHUB_SHA::10}"
+          # the benchmarks workflow also pushes to gh-pages
+          git pull --rebase origin gh-pages
+          git push origin gh-pages

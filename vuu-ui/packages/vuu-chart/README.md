@@ -1,5 +1,21 @@
 # @vuu-ui/vuu-chart
 
+<!-- vuu-docs:start -->
+<!-- Written by npm run showcase:readmes, from the Package map and API index pages of the Vuu UI docs. Edit those pages, not this section. -->
+
+Charts of data source data, built on Apache ECharts. See [Charts](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Charts/Index.mdx).
+
+```bash
+npm install @vuu-ui/vuu-chart
+```
+
+**Main exports:** `Chart`, `CartesianChart`, `CandlestickChart`, `DepthChart`, `HeatmapChart`, `HierarchyChart`
+
+**Documented in:** [Charts](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Charts/Index.mdx), all chapters
+
+Vuu UI components are built on [Salt](https://www.saltdesignsystem.com/). The [Vuu UI guides](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/Index.mdx) cover every package. The guides are also published as markdown for AI assistants, indexed by [llms.txt](https://finos.github.io/vuu/ui-docs/llms.txt), see [AI assistants](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/07-AIAssistants.mdx).
+<!-- vuu-docs:end -->
+
 React chart components driven by Vuu `DataSource`s, rendered with
 [Apache ECharts](https://echarts.apache.org).
 

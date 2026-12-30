@@ -1,22 +1,20 @@
-# vuu-data
+# @vuu-ui/vuu-data-remote
 
-This package allows a web application to consume data from a [VUU](https://https://vuu.finos.org/docs/introduction/intro/) server instance.
+<!-- vuu-docs:start -->
+<!-- Written by npm run showcase:readmes, from the Package map and API index pages of the Vuu UI docs. Edit those pages, not this section. -->
 
-## RPC calls
+`ConnectionManager`, the connection to a Vuu server, and `VuuDataSource`.
 
-There are two flavours of RPC call, 'direct' RPC calls and 'menu' RPC calls.
+```bash
+npm install @vuu-ui/vuu-data-remote
+```
 
-This package supports both, direct RPC calls are made via the ConnectionManager - the useRpcService hook can be used from a React component. Menu RPC calls always pertain to a specific viewport and are made via the DataSource.
+**Main exports:** `ConnectionManager`, `VuuDataSource`, `VuuDataSourceProvider`
 
-Currently there are two direct Rpc requests, both provided by the TYPEAHEAD module , the two methods are:
+**Documented in:** [Connecting to a Vuu server](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/04-ConnectingToAServer.mdx), [Remote data](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/02-DataSources/02-RemoteData.mdx)
 
-- getUniqueFieldValues
-- getUniqueFieldValuesStartingWith
-
-There are two menu Rpc requests, provided by the CORE module. The rpcNames are
-
-- ADD_ROWS_TO_ORDERS
-- SET_SPEED_MED | SET_SPEED_SLOW | SET_SPEED_FAST
+Vuu UI components are built on [Salt](https://www.saltdesignsystem.com/). The [Vuu UI guides](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/Index.mdx) cover every package. The guides are also published as markdown for AI assistants, indexed by [llms.txt](https://finos.github.io/vuu/ui-docs/llms.txt), see [AI assistants](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/00-GettingStarted/07-AIAssistants.mdx).
+<!-- vuu-docs:end -->
 
 ## Inspecting WebSocket messages
 

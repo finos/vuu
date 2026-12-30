@@ -33,6 +33,8 @@
     "deploy:websocket-test": "node ./tools/deploy-websocket-test.mjs",
     "type-defs": "node ./scripts/build-all-type-defs.mjs",
     "showcase": "npm run build:theme-model && cd showcase && node ../tools/vuu-showcase/scripts/showcase-dev.ts",
+    "showcase:llms": "cd showcase && node ../tools/vuu-showcase/scripts/llms-docs.ts",
+    "showcase:readmes": "cd showcase && node ../tools/vuu-showcase/scripts/package-readmes.ts",
     "showcase:anatomy": "node tools/vuu-showcase/scripts/anatomy/extract-anatomy.ts",
     "showcase:build": "npm run build:worker && npm run build:theme-model && cd showcase && node ../tools/vuu-showcase/scripts/showcase-build.ts --build-only",
     "showcase:prod": "npm run build:worker && npm run build:theme-model && cd showcase && node ../tools/vuu-showcase/scripts/showcase-build.ts",
