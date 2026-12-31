@@ -18,6 +18,10 @@ export const textOperators: FilterClauseOp[] = [
   "ends",
   "contains",
 ];
+/**
+ * A char column holds a single character, so it is matched by value only.
+ */
+export const charOperators: FilterClauseOp[] = ["="];
 export const numericOperators: NumericFilterClauseOp[] = [
   "=",
   "!=",
@@ -29,7 +33,9 @@ export const numericOperators: NumericFilterClauseOp[] = [
 export const booleanOperators: FilterClauseOp[] = ["=", "!="];
 
 export const getOperators = (column: ColumnDescriptor): FilterClauseOp[] => {
-  if (isTextColumn(column)) {
+  if (column.serverDataType === "char") {
+    return charOperators;
+  } else if (isTextColumn(column)) {
     return textOperators;
   } else if (
     isNumericColumn(column) ||

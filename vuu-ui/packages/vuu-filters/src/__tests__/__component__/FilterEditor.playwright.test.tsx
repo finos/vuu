@@ -1110,3 +1110,11 @@ test.describe("Value suggestions", () => {
     });
   });
 });
+
+test.describe("Char values", () => {
+  test("char columns offer = only", async ({ mount, page }) => {
+    await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+    await selectListItem(page, "side");
+    await expect(page.getByRole("option")).toHaveText(["="]);
+  });
+});
