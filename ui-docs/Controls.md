@@ -11,7 +11,7 @@ Packages: `@vuu-ui/vuu-ui-controls`.
 | ------------- | ------------------------------------------------------------------------------ |
 | Inputs        | `VuuInput` with validation, typeahead input, time input and time picker        |
 | Pickers       | Item picker                                                                    |
-| Containers    | Overflow container, measured container, split pane and toolbar                 |
+| Containers    | Measured container and split pane                                              |
 | Lists         | Sortable lists and dragging items between lists                                |
 | EditableLabel | A label that switches to an input for editing                                  |
 | HoverOverlay  | Content shown over an element on hover or click                                |

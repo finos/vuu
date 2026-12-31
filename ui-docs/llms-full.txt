@@ -3151,8 +3151,6 @@ The controls in `@vuu-ui/vuu-ui-controls`: the parts of a screen around your tab
 | To choose and order some items from a list              | `ItemPicker`                                             |
 | To pick one row from a large Vuu table                  | `TablePicker`, `TableSearch`                             |
 | Two panes with a splitter between them                  | `SplitPane`                                              |
-| A row of buttons that still works when space runs out   | `Toolbar`                                                |
-| The same for other items, such as tags                  | `OverflowContainer`                                      |
 | To know how much space a component has                  | `MeasuredContainer`                                      |
 | A list the user can reorder                             | `SortableList`                                           |
 | A name the user can edit in place                       | `EditableLabel`                                          |
@@ -3163,7 +3161,7 @@ The controls in `@vuu-ui/vuu-ui-controls`: the parts of a screen around your tab
 - [Choosing a control](https://finos.github.io/vuu/ui-docs/Docs/Controls/ChoosingControls.md): when Salt is enough, and what Vuu adds.
 - [Inputs](https://finos.github.io/vuu/ui-docs/Docs/Controls/Inputs.md): committing values, validation, suggestions, dates and times.
 - [Pickers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Pickers.md): choosing items from a list, or a row from a table.
-- [Containers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Containers.md): split panes, toolbars, overflow and measuring.
+- [Containers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Containers.md): split panes, toolbars and measuring.
 - [Lists, labels and small controls](https://finos.github.io/vuu/ui-docs/Docs/Controls/ListsAndLabels.md): reordering, renaming, overlays, icon buttons and prices.
 
 See the [Controls examples](https://finos.github.io/vuu/ui-docs/Controls.md) for more variations.
@@ -3178,7 +3176,7 @@ Vuu's components are built on the [Salt design system](https://www.saltdesignsys
 
 ## When Salt is enough
 
-Use Salt for buttons, checkboxes, radio buttons, switches, dropdowns, form fields, dialogs, tooltips, tags and text. Vuu has no version of these, and its theme [already styles them](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/Theming.md).
+Use Salt for buttons, checkboxes, radio buttons, switches, dropdowns, form fields, dialogs, tooltips, tabs, toolbars, tags and text. Vuu has no version of these, and its theme [already styles them](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/Theming.md).
 
 Put Vuu inputs inside a Salt `FormField`, like any Salt input. It gives them their label:
 
@@ -3199,7 +3197,6 @@ Put Vuu inputs inside a Salt `FormField`, like any Salt input. It gives them the
 | `ItemPicker`                       | Chooses some items from many, and puts them in order.                         | [Pickers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Pickers.md)                                                |
 | `TablePicker`, `TableSearch`       | Pick a row from a table of any size.                                          | [Pickers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Pickers.md#picking-a-row-from-a-table)                     |
 | `SplitPane`                        | Lets the user resize two panes.                                               | [Containers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Containers.md)                                          |
-| `Toolbar`, `OverflowContainer`     | Move items into a menu when they don't fit.                                   | [Containers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Containers.md#toolbar)                                  |
 | `MeasuredContainer`                | Tells its content how big it is.                                              | [Containers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Containers.md#measuring-the-space)                      |
 | `SortableList`                     | A Salt `ListBox` whose items can be dragged.                                  | [Lists and labels](https://finos.github.io/vuu/ui-docs/Docs/Controls/ListsAndLabels.md)                                |
 | `EditableLabel`                    | Text that becomes an input.                                                   | [Lists and labels](https://finos.github.io/vuu/ui-docs/Docs/Controls/ListsAndLabels.md#renaming-in-place)              |
@@ -3639,29 +3636,25 @@ The splitter takes the keyboard focus. Arrow keys move it by 1 pixel, or 10 with
 
 ## Toolbar
 
-A row of buttons. Drag the corner of the box to make it narrower:
+Use Salt's `Toolbar` for a row of buttons. Put the buttons in one or more `Tooltray`s. Drag the corner of the box to make it narrower:
 
 ```tsx
-const ToolbarButton = ({
-  label,
-  ...props
-}: ButtonProps & { label: string }) => <Button {...props}>{label}</Button>;
-
-const actions = ["New", "Amend", "Cancel", "Allocate", "Export"];
-
 export const OrdersToolbar = () => {
   const [message, setMessage] = useState("Pick an action");
+  const pick = (action: string) => () => setMessage(`Picked ${action}`);
   return (
     <>
       <div className="docs-resizable">
-        <Toolbar aria-label="Orders" role="toolbar">
-          {actions.map((action) => (
-            <ToolbarButton
-              key={action}
-              label={action}
-              onClick={() => setMessage(`Picked ${action}`)}
-            />
-          ))}
+        <Toolbar aria-label="Orders">
+          <Tooltray aria-label="Order actions">
+            <Button onClick={pick("New")}>New</Button>
+            <Button onClick={pick("Amend")}>Amend</Button>
+            <Button onClick={pick("Cancel")}>Cancel</Button>
+          </Tooltray>
+          <Tooltray aria-label="Post-trade" overflowPriority={1}>
+            <Button onClick={pick("Allocate")}>Allocate</Button>
+            <Button onClick={pick("Export")}>Export</Button>
+          </Tooltray>
         </Toolbar>
       </div>
       <Text aria-live="polite">{message}</Text>
@@ -3670,52 +3663,9 @@ export const OrdersToolbar = () => {
 };
 ```
 
-Buttons that don't fit go into a menu at the end. Picking one there **brings it into view**, in place of another. It doesn't press it: the user then clicks the button itself. So put the most important actions first.
+When there isn't room, a whole tray moves into a menu at the end of the toolbar. The buttons in that menu are the real buttons, so picking one presses it. Trays with a higher `overflowPriority` move first, so give the less important actions the higher number.
 
-The menu shows each item's `label` prop. A Salt `Button` has no such prop, which is why the example wraps it. Without a label, the menu says "Item 4".
-
-With the keyboard, Tab moves to the toolbar, and Left and Right Arrow move along it.
-
-| Prop                                                          | Effect                                                                     |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `alignItems`                                                  | `"start"`, the default, `"center"` or `"end"`.                             |
-| `showSeparators`                                              | Draws a line between items.                                                |
-| `selectionStrategy`                                           | Lets items stay selected, like tabs. The default is `"none"`.              |
-| `activeItemIndex`, `defaultActiveItemIndex`, `onActiveChange` | The selected items, when there's a `selectionStrategy`.                    |
-
-## OverflowContainer
-
-`Toolbar` uses `OverflowContainer` to handle the items that don't fit. Use it directly for things that aren't buttons:
-
-```tsx
-const CurrencyTag = ({ label }: { label: string }) => (
-  <Tag bordered>{label}</Tag>
-);
-
-const currencies = ["EUR", "GBP", "USD", "CAD", "JPY", "CHF", "AUD", "SEK"];
-
-export const TagsThatOverflow = () => (
-  <div className="docs-resizable" style={{ width: 260 }}>
-    <OverflowContainer>
-      {currencies.map((currency) => (
-        <CurrencyTag key={currency} label={currency} />
-      ))}
-    </OverflowContainer>
-  </div>
-);
-```
-
-Items are hidden from the end first. To keep one in view, set `data-overflow-priority="1"` on it. Higher numbers stay longer, and the default is 0:
-
-```tsx
-<OverflowContainer>
-  <CurrencyTag label="EUR" />
-  <CurrencyTag label="GBP" />
-  <CurrencyTag data-overflow-priority="1" label="SEK" />
-</OverflowContainer>
-```
-
-As in a toolbar, the menu takes its text from the `label` prop of each item.
+Salt's `Toolbar` gives itself the `toolbar` role. Give it an `aria-label`. With the keyboard, Tab moves to the toolbar, and Left and Right Arrow move along it. See the [Salt Toolbar documentation](https://www.saltdesignsystem.com/salt/components/toolbar) for the other props.
 
 ## Measuring the space
 
@@ -3764,7 +3714,7 @@ You don't need this for a `Table`, which [measures its own space](https://finos.
 
 - Try CSS first. Flexbox, grid and container queries cover most layouts without measuring anything.
 - Use `resizeStrategy="defer"` when drawing the content is slow.
-- Give a toolbar a `role` and an `aria-label`, as the example does.
+- Give a toolbar an `aria-label`, as the example does.
 - Save the sizes from `onSplitterMoved`, so that the panes are as the user left them.
 
 ## Next steps
@@ -13458,7 +13408,7 @@ For the other packages, the chapters below document the exports most application
 | Package                     | Main exports                                                                                                   | Documented in                                                                                                                                                                                                                                  |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@vuu-ui/vuu-chart`         | `Chart`, `CartesianChart`, `CandlestickChart`, `DepthChart`, `HeatmapChart`, `HierarchyChart`                  | [Charts](https://finos.github.io/vuu/ui-docs/Docs/Charts.md), all chapters                                                                                                                                                                                                    |
-| `@vuu-ui/vuu-ui-controls`   | `VuuInput`, `TimeInput`, `VuuDatePicker`, `SortableList`, `OverflowContainer`, `PopupMenu`, `SplitButton`, `Prompt`, `ModalProvider`, `Icon` | [Controls](https://finos.github.io/vuu/ui-docs/Docs/Controls.md), [Popup menus](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/PopupMenus.md), [Prompts and dialogs](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/PromptsAndDialogs.md), [Icons](https://finos.github.io/vuu/ui-docs/Docs/Theming/Icons.md) |
+| `@vuu-ui/vuu-ui-controls`   | `VuuInput`, `TimeInput`, `VuuDatePicker`, `SortableList`, `PopupMenu`, `SplitButton`, `Prompt`, `ModalProvider`, `Icon` | [Controls](https://finos.github.io/vuu/ui-docs/Docs/Controls.md), [Popup menus](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/PopupMenus.md), [Prompts and dialogs](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/PromptsAndDialogs.md), [Icons](https://finos.github.io/vuu/ui-docs/Docs/Theming/Icons.md) |
 | `@vuu-ui/vuu-context-menu`  | `ContextMenuProvider`, `useContextMenu`                                                                        | [Context menus](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/ContextMenus.md), [Table context menus](https://finos.github.io/vuu/ui-docs/Docs/Table/ContextMenus.md)                                                                                                                             |
 | `@vuu-ui/vuu-notifications` | `NotificationsProvider`, `useNotifications`, `ToastNotification`, `useServerNotifications`, `useLostConnection`                     | [Notifications](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/Notifications.md), [Server notifications](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/ServerNotifications.md)                                                                                                     |
 | `@vuu-ui/vuu-codemirror`    | The editor behind the filter and calculated column inputs                                                      | Not used directly                                                                                                                                                                                                                              |
@@ -19265,7 +19215,6 @@ The [Table](https://finos.github.io/vuu/ui-docs/Docs/Table/Styling.md#css-custom
 | `Prompt`              | `--vuuPrompt-minWidth`, `--vuuPrompt-minHeight`                       | `380px`, `257px`                          |
 | Panel headers         | `--vuuGridLayoutItemHeader-background`, `--vuuGridLayoutItemHeader-background-active` | `--salt-container-secondary-background` |
 | `ContextPanel`        | `--vuuContextPanel-width`, `--vuuContextPanel-padding`                | `300px`, `24px`                           |
-| `Toolbar`             | `--vuuToolbar-height`                                                 | `36px`                                    |
 | `PriceTicker`         | `--vuuPriceTicker-fontSize`, `--vuuPriceTicker-fontWeight`            | `--salt-text-fontSize`, `700`             |
 | Workspace tab bar     | `--vuuWorkspaceHost-tabBar-background`                                | `--salt-container-primary-background`     |
 

@@ -4,7 +4,7 @@ Vuu's components are built on the [Salt design system](https://www.saltdesignsys
 
 ## When Salt is enough
 
-Use Salt for buttons, checkboxes, radio buttons, switches, dropdowns, form fields, dialogs, tooltips, tags and text. Vuu has no version of these, and its theme [already styles them](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/Theming.md).
+Use Salt for buttons, checkboxes, radio buttons, switches, dropdowns, form fields, dialogs, tooltips, tabs, toolbars, tags and text. Vuu has no version of these, and its theme [already styles them](https://finos.github.io/vuu/ui-docs/Docs/GettingStarted/Theming.md).
 
 Put Vuu inputs inside a Salt `FormField`, like any Salt input. It gives them their label:
 
@@ -25,7 +25,6 @@ Put Vuu inputs inside a Salt `FormField`, like any Salt input. It gives them the
 | `ItemPicker`                       | Chooses some items from many, and puts them in order.                         | [Pickers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Pickers.md)                                                |
 | `TablePicker`, `TableSearch`       | Pick a row from a table of any size.                                          | [Pickers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Pickers.md#picking-a-row-from-a-table)                     |
 | `SplitPane`                        | Lets the user resize two panes.                                               | [Containers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Containers.md)                                          |
-| `Toolbar`, `OverflowContainer`     | Move items into a menu when they don't fit.                                   | [Containers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Containers.md#toolbar)                                  |
 | `MeasuredContainer`                | Tells its content how big it is.                                              | [Containers](https://finos.github.io/vuu/ui-docs/Docs/Controls/Containers.md#measuring-the-space)                      |
 | `SortableList`                     | A Salt `ListBox` whose items can be dragged.                                  | [Lists and labels](https://finos.github.io/vuu/ui-docs/Docs/Controls/ListsAndLabels.md)                                |
 | `EditableLabel`                    | Text that becomes an input.                                                   | [Lists and labels](https://finos.github.io/vuu/ui-docs/Docs/Controls/ListsAndLabels.md#renaming-in-place)              |

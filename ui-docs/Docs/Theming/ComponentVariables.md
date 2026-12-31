@@ -70,7 +70,6 @@ The [Table](https://finos.github.io/vuu/ui-docs/Docs/Table/Styling.md#css-custom
 | `Prompt`              | `--vuuPrompt-minWidth`, `--vuuPrompt-minHeight`                       | `380px`, `257px`                          |
 | Panel headers         | `--vuuGridLayoutItemHeader-background`, `--vuuGridLayoutItemHeader-background-active` | `--salt-container-secondary-background` |
 | `ContextPanel`        | `--vuuContextPanel-width`, `--vuuContextPanel-padding`                | `300px`, `24px`                           |
-| `Toolbar`             | `--vuuToolbar-height`                                                 | `36px`                                    |
 | `PriceTicker`         | `--vuuPriceTicker-fontSize`, `--vuuPriceTicker-fontWeight`            | `--salt-text-fontSize`, `700`             |
 | Workspace tab bar     | `--vuuWorkspaceHost-tabBar-background`                                | `--salt-container-primary-background`     |
 
