@@ -1,3 +1,5 @@
+import { type SavedFilters, toSavedFilters } from "./savedFilters";
+
 /** A Vuu server the app can sign in to. */
 export interface ExplorerServer {
   /**
@@ -33,6 +35,11 @@ export interface ExplorerServer {
   authUrl?: string;
   /** The Vuu server's name, to show. */
   label?: string;
+  /**
+   * Saved filters for the server's tables, by table (`<module>:<table>`),
+   * added to the user's saved filters the first time each is listed.
+   */
+  savedFilters?: SavedFilters;
   /** The Vuu server's websocket. */
   websocketUrl: string;
   /**
@@ -87,6 +94,7 @@ const toServer = (
     authRealm: asString(value.authRealm),
     authUrl: asString(value.authUrl),
     label: asString(value.label),
+    savedFilters: toSavedFilters(value.savedFilters),
     websocketUrl,
     vuuWebsocketUrl,
   };

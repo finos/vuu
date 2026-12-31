@@ -21,7 +21,9 @@ const startExplorer = (
   restfulUrl = "http://127.0.0.1:1/api/authn",
   websocketUrl = "ws://127.0.0.1:1/websocket",
   errors: string[] = [],
-  authConfig: AppAuthConfig = { auth: "vuu-login" },
+  authConfig: AppAuthConfig & Pick<VuuServerConfig, "savedFilters"> = {
+    auth: "vuu-login",
+  },
   log?: string[],
 ) =>
   listen(
@@ -121,6 +123,20 @@ describe("serving the app", () => {
         },
       ],
     });
+  });
+
+  it("serves the Vuu server's saved filters in config.json", async () => {
+    const savedFilters = {
+      "SIMUL:instruments": [
+        { name: "EUR", op: "=", column: "currency", value: "EUR" },
+      ],
+    };
+    const host = await startExplorer(undefined, undefined, [], {
+      auth: "vuu-login",
+      savedFilters,
+    });
+    const config = await (await fetch(`http://${host}/config.json`)).json();
+    expect(config.vuuServers[0].savedFilters).toEqual(savedFilters);
   });
 
   it("lists every Vuu server in config.json, each under its own paths", async () => {

@@ -368,3 +368,57 @@ describe("configFromFile", () => {
     expect(() => configFromFile([], file)).toThrow("expected a JSON object");
   });
 });
+
+describe("savedFilters", () => {
+  const file = "/x/vuu-explorer.config.json";
+  const savedFilters = {
+    "SIMUL:instruments": [
+      { name: "EUR", op: "=", column: "currency", value: "EUR" },
+    ],
+  };
+
+  it("reads a Vuu server's saved filters", () => {
+    expect(configFromFile({ "vuu-servers": [{ savedFilters }] }, file)).toEqual(
+      { servers: [{ savedFilters }] },
+    );
+    expect(
+      resolveConfig(
+        configFromFile({ "vuu-servers": [{ ...named, savedFilters }] }, file),
+      ).servers[0].savedFilters,
+    ).toEqual(savedFilters);
+  });
+
+  it("refuses saved filters that aren't filters by table", () => {
+    const servers = (savedFilters: unknown) => ({
+      "vuu-servers": [{ savedFilters }],
+    });
+    expect(() => configFromFile(servers([]), file)).toThrow(
+      'vuu-servers[0]: savedFilters must be a JSON object of filters by table, "<module>:<table>"',
+    );
+    expect(() => configFromFile(servers({ instruments: [] }), file)).toThrow(
+      'savedFilters: "instruments" must name a table as "<module>:<table>"',
+    );
+    expect(() =>
+      configFromFile(servers({ "SIMUL:instruments": {} }), file),
+    ).toThrow("savedFilters: SIMUL:instruments must be an array of filters");
+    expect(() =>
+      configFromFile(servers({ "SIMUL:instruments": [{ op: "=" }] }), file),
+    ).toThrow("savedFilters: SIMUL:instruments[0] needs a name");
+    expect(() =>
+      configFromFile(servers({ "SIMUL:instruments": [{ name: "EUR" }] }), file),
+    ).toThrow("savedFilters: SIMUL:instruments[0] (EUR) needs an op");
+    expect(() =>
+      configFromFile(
+        servers({
+          "SIMUL:instruments": [
+            { name: "EUR", op: "=" },
+            { name: "EUR", op: "!=" },
+          ],
+        }),
+        file,
+      ),
+    ).toThrow(
+      'savedFilters: SIMUL:instruments has more than one filter named "EUR"',
+    );
+  });
+});

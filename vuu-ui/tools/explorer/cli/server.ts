@@ -137,6 +137,7 @@ const serveConfig = async (
             restfulUrl: serverRestfulPath(index),
             websocketUrl: serverWebsocketPath(index),
             vuuWebsocketUrl: server.websocketUrl,
+            savedFilters: server.savedFilters,
           })),
         }),
   );

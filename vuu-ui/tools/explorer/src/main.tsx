@@ -26,6 +26,7 @@ import { clearLogin, loadLogin, saveLogin } from "./loginCookie";
 import { LinenLevers, useStoredLevers } from "./linen/LinenLevers";
 import { messageLog } from "./message-log";
 import { ServerField } from "./ServerField";
+import { takeWorkspaceLinkFromUrl } from "./workspaceLink";
 
 // The message log needs the inspector in the worker, which production builds
 // leave out unless asked for.
@@ -329,6 +330,7 @@ const Explorer = ({ servers }: ExplorerConfig) => {
               environment={server.environment}
               environmentCount={environmentCount}
               onLogout={logout}
+              savedFilters={server.savedFilters}
               serverLabel={serverName(server)}
               username={username}
               version={version}
@@ -349,6 +351,7 @@ const Explorer = ({ servers }: ExplorerConfig) => {
 // Before connecting, so the log has every message
 messageLog.start();
 
+takeWorkspaceLinkFromUrl();
 const config = await loadConfig();
 const container = document.getElementById("root");
 if (!container) {

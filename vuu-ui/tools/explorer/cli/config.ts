@@ -14,6 +14,20 @@ export type RestfulMethod = "GET" | "POST";
 
 export const RESTFUL_METHODS: RestfulMethod[] = ["GET", "POST"];
 
+/**
+ * A saved filter, as Explorer keeps it: the filter's JSON with its name.
+ */
+export type SavedFilterConfig = { name: string; op: string } & Record<
+  string,
+  unknown
+>;
+
+/**
+ * Saved filters for a Vuu server's tables, by table (`<module>:<table>`), in
+ * the form Explorer saves a user's filters.
+ */
+export type SavedFiltersConfig = Record<string, SavedFilterConfig[]>;
+
 /** A Vuu server Explorer offers, after flags, environment and file are merged. */
 export interface VuuServerConfig {
   /**
@@ -44,6 +58,12 @@ export interface VuuServerConfig {
   authUrl?: string;
   /** The Vuu server's name in the app. Default "<app> (<environment>)". */
   label?: string;
+  /**
+   * Saved filters for the server's tables, added to each user's saved
+   * filters the first time they sign in after the filter is listed. From
+   * the config file only.
+   */
+  savedFilters?: SavedFiltersConfig;
   /** Where the server's websocket connections are sent. */
   websocketUrl: string;
 }
@@ -91,7 +111,8 @@ export const DEFAULT_CONFIG: ExplorerServerConfig = {
   servers: [DEFAULT_SERVER],
 };
 
-type Setting = keyof ExplorerSettings | keyof VuuServerConfig;
+type Setting =
+  keyof ExplorerSettings | Exclude<keyof VuuServerConfig, "savedFilters">;
 
 /** The environment variable for each setting. */
 export const ENV_VARS: Record<Setting, string> = {
@@ -212,6 +233,7 @@ const SERVER_KEYS = [
   "authRealm",
   "authClientId",
   "insecure",
+  "savedFilters",
 ] as const;
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -235,6 +257,54 @@ const stringSetting = (value: unknown, setting: string, source: string) => {
     throw new ConfigError(`${source}: ${setting} must be a string`);
   }
   return value;
+};
+
+const TABLE_KEY = /^[^:]+:[^:]+$/;
+
+/**
+ * A server's `savedFilters`: for each table, `<module>:<table>`, a list of
+ * filters, each with a name, unique for the table, and an `op`.
+ */
+export const parseSavedFilters = (
+  value: unknown,
+  source: string,
+): SavedFiltersConfig => {
+  const where = `${source}: savedFilters`;
+  if (!isObject(value)) {
+    throw new ConfigError(
+      `${where} must be a JSON object of filters by table, "<module>:<table>"`,
+    );
+  }
+  for (const [table, filters] of Object.entries(value)) {
+    if (!TABLE_KEY.test(table)) {
+      throw new ConfigError(
+        `${where}: "${table}" must name a table as "<module>:<table>"`,
+      );
+    }
+    if (!Array.isArray(filters)) {
+      throw new ConfigError(`${where}: ${table} must be an array of filters`);
+    }
+    const names = new Set<string>();
+    for (const [index, filter] of filters.entries()) {
+      const at = `${where}: ${table}[${index}]`;
+      if (!isObject(filter)) {
+        throw new ConfigError(`${at} must be a filter, a JSON object`);
+      }
+      if (typeof filter.name !== "string" || filter.name === "") {
+        throw new ConfigError(`${at} needs a name`);
+      }
+      if (typeof filter.op !== "string") {
+        throw new ConfigError(`${at} (${filter.name}) needs an op`);
+      }
+      if (names.has(filter.name)) {
+        throw new ConfigError(
+          `${where}: ${table} has more than one filter named "${filter.name}"`,
+        );
+      }
+      names.add(filter.name);
+    }
+  }
+  return value as SavedFiltersConfig;
 };
 
 /** The settings of one entry of `vuu-servers`. */
@@ -270,11 +340,13 @@ const serverFromFile = (
         throw new ConfigError(`${source}: insecure must be true or false`);
       }
       config.insecure = value;
+    } else if (setting === "savedFilters") {
+      config.savedFilters = parseSavedFilters(value, source);
     } else {
       config[
         setting as Exclude<
           (typeof SERVER_KEYS)[number],
-          "auth" | "insecure" | "restfulMethod"
+          "auth" | "insecure" | "restfulMethod" | "savedFilters"
         >
       ] = stringSetting(value, setting, source);
     }

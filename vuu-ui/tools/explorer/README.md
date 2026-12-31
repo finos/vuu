@@ -120,6 +120,9 @@ there is one, or the file named by `--config` or `VUU_EXPLORER_CONFIG`:
   keep it to the environment signed in to (**Only in uat**), and share it
   again (**Share with all trading environments**). Workspaces of one app
   are never seen in another.
+- **`savedFilters`**, in a Vuu server's entry, are saved filters for its
+  tables (see [Saved filters from the config](#saved-filters-from-the-config)).
+  They can be given in the config file only.
 - Paths to `cert` and `key` in the file are relative to the file.
 
 - **HTTPS**: give `cert` and `key` (PEM files) to serve over HTTPS.
@@ -191,7 +194,7 @@ For Keycloak sign-in, add `--auth keycloak --auth-url <url>` (and
 `--auth-realm`, `--auth-client-id` if they aren't the defaults).
 
 They are written to `config.json` in the exported directory, which you can
-also edit. The browser calls these urls itself, so a Vuu server on another
+also edit, for instance to add `savedFilters`. The browser calls these urls itself, so a Vuu server on another
 origin must allow cross-origin requests from the app's origin.
 
 The app uses relative paths for its files, so it can be served from any path.
@@ -201,8 +204,69 @@ The app uses relative paths for its files, so it can be served from any path.
 
 Every workspace is saved as it changes, with the tables in it and their
 settings. The Workspaces side panel lists them: New workspace starts one, and
-each has Rename, Duplicate and Delete. Closing a workspace's tab keeps the
+each has Rename, Duplicate, Copy link and Delete. Closing a workspace's tab keeps the
 workspace; select it in the side panel to open it again.
+
+### Workspace links
+
+**Copy link** copies a link to the workspace: its layout, the tables in it
+and their settings (columns, sort, filters, column sets), and your saved
+filters for those tables. Send it to anyone who uses Explorer at the same
+address. Opening it, once signed in, adds the workspace to their own, named
+as yours was (with a number after it if they have one of that name), and
+adds the saved filters to theirs; a saved filter they have of the same name
+is kept. Nothing is shared after that: each has their own copy.
+
+The workspace is in the link itself, compressed, after the `#`, so it is
+never sent to a server. A link from another app opens too, with a warning
+that its tables may not be on the server signed in to.
+
+## Saved filters
+
+A filter in a table panel's filter bar is saved by giving it a name: adding
+a filter starts renaming it, and **Rename** on its menu names it later.
+Saved filters belong to the table, not the panel: every panel of that table,
+in any workspace, offers them. **Saved filters** (the folder icon beside Add
+filter) lists them; choosing one adds it to the bar and applies it. Deleting
+a named filter from the bar deletes it from your saved filters. The quick
+filters are separate, and aren't saved this way.
+
+## Saved filters from the config
+
+A Vuu server's entry in the config file can list saved filters for its
+tables, by table (`<module>:<table>`), in the form Explorer saves a user's
+filters:
+
+```json
+{
+  "vuu-servers": [
+    {
+      "app": "trading",
+      "environment": "uat",
+      "savedFilters": {
+        "SIMUL:instruments": [
+          { "name": "Euro", "op": "=", "column": "currency", "value": "EUR" },
+          {
+            "name": "Big Euro",
+            "op": "and",
+            "filters": [
+              { "op": "=", "column": "currency", "value": "EUR" },
+              { "op": ">", "column": "lotSize", "value": 1000 }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+Each filter is added to a user's saved filters the first time they sign in
+after it is listed, and is theirs from then on: they can rename or delete
+it, and it isn't added again. A filter they already have of the same name
+is kept. A filter added to the config later is added at their next sign-in.
+To copy a filter of your own into the config, find it under `filters` in the
+app's saved state in the browser's local storage.
 
 ## Column sets
 
