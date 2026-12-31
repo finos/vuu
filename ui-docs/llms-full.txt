@@ -1564,6 +1564,7 @@ useEffect(() => {
 | `row-selection`                              | The selection changes. Passes the number of selected rows.             |
 | `suspended`, `resumed`, `disabled`, `enabled` | The data source is paused or restarted.                               |
 | `freeze`                                     | The data source is frozen or unfrozen.                                 |
+| `busy`                                       | The data source starts or stops being busy. Passes `busy`, a boolean. A Table does not respond to the user while its data source is busy: see [Busy state](https://finos.github.io/vuu/ui-docs/Docs/Table/Layout.md#busy-state). |
 | `visual-link-created`, `visual-link-removed` | A [visual link](https://finos.github.io/vuu/ui-docs/Docs/VuuConcepts/VisualLinks.md) changes.         |
 
 Unsubscribing removes every listener, so add them again if you subscribe again.
@@ -15184,7 +15185,7 @@ This page covers:
 
 - how the Table is sized
 - how row height is set
-- what it shows when there is no data
+- what it shows when there is no data, and while it is busy
 - how to hide the column headers, or add rows above them
 
 ## Sizing
@@ -15423,6 +15424,77 @@ export const EmptyState = () => {
 
 - Explain why the table is empty and, if you can, what to do about it. For example, "No orders today" is more helpful than a blank grid, and "No stocks match the current filter" tells the user how to fix it.
 - Keep the column headers visible, so users can still see the structure of the data and change the sort or columns.
+
+## Busy state
+
+While its data source is busy, the Table shows a busy display and does not respond to the user: clicks and keys are ignored, except Tab, which moves focus out of the table. A data source is busy:
+
+- while a change of grouping waits for the Vuu server to apply it
+- while a remote data source waits for the server to confirm its subscription
+- until a promise passed to `dataSource.whileBusy` settles
+
+Use `whileBusy` for an operation of your own that the user should wait for, such as an RPC call whose result changes the rows. Operations can overlap: the data source stays busy until the last one settles. `whileBusy` returns a promise that settles as the operation's does.
+
+The busy display fades in only when the data source has been busy for 300ms, so a quick operation does not make the table flicker. By default it is a Salt `Spinner`. It is shown below the column headers, or over the whole table when `showColumnHeaders` is `false`. The headers can't be clicked while the table is busy either, so the user can't sort or group. `EmptyDisplay` is not shown while the table is busy.
+
+```tsx
+/** Stands in for a server operation, such as an RPC call, that takes two seconds. */
+const recalculatePrices = () =>
+  new Promise<void>((resolve) => setTimeout(resolve, 2000));
+
+export const BusyState = () => {
+  const config = useMemo<TableConfig>(
+    () => ({ columns, rowSeparators: true }),
+    [],
+  );
+  const dataSource = useStockDataSource();
+
+  const handleClick = () => {
+    dataSource.whileBusy(recalculatePrices());
+  };
+
+  return (
+    <>
+      <Button onClick={handleClick}>Recalculate prices</Button>
+      <Table config={config} dataSource={dataSource} height={250} width={800} />
+    </>
+  );
+};
+```
+
+### Custom busy display
+
+Pass a component as `BusyDisplay` to show something else, for example a message saying what the table is waiting for.
+
+```tsx
+const Recalculating = () => (
+  <div className="docs-busy-display">
+    <Spinner size="small" />
+    Recalculating prices…
+  </div>
+);
+
+export const CustomBusyDisplay = () => {
+  // config, dataSource and handleClick as in the example above
+  return (
+    <>
+      <Button onClick={handleClick}>Recalculate prices</Button>
+      <Table
+        BusyDisplay={Recalculating}
+        config={config}
+        dataSource={dataSource}
+        height={250}
+        width={800}
+      />
+    </>
+  );
+};
+```
+
+### Best practices
+
+- Use `whileBusy` only for an operation that changes what the table shows. For an action that leaves the rows as they are, show progress somewhere else, so the user can keep working.
+- Say what the table is waiting for when it may take more than a few seconds, with a `BusyDisplay` such as "Recalculating prices…".
 
 ## Headers
 
@@ -15890,6 +15962,8 @@ export const CustomProperties = () => {
 | `--vuuTable-pinnedDivider-color`             | `--salt-separable-primary-borderColor`      | Color of the divider below pinned rows.                           |
 | `--vuuTable-pinnedDivider-size`              | `2px`                                       | Thickness of the divider below pinned rows.                       |
 | `--vuuTable-scrollbarThumb-background`      | `--salt-separable-primary-borderColor`      | Color of the scrollbar thumbs.                                    |
+| `--vuuTable-busyDisplay-background`         | the table background at 70% opacity         | Veil over the rows while the table is [busy](https://finos.github.io/vuu/ui-docs/Docs/Table/Layout.md#busy-state). |
+| `--vuuTable-busyDisplay-delay`              | `300ms`                                     | How long the table is busy before the busy display fades in.      |
 
 ## Navigation and editing states
 
@@ -18103,6 +18177,7 @@ See [Layout](https://finos.github.io/vuu/ui-docs/Docs/Table/Layout.md).
 | `showColumnHeaders`   | `boolean`            | `true`         | Set to `false` to hide the column headers.                                                                                        |
 | `customHeader`        | `CustomHeader \| CustomHeader[]` |  | Components or elements rendered below the column headers. Components receive [`BaseRowProps`](#baserowprops).                    |
 | `EmptyDisplay`        | `ComponentType`      |                | Rendered in place of rows when the data source has no rows.                                                                       |
+| `BusyDisplay`         | `ComponentType`      | Salt `Spinner` | Shown while the data source is busy, below the column headers. See [Busy state](https://finos.github.io/vuu/ui-docs/Docs/Table/Layout.md#busy-state).                     |
 | `showColumnHeadersWhenEmpty`| `boolean`            | `false`        | Keep the column headers visible when `EmptyDisplay` is shown, with `EmptyDisplay` below them.                                     |
 | `pinnedRows`          | [`TablePinnedRows`](#tablepinnedrows) |  | Rows, identified by key, kept fixed above the scrolling body. See [Pinned rows](https://finos.github.io/vuu/ui-docs/Docs/Table/Rows.md#pinned-rows).                 |
 | `onPinnedRowCountChange` | `(count: number) => void` |          | Called when the number of pinned rows changes.                                                                                    |

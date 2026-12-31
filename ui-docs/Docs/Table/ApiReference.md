@@ -38,6 +38,7 @@ See [Layout](https://finos.github.io/vuu/ui-docs/Docs/Table/Layout.md).
 | `showColumnHeaders`   | `boolean`            | `true`         | Set to `false` to hide the column headers.                                                                                        |
 | `customHeader`        | `CustomHeader \| CustomHeader[]` |  | Components or elements rendered below the column headers. Components receive [`BaseRowProps`](#baserowprops).                    |
 | `EmptyDisplay`        | `ComponentType`      |                | Rendered in place of rows when the data source has no rows.                                                                       |
+| `BusyDisplay`         | `ComponentType`      | Salt `Spinner` | Shown while the data source is busy, below the column headers. See [Busy state](https://finos.github.io/vuu/ui-docs/Docs/Table/Layout.md#busy-state).                     |
 | `showColumnHeadersWhenEmpty`| `boolean`            | `false`        | Keep the column headers visible when `EmptyDisplay` is shown, with `EmptyDisplay` below them.                                     |
 | `pinnedRows`          | [`TablePinnedRows`](#tablepinnedrows) |  | Rows, identified by key, kept fixed above the scrolling body. See [Pinned rows](https://finos.github.io/vuu/ui-docs/Docs/Table/Rows.md#pinned-rows).                 |
 | `onPinnedRowCountChange` | `(count: number) => void` |          | Called when the number of pinned rows changes.                                                                                    |

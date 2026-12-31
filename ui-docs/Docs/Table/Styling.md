@@ -332,6 +332,8 @@ export const CustomProperties = () => {
 | `--vuuTable-pinnedDivider-color`             | `--salt-separable-primary-borderColor`      | Color of the divider below pinned rows.                           |
 | `--vuuTable-pinnedDivider-size`              | `2px`                                       | Thickness of the divider below pinned rows.                       |
 | `--vuuTable-scrollbarThumb-background`      | `--salt-separable-primary-borderColor`      | Color of the scrollbar thumbs.                                    |
+| `--vuuTable-busyDisplay-background`         | the table background at 70% opacity         | Veil over the rows while the table is [busy](https://finos.github.io/vuu/ui-docs/Docs/Table/Layout.md#busy-state). |
+| `--vuuTable-busyDisplay-delay`              | `300ms`                                     | How long the table is busy before the busy display fades in.      |
 
 ## Navigation and editing states
 

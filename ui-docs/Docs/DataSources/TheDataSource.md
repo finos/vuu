@@ -147,6 +147,7 @@ useEffect(() => {
 | `row-selection`                              | The selection changes. Passes the number of selected rows.             |
 | `suspended`, `resumed`, `disabled`, `enabled` | The data source is paused or restarted.                               |
 | `freeze`                                     | The data source is frozen or unfrozen.                                 |
+| `busy`                                       | The data source starts or stops being busy. Passes `busy`, a boolean. A Table does not respond to the user while its data source is busy: see [Busy state](https://finos.github.io/vuu/ui-docs/Docs/Table/Layout.md#busy-state). |
 | `visual-link-created`, `visual-link-removed` | A [visual link](https://finos.github.io/vuu/ui-docs/Docs/VuuConcepts/VisualLinks.md) changes.         |
 
 Unsubscribing removes every listener, so add them again if you subscribe again.
