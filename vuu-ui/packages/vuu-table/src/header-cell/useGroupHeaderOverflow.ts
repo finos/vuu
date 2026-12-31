@@ -16,33 +16,23 @@ import {
   overflowIndicatorHasWrappedButShouldNotHave,
   correctForWrappedOverflowIndicator,
 } from "./overflow-utils";
-import { OverflowContainerProps } from "./OverflowContainer";
-import { DropOptions, useDragDrop } from "@vuu-ui/vuu-ui-controls";
 import { MenuActionHandler, MenuBuilder } from "@vuu-ui/vuu-context-menu";
 
-export interface OverflowContainerHookProps
-  extends Pick<OverflowContainerProps, "allowDragDrop" | "onMoveItem">,
-    Required<Pick<OverflowContainerProps, "orientation">> {
-  itemCount: number;
-  onSwitchWrappedItemIntoView?: (overflowItem: OverflowItem) => void;
-}
+const orientation = "horizontal";
 
-export const useOverflowContainer = ({
-  allowDragDrop = false,
-  itemCount,
-  onMoveItem,
-  onSwitchWrappedItemIntoView,
-  orientation,
-}: OverflowContainerHookProps) => {
+/**
+ * Hides the group columns that don't fit in the group header cell and lists
+ * them in the overflow menu. Picking one from the menu swaps it into view.
+ */
+export const useGroupHeaderOverflow = (itemCount: number) => {
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const wrappedItemsRef = useRef<OverflowItem[]>(NO_WRAPPED_ITEMS);
-  // Drag drop needs a ref to container
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const setOverflowTabIndex = useCallback((tabIndex: "0" | "-1") => {
     if (containerRef.current) {
       containerRef.current
-        .querySelector(".vuuOverflowContainer-OverflowIndicator button")
+        .querySelector(".vuuTableGroupHeaderCell-overflowIndicator button")
         ?.setAttribute("tabindex", tabIndex);
     }
   }, []);
@@ -56,7 +46,7 @@ export const useOverflowContainer = ({
       applyOverflowClassToWrappedItems(
         container,
         wrapped,
-        "vuuOverflowContainer-wrapContainer",
+        "vuuTableGroupHeaderCell-inner",
       );
       if (overflowIndicatorHasWrappedButShouldNotHave(wrapped)) {
         wrapped = await correctForWrappedOverflowIndicator(
@@ -89,7 +79,7 @@ export const useOverflowContainer = ({
 
       wrappedItemsRef.current = wrapped;
     }
-  }, [container, orientation, setOverflowTabIndex]);
+  }, [container, setOverflowTabIndex]);
 
   const hasOverflowItem = (
     opt: unknown,
@@ -115,23 +105,20 @@ export const useOverflowContainer = ({
             }))
         );
       },
-      // The menu items are our overflowed items, selecting one by default
-      // brings it back onto the toolbar - TODO is this right ?
-      (menuItemId, options) => {
+      // The menu items are the hidden columns. Picking one swaps it into view.
+      (_menuItemId, options) => {
         if (container && hasOverflowItem(options)) {
-          // TODO do we always want to switch it into view - leave that to caller
           const [, wrappedItems] = switchWrappedItemIntoView(
             container,
             options.overflowItem,
             orientation,
           );
           wrappedItemsRef.current = wrappedItems;
-          onSwitchWrappedItemIntoView?.(options.overflowItem);
         }
         return true;
       },
     ];
-  }, [container, onSwitchWrappedItemIntoView, orientation]);
+  }, [container]);
 
   const resizeObserver = useMemo(() => {
     const { sizeProp } = MEASURES[orientation];
@@ -148,7 +135,7 @@ export const useOverflowContainer = ({
         }
       }
     });
-  }, [handleResize, orientation]);
+  }, [handleResize]);
 
   useLayoutEffectSkipFirst(() => {
     handleResize();
@@ -164,30 +151,9 @@ export const useOverflowContainer = ({
     setContainer((containerRef.current = el));
   }, []);
 
-  const handleDrop = useCallback(
-    ({ fromIndex, toIndex }: DropOptions) => {
-      onMoveItem?.(fromIndex, toIndex);
-    },
-    [onMoveItem],
-  );
-
-  const { onMouseDown: dragDropHookHandleMouseDown, ...dragDropHook } =
-    useDragDrop({
-      allowDragDrop,
-      containerRef,
-      // this is for useDragDropNext
-      draggableClassName: `vuuOverflowContainer`,
-      // extendedDropZone: overflowedItems.length > 0,
-      onDrop: handleDrop,
-      orientation: "horizontal",
-      itemQuery: ".vuuOverflowContainer-item",
-    });
-
   return {
     menuActionHandler,
     menuBuilder,
-    onItemMouseDown: dragDropHookHandleMouseDown,
     rootRef: callbackRef,
-    ...dragDropHook,
   };
 };

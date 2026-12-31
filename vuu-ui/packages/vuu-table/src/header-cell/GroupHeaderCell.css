@@ -37,12 +37,46 @@
   }
 }
 
+/* Columns that don't fit wrap onto a second line, which is hidden. */
 .vuuTableGroupHeaderCell-inner {
+  --item-height: calc(var(--salt-size-base) + var(--salt-spacing-100));
   align-items: center;
   display: flex;
-  gap: 4px;
-  height: 100%;
+  flex-wrap: wrap;
+  height: var(--item-height);
+  min-width: var(--item-height);
+  overflow: hidden;
   padding-left: 1px;
+  position: relative;
+}
+
+.vuuTableGroupHeaderCell-item {
+  align-items: center;
+  display: flex;
+  height: var(--item-height);
+  margin: 0 2px;
+  order: 1;
+  position: relative;
+}
+
+.vuuTableGroupHeaderCell-item.wrapped {
+  order: 3;
+  visibility: hidden;
+}
+
+.vuuTableGroupHeaderCell-overflowIndicator {
+  align-items: center;
+  display: flex;
+  height: var(--item-height);
+  order: 99;
+  overflow: hidden;
+  width: 0;
+}
+
+.vuuTableGroupHeaderCell-inner-overflowed
+  .vuuTableGroupHeaderCell-overflowIndicator {
+  order: 2;
+  width: auto;
 }
 
 .vuuTableGroupHeaderCell-col {

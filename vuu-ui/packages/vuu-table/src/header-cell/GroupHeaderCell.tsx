@@ -4,14 +4,24 @@ import {
   HeaderCellProps,
   RuntimeColumnDescriptor,
 } from "@vuu-ui/vuu-table-types";
-import { OverflowContainer } from "../overflow-container";
-import { useLayoutEffectSkipFirst } from "@vuu-ui/vuu-utils";
+import { PopupMenu } from "@vuu-ui/vuu-ui-controls";
+import {
+  DragDropProvider,
+  isSortable,
+  KeyboardSensor,
+  PointerSensor,
+  RestrictToHorizontalAxis,
+  useLayoutEffectSkipFirst,
+  useSortable,
+} from "@vuu-ui/vuu-utils";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import {
+  ComponentProps,
   KeyboardEventHandler,
   MouseEventHandler,
+  ReactNode,
   useCallback,
   useRef,
   useState,
@@ -19,10 +29,59 @@ import {
 import { ColumnHeaderPill, GroupColumnPill } from "../column-header-pill";
 import { ColumnResizer, useTableColumnResize } from "../column-resizing";
 import { useCell } from "../useCell";
+import { useGroupHeaderOverflow } from "./useGroupHeaderOverflow";
 
 import headerCellCss from "./GroupHeaderCell.css";
 
 const classBase = "vuuTableGroupHeaderCell";
+
+const sensors = [
+  KeyboardSensor.configure({
+    keyboardCodes: {
+      start: ["Space"],
+      cancel: ["Escape"],
+      end: ["Space", "Enter"],
+      left: ["ArrowLeft"],
+      right: ["ArrowRight"],
+      up: [],
+      down: [],
+    },
+  }),
+  PointerSensor,
+];
+const modifiers = [RestrictToHorizontalAxis];
+
+type DragEndHandler = NonNullable<
+  ComponentProps<typeof DragDropProvider>["onDragEnd"]
+>;
+
+interface GroupColumnItemProps {
+  children: ReactNode;
+  column: ColumnDescriptor;
+  id: string;
+  index: number;
+}
+
+const GroupColumnItem = ({
+  children,
+  column,
+  id,
+  index,
+}: GroupColumnItemProps) => {
+  const { ref } = useSortable({ id, index });
+  return (
+    <div
+      className={`${classBase}-item`}
+      data-index={index}
+      data-label={column.label ?? column.name}
+      data-overflow-priority="0"
+      id={id}
+      ref={ref}
+    >
+      {children}
+    </div>
+  );
+};
 
 const switchIfChanged = (
   columns: RuntimeColumnDescriptor[],
@@ -49,6 +108,7 @@ export interface GroupHeaderCellProps
 export const GroupHeaderCell = ({
   column: groupColumn,
   className: classNameProp,
+  id: idProp,
   onMoveColumn,
   onRemoveColumn,
   onResize,
@@ -78,21 +138,26 @@ export const GroupHeaderCell = ({
         }
       : undefined;
 
-  const handleMoveItem = useCallback(
-    (fromIndex: number, toIndex: number) => {
-      setColumns((cols) => {
-        const newCols = cols.slice();
-        const [tab] = newCols.splice(fromIndex, 1);
-        if (toIndex === -1) {
-          const result = newCols.concat(tab);
-          requestAnimationFrame(() => onMoveColumn?.(result));
-          return result;
-        } else {
-          newCols.splice(toIndex, 0, tab);
-          requestAnimationFrame(() => onMoveColumn?.(newCols));
-          return newCols;
+  const {
+    menuActionHandler,
+    menuBuilder,
+    rootRef: innerRef,
+  } = useGroupHeaderOverflow(columns.length);
+
+  const handleDragEnd = useCallback<DragEndHandler>(
+    ({ canceled, operation: { source } }) => {
+      if (!canceled && isSortable(source)) {
+        const { initialIndex, index } = source;
+        if (initialIndex !== index) {
+          setColumns((cols) => {
+            const newCols = cols.slice();
+            const [column] = newCols.splice(initialIndex, 1);
+            newCols.splice(index, 0, column);
+            requestAnimationFrame(() => onMoveColumn?.(newCols));
+            return newCols;
+          });
         }
-      });
+      }
     },
     [onMoveColumn],
   );
@@ -113,6 +178,7 @@ export const GroupHeaderCell = ({
   return (
     <div
       {...htmlAttributes}
+      id={idProp}
       aria-colindex={groupColumn.ariaColIndex}
       className={cx(className, classNameProp, {
         [`${classBase}-pending`]: groupColumn.groupConfirmed === false,
@@ -121,24 +187,40 @@ export const GroupHeaderCell = ({
       role="columnheader"
       style={style}
     >
-      <OverflowContainer
-        allowDragDrop
-        className={`${classBase}-inner`}
-        onMoveItem={handleMoveItem}
-        overflowPosition="start"
+      <DragDropProvider
+        modifiers={modifiers}
+        onDragEnd={handleDragEnd}
+        sensors={sensors}
       >
-        {columns.map((column) => {
-          return (
-            <GroupColumnPill
-              {...columnPillProps}
+        <div className={`${classBase}-inner`} ref={innerRef}>
+          {columns.map((column, i) => (
+            <GroupColumnItem
               column={column}
+              id={`${idProp ?? groupColumn.name}-${column.name}`}
+              index={i}
               key={column.name}
-              onClick={handleClick}
-              onKeyDown={handleKeyDown}
+            >
+              <GroupColumnPill
+                {...columnPillProps}
+                column={column}
+                onClick={handleClick}
+                onKeyDown={handleKeyDown}
+              />
+            </GroupColumnItem>
+          ))}
+          <div
+            className={`${classBase}-overflowIndicator`}
+            data-index="overflow"
+          >
+            <PopupMenu
+              data-embedded
+              menuActionHandler={menuActionHandler}
+              menuBuilder={menuBuilder}
+              tabIndex={-1}
             />
-          );
-        })}
-      </OverflowContainer>
+          </div>
+        </div>
+      </DragDropProvider>
       <ColumnHeaderPill
         className={`${classBase}-removeAll`}
         column={groupColumn}

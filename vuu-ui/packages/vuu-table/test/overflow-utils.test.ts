@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { highPriorityItemsHaveWrappedButShouldNotHave } from "../src/overflow-container/overflow-utils";
+import { highPriorityItemsHaveWrappedButShouldNotHave } from "../src/header-cell/overflow-utils";
 
 describe("overflow-utils", () => {
   describe("highPriorityItemsHaveWrappedButShouldNotHave", () => {
