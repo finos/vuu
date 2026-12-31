@@ -292,8 +292,14 @@ const importOptions: TableEditorImportOptions = {
   user's changes are kept and deleted rows are left out.
 
 A file with errors stays in the import dialog, which lists them, as it does
-without a preview. If the rows can't be saved, or the edit session refuses one,
+without a preview. The user corrects the file and chooses it again. If the rows can't be saved, or the edit session refuses one,
 the preview shows the error and stays open.
+
+Edits in the preview are made to the import's session table, so its service
+must support `editCell`, `deleteSelectedRows` and `undoRowChange`. The default
+`ImportSessionRpcHandler` refuses them: override them, or users can only check
+the rows and Submit or Cancel. A [local module](../02-DataSources/05-LocalDevelopment.mdx)
+supports them.
 
 The preview is `DataUploadPreview`, with the import's session table. To show it
 in your own dialog, use `CsvUpload` with `importMode="preview"` and render
