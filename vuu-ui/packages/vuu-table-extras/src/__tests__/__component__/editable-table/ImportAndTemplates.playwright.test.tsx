@@ -361,6 +361,30 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
     });
   });
 
+  test("the Examples page imports instruments through the preview", async ({
+    mount,
+    page,
+  }) => {
+    await mount("DataEditing/EditableTable/ImportWithPreview");
+    // the new row is added after the last instrument, out of view
+    const grid = page.getByTestId("table").locator("[aria-rowcount]").first();
+    await expect(page.getByTestId("table").getByRole("row").nth(2)).toBeVisible();
+    const rowCount = Number(await grid.getAttribute("aria-rowcount"));
+    await page.getByTestId("import-button").click();
+    await chooseFile(
+      page,
+      [
+        "ric,description,currency,exchange,lotSize,isin,bbg",
+        "NEW1.L,New instrument one,GBP,XLON,100,GB0000000001,NEW1 LN",
+      ].join("\n"),
+    );
+    const preview = page.getByTestId("import-preview");
+    await expect(preview).toBeVisible();
+    await preview.getByRole("button", { exact: true, name: "Import" }).click();
+    await expect(importDialog(page)).toHaveCount(0);
+    await expect(grid).toHaveAttribute("aria-rowcount", String(rowCount + 1));
+  });
+
   test("with direct editing, Import saves the rows at once", async ({
     mount,
     page,

@@ -863,3 +863,32 @@ export const WithFilters = () => (
     </FilterProvider>
   </LocalDataSourceProvider>
 );
+
+const ImportWithPreviewTemplate = () => {
+  const dataSource = useInstrumentsDataSource();
+  return (
+    <div style={{ height: 400, width: 1000 }}>
+      <EditableTableContainer
+        config={keyColumnConfig}
+        csvImport={{ dialogTitle: "Import instruments", preview: true }}
+        csvTemplate={{ filename: "instruments-template.csv" }}
+        dataSource={dataSource}
+        showInlineAddRow
+      />
+    </div>
+  );
+};
+
+/**
+ * Pattern 17. Import a CSV file, with a preview. Download the template, add
+ * rows to it and import it: once the file has been checked, its rows are
+ * shown in a table, where they can be edited or deleted before Import adds
+ * them. In View mode they are saved at once; in Edit mode they join the edit
+ * session, to be saved or cancelled with its other changes. A file with
+ * errors stays in the import dialog, which lists them.
+ */
+export const ImportWithPreview = () => (
+  <LocalDataSourceProvider>
+    <ImportWithPreviewTemplate />
+  </LocalDataSourceProvider>
+);
