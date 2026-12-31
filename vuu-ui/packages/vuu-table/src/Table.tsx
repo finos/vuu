@@ -1,4 +1,4 @@
-import { useForkRef } from "@salt-ds/core";
+import { Spinner, useForkRef } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import type { DataSource, SchemaColumn } from "@vuu-ui/vuu-data-types";
@@ -35,6 +35,7 @@ import {
   ComponentType,
   FC,
   ForwardedRef,
+  KeyboardEvent,
   RefObject,
   forwardRef,
   useCallback,
@@ -50,6 +51,7 @@ import { getRowsInRenderOrder } from "./render-order";
 import { ScrollLimitNotice } from "./scroll-limit-notice";
 import { TableHeader } from "./table-header";
 import { useMeasuredHeight } from "./useMeasuredHeight";
+import { useDataSourceBusy } from "./useDataSourceBusy";
 import { useTable } from "./useTable";
 import { ScrollingAPI } from "./useTableScroll";
 
@@ -107,6 +109,13 @@ export interface TableProps extends Omit<
   MeasuredContainerProps,
   "onDragStart" | "onDrop" | "onSelect" | "searchPattern"
 > {
+  /**
+   * A react function component that will be rendered while the data source
+   * is busy, in place of the default Salt Spinner. It is shown below the
+   * column headers, or over the whole table when they are not shown. While
+   * the data source is busy, the table does not respond to the user.
+   */
+  BusyDisplay?: ComponentType;
   /**
    * A react function component that will be rendered if there are no rows to display
    */
@@ -388,7 +397,16 @@ export interface TableProps extends Omit<
   viewportRowLimit?: number;
 }
 
+/** While busy, only Tab works, so that focus can leave the table. */
+const ignoreKeysWhileBusy = (e: KeyboardEvent) => {
+  if (e.key !== "Tab") {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+};
+
 const TableCore = ({
+  BusyDisplay,
   EmptyDisplay,
   HeaderCell,
   Row = DefaultRow,
@@ -559,6 +577,7 @@ const TableCore = ({
     "--table-selection-bookend-width": `${selectionBookendWidth}px`,
   } as CSSProperties;
 
+  const busy = useDataSourceBusy(dataSource);
   const headersReady = showColumnHeaders === false || headerHeight > 0;
   const readyToRenderTableBody = headersReady && dataRows.length > 0;
 
@@ -596,7 +615,7 @@ const TableCore = ({
         </div>
       ) : null}
 
-      {dataSource.size === 0 && EmptyDisplay ? (
+      {!busy && dataSource.size === 0 && EmptyDisplay ? (
         <div
           className={cx(`${classBase}-emptyDisplay`, {
             [`${classBase}-emptyDisplay-belowHeaders`]:
@@ -609,8 +628,21 @@ const TableCore = ({
         </div>
       ) : null}
 
+      {busy ? (
+        <div className={`${classBase}-busyOverlay`} style={cssVariables}>
+          <div
+            className={cx(`${classBase}-busyDisplay`, {
+              [`${classBase}-busyDisplay-belowHeaders`]: showColumnHeaders,
+            })}
+          >
+            {BusyDisplay ? <BusyDisplay /> : <Spinner />}
+          </div>
+        </div>
+      ) : null}
+
       <div
         className={contentContainerClassName}
+        onKeyDownCapture={busy ? ignoreKeysWhileBusy : undefined}
         ref={scrollProps.contentContainerRef}
         style={cssVariables}
       >
@@ -623,6 +655,7 @@ const TableCore = ({
             [`${classBase}-editing`]: editSessionInProgress,
             [`${classBase}-editable`]: hasEditableColumns,
           })}
+          aria-busy={busy || undefined}
           role="table"
           tabIndex={disableFocus ? undefined : -1}
         >
@@ -779,6 +812,7 @@ const TableCore = ({
 
 export const Table = forwardRef(function Table(
   {
+    BusyDisplay,
     EmptyDisplay,
     HeaderCell,
     Row,
@@ -950,6 +984,7 @@ export const Table = forwardRef(function Table(
       rowHeight &&
       (footerHeight || showPaginationControls !== true) ? (
         <TableCore
+          BusyDisplay={BusyDisplay}
           EmptyDisplay={EmptyDisplay}
           HeaderCell={HeaderCell}
           Row={Row}

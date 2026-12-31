@@ -27,6 +27,7 @@ import {
   JsonData,
   jsonToDataSourceRows,
   KeySet,
+  BusyOperations,
   metadataKeys,
   NO_CONFIG_CHANGES,
   NULL_RANGE,
@@ -81,6 +82,8 @@ export class JsonDataSource
   public viewport: string;
 
   private keys = new KeySet(this.#range);
+
+  #busyOperations = new BusyOperations((busy) => this.emit("busy", busy));
 
   constructor({
     aggregations,
@@ -323,6 +326,14 @@ export class JsonDataSource
 
   get tableSchema() {
     return jsonSchema(this.columnDescriptors);
+  }
+
+  get busy() {
+    return this.#busyOperations.busy;
+  }
+
+  whileBusy<T>(operation: Promise<T>): Promise<T> {
+    return this.#busyOperations.track(operation);
   }
 
   get status() {

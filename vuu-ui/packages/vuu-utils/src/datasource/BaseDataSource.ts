@@ -20,6 +20,7 @@ import {
   VuuSort,
 } from "@vuu-ui/vuu-protocol-types";
 import { EventEmitter } from "../event-emitter";
+import { BusyOperations } from "./BusyOperations";
 import { uuid } from "../nanoid";
 import {
   DataSourceConfigChanges,
@@ -56,6 +57,8 @@ export abstract class BaseDataSource
   protected _title: string | undefined;
   protected _defaultSuspenseProps: DataSourceSuspenseProps;
 
+  #busyOperations = new BusyOperations((busy) => this.emit("busy", busy));
+  #endConfigChangeBusy: (() => void) | undefined = undefined;
   #freezeTimestamp: number | undefined = undefined;
   #pageCount = 0;
 
@@ -198,6 +201,32 @@ export abstract class BaseDataSource
     this.filter = { filter: "" };
   }
 
+  get busy() {
+    return this.#busyOperations.busy;
+  }
+
+  whileBusy<T>(operation: Promise<T>): Promise<T> {
+    return this.#busyOperations.track(operation);
+  }
+
+  /**
+   * Marks the data source busy, for an operation of a subclass. Returns the
+   * function that ends the operation.
+   */
+  protected beginBusy() {
+    return this.#busyOperations.begin();
+  }
+
+  /** Busy while a config change awaits confirmation. */
+  #updateConfigChangeBusy() {
+    if (this.isAwaitingConfirmationOfConfigChange) {
+      this.#endConfigChangeBusy ??= this.beginBusy();
+    } else {
+      this.#endConfigChangeBusy?.();
+      this.#endConfigChangeBusy = undefined;
+    }
+  }
+
   get isAwaitingConfirmationOfConfigChange() {
     return this._impendingConfigWithVisualLink !== undefined;
   }
@@ -206,6 +235,7 @@ export abstract class BaseDataSource
     if (this._impendingConfigWithVisualLink) {
       this._configWithVisualLink = this._impendingConfigWithVisualLink;
       this._impendingConfigWithVisualLink = undefined;
+      this.#updateConfigChangeBusy();
       this.emit("config", this._configWithVisualLink, this.range, true);
     } else {
       throw Error(
@@ -227,6 +257,7 @@ export abstract class BaseDataSource
     // TODO what happens if config is set and we still have an unconfirmed change ?
     this.awaitingConfirmationOfConfigChanges = false;
     const configChanges = this.applyConfig(config);
+    this.#updateConfigChangeBusy();
     if (configChanges) {
       requestAnimationFrame(() => {
         this.emit(
@@ -255,6 +286,7 @@ export abstract class BaseDataSource
     if (config) {
       this.awaitingConfirmationOfConfigChanges = true;
       const configChanges = this.applyConfig(config);
+      this.#updateConfigChangeBusy();
       if (configChanges) {
         this.emit("config", this.config, this.range, false, configChanges);
       }

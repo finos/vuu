@@ -1,5 +1,7 @@
 import {
+  Button,
   SaltProvider,
+  Spinner,
   ToggleButton,
   ToggleButtonGroup,
   type ToggleButtonGroupProps,
@@ -168,6 +170,61 @@ export const EmptyState = () => {
       </ToggleButtonGroup>
       <Table
         EmptyDisplay={NoMatchingRows}
+        config={config}
+        dataSource={dataSource}
+        height={250}
+        width={800}
+      />
+    </>
+  );
+};
+
+/** Stands in for a server operation, such as an RPC call, that takes two seconds. */
+const recalculatePrices = () =>
+  new Promise<void>((resolve) => setTimeout(resolve, 2000));
+
+export const BusyState = () => {
+  const config = useMemo<TableConfig>(
+    () => ({ columns, rowSeparators: true }),
+    [],
+  );
+  const dataSource = useStockDataSource();
+
+  const handleClick = () => {
+    dataSource.whileBusy(recalculatePrices());
+  };
+
+  return (
+    <>
+      <Button onClick={handleClick}>Recalculate prices</Button>
+      <Table config={config} dataSource={dataSource} height={250} width={800} />
+    </>
+  );
+};
+
+const Recalculating = () => (
+  <div className="docs-busy-display">
+    <Spinner size="small" />
+    Recalculating prices…
+  </div>
+);
+
+export const CustomBusyDisplay = () => {
+  const config = useMemo<TableConfig>(
+    () => ({ columns, rowSeparators: true }),
+    [],
+  );
+  const dataSource = useStockDataSource();
+
+  const handleClick = () => {
+    dataSource.whileBusy(recalculatePrices());
+  };
+
+  return (
+    <>
+      <Button onClick={handleClick}>Recalculate prices</Button>
+      <Table
+        BusyDisplay={Recalculating}
         config={config}
         dataSource={dataSource}
         height={250}

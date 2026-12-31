@@ -94,6 +94,8 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
   private bufferSize: number;
   private server: ServerAPI | null = null;
   #connectionId: string;
+  /** Ends the busy state of a subscribe the server has not yet answered. */
+  #endSubscribeBusy: (() => void) | undefined;
 
   #autosubscribeColumns: string[] = [];
   /**
@@ -211,6 +213,7 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
     }
 
     this.#status = "subscribing";
+    this.#endSubscribeBusy = this.beginBusy();
 
     this.server = await ConnectionManager.serverAPIFor(this.#connectionId);
 
@@ -237,6 +240,10 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
   }
 
   handleMessageFromServer = (message: DataSourceCallbackMessage) => {
+    if (message.type === "subscribed" || message.type === "subscribe-failed") {
+      this.#endSubscribeBusy?.();
+      this.#endSubscribeBusy = undefined;
+    }
     if (message.type === "subscribed") {
       this.#status = "subscribed";
       this.tableSchema = message.tableSchema;
@@ -324,6 +331,8 @@ export class VuuDataSource extends BaseDataSource implements DataSourceBase {
 
   unsubscribe(notifyServer = true) {
     this.#pendingSuspend = undefined;
+    this.#endSubscribeBusy?.();
+    this.#endSubscribeBusy = undefined;
     if (this.#status !== "unsubscribed") {
       info?.(`unsubscribe #${this.viewport}`);
       const viewport = this.viewport;

@@ -450,7 +450,15 @@ export const flattenColumnGroup = (
     groupColumn.columns.forEach((groupColumn) => {
       insertColumn(nonGroupedColumns, groupColumn);
     });
-    return nonGroupedColumns;
+    // the non grouped columns are indexed after the group column, so every
+    // visible column is indexed again in its restored position
+    let colIndex = 1;
+    return nonGroupedColumns.map((column) => {
+      const ariaColIndex = column.hidden ? -1 : colIndex++;
+      return column.ariaColIndex === ariaColIndex
+        ? column
+        : { ...column, ariaColIndex };
+    });
   } else {
     return columns;
   }
