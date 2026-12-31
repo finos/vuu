@@ -283,3 +283,30 @@ export const DirectEditing = () => (
     </div>
   </LocalDataSourceProvider>
 );
+
+const previewImport: TableEditorImportOptions = {
+  dialogTitle: "Import items",
+  preview: true,
+};
+
+const PreviewTable = () => (
+  <EditableTableContainer
+    config={config}
+    csvImport={previewImport}
+    csvTemplate={template}
+    dataSource={useItems()}
+    showInlineAddRow
+  />
+);
+
+/**
+ * `preview`: the rows of the file are shown in a table, where they can be
+ * edited or deleted, before they are imported.
+ */
+export const PreviewBeforeImport = () => (
+  <LocalDataSourceProvider>
+    <div style={EXAMPLE_STYLE}>
+      <PreviewTable />
+    </div>
+  </LocalDataSourceProvider>
+);

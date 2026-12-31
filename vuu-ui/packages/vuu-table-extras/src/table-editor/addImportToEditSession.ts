@@ -46,7 +46,7 @@ export const addImportToEditSession = async (
     const values = Object.fromEntries(
       columns
         .map((column, i) => [column, row[i]] as const)
-        .filter(([, value]) => value !== ""),
+        .filter(([, value]) => value !== "" && value != null),
     );
     const { errorMessage, key } = await addRow(editSession, {
       ...rowDefaults,

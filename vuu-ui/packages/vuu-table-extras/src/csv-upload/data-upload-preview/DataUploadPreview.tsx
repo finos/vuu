@@ -43,7 +43,14 @@ const rowClassNameGenerators = [EDIT_ACTION_ROW_CLASS_NAME_GENERATOR];
 export interface DataUploadPreviewProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onSelect"> {
   editSession: EditSession;
+  /** Called once the upload has been saved or discarded. */
   onClose: () => void;
+  /**
+   * Replaces what Submit does, ending the edit session with its rows saved.
+   * `force` is true when Submit saves over a stale table. The preview closes
+   * once it resolves, and shows the error if it rejects.
+   */
+  onSave?: (force: boolean) => void | Promise<void>;
   saveLabel?: string;
   tableSchema: TableSchema;
 }
@@ -52,6 +59,7 @@ export const DataUploadPreview = ({
   className,
   editSession,
   onClose,
+  onSave: onSaveProp,
   saveLabel = "Submit",
   tableSchema,
   ...htmlAttributes
@@ -75,7 +83,12 @@ export const DataUploadPreview = ({
     onDelete,
     onSave,
     sessionError,
-  } = useDataUploadPreview({ dataSource, editSession, onClose });
+  } = useDataUploadPreview({
+    dataSource,
+    editSession,
+    onClose,
+    onSave: onSaveProp,
+  });
 
   const isRowSelectable = useCallback(
     (dataRow: DataRow) => dataRow.vuuAction !== "deleteRow",
