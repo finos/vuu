@@ -261,7 +261,7 @@ As soon as the file has been checked without errors, the import dialog is
 replaced by a preview of the rows, with no need to click **Import**. Users can
 edit a value, delete a row or undo a change, then click:
 
-- **Submit** to import the rows as they are in the preview.
+- **Import** to import the rows as they are in the preview.
 - **Cancel** to discard them. Nothing is imported.
 
 <LivePreview stacked>
@@ -284,7 +284,7 @@ const importOptions: TableEditorImportOptions = {
 
 </LivePreview>
 
-**Submit** does what **Import** does without a preview:
+**Import** in the preview does what **Import** does without one:
 
 - In View mode, the rows are saved to the table.
 - In Edit mode, they are added to the open edit session, to be saved or
@@ -292,20 +292,21 @@ const importOptions: TableEditorImportOptions = {
   user's changes are kept and deleted rows are left out.
 
 A file with errors stays in the import dialog, which lists them, as it does
-without a preview. The user corrects the file and chooses it again. If the rows can't be saved, or the edit session refuses one,
-the preview shows the error and stays open.
+without a preview. The user corrects the file and chooses it again. If the
+rows can't be saved, or the edit session refuses one, the preview shows the
+error and stays open.
 
 Edits in the preview are made to the import's session table, so its service
 must support `editCell`, `deleteSelectedRows` and `undoRowChange`. The default
 `ImportSessionRpcHandler` refuses them: override them, or users can only check
-the rows and Submit or Cancel. A [local module](../02-DataSources/05-LocalDevelopment.mdx)
+the rows, then Import or Cancel. A [local module](../02-DataSources/05-LocalDevelopment.mdx)
 supports them.
 
 The preview is `DataUploadPreview`, with the import's session table. To show it
 in your own dialog, use `CsvUpload` with `importMode="preview"` and render
 `DataUploadPreview` from `onPreview`. `autoImport` calls `onPreview` without
-waiting for **Import**, and the preview's `onSave` replaces what **Submit**
-does.
+waiting for **Import**. The preview's button is labelled **Submit** unless you
+pass `saveLabel`, and `onSave` replaces what it does.
 
 ## Header names
 
@@ -534,7 +535,7 @@ failed**.
 ### 4. The rows are saved
 
 With `preview`, the rows are shown in a table as soon as the file has been
-checked, and **Submit** there does what is described below, with the rows as
+checked, and **Import** there does what is described below, with the rows as
 they are in the preview.
 
 What **Import** does depends on whether an edit session is open.

@@ -44,7 +44,7 @@ export type TableEditorImportOptions = Pick<
    * Show the rows of the file in a table, in a dialog, before they are
    * imported. The table replaces the import dialog as soon as the file has
    * been checked without errors. Users can edit or delete rows there, then
-   * Submit to import them or Cancel to import nothing. @default false
+   * Import to import them or Cancel to import nothing. @default false
    */
   preview?: boolean;
 };
@@ -236,6 +236,7 @@ export const useTableEditorCsv = ({
           editSession={previewState.preview.editSession}
           onClose={closePreview}
           onSave={submitPreview}
+          saveLabel="Import"
           tableSchema={previewSchema}
         />
       </DialogContent>

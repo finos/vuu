@@ -271,7 +271,7 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
       await expect(preview(page).locator('input[value="ITEM-2"]')).toBeVisible();
     });
 
-    test("Submit saves the rows as they are in the preview", async ({
+    test("Import saves the rows as they are in the preview", async ({
       mount,
       page,
     }) => {
@@ -279,7 +279,7 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
       await openPreview(page);
       await editDescription(page, "Edited item");
       await deleteRow(page, "ITEM-2");
-      await previewButton(page, "Submit").click();
+      await previewButton(page, "Import").click();
       await expect(importDialog(page)).toHaveCount(0);
       await expect(dataRows(page)).toHaveCount(1);
       await expect(dataRows(page).first()).toContainText("Edited item");
@@ -294,7 +294,7 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
     });
 
     test.describe("in edit mode", () => {
-      test("Submit adds the rows, with the preview's edits, to the edit session", async ({
+      test("Import adds the rows, with the preview's edits, to the edit session", async ({
         mount,
         page,
       }) => {
@@ -303,7 +303,7 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
         await openPreview(page);
         await editDescription(page, "Edited item");
         await deleteRow(page, "ITEM-2");
-        await previewButton(page, "Submit").click();
+        await previewButton(page, "Import").click();
         await expect(importDialog(page)).toHaveCount(0);
         await expectMode(page, "Edit");
 
@@ -334,7 +334,7 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
         await mount(`${EXAMPLES}/PreviewBeforeImport`);
         await startEditing(page);
         await openPreview(page);
-        await previewButton(page, "Submit").click();
+        await previewButton(page, "Import").click();
         await expect(importDialog(page)).toHaveCount(0);
 
         // ITEM-1 is already in the edit session
@@ -346,7 +346,7 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
             "ITEM-1,First item again,10,1.5",
           ].join("\n"),
         );
-        await previewButton(page, "Submit").click();
+        await previewButton(page, "Import").click();
         await expect(preview(page).getByRole("alert")).toContainText("Row 2:");
         await previewButton(page, "Cancel").click();
         await expect(importDialog(page)).toHaveCount(0);
