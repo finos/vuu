@@ -1,17 +1,16 @@
 import {
   type Accent,
   type ActionFont,
+  type Density,
   type HeadingFont,
+  type Mode as ThemeMode,
   SaltProviderNext,
 } from "@salt-ds/core";
 import { VuuDataSourceProvider } from "@vuu-ui/core";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import {
-  type Density,
   getUrlParameter,
   hasUrlParameter,
-  ThemeLoadChecker,
-  type ThemeMode,
   type TreeSourceNode,
 } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
@@ -33,6 +32,7 @@ import {
 } from "./shared-utils";
 import type { DataLocation } from "./showcase-main/ShowcaseProvider";
 import { OPEN_PALETTE_MESSAGE } from "./showcase-main/command-palette/palette-messages";
+import { ThemeLoadChecker } from "./ThemeLoadChecker";
 import { simulModule } from "@vuu-ui/vuu-data-test";
 
 import "./Showcase.css";

@@ -255,7 +255,7 @@ normal.
 
 Colours are read from css custom properties on the chart element. Defaults
 map to Salt tokens, so light and dark modes work automatically. The theme is
-re-read when the Vuu `ThemeContext` mode changes.
+re-read when the mode of the enclosing Salt provider changes.
 
 ```css
 .my-charts {

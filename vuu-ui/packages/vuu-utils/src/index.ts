@@ -64,7 +64,6 @@ export * from "./shell-layout-types";
 export * from "./sort-utils";
 export * from "./table-schema-utils";
 export * from "./text-utils";
-export * from "./ThemeProvider";
 export * from "./tree-types";
 export * from "./tree-utils";
 export * from "./ts-utils";
@@ -117,4 +116,3 @@ export {
   useTypeaheadSuggestions,
 } from "./useTypeaheadSuggestions";
 export * from "./ShellContext";
-export { ThemeLoadChecker } from "./theme-utils";

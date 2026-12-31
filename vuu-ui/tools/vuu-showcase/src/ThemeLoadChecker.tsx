@@ -16,7 +16,6 @@ const checkCssToken = (tokenName: string): Promise<boolean> =>
  * is loaded dynamically on startup and there may be components that
  * may fail if theme is not in place (eg component that rely on taking dom
  * measurements).
- * Used by Showcase.
  */
 export const ThemeLoadChecker = ({
   children,
