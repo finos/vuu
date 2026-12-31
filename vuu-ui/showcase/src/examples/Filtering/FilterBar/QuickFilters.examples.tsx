@@ -221,3 +221,15 @@ export const WithPersistence = () => {
     </LocalDataSourceProvider>
   );
 };
+
+const instrumentsExtendedSchema = getSchema("instrumentsExtended");
+
+export const QuickNumericFilters = () => (
+  <QuickFiltersTemplate
+    availableColumns={instrumentsExtendedSchema.columns}
+    allowAddColumn={false}
+    allowFind={false}
+    quickFilterColumns={["lotSize", "price", "notional", "weight"]}
+    vuuTable={instrumentsExtendedSchema.table}
+  />
+);
