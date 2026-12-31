@@ -28,7 +28,6 @@ import {
 } from "@vuu-ui/vuu-ui-controls";
 import {
   getAllCellsInColumn,
-  getAriaRowIndex,
   getPinStateFromElement,
   isGroupColumn,
   isDataValueEditable,
