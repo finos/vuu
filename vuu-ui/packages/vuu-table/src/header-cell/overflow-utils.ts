@@ -1,6 +1,6 @@
 import { getElementByDataIndex, orientationType } from "@vuu-ui/vuu-utils";
 
-const NON_WRAPPED_ITEM = ".vuuOverflowContainer-item:not(.wrapped)";
+const NON_WRAPPED_ITEM = ".vuuTableGroupHeaderCell-item:not(.wrapped)";
 
 export type OverflowItem = {
   index: string;
@@ -300,7 +300,7 @@ export const removeOverflowIndicatorIfNoLongerNeeded = (
   const overflowWidth = getElementSize(overflowedItem, sizeProperty);
 
   if (overflowWidth <= availableSpace + indicatorWidth) {
-    container.classList.remove("vuuOverflowContainer-wrapContainer-overflowed");
+    container.classList.remove("vuuTableGroupHeaderCell-inner-overflowed");
     overflowedItem.classList.remove("wrapped");
     return true;
   }
