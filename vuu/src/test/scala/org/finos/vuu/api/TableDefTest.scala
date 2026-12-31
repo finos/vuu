@@ -32,7 +32,7 @@ class TableDefTest extends AnyFeatureSpec
       }
 
       Then("construction fails with the duplicate column name in the message")
-      ex.getMessage should include("Duplicate custom column names in table 'orders'")
+      ex.getMessage should include("Duplicate columns in table 'orders'")
       ex.getMessage should include("id")
     }
 
