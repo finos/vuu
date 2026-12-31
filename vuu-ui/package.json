@@ -43,9 +43,12 @@
     "check:cycles": "node ./scripts/check-package-cycles.ts",
     "format:check": "biome check --skip=lint --skip=assist",
     "format": "biome format --write .",
+    "bump:versions": "node ./scripts/bump-versions.ts",
     "deploy:websocket-test": "node ./tools/deploy-websocket-test.mjs",
     "type-defs": "node ./scripts/build-all-type-defs.mjs",
     "showcase": "npm run build:theme-model && cd showcase && node ../tools/vuu-showcase/scripts/showcase-dev.ts",
+    "showcase:llms": "cd showcase && node ../tools/vuu-showcase/scripts/llms-docs.ts",
+    "showcase:readmes": "cd showcase && node ../tools/vuu-showcase/scripts/package-readmes.ts",
     "showcase:anatomy": "node tools/vuu-showcase/scripts/anatomy/extract-anatomy.ts",
     "showcase:engine": "VUU_DATA_ENGINE=local npm run showcase",
     "showcase:build": "npm run build:worker && npm run build:theme-model && cd showcase && node ../tools/vuu-showcase/scripts/showcase-build.ts --build-only",
@@ -75,9 +78,7 @@
     "postinstall": "npm run patch-package",
     "build:theme-model": "npm run build --workspace=@vuu-ui/vuu-theme-model",
     "tsc:version": "tsc --version",
-    "tsgo:version": "tsgo --version",
-    "showcase:llms": "cd showcase && node ../tools/vuu-showcase/scripts/llms-docs.ts",
-    "showcase:readmes": "cd showcase && node ../tools/vuu-showcase/scripts/package-readmes.ts"
+    "tsgo:version": "tsgo --version"
   },
   "dependencies": {
     "@dnd-kit/react": "^0.5.0",

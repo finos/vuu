@@ -2,7 +2,6 @@ const DEFAULT_INCLUDE = [
   "/packages/grid-layout/",
   "/packages/vuu-datatable/",
   "/packages/vuu-context-menu/",
-  "/packages/vuu-data-react/",
   "/packages/vuu-filters/",
   "/packages/vuu-notifications/",
   "/packages/vuu-chart/",
