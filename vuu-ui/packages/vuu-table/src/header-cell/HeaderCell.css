@@ -151,9 +151,6 @@
   z-index: -5;
 }
 
-.vuuTableHeaderCell.vuuDraggable-dragAway {
-  display: none;
-}
 
 .vuuTable-headingCell {
   background: var(--dataTable-background);

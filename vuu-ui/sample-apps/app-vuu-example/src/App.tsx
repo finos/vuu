@@ -12,9 +12,10 @@ import {
   useServerNotifications,
   useLostConnection,
 } from "@vuu-ui/vuu-notifications";
-import { DragDropProvider, ModalProvider } from "@vuu-ui/vuu-ui-controls";
+import { ModalProvider } from "@vuu-ui/vuu-ui-controls";
 import type { VuuUser } from "@vuu-ui/vuu-utils";
 import {
+  DragDropProvider,
   registerComponent,
   ShellContext,
   VuuShellLocation,
@@ -50,10 +51,6 @@ const vuuPurple = "purple" as Accent;
 const registries = createWorkspaceComponentRegistries([
   featurePanelRegistration,
 ]);
-
-const dragSources = {
-  "basket-instruments": { dropTargets: "basket-constituents" },
-};
 
 const shellContext = { getDefaultColumnConfig };
 
@@ -111,7 +108,7 @@ export const App = ({
             <ModalProvider>
               <ShellContext.Provider value={shellContext}>
                 <VuuDataSourceProvider>
-                  <DragDropProvider dragSources={dragSources}>
+                  <DragDropProvider>
                     <WorkspaceProvider
                       componentRenderers={registries.renderers}
                       defaultWorkspace={emptyWorkspaceSnapshot}

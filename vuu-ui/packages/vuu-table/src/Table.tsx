@@ -15,17 +15,16 @@ import {
   TableConfig,
   TableConfigChangeHandler,
   TablePinnedRows,
+  TableDragDropMode,
   TableRowClickHandler,
+  TableRowDropHandler,
   TableRowSelectHandler,
   TableSelectionModel,
 } from "@vuu-ui/vuu-table-types";
-import type { DragDropState } from "@vuu-ui/vuu-ui-controls";
 import {
-  DragStartHandler,
   MeasuredContainer,
   MeasuredContainerProps,
   MeasuredSize,
-  dragStrategy,
   reduceSizeHeight,
 } from "@vuu-ui/vuu-ui-controls";
 import { lowerCase, useId } from "@vuu-ui/vuu-utils";
@@ -43,6 +42,7 @@ import {
   useState,
 } from "react";
 import { Row as DefaultRow } from "./Row";
+import { DraggableRow, TableRowDropTarget } from "./row-drag-drop";
 import { TableCellBlock } from "./cell-block/cellblock-utils";
 import { PaginationControl } from "./pagination";
 import { PinnedRows } from "./pinned-rows/PinnedRows";
@@ -105,7 +105,7 @@ export interface TableEditOptions {
 
 export interface TableProps extends Omit<
   MeasuredContainerProps,
-  "onDragStart" | "onDrop" | "onSelect" | "searchPattern"
+  "onDrop" | "onSelect" | "searchPattern"
 > {
   /**
    * A react function component that will be rendered if there are no rows to display
@@ -160,9 +160,11 @@ export interface TableProps extends Omit<
    */
   allowDragColumnHeader?: boolean;
   /**
-   * Allow rows to be draggable
+   * Lets rows be dragged out of this table (`drag-copy`) or dropped onto it
+   * from another table (`drop-only`). Both tables must be within the same
+   * DragDropProvider, and each needs an id.
    */
-  allowDragDrop?: boolean | dragStrategy;
+  allowDragDrop?: TableDragDropMode;
 
   /**
    * Allow all rows be selected, use with checkbox coliumn.
@@ -267,8 +269,11 @@ export interface TableProps extends Omit<
    */
   onConfigChange?: TableConfigChangeHandler;
 
-  onDragStart?: DragStartHandler;
-  onDrop?: (dragDropState: DragDropState) => void;
+  /**
+   * With allowDragDrop `drop-only`, called when a row from another table is
+   * dropped on this one.
+   */
+  onDrop?: TableRowDropHandler;
 
   onHighlight?: (idx: number) => void;
   /**
@@ -417,7 +422,6 @@ const TableCore = ({
   navigationStyle = "cell",
   // onAvailableColumnsChange,
   onConfigChange,
-  onDragStart,
   onDrop,
   onHighlight,
   onPinnedRowCountChange,
@@ -456,6 +460,15 @@ const TableCore = ({
   size: MeasuredSize;
 }) => {
   const id = useId(idProp);
+
+  const BodyRow = useMemo<FC<RowProps>>(
+    () =>
+      allowDragDrop === "drag-copy"
+        ? (props) => <DraggableRow {...props} Row={Row} tableId={id} />
+        : Row,
+    [allowDragDrop, Row, id],
+  );
+
   const {
     activeNavigationStyle,
     allRowsSelected,
@@ -464,7 +477,6 @@ const TableCore = ({
     copiedTooltip,
     columns,
     dataRows,
-    draggableRow,
     editSessionInProgress,
     focusCellPlaceholderKeyDown,
     hasEditableColumns,
@@ -499,7 +511,6 @@ const TableCore = ({
   } = useTable({
     allowCellBlockEditing,
     allowCellBlockSelection,
-    allowDragDrop,
     allowSelectCheckboxRow,
     autoSelectFirstRow,
     autoSelectRowKey,
@@ -514,8 +525,6 @@ const TableCore = ({
     id,
     navigationStyle,
     onConfigChange,
-    onDragStart,
-    onDrop,
     onHighlight,
     onPinnedRowCountChange,
     onRowClick: onRowClickProp,
@@ -697,7 +706,7 @@ const TableCore = ({
                 }) => {
                   const ariaRowIndex = dataRow.index + headerCount + 1;
                   return (
-                    <Row
+                    <BodyRow
                       aria-rowindex={ariaRowIndex}
                       // Row is memoised, passing the generated class name rather
                       // than neighbouring rows means a change to a neighbour only
@@ -770,7 +779,9 @@ const TableCore = ({
         className={`${classBase}-scrollbarFiller`}
         style={cssScrollbarSize}
       />
-      {draggableRow}
+      {allowDragDrop === "drop-only" ? (
+        <TableRowDropTarget element={containerRef} id={id} onDrop={onDrop} />
+      ) : null}
       {copiedTooltip}
       </PendingCellEditProvider>
     </TableProvider>
@@ -808,7 +819,6 @@ export const Table = forwardRef(function Table(
     navigationStyle,
     onAvailableColumnsChange,
     onConfigChange,
-    onDragStart,
     onDrop,
     onHighlight,
     onPinnedRowCountChange,
@@ -975,7 +985,6 @@ export const Table = forwardRef(function Table(
           navigationStyle={navigationStyle}
           onAvailableColumnsChange={onAvailableColumnsChange}
           onConfigChange={onConfigChange}
-          onDragStart={onDragStart}
           onDrop={onDrop}
           onHighlight={onHighlight}
           onPinnedRowCountChange={onPinnedRowCountChange}

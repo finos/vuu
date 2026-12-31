@@ -23,10 +23,8 @@ import type {
   TableSelectionModel,
 } from "@vuu-ui/vuu-table-types";
 import {
-  type DragStartHandler,
   type MeasuredProps,
   type MeasuredSize,
-  useDragDrop,
 } from "@vuu-ui/vuu-ui-controls";
 import {
   getAllCellsInColumn,
@@ -120,7 +118,6 @@ export interface TableHookProps
     TableProps,
     | "allowCellBlockEditing"
     | "allowCellBlockSelection"
-    | "allowDragDrop"
     | "allowSelectCheckboxRow"
     | "autoSelectFirstRow"
     | "autoSelectRowKey"
@@ -133,9 +130,7 @@ export interface TableHookProps
     | "isRowSelectable"
     | "navigationStyle"
     | "onConfigChange"
-    | "onDragStart"
     | "onPinnedRowCountChange"
-    | "onDrop"
     | "onHighlight"
     | "onSelect"
     | "onSelectCellBlock"
@@ -157,12 +152,6 @@ export interface TableHookProps
 
 const { IS_EXPANDED, IS_LEAF } = metadataKeys;
 
-const NULL_DRAG_DROP = {
-  draggable: undefined,
-  onMouseDown: undefined,
-};
-const useNullDragDrop = () => NULL_DRAG_DROP;
-
 const isWithinPinnedRows = (target: EventTarget | null) =>
   target instanceof Element && target.closest(".vuuTable-pinnedRows") !== null;
 
@@ -170,7 +159,6 @@ export const useTable = ({
   allowCellBlockEditing = false,
   allowCellBlockSelection = allowCellBlockEditing,
   allowSelectCheckboxRow,
-  allowDragDrop = false,
   autoSelectFirstRow,
   autoSelectRowKey,
   // colHeaderRowHeight,
@@ -184,8 +172,6 @@ export const useTable = ({
   isRowSelectable,
   navigationStyle = "cell",
   onConfigChange,
-  onDragStart,
-  onDrop,
   onHighlight,
   onPinnedRowCountChange,
   onRowClick: onRowClickProp,
@@ -290,7 +276,6 @@ export const useTable = ({
 
   const rowClassNameGenerator = useRowClassNameGenerators(config);
 
-  const useRowDragDrop = allowDragDrop ? useDragDrop : useNullDragDrop;
 
   const {
     columns,
@@ -1231,50 +1216,12 @@ export const useTable = ({
     ],
   );
 
-  const handleDropRow = useCallback(
-    // TODO - this should be GlobalDropHandler
-    // biome-ignore lint/suspicious/noExplicitAny: drop handler is passed through to onDrop unchanged
-    (dragDropState: any) => {
-      onDrop?.(dragDropState);
-    },
-    [onDrop],
-  );
-
-  const handleDragStartRow = useCallback<DragStartHandler>(
-    (dragDropState) => {
-      const { initialDragElement } = dragDropState;
-      const rowIndex =
-        getAriaRowIndex(initialDragElement) - headerState.count - 1;
-      const row = dataRowsRef.current.find((row) => row.index === rowIndex);
-      if (row) {
-        dragDropState.setPayload(row);
-      } else {
-        // should we abort the operation ?
-      }
-      onDragStart?.(dragDropState);
-    },
-    [dataRowsRef, headerState.count, onDragStart],
-  );
-
   const onHeaderHeightMeasured = useCallback(
     (height: number, count: number) => {
       setHeaderState({ height, count });
     },
     [],
   );
-
-  // Drag Drop rows
-  const { onMouseDown: rowDragMouseDown, draggable: draggableRow } =
-    useRowDragDrop({
-      allowDragDrop,
-      containerRef,
-      draggableClassName: `vuuTable`,
-      id,
-      onDragStart: handleDragStartRow,
-      onDrop: handleDropRow,
-      orientation: "vertical",
-      itemQuery: ".vuuTableRow",
-    });
 
   const handleMouseDown = useCallback<MouseEventHandler>(
     (evt) => {
@@ -1289,7 +1236,6 @@ export const useTable = ({
       if (isWithinPinnedRows(evt.target)) {
         return;
       }
-      rowDragMouseDown?.(evt);
       if (!evt.isPropagationStopped()) {
         cellBlockHookMouseDown?.(evt);
       }
@@ -1298,7 +1244,6 @@ export const useTable = ({
       cellBlockHookMouseDown,
       cellBlockHookMultipleMouseDown,
       editingMouseDown,
-      rowDragMouseDown,
     ],
   );
 
@@ -1314,7 +1259,6 @@ export const useTable = ({
     cellBlock,
     columns,
     dataRows,
-    draggableRow,
     editSessionInProgress: editSession?.inEditMode,
     focusCellPlaceholderKeyDown,
     hasEditableColumns,
