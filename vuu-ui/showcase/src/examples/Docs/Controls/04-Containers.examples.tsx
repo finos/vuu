@@ -1,11 +1,9 @@
-import { Button, type ButtonProps, Tag, Text } from "@salt-ds/core";
+import { Button, Text, Toolbar, Tooltray } from "@salt-ds/core";
 import {
   MeasuredContainer,
   type MeasuredSize,
-  OverflowContainer,
   SplitPane,
   type SplitPaneSizes,
-  Toolbar,
 } from "@vuu-ui/vuu-ui-controls";
 import { useState } from "react";
 import "./controls-examples.css";
@@ -40,48 +38,28 @@ export const ResizablePanes = () => {
   );
 };
 
-const ToolbarButton = ({
-  label,
-  ...props
-}: ButtonProps & { label: string }) => <Button {...props}>{label}</Button>;
-
-const actions = ["New", "Amend", "Cancel", "Allocate", "Export"];
-
 export const OrdersToolbar = () => {
   const [message, setMessage] = useState("Pick an action");
+  const pick = (action: string) => () => setMessage(`Picked ${action}`);
   return (
     <>
       <div className="docs-resizable">
-        <Toolbar aria-label="Orders" role="toolbar">
-          {actions.map((action) => (
-            <ToolbarButton
-              key={action}
-              label={action}
-              onClick={() => setMessage(`Picked ${action}`)}
-            />
-          ))}
+        <Toolbar aria-label="Orders">
+          <Tooltray aria-label="Order actions">
+            <Button onClick={pick("New")}>New</Button>
+            <Button onClick={pick("Amend")}>Amend</Button>
+            <Button onClick={pick("Cancel")}>Cancel</Button>
+          </Tooltray>
+          <Tooltray aria-label="Post-trade" overflowPriority={1}>
+            <Button onClick={pick("Allocate")}>Allocate</Button>
+            <Button onClick={pick("Export")}>Export</Button>
+          </Tooltray>
         </Toolbar>
       </div>
       <Text aria-live="polite">{message}</Text>
     </>
   );
 };
-
-const CurrencyTag = ({ label }: { label: string }) => (
-  <Tag bordered>{label}</Tag>
-);
-
-const currencies = ["EUR", "GBP", "USD", "CAD", "JPY", "CHF", "AUD", "SEK"];
-
-export const TagsThatOverflow = () => (
-  <div className="docs-resizable" style={{ width: 260 }}>
-    <OverflowContainer>
-      {currencies.map((currency) => (
-        <CurrencyTag key={currency} label={currency} />
-      ))}
-    </OverflowContainer>
-  </div>
-);
 
 export const MeasureTheSpace = () => {
   const [size, setSize] = useState<MeasuredSize>();

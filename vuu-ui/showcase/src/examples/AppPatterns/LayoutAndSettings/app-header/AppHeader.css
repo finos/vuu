@@ -2,14 +2,8 @@
   --saltButton-borderRadius: 6px;
   --saltButton-text-color: var(--salt-content-primary-foreground);
   --saltButton-padding: 12px;
-  --vuuToolbarItem-height: 26px;
-  --vuuOverflowContainer-gap: 8px;
   --vuu-icon-color: var(--salt-color-gray-500);
   --vuu-icon-size: 16px;
-  --vuuToolbar-background: var(
-    --vuuAppHeader-background,
-    var(--salt-container-secondary-background)
-  );
 
   align-items: center;
   border-bottom: solid 1px var(--salt-container-primary-borderColor);

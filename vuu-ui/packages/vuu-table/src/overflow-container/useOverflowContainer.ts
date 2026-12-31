@@ -17,7 +17,7 @@ import {
   correctForWrappedOverflowIndicator,
 } from "./overflow-utils";
 import { OverflowContainerProps } from "./OverflowContainer";
-import { DropOptions, useDragDrop } from "../drag-drop";
+import { DropOptions, useDragDrop } from "@vuu-ui/vuu-ui-controls";
 import { MenuActionHandler, MenuBuilder } from "@vuu-ui/vuu-context-menu";
 
 export interface OverflowContainerHookProps

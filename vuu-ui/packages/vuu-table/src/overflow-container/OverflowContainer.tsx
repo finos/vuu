@@ -3,7 +3,7 @@ import cx from "clsx";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import React, { ForwardedRef, forwardRef, HTMLAttributes } from "react";
-import { PopupMenu, PopupMenuProps } from "../popup-menu";
+import { PopupMenu, PopupMenuProps } from "@vuu-ui/vuu-ui-controls";
 import { OverflowItem } from "./overflow-utils";
 import { useOverflowContainer } from "./useOverflowContainer";
 

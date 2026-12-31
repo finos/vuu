@@ -13,7 +13,7 @@ import {
   type GridLayoutHeaderLocation,
   useHeaderSlotRef,
 } from "./GridLayoutHeaderSlots";
-import { IconButton } from "./IconButton";
+import { IconButton } from "@vuu-ui/vuu-ui-controls";
 
 import gridLayoutItemHeaderCss from "./GridLayoutItemHeader.css";
 

@@ -24,21 +24,18 @@ export type {
 } from "./item-picker/useItemPicker";
 export * from "./measured-container";
 export { ModalProvider, useModal } from "./modal-provider/ModalProvider";
-export * from "./overflow-container";
 export * from "./popup-menu";
 export * from "./price-ticker";
 export { Prompt, type PromptProps } from "./prompt/Prompt";
 export { SortableList, SortableOption } from "./sortable-list/SortableList";
 export * from "./split-button";
 export * from "./split-pane";
-export * from "./tabstrip";
 export {
   TimeInput,
   type TimeInputMillisecondsProps,
   type TimeInputProps,
   type TimeInputSecondsProps,
 } from "./time-input/TimeInput";
-export * from "./toolbar";
 export * from "./utils";
 export * from "./vuu-date-picker";
 export * from "./vuu-input";

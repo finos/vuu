@@ -9,7 +9,7 @@ Inputs, pickers, lists, containers and `Icon`, for what Salt doesn't provide. Se
 npm install @vuu-ui/vuu-ui-controls
 ```
 
-**Main exports:** `VuuInput`, `TimeInput`, `VuuDatePicker`, `SortableList`, `OverflowContainer`, `PopupMenu`, `SplitButton`, `Prompt`, `ModalProvider`, `Icon`
+**Main exports:** `VuuInput`, `TimeInput`, `VuuDatePicker`, `SortableList`, `PopupMenu`, `SplitButton`, `Prompt`, `ModalProvider`, `Icon`
 
 **Documented in:** [Controls](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Controls/Index.mdx), [Popup menus](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/MenusAndNotifications/02-PopupMenus.mdx), [Prompts and dialogs](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/MenusAndNotifications/03-PromptsAndDialogs.mdx), [Icons](https://github.com/finos/vuu/blob/main/vuu-ui/showcase/src/examples/Docs/Theming/04-Icons.mdx)
 

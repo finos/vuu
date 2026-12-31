@@ -3,8 +3,7 @@ import { ArrayProxy } from "@vuu-ui/vuu-data-test";
 import { DataSource } from "@vuu-ui/vuu-data-types";
 import { noScrolling, ScrollingAPI, Table } from "@vuu-ui/vuu-table";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
-import { Toolbar } from "@vuu-ui/vuu-ui-controls";
-import { Button, Input } from "@salt-ds/core";
+import { Button, Input, Toolbar, Tooltray } from "@salt-ds/core";
 import {
   ChangeEventHandler,
   useCallback,
@@ -96,8 +95,14 @@ export const TableScrollingAPI = () => {
         width={1000}
       />
       <Toolbar style={{ marginTop: 50 }}>
-        <Input bordered value={rowInputValue} onChange={handleChangeRowInput} />
-        <Button onClick={handleScrollToIndex}>Scroll To Row at Index</Button>
+        <Tooltray>
+          <Input
+            bordered
+            value={rowInputValue}
+            onChange={handleChangeRowInput}
+          />
+          <Button onClick={handleScrollToIndex}>Scroll To Row at Index</Button>
+        </Tooltray>
       </Toolbar>
     </>
   );
