@@ -6,8 +6,8 @@ import {
 } from "@vuu-ui/core";
 import { FlexItem, FlexLayout } from "@salt-ds/core";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
-import { DragDropProvider } from "@vuu-ui/vuu-ui-controls";
 import {
+  DragDropProvider,
   type LookupTableProvider,
   ShellContext,
   type ShellContextProps,
@@ -38,11 +38,6 @@ const getLookupValues: LookupTableProvider = (table) => {
 
 const shellContext: ShellContextProps = { getLookupValues };
 
-// Instruments can be dragged from the context panel to the basket.
-const dragSources = {
-  "basket-instruments": { dropTargets: "basket-constituents" },
-};
-
 const WithContextPanel = ({ children }: { children: ReactNode }) => {
   const [panel, setPanel] = useState<ContextPanelProps>();
   const showContextPanel = useCallback<ShowContextPanel>((content, title) => {
@@ -70,7 +65,8 @@ const WithContextPanel = ({ children }: { children: ReactNode }) => {
 export const DefaultBasketTradingFeature = () => (
   <LocalDataSourceProvider>
     <ShellContext.Provider value={shellContext}>
-      <DragDropProvider dragSources={dragSources}>
+      {/* Instruments can be dragged from the context panel to the basket. */}
+      <DragDropProvider>
         <WithContextPanel>
           <FeaturePanel title="Basket Trading">
             <BasketTradingFeature />

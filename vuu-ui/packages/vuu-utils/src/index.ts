@@ -1,7 +1,14 @@
 import { RestrictToHorizontalAxis } from "@dnd-kit/abstract/modifiers";
-import { KeyboardSensor, PointerSensor } from "@dnd-kit/dom";
-import { DragDropProvider, DragOverlay, useInstance } from "@dnd-kit/react";
-import { useSortable } from "@dnd-kit/react/sortable";
+import { Feedback, KeyboardSensor, PointerSensor } from "@dnd-kit/dom";
+import {
+  DragDropProvider,
+  DragOverlay,
+  useDragDropMonitor,
+  useDraggable,
+  useDroppable,
+  useInstance,
+} from "@dnd-kit/react";
+import { isSortable, useSortable } from "@dnd-kit/react/sortable";
 
 export { applyHighlighting } from "./applyHighlighting";
 export * from "./array-utils";
@@ -77,9 +84,14 @@ export * from "./useStateRef";
 export {
   DragDropProvider,
   DragOverlay,
+  Feedback,
   KeyboardSensor,
   PointerSensor,
   RestrictToHorizontalAxis,
+  isSortable,
+  useDragDropMonitor,
+  useDraggable,
+  useDroppable,
   useInstance,
   useSortable,
 };
