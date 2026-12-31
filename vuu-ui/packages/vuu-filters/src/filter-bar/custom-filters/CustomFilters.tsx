@@ -10,6 +10,7 @@ import { isEditableFilter } from "../FilterModel";
 import { useOverflowItems } from "../useOverflowItems";
 import { FilterBarSummary } from "./FilterBarSummary";
 import { FilterOverflowMenu } from "./FilterOverflowMenu";
+import { SavedFiltersMenu } from "./SavedFiltersMenu";
 import { isEditFilterState, useCustomFilters } from "./useCustomFilters";
 
 const classBase = "vuuCustomFilters";
@@ -22,6 +23,7 @@ export interface CustomFilterProps
       FilterBarProps,
       | "defaultFilterState"
       | "filterState"
+      | "getSavedFilters"
       | "onApplyFilter"
       | "onClearFilter"
       | "onFilterDeleted"
@@ -56,6 +58,7 @@ export const CustomFilters = ({
   columnDescriptors,
   defaultFilterState,
   filterState,
+  getSavedFilters,
   onApplyFilter,
   onClearFilter,
   onFilterDeleted,
@@ -76,6 +79,7 @@ export const CustomFilters = ({
   const {
     activeFilterIndex,
     addButtonProps,
+    addSavedFilter,
     columnsByName,
     filters,
     interactedFilterState,
@@ -222,6 +226,13 @@ export const CustomFilters = ({
           key="filter-add"
           tabIndex={0}
           variant="secondary"
+        />
+      )}
+      {quickFiltersShown || !getSavedFilters ? null : (
+        <SavedFiltersMenu
+          getSavedFilters={getSavedFilters}
+          onKeyDown={onOverflowKeyDown}
+          onSelect={addSavedFilter}
         />
       )}
       {promptProps ? <Prompt {...promptProps} open /> : null}

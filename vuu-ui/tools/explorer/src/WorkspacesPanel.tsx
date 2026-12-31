@@ -11,6 +11,7 @@ import { useWorkspace } from "@vuu-ui/core/workspace";
 import { useMemo, useState } from "react";
 import { DeleteWorkspaceDialog } from "./DeleteWorkspaceDialog";
 import { RenameWorkspaceDialog } from "./RenameWorkspaceDialog";
+import { useWorkspaceLinks } from "./WorkspaceLinks";
 import { useWorkspaceScope } from "./WorkspaceScopeContext";
 import { copyName } from "./workspaceNames";
 
@@ -35,6 +36,7 @@ export const WorkspacesPanel = () => {
   }>();
   const closeAction = () => setAction(undefined);
   const workspaceScope = useWorkspaceScope();
+  const workspaceLinks = useWorkspaceLinks();
 
   const workspaces = useMemo(
     () => [...namedWorkspaces].sort((a, b) => a.name.localeCompare(b.name)),
@@ -114,6 +116,13 @@ export const WorkspacesPanel = () => {
                   <MenuItem onClick={() => duplicate(id, name)}>
                     Duplicate
                   </MenuItem>
+                  {workspaceLinks ? (
+                    <MenuItem
+                      onClick={() => void workspaceLinks.copyLink(id, name)}
+                    >
+                      Copy link
+                    </MenuItem>
+                  ) : null}
                   {workspaceScope ? (
                     workspaceScope.scopeOf(id) === "environment" ? (
                       <MenuItem

@@ -10,3 +10,16 @@ export const copyName = (name: string, names: Iterable<string>) => {
   }
   return copy;
 };
+
+/**
+ * `name`, if none of `names` has it, otherwise "Prices 2", "Prices 3" and
+ * so on.
+ */
+export const availableName = (name: string, names: Iterable<string>) => {
+  const taken = new Set(names);
+  let available = name;
+  for (let suffix = 2; taken.has(available); suffix += 1) {
+    available = `${name} ${suffix}`;
+  }
+  return available;
+};

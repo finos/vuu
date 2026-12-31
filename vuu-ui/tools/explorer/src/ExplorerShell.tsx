@@ -12,6 +12,7 @@ import {
 import { NotificationsProvider } from "@vuu-ui/vuu-notifications";
 import {
   WorkspaceHost,
+  WorkspacePersistenceProvider,
   WorkspaceProvider,
   createWorkspaceComponentRegistries,
   emptyWorkspaceSnapshot,
@@ -28,10 +29,12 @@ import {
   type ExplorerTheme,
   ExplorerUserMenu,
 } from "./ExplorerUserMenu";
+import { type SavedFilters, useSeedSavedFilters } from "./savedFilters";
 import { SavedStateWorkspaces } from "./SavedStateWorkspaces";
 import { vuuTablePanelRegistration } from "./VuuTablePanel";
 
 import { ScopedWorkspacePersistenceService } from "./scopedWorkspacePersistence";
+import { WorkspaceLinks } from "./WorkspaceLinks";
 import { WorkspaceScopeContext } from "./WorkspaceScopeContext";
 import explorerCss from "./explorer.css";
 
@@ -77,6 +80,11 @@ export interface ExplorerShellProps {
   environment?: string;
   /** How many environments the app is deployed in. Default 1. */
   environmentCount?: number;
+  /**
+   * The Vuu server's saved filters, added to the user's saved filters the
+   * first time each is listed.
+   */
+  savedFilters?: SavedFilters;
   /** The Vuu server's name, under the user's. Default is its host. */
   serverLabel?: string;
   username: string;
@@ -105,6 +113,7 @@ export const ExplorerShell = ({
   environment,
   environmentCount = 1,
   onLogout,
+  savedFilters,
   serverLabel,
   username,
   version,
@@ -188,6 +197,7 @@ export const ExplorerShell = ({
       }),
     [persistence],
   );
+  useSeedSavedFilters(applicationState, savedFilters);
 
   // Saved state is written in the background: write what's pending before
   // logging out.
@@ -216,73 +226,77 @@ export const ExplorerShell = ({
 
   return (
     <WorkspaceScopeContext.Provider value={workspaceScope}>
-      <PortalPersistenceProvider service={persistence}>
-        <ApplicationStateProvider store={applicationState}>
-          <SavedStateProvider applications={savedStateApplications}>
-            <ExplorerDataFormatting>
-              <NotificationsProvider>
-                <WorkspaceProvider
-                  componentRenderers={registries.renderers}
-                  defaultWorkspace={startingWorkspace.snapshot}
-                  persistenceService={workspacePersistence}
-                  settingsCodecs={registries.settingsCodecs}
-                  userId={username}
-                >
-                  <SavedStateWorkspaces />
-                  <div className="vuuExplorer">
-                    <ExplorerContextPanel>
-                      <ExplorerNav
-                        footer={
-                          <>
-                            <ExplorerUserMenu {...userMenuProps} />
-                            {websocketUrl || version ? (
-                              <div className="vuuExplorerNav-status">
+      <WorkspacePersistenceProvider service={workspacePersistence}>
+        <PortalPersistenceProvider service={persistence}>
+          <ApplicationStateProvider store={applicationState}>
+            <SavedStateProvider applications={savedStateApplications}>
+              <ExplorerDataFormatting>
+                <NotificationsProvider>
+                  <WorkspaceProvider
+                    componentRenderers={registries.renderers}
+                    defaultWorkspace={startingWorkspace.snapshot}
+                    persistenceService={workspacePersistence}
+                    settingsCodecs={registries.settingsCodecs}
+                    userId={username}
+                  >
+                    <SavedStateWorkspaces />
+                    <WorkspaceLinks app={app}>
+                      <div className="vuuExplorer">
+                        <ExplorerContextPanel>
+                          <ExplorerNav
+                            footer={
+                              <>
+                                <ExplorerUserMenu {...userMenuProps} />
+                                {websocketUrl || version ? (
+                                  <div className="vuuExplorerNav-status">
+                                    {websocketUrl ? (
+                                      <ConnectionStatusPill
+                                        label={serverLabel}
+                                        url={websocketUrl}
+                                      />
+                                    ) : null}
+                                    {version ? (
+                                      <Text
+                                        aria-label={`Version ${version}`}
+                                        className="vuuExplorerNav-version"
+                                        color="secondary"
+                                        styleAs="label"
+                                      >
+                                        v{version}
+                                      </Text>
+                                    ) : null}
+                                  </div>
+                                ) : null}
+                              </>
+                            }
+                            railFooter={
+                              <>
                                 {websocketUrl ? (
                                   <ConnectionStatusPill
+                                    compact
                                     label={serverLabel}
                                     url={websocketUrl}
                                   />
                                 ) : null}
-                                {version ? (
-                                  <Text
-                                    aria-label={`Version ${version}`}
-                                    className="vuuExplorerNav-version"
-                                    color="secondary"
-                                    styleAs="label"
-                                  >
-                                    v{version}
-                                  </Text>
-                                ) : null}
-                              </div>
-                            ) : null}
-                          </>
-                        }
-                        railFooter={
-                          <>
-                            {websocketUrl ? (
-                              <ConnectionStatusPill
-                                compact
-                                label={serverLabel}
-                                url={websocketUrl}
-                              />
-                            ) : null}
-                            <ExplorerUserMenu {...userMenuProps} compact />
-                          </>
-                        }
-                      />
-                      <main className="vuuExplorer-main">
-                        <Suspense fallback={null}>
-                          <WorkspaceHost startContent={<ExplorerStart />} />
-                        </Suspense>
-                      </main>
-                    </ExplorerContextPanel>
-                  </div>
-                </WorkspaceProvider>
-              </NotificationsProvider>
-            </ExplorerDataFormatting>
-          </SavedStateProvider>
-        </ApplicationStateProvider>
-      </PortalPersistenceProvider>
+                                <ExplorerUserMenu {...userMenuProps} compact />
+                              </>
+                            }
+                          />
+                          <main className="vuuExplorer-main">
+                            <Suspense fallback={null}>
+                              <WorkspaceHost startContent={<ExplorerStart />} />
+                            </Suspense>
+                          </main>
+                        </ExplorerContextPanel>
+                      </div>
+                    </WorkspaceLinks>
+                  </WorkspaceProvider>
+                </NotificationsProvider>
+              </ExplorerDataFormatting>
+            </SavedStateProvider>
+          </ApplicationStateProvider>
+        </PortalPersistenceProvider>
+      </WorkspacePersistenceProvider>
     </WorkspaceScopeContext.Provider>
   );
 };

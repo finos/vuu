@@ -442,6 +442,75 @@ test.describe("FilterBar", () => {
   });
 });
 
+test.describe("Saved filters", () => {
+  const STORY = "Filtering/FilterBar/FilterBar/FilterBarSavedFilters";
+  const savedFiltersButton = (page: Page) =>
+    page.getByRole("button", { name: "Saved filters" });
+
+  test("there is no Saved filters button without getSavedFilters", async ({
+    mount,
+    page,
+  }) => {
+    await mount("Filtering/FilterBar/FilterBar/DefaultFilterBar");
+    await expect(addButton(page)).toBeVisible();
+    await expect(savedFiltersButton(page)).toHaveCount(0);
+  });
+
+  test("lists the saved filters by name", async ({ mount, page }) => {
+    await mount(STORY);
+    await savedFiltersButton(page).click();
+    await expect(page.getByRole("menuitem")).toHaveText([
+      "Euro",
+      "London lots",
+    ]);
+  });
+
+  test("choosing a saved filter adds it to the bar and applies it", async ({
+    mount,
+    page,
+  }) => {
+    await mount(STORY);
+    await savedFiltersButton(page).click();
+    await page.getByRole("menuitem", { name: "Euro" }).click();
+
+    await expect(page.locator(`${FILTER_CONTAINER} .vuuFilterPill`)).toHaveCount(
+      1,
+    );
+    await expect(filterPill(page)).toContainText("Euro");
+    await expect(filterPill(page)).toHaveAttribute("aria-checked", "true");
+    expect(
+      JSON.parse(await page.getByTestId("applied-records").inputValue()),
+    ).toEqual([{ column: "currency", name: "Euro", op: "=", value: "EUR" }]);
+  });
+
+  test("choosing a saved filter already in the bar applies it, without adding it again", async ({
+    mount,
+    page,
+  }) => {
+    await mount(STORY);
+    await savedFiltersButton(page).click();
+    await page.getByRole("menuitem", { name: "Euro" }).click();
+    await filterPill(page).click();
+    await expect(filterPill(page)).toHaveAttribute("aria-checked", "false");
+
+    await savedFiltersButton(page).click();
+    await page.getByRole("menuitem", { name: "Euro" }).click();
+
+    await expect(page.locator(`${FILTER_CONTAINER} .vuuFilterPill`)).toHaveCount(
+      1,
+    );
+    await expect(filterPill(page)).toHaveAttribute("aria-checked", "true");
+    expect(
+      JSON.parse(await page.getByTestId("state-records").inputValue()),
+    ).toEqual([
+      {
+        filters: [{ column: "currency", name: "Euro", op: "=", value: "EUR" }],
+        activeIndices: [0],
+      },
+    ]);
+  });
+});
+
 test.describe("Compact layout", () => {
   const filterState = {
     filters: [

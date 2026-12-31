@@ -150,4 +150,29 @@ interface DataSourceFilter {
 }
 ```
 
-##Saved Filters
+## Saved filters
+
+A filter in the `FilterBar` is saved by naming it: saving a new filter starts
+renaming its pill, and `onFilterRenamed(filter, name)` is called with the
+name. Deleting a named filter calls `onFilterDeleted(filter)`. Where saved
+filters are kept is the application's choice.
+
+To offer them again, pass `getSavedFilters`, which returns the table's saved
+filters (`SavedFilter`, a `Filter` with a `name`). The bar then shows a Saved
+filters button, beside Add filter, whose menu lists them by name. Choosing one
+adds it to the bar and applies it; if the bar already has a filter of that
+name, that one is applied instead. `getSavedFilters` is called each time the
+menu opens, so it returns what is saved at that moment.
+
+```tsx
+<FilterBar
+  columnDescriptors={columns}
+  getSavedFilters={() => savedFiltersFor(vuuTable)}
+  onApplyFilter={applyFilter}
+  onClearFilter={clearFilter}
+  onFilterDeleted={deleteSavedFilter}
+  onFilterRenamed={saveFilter}
+  variant="full-filters"
+  vuuTable={vuuTable}
+/>
+```

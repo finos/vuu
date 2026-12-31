@@ -112,6 +112,7 @@ export const useFilterTableFeature = ({
 
   const {
     filterState,
+    getSavedFilters,
     onFilterDeleted,
     onFilterRenamed,
     onFilterStateChanged,
@@ -372,6 +373,7 @@ export const useFilterTableFeature = ({
     columnDescriptors: filterColumns,
     defaultFilterMode: filterConfigFromState?.filterMode ?? "quick-filter",
     filterState,
+    getSavedFilters,
     onApplyFilter: handleApplyFilter,
     onChangeFilterMode: handleChangeFilterMode,
     onClearFilter: handleClearFilter,

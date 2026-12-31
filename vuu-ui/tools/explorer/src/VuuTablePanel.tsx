@@ -5,8 +5,9 @@ import type { WorkspaceComponentRegistration } from "@vuu-ui/core/workspace";
 import VuuFilterTableFeature from "feature-vuu-filter-table";
 import { useEffect, useState } from "react";
 import { MessagesAction } from "./message-log";
+import { VUU_TABLE_COMPONENT_TYPE } from "./vuuTableComponentType";
 
-export const VUU_TABLE_COMPONENT_TYPE = "vuu-table";
+export { VUU_TABLE_COMPONENT_TYPE };
 
 export interface VuuTablePanelSettings {
   readonly module: string;

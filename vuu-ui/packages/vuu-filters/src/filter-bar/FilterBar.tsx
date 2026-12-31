@@ -5,6 +5,7 @@ import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import { HTMLAttributes, useCallback, useState } from "react";
 import { CustomFilters } from "./custom-filters";
+import type { SavedFilter } from "./custom-filters/SavedFiltersMenu";
 import { QuickFilterProps, QuickFilters } from "./quick-filters";
 import { FilterMode, useFilterBar } from "./useFilterBar";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
@@ -41,6 +42,11 @@ export interface FilterBarProps extends HTMLAttributes<HTMLDivElement> {
   defaultFilterState?: FilterState;
   filterMode?: FilterMode;
   filterState?: FilterState;
+  /**
+   * The table's saved filters. With it, a Saved filters button lists them
+   * by name, to add to the bar. Called each time the list opens.
+   */
+  getSavedFilters?: () => readonly SavedFilter[];
   onApplyFilter: FilterHandler;
   onChangeFilterMode?: (filterMode: FilterMode) => void;
   onClearFilter: () => void;
@@ -64,6 +70,7 @@ export const FilterBar = ({
   defaultFilterState,
   filterMode: filterModeProp,
   filterState,
+  getSavedFilters,
   onApplyFilter,
   onChangeFilterMode: onChangeFilterModeProp,
   onClearFilter,
@@ -139,6 +146,7 @@ export const FilterBar = ({
           columnDescriptors={columnDescriptors}
           defaultFilterState={defaultFilterState}
           filterState={filterState}
+          getSavedFilters={getSavedFilters}
           onApplyFilter={applyCustomFilter}
           onClearFilter={clearCustomFilter}
           onClearQuickFilter={allowQuickFilters ? clearQuickFilter : undefined}

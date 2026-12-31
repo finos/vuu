@@ -95,6 +95,7 @@ serves it with `vuuServers`, a list with an entry for each Vuu server:
 | `restfulUrl` | Where the login form posts the username and password, or the Keycloak token is exchanged: `/servers/<n>/restful` | `/api/authn` on the app's host |
 | `authUrl`, `authRealm`, `authClientId` | The Keycloak server, realm and client, for `keycloak` | Realm `vuu`, client `vuu-portal`; no url is an error the app shows |
 | `websocketUrl` | The websocket the app connects to: `/servers/<n>/websocket` on the app's host | `ws(s)://<app host>/websocket` |
+| `savedFilters` | Saved filters for the server's tables, by table, added to each user's saved filters (see [Where state is kept](#where-state-is-kept)) | None |
 | `vuuWebsocketUrl` | The server's own websocket: shown with the connection state at the foot of the side panel (its host, and the full url in a tooltip), and the key a kept sign-in is stored under | `websocketUrl` |
 
 With more than one server, the sign-in page asks which to use. It starts with
@@ -196,7 +197,10 @@ browser and per origin (the host and port the app is served from):
   instead, and so is which workspaces are open in each environment (when
   the app has more than one).
 - Application settings, for each app: keys starting
-  `vuu-portal:vuu-explorer%3A<app>:state:<user>`.
+  `vuu-portal:vuu-explorer%3A<app>:state:<user>`. Saved filters are its
+  `filters`, by table. The server's `savedFilters` are added to them after
+  sign-in, each once: `seeded-filters` records the names added, by table,
+  so a filter the user deletes or renames isn't added again.
 - The Vuu server last signed in to, chosen first on the sign-in page:
   `vuu-explorer:last-server`. The server signed in to in a tab is in session
   storage, `vuu-explorer:server`.
@@ -215,6 +219,19 @@ cookie is `SameSite=Strict`, and `Secure` when the app is served over HTTPS.
 Keycloak keeps its own sign-in.
 
 `vuu-explorer` stores nothing.
+
+A workspace link (**Copy link** on a workspace's menu) holds the workspace
+itself: `#workspace=<data>`, where the data is the JSON of the workspace's
+name, its snapshot (layout and each panel's settings), the app, and the
+user's saved filters for its tables, compressed (deflate) and base64url
+encoded. Being in the fragment, it is never sent to `vuu-explorer`. On
+load, before sign-in, the app moves the data to session storage
+(`vuu-explorer:workspace-link`) and takes it out of the url, whose fragment
+Keycloak's redirect back uses. A link pasted into the address bar of a page
+already open changes only the fragment, so the app takes it from there when
+the fragment changes too. Once workspaces have loaded after sign-in, it
+creates a workspace from it, and adds the filters to the user's, keeping any
+of the same name.
 
 **Saved state…** in the user menu opens the Saved state dialog from
 `@vuu-ui/core`. It lists the application settings and, under Workspaces, the
