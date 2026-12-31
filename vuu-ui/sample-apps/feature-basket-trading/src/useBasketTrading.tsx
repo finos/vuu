@@ -253,10 +253,14 @@ export const useBasketTrading = (componentId?: string) => {
 
   const handleDropInstrument = useCallback<TableRowDropHandler>(
     ({ row }) => {
+      const basketInstanceId = basket?.instanceId;
+      if (basketInstanceId === undefined) {
+        return;
+      }
       const ric = row.ric as string;
       dataSourceBasketTradingConstituentJoin
         ?.rpcRequest?.({
-          params: { ric },
+          params: { basketInstanceId, ric },
           rpcName: "addConstituent",
           type: "RPC_REQUEST",
         })
@@ -279,7 +283,11 @@ export const useBasketTrading = (componentId?: string) => {
           }
         });
     },
-    [dataSourceBasketTradingConstituentJoin, showNotification],
+    [
+      basket?.instanceId,
+      dataSourceBasketTradingConstituentJoin,
+      showNotification,
+    ],
   );
 
   const handleConfigChangeEdit = useCallback<TableConfigChangeHandler>(
