@@ -11,7 +11,13 @@ import {
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import { type ReactNode, useCallback, useState, useMemo } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import type {
   RowDefaultDataItemValues,
   EditSession,
@@ -89,6 +95,12 @@ export type CsvUploadPhase =
   | "failed";
 
 export interface CsvUploadProps {
+  /**
+   * Imports as soon as a file has been checked without errors, instead of
+   * waiting for Import. In preview mode, `onPreview` is called at once.
+   * Defaults to `false`.
+   */
+  autoImport?: boolean;
   /** Optional content rendered below the drop zone inside the dialog content area (e.g., error preview table). */
   children?: ReactNode;
   /**
@@ -179,6 +191,7 @@ const withoutRepeatedErrors = (
 
 export const CsvUpload = (props: CsvUploadProps) => {
   const {
+    autoImport = false,
     children,
     dialogTitle = "Import CSV",
     embedded = false,
@@ -253,6 +266,12 @@ export const CsvUpload = (props: CsvUploadProps) => {
       onClose?.();
     }
   }, [importData, onClose]);
+
+  useEffect(() => {
+    if (autoImport && canImport) {
+      handleImport();
+    }
+  }, [autoImport, canImport, handleImport]);
 
   const renderErrorsContent = useMemo(() => {
     if (error?.errors.importError) {

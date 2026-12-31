@@ -42,8 +42,9 @@ export type TableEditorImportOptions = Pick<
 > & {
   /**
    * Show the rows of the file in a table, in a dialog, before they are
-   * imported. Users can edit or delete rows there, then Submit to import
-   * them or Cancel to import nothing. @default false
+   * imported. The table replaces the import dialog as soon as the file has
+   * been checked without errors. Users can edit or delete rows there, then
+   * Submit to import them or Cancel to import nothing. @default false
    */
   preview?: boolean;
 };
@@ -243,6 +244,7 @@ export const useTableEditorCsv = ({
     <CsvUpload
       rowDefaults={rowDefaults}
       {...importOptions}
+      autoImport={withPreview}
       dataSource={dataSource}
       importMode={withPreview || targetSession ? "preview" : "direct"}
       onCancel={closeImport}

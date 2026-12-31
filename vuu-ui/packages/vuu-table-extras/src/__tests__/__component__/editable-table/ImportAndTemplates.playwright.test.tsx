@@ -211,10 +211,6 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
     const openPreview = async (page: Page, content = CSV) => {
       await page.getByTestId("import-button").click();
       await chooseFile(page, content);
-      await expect(importDialog(page)).toContainText("Upload completed");
-      await importDialog(page)
-        .getByRole("button", { exact: true, name: "Import" })
-        .click();
       await expect(preview(page)).toBeVisible();
     };
 
@@ -250,7 +246,24 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
     const footerButton = (page: Page, name: string) =>
       page.getByTestId("edit-table").getByRole("button", { exact: true, name });
 
-    test("Import shows the rows in a preview", async ({ mount, page }) => {
+    test("a file with errors stays in the import dialog", async ({
+      mount,
+      page,
+    }) => {
+      await mount(`${EXAMPLES}/PreviewBeforeImport`);
+      await page.getByTestId("import-button").click();
+      await chooseFile(page, "id,description,quantity\nITEM-1,First item,ten");
+      await expect(importDialog(page)).toContainText("Row 1");
+      await expect(
+        importDialog(page).getByRole("button", { exact: true, name: "Import" }),
+      ).toBeDisabled();
+      await expect(preview(page)).toHaveCount(0);
+    });
+
+    test("choosing a file shows its rows in a preview", async ({
+      mount,
+      page,
+    }) => {
       await mount(`${EXAMPLES}/PreviewBeforeImport`);
       await openPreview(page);
       await expect(importDialog(page)).toContainText("Import items");

@@ -220,6 +220,7 @@ These checks help the user, but they don't protect the data. The server must mak
 | `maxRows`     | The most rows a file can have. The default is 10,000.                               |
 | `rowDefaults` | Values for columns that aren't in the file.                                         |
 | `importMode`  | `"preview"` passes the rows to `onPreview` before they are saved, so users can check or edit them. `DataUploadPreview` shows them in a table; its `onSave` replaces what Submit does. `EditableTableContainer` does all of this with `csvImport={{ preview: true }}`. |
+| `autoImport`  | Imports as soon as a file has been checked without errors, without waiting for Import. In preview mode, `onPreview` is called at once. |
 | `importTable` | Loads into a table with its own schema, not the one the user is viewing.            |
 | `embedded`    | Leaves out the dialog, to put the upload in one of your own.                        |
 
