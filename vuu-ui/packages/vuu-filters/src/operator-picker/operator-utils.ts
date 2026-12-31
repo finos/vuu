@@ -1,5 +1,6 @@
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import {
+  getScaledDecimalScale,
   isNumericColumn,
   isTextColumn,
   isTemporalColumn,
@@ -25,13 +26,22 @@ export const numericOperators: NumericFilterClauseOp[] = [
   "<",
   "<=",
 ];
+export const booleanOperators: FilterClauseOp[] = ["=", "!="];
 
 export const getOperators = (column: ColumnDescriptor): FilterClauseOp[] => {
   if (isTextColumn(column)) {
     return textOperators;
-  } else if (isNumericColumn(column) || isTemporalColumn(column)) {
+  } else if (
+    isNumericColumn(column) ||
+    isTemporalColumn(column) ||
+    getScaledDecimalScale(column.serverDataType) !== undefined
+  ) {
     return numericOperators;
+  } else if (column.serverDataType === "boolean") {
+    return booleanOperators;
   } else {
-    throw Error("getOperators only supports text and numeric columns");
+    throw Error(
+      "getOperators only supports text, numeric and boolean columns",
+    );
   }
 };

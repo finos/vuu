@@ -1,5 +1,8 @@
 import { FilterClause, FilterClauseOp } from "@vuu-ui/vuu-filter-types";
-import { hasOpenOptionList } from "@vuu-ui/vuu-utils";
+import {
+  getScaledDecimalFilterOptions,
+  hasOpenOptionList,
+} from "@vuu-ui/vuu-utils";
 import {
   KeyboardEvent,
   RefCallback,
@@ -29,7 +32,7 @@ export type FilterClauseEditorHookProps = Pick<
 };
 
 export type FilterClauseValueChangeHandler = (
-  value: string | string[] | number | number[] | undefined,
+  value: string | string[] | number | number[] | boolean | undefined,
   isFinal?: boolean,
 ) => void;
 
@@ -137,9 +140,18 @@ export const useFilterClause = ({
     [filterClauseModel],
   );
 
+  const selectedColumn = columnsByName[filterClauseModel.column ?? ""];
+
+  // A scaled decimal is matched as displayed in the Table, like a column
+  // filter on the same column, e.g 1.23 matches every value displayed as 1.23.
   const handleChangeValue = useCallback<FilterClauseValueChangeHandler>(
-    (value, isFinal) => filterClauseModel.setValue(value, isFinal),
-    [filterClauseModel],
+    (value, isFinal) =>
+      filterClauseModel.setValue(
+        value,
+        isFinal,
+        selectedColumn && getScaledDecimalFilterOptions(selectedColumn),
+      ),
+    [filterClauseModel, selectedColumn],
   );
 
   const handleDeselectValue = useCallback(
@@ -239,7 +251,7 @@ export const useFilterClause = ({
     onSelectOperator,
     onOpenChange: handleOpenChange,
     operatorRef,
-    selectedColumn: columnsByName[filterClauseModel.column ?? ""],
+    selectedColumn,
     valueRef: setValueRef,
     showDropdownOnAutoFocus: dropdownOnAutofocus || filterTouched.current,
   };

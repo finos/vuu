@@ -635,22 +635,175 @@ test.describe("FilterEditor", () => {
     }
   });
 
-  test.describe("Column types", () => {
-    test("only columns that can be filtered are offered", async ({
+  test.describe("Scaled decimal values", () => {
+    test("scaled decimal columns offer numeric operators", async ({
       mount,
       page,
     }) => {
       await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+      await selectListItem(page, "notional");
+      for (const op of ["=", "!=", ">", ">=", "<", "<="]) {
+        await expect(
+          page.getByRole("option", { name: op, exact: true }),
+        ).toBeVisible();
+      }
+      await expect(
+        page.getByRole("option", { name: "starts", exact: true }),
+      ).toHaveCount(0);
+    });
+
+    test("a typed value is saved as a decimal string, with the column scale", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+      await selectListItem(page, "notional");
+      await selectListItem(page, ">");
+      await page.getByRole("textbox").fill("1,234.56");
+      const save = page.getByRole("button", { name: "Save" });
+      await expect(save).toBeEnabled();
+      await save.click();
+
+      await expect(page.getByTestId("save-records")).toHaveValue(
+        JSON.stringify([
+          {
+            column: "notional",
+            op: ">",
+            value: "1234.56",
+            extendedOptions: { type: "ScaledDecimal", scale: 2 },
+          },
+        ]),
+      );
+    });
+
+    test("digits beyond the precision of a double are kept", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+      await selectListItem(page, "weight");
+      await selectListItem(page, "=");
+      await page.getByRole("textbox").fill("123456789.12345678");
+      await page.getByRole("button", { name: "Save" }).click();
+
+      await expect(page.getByTestId("save-records")).toHaveValue(
+        JSON.stringify([
+          {
+            column: "weight",
+            op: "=",
+            value: "123456789.12345678",
+            extendedOptions: { type: "ScaledDecimal", scale: 8 },
+          },
+        ]),
+      );
+    });
+
+    for (const text of ["12abc", "1e3", "1.2.3"]) {
+      test(`'${text}' is not a valid scaled decimal value`, async ({
+        mount,
+        page,
+      }) => {
+        await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+        await selectListItem(page, "notional");
+        await selectListItem(page, ">");
+        const value = page.getByRole("textbox");
+        await value.fill(text);
+        await value.press("Enter");
+
+        await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
+        await expect(page.locator(".vuuExpandoInput-error")).toBeVisible();
+      });
+    }
+
+    test("editing a scaled decimal filter shows the existing value", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Filtering/FilterBar/FilterEditor/EditScaledDecimalFilter");
+      await expect(page.getByRole("textbox")).toHaveValue("1234.5678");
+      await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
+    });
+  });
+
+  test.describe("Boolean values", () => {
+    test("boolean columns offer = and != only", async ({ mount, page }) => {
+      await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+      await selectListItem(page, "supported");
+      await expect(page.getByRole("option")).toHaveText(["=", "!="]);
+    });
+
+    test("the value is a choice of true or false", async ({ mount, page }) => {
+      await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+      await selectListItem(page, "supported");
+      await selectListItem(page, "=");
+      await expect(page.getByRole("option")).toHaveText(["true", "false"]);
+    });
+
+    for (const value of [true, false]) {
+      test(`selecting ${value} saves a boolean value`, async ({
+        mount,
+        page,
+      }) => {
+        await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+        await selectListItem(page, "wishlist");
+        await selectListItem(page, "!=");
+        await selectListItem(page, `${value}`);
+        const save = page.getByRole("button", { name: "Save" });
+        await expect(save).toBeFocused();
+        await save.press("Enter");
+
+        await expect(page.getByTestId("save-records")).toHaveValue(
+          JSON.stringify([{ column: "wishlist", op: "!=", value }]),
+        );
+      });
+    }
+
+    test("Enter accepts the default selections", async ({ mount, page }) => {
+      await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
+      await selectListItem(page, "supported");
+      for (const index of [1, 2]) {
+        await selectHighlightedOption(page.getByRole("combobox").nth(index));
+      }
+      const save = page.getByRole("button", { name: "Save" });
+      await expect(save).toBeFocused();
+      await save.press("Enter");
+
+      await expect(page.getByTestId("save-records")).toHaveValue(
+        JSON.stringify([{ column: "supported", op: "=", value: true }]),
+      );
+    });
+
+    test("editing a boolean filter shows the existing value", async ({
+      mount,
+      page,
+    }) => {
+      await mount("Filtering/FilterBar/FilterEditor/EditBooleanFilter");
+      await expect(page.getByRole("combobox").nth(2)).toHaveValue("false");
+      await expect(page.getByRole("button", { name: "Save" })).toBeEnabled();
+    });
+  });
+
+  test.describe("Column types", () => {
+    test("columns of every type are offered", async ({ mount, page }) => {
+      await mount("Filtering/FilterBar/FilterEditor/NewFilterAllColumnTypes");
       await assertComboboxReady(page);
-      await expect(
-        page.getByRole("option", { name: "side", exact: true }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole("option", { name: "supported", exact: true }),
-      ).toHaveCount(0);
-      await expect(
-        page.getByRole("option", { name: "wishlist", exact: true }),
-      ).toHaveCount(0);
+      for (const name of [
+        "side",
+        "lotSize",
+        "tradeId",
+        "price",
+        "supported",
+        "wishlist",
+        "notional",
+        "closePrice",
+        "fxRate",
+        "weight",
+        "tradeDate",
+      ]) {
+        await expect(
+          page.getByRole("option", { name, exact: true }),
+        ).toBeVisible();
+      }
     });
   });
 

@@ -176,3 +176,40 @@ export const EditNumericFilter = (props: Partial<FilterEditorProps>) => {
 
   return <FilterEditorTemplate {...props} filter={filter} />;
 };
+
+/** tags=data-consumer */
+export const EditScaledDecimalFilter = (props: Partial<FilterEditorProps>) => {
+  const filter = useMemo<Filter>(
+    () => ({
+      column: "closePrice",
+      op: ">",
+      value: "1234.5678",
+      extendedOptions: { type: "ScaledDecimal", scale: 4 },
+    }),
+    [],
+  );
+
+  return (
+    <FilterEditorTemplate
+      {...props}
+      columnDescriptors={getSchema("instrumentsExtended").columns}
+      filter={filter}
+    />
+  );
+};
+
+/** tags=data-consumer */
+export const EditBooleanFilter = (props: Partial<FilterEditorProps>) => {
+  const filter = useMemo<Filter>(
+    () => ({ column: "supported", op: "=", value: false }),
+    [],
+  );
+
+  return (
+    <FilterEditorTemplate
+      {...props}
+      columnDescriptors={getSchema("instrumentsExtended").columns}
+      filter={filter}
+    />
+  );
+};
