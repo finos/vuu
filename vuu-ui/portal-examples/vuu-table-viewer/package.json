@@ -28,7 +28,7 @@
     "@vuu-ui/vuu-protocol-types": "5.0.0-alpha.5",
     "@vuu-ui/vuu-table-types": "5.0.0-alpha.5",
     "@vuu-ui/vuu-utils": "5.0.0-alpha.5",
-    "react-router-dom": "7.18.3"
+    "react-router-dom": "7.18.7"
   },
   "peerDependencies": {
     "clsx": "^2.0.0",

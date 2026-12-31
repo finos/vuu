@@ -24,7 +24,7 @@
     "@vuu-ui/core": "5.0.0-alpha.5",
     "@vuu-ui/vuu-datatable": "5.0.0-alpha.5",
     "@vuu-ui/vuu-notifications": "5.0.0-alpha.5",
-    "react-router-dom": "7.18.3"
+    "react-router-dom": "7.18.7"
   },
   "peerDependencies": {
     "clsx": "^2.0.0",

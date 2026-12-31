@@ -43,7 +43,6 @@
     "check:cycles": "node ./scripts/check-package-cycles.ts",
     "format:check": "biome check --skip=lint --skip=assist",
     "format": "biome format --write .",
-    "bump:versions": "node ./scripts/bump-versions.ts",
     "deploy:websocket-test": "node ./tools/deploy-websocket-test.mjs",
     "type-defs": "node ./scripts/build-all-type-defs.mjs",
     "showcase": "npm run build:theme-model && cd showcase && node ../tools/vuu-showcase/scripts/showcase-dev.ts",

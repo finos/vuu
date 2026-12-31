@@ -186,7 +186,7 @@ const server = await createServer({
         alias: [
           {
             find: /^@vuu-ui\/vuu-data-test$/,
-            replacement: "@heswell/vuu-data-engine-local",
+            replacement: "@heswell/vuu-data-engine-local/legacy",
           },
         ],
       }
