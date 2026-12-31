@@ -95,7 +95,7 @@ class JoinsOfJoinsTableTest extends AnyFeatureSpec with Matchers with ViewPortSe
         joinFields = Seq("ccyCross", "orderId")
       ),
       baseTable = ordersDef,
-      joinColumns = Columns.allFrom(ordersDef) ++ Columns.allFromExceptDefaultAnd(pricesDef, "ric") ++ Columns.allFrom(fxDef),
+      joinColumns = Columns.allFrom(ordersDef) ++ Columns.allFromExceptDefaultAnd(pricesDef, "ric") ++ Columns.allFromExceptDefaultAnd(fxDef),
       JoinTo(
         table = pricesDef,
         joinSpec = JoinSpec(left = "ric", right = "ric", LeftOuterJoin)
@@ -211,7 +211,7 @@ class JoinsOfJoinsTableTest extends AnyFeatureSpec with Matchers with ViewPortSe
         visibility = Public,
         joinFields = Seq("ccyCross", "orderId"),
       ),
-      joinColumns = Columns.allFrom(ordersDef) ++ Columns.allFromExceptDefaultAnd(pricesDef, "ric") ++ Columns.allFrom(fxDef),
+      joinColumns = Columns.allFrom(ordersDef) ++ Columns.allFromExceptDefaultAnd(pricesDef, "ric") ++ Columns.allFromExceptDefaultAnd(fxDef),
       JoinTo(
         table = pricesDef,
         joinSpec = JoinSpec(left = "ric", right = "ric", LeftOuterJoin)

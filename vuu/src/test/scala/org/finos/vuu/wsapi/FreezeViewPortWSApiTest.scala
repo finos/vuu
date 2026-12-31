@@ -291,7 +291,7 @@ class FreezeViewPortWSApiTest extends WebSocketApiTestBase {
       name = joinTableName1,
       baseTable = leftTableDef1,
       joinOptions = JoinTableDefOptions(),
-      joinColumns = Columns.allFrom(leftTableDef1) ++ Columns.allFromExceptDefaultAnd(rightTableDef1),
+      joinColumns = Columns.allFrom(leftTableDef1) ++ Columns.allFromExceptDefaultAnd(rightTableDef1, "Id"),
       joins =
         JoinTo(
           table = rightTableDef1,
@@ -303,7 +303,7 @@ class FreezeViewPortWSApiTest extends WebSocketApiTestBase {
       name = joinTableName2,
       baseTable = leftTableDef2,
       joinOptions = JoinTableDefOptions(),
-      joinColumns = Columns.allFrom(leftTableDef2) ++ Columns.allFromExceptDefaultAnd(rightTableDef2),
+      joinColumns = Columns.allFrom(leftTableDef2) ++ Columns.allFromExceptDefaultAnd(rightTableDef2, "Id"),
       joins =
         JoinTo(
           table = rightTableDef2,
