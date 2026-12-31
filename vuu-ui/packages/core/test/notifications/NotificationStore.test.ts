@@ -204,6 +204,15 @@ describe("NotificationStore", () => {
     expect(keys(store.query({ read: true }))).toEqual(["s1:1"]);
   });
 
+  it("puts the last added first when times are equal", () => {
+    const store = new NotificationStore();
+    store.upsert(notification("1"));
+    expect(store.latest()?.id).toBe("1");
+    store.upsert(notification("2"));
+    expect(store.latest()?.id).toBe("2");
+    expect(store.query().map(({ id }) => id)).toEqual(["2", "1"]);
+  });
+
   it("evicts the oldest read notifications first over the cap", () => {
     const store = new NotificationStore({ maxNotifications: 2 });
     store.upsert(notification("1", { createdAt: 1 }));

@@ -467,7 +467,11 @@ export class NotificationStore {
 
   #getSorted() {
     if (!this.#sorted) {
-      this.#sorted = [...this.#notifications.values()].sort(newestFirst);
+      // Reversed first, so that of notifications with equal times the last
+      // added comes first.
+      this.#sorted = [...this.#notifications.values()]
+        .reverse()
+        .sort(newestFirst);
     }
     return this.#sorted;
   }
