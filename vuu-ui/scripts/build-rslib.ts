@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import { copyLicense } from "./copy-license.ts";
 import { readPackageJson, writePackageJSON } from "./package-json.ts";
+import { assertRelativeImports } from "./relative-imports.ts";
 
 const DIST_PATH = "../../dist";
 const LICENCE_PATH = "../../../LICENSE";
@@ -223,6 +224,7 @@ export default async function main() {
                 "src/**/*.ts?(x)",
                 "src/**/*.js",
                 "src/**/*.css",
+                "src/**/*.json",
                 "!src/__tests__/**/*",
               ],
             },
@@ -249,6 +251,7 @@ export default async function main() {
   if (shouldBundleDependencies) {
     await copyBundledDependencies(outPath);
   }
+  assertRelativeImports(outPathSrc);
   await writePackageJSON(
     packageJson,
     outPath,
