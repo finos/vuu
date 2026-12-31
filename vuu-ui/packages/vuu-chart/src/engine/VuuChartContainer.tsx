@@ -1,11 +1,10 @@
+import { useTheme } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { MeasuredContainer, type MeasuredSize } from "@vuu-ui/vuu-ui-controls";
-import { ThemeContext } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import {
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -82,7 +81,7 @@ export const VuuChartContainer = ({
     window: targetWindow,
   });
 
-  const { themeMode } = useContext(ThemeContext);
+  const { mode: themeMode } = useTheme();
   const [chartElement, setChartElement] = useState<HTMLDivElement | null>(null);
   const [chart, setChart] = useState<ECharts | undefined>(undefined);
 
