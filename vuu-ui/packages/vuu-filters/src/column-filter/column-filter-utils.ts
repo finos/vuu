@@ -25,7 +25,9 @@ export const getColumnFilterOperators = (
   operators?: readonly SelectableColumnFilterOp[],
 ): readonly SelectableColumnFilterOp[] => {
   let supported: SelectableColumnFilterOp[];
-  if (isTextColumn(column)) {
+  if (column.serverDataType === "char") {
+    supported = ["="];
+  } else if (isTextColumn(column)) {
     supported = textOperators.filter((op) => op !== "in");
   } else if (
     isNumericColumn(column) ||

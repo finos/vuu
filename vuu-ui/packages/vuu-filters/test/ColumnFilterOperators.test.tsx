@@ -49,6 +49,14 @@ describe("ColumnFilter operator options", () => {
     ).toEqual(["=", "!="]);
   });
 
+  it("offers only = for char columns", () => {
+    const side: ColumnDescriptor = { name: "side", serverDataType: "char" };
+    expect(getColumnFilterOperators(side)).toEqual(["="]);
+    expect(() => getColumnFilterOperators(side, ["=", "contains"])).toThrow(
+      "invalid operators",
+    );
+  });
+
   it("preserves configured order and allows opt-in range operators", () => {
     const operators = getColumnFilterOperators(price, [
       ">",
