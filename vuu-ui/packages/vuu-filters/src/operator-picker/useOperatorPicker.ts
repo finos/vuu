@@ -8,11 +8,15 @@ import {
 import { dispatchKeyboardEvent } from "@vuu-ui/vuu-utils";
 import { FilterClauseOp } from "@vuu-ui/vuu-filter-types";
 
-export const useOperatorPicker = ({
+/**
+ * State for a combobox that picks one of a fixed set of options, e.g an
+ * operator. The first option is highlighted when the list opens on focus.
+ */
+export const useOperatorPicker = <T extends string = FilterClauseOp>({
   onSelect,
   value: valueProp,
 }: {
-  onSelect: (evt: SyntheticEvent, op: FilterClauseOp) => void;
+  onSelect: (evt: SyntheticEvent, op: T) => void;
   value: string;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -47,7 +51,7 @@ export const useOperatorPicker = ({
   );
 
   const handleSelectionChange = useCallback(
-    (evt: SyntheticEvent, [newSelected]: FilterClauseOp[]) => {
+    (evt: SyntheticEvent, [newSelected]: T[]) => {
       onSelect?.(evt, newSelected);
       setValue(newSelected ?? "");
       setTypedText("");

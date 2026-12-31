@@ -1,4 +1,5 @@
 import {
+  ExtendedFilterOptions,
   Filter,
   FilterClause,
   FilterClauseOp,
@@ -166,11 +167,13 @@ export class FilterClauseModel extends EventEmitter<FilterClauseModelEvents> {
       | boolean
       | boolean[],
     isFinal = true,
+    extendedOptions?: ExtendedFilterOptions,
   ) {
     if (isSingleValueFilter(this.#filterClause)) {
       this.#filterClause = {
         ...this.#filterClause,
         value,
+        ...(extendedOptions && { extendedOptions }),
       } as SingleValueFilterClause;
     } else if (Array.isArray(value)) {
       this.#filterClause = {

@@ -1,6 +1,8 @@
 import { TableSchemaTable } from "@vuu-ui/vuu-data-types";
 import cx from "clsx";
 import { useFilterClause } from "../useFilterClause";
+import { FilterClauseValueEditorBoolean } from "./FilterClauseValueEditorBoolean";
+import { FilterClauseValueEditorDecimal } from "./FilterClauseValueEditorDecimal";
 import { FilterClauseValueEditorNumber } from "./FilterClauseValueEditorNumber";
 import { FilterClauseValueEditorText } from "./FilterClauseValueEditorText";
 
@@ -111,6 +113,39 @@ export const FilterClauseValueEditor = forwardRef(
             operator={operator}
             ref={forwardedRef}
             value={typeof value === "number" ? value : undefined}
+          />
+        );
+      case "boolean":
+        return (
+          <FilterClauseValueEditorBoolean
+            inputProps={inputProps}
+            className={cx(`${classBase}Field`, `${classBase}Value`)}
+            column={selectedColumn}
+            data-field="value"
+            dropdownOnAutofocus={dropdownOnAutofocus}
+            onChangeValue={onChangeValue}
+            ref={forwardedRef}
+            value={typeof value === "boolean" ? value : undefined}
+          />
+        );
+      case "scaleddecimal2":
+      case "scaleddecimal4":
+      case "scaleddecimal6":
+      case "scaleddecimal8":
+        return (
+          <FilterClauseValueEditorDecimal
+            inputProps={inputProps}
+            className={cx(`${classBase}Field`, `${classBase}Value`)}
+            column={selectedColumn}
+            data-field="value"
+            onChangeValue={onChangeValue}
+            operator={operator}
+            ref={forwardedRef}
+            value={
+              typeof value === "string" || typeof value === "number"
+                ? `${value}`
+                : undefined
+            }
           />
         );
       default:
