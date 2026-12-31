@@ -4,12 +4,10 @@ import type {
   DefaultTableConfiguration,
 } from "@vuu-ui/vuu-table-types";
 import { createContext, useContext } from "react";
-import { LookupTableProvider } from "./feature-utils";
 
 export interface ShellContextProps {
   getDefaultColumnConfig?: DefaultColumnConfiguration;
   getDefaultTableConfig?: DefaultTableConfiguration;
-  getLookupValues?: LookupTableProvider;
   handleRpcResponse?: RpcResponseHandler;
 }
 

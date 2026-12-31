@@ -1,131 +1,75 @@
+import { type LookupRow, useLookupOptions } from "@vuu-ui/vuu-data-editing";
+import type { ColumnDescriptor, ListOption } from "@vuu-ui/vuu-table-types";
 import {
-  ColumnDescriptor,
-  ListOption,
-  LookupTableDetails,
-} from "@vuu-ui/vuu-table-types";
-import { VuuDataSource } from "@vuu-ui/vuu-data-remote";
-import {
-  buildColumnMap,
   getSelectedOption,
   isLookupRenderer,
   isTypeDescriptor,
   isValueListRenderer,
-  Range,
-  useShellContext,
 } from "@vuu-ui/vuu-utils";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
-const NO_VALUES: ListOption[] = [];
+/** A lookup column offers every row of its lookup table. */
+const ALL_ROWS = Number.POSITIVE_INFINITY;
 
 const toListOption = (value: string): ListOption => ({
   label: value,
   value,
 });
 
-const lookupValueMap = new Map<string, Promise<ListOption[]>>();
-
-const loadLookupValues = ({
-  labelColumn,
-  table,
-  valueColumn,
-}: LookupTableDetails): Promise<ListOption[]> => {
-  const tableKey = `${table.module}:${table.table}`;
-  const lookupValues = lookupValueMap.get(tableKey);
-  if (lookupValues) {
-    return lookupValues;
-  } else {
-    const promise: Promise<ListOption[]> = new Promise((resolve) => {
-      const columns = [valueColumn, labelColumn];
-      const columnMap = buildColumnMap(columns);
-      const dataSource = new VuuDataSource({
-        bufferSize: 0,
-        table,
-      });
-      dataSource.subscribe(
-        {
-          columns,
-          range: Range(0, 100),
-        },
-        (message) => {
-          if (message.type === "viewport-update") {
-            //TODO check we have full dataset
-            if (message.rows) {
-              const listOptions = message.rows.map<ListOption>((row) => ({
-                value: row[columnMap[valueColumn]] as string | number,
-                label: row[columnMap[labelColumn]] as string,
-              }));
-              resolve(listOptions);
-              dataSource.unsubscribe();
-            }
-          }
-        },
-      );
-    });
-    lookupValueMap.set(tableKey, promise);
-    return promise;
-  }
-};
-
-type LookupState = {
-  initialValue: ListOption | null;
-  values: ListOption[];
-};
-
-const getLookupDetails = ({ name, type }: ColumnDescriptor) => {
-  if (isTypeDescriptor(type) && isLookupRenderer(type.renderer)) {
-    return type.renderer.lookup;
-  } else {
+/**
+ * The options of a column with a `values` or `lookup` renderer, and the
+ * option matching the cell's value. Lookup options come from the lookup
+ * table, shared by every cell of the column.
+ */
+export const useLookupValues = (
+  { name, type }: ColumnDescriptor,
+  cellValue: number | string,
+) => {
+  const renderer = isTypeDescriptor(type) ? type.renderer : undefined;
+  const fixedValues = isValueListRenderer(renderer)
+    ? renderer.values
+    : undefined;
+  const lookup = isLookupRenderer(renderer) ? renderer.lookup : undefined;
+  if (fixedValues === undefined && lookup === undefined) {
     throw Error(
       `useLookupValues column ${name} is not configured to use lookup values`,
     );
   }
-};
 
-export const useLookupValues = (
-  column: ColumnDescriptor,
-  initialValueProp: number | string,
-) => {
-  const { type: columnType } = column;
-  const { getLookupValues } = useShellContext();
+  const valueColumn = lookup?.valueColumn;
+  const labelColumn = lookup?.labelColumn;
+  const columns = useMemo(
+    () => (valueColumn && labelColumn ? [valueColumn, labelColumn] : []),
+    [labelColumn, valueColumn],
+  );
+  const mapRow = useMemo(
+    () =>
+      valueColumn && labelColumn
+        ? (row: LookupRow): ListOption => ({
+            label: String(row[labelColumn]),
+            value: row[valueColumn] as number | string,
+          })
+        : undefined,
+    [labelColumn, valueColumn],
+  );
 
-  const initialState = useMemo<LookupState>(() => {
-    if (
-      isTypeDescriptor(columnType) &&
-      isValueListRenderer(columnType?.renderer)
-    ) {
-      const values = columnType.renderer.values.map(toListOption);
-      return {
-        initialValue: getSelectedOption(values, initialValueProp) ?? null,
-        values,
-      };
-    } else {
-      const lookupDetails = getLookupDetails(column);
-      const values = getLookupValues?.(lookupDetails.table) ?? NO_VALUES;
+  const { options } = useLookupOptions<ListOption>({
+    columns,
+    enabled: lookup !== undefined,
+    mapRow,
+    maxRows: ALL_ROWS,
+    table: lookup?.table,
+  });
 
-      return {
-        initialValue: getSelectedOption(values, initialValueProp) ?? null,
-        values,
-      };
-    }
-  }, [column, columnType, getLookupValues, initialValueProp]);
+  const fixedOptions = useMemo(
+    () => fixedValues?.map(toListOption),
+    [fixedValues],
+  );
+  const values = fixedOptions ?? options;
+  const initialValue = useMemo(
+    () => getSelectedOption(values, cellValue) ?? null,
+    [cellValue, values],
+  );
 
-  const [{ initialValue, values }, setLookupState] =
-    useState<LookupState>(initialState);
-
-  useMemo(() => {
-    if (values === NO_VALUES) {
-      const lookupDetails = getLookupDetails(column);
-      loadLookupValues(lookupDetails).then((values) =>
-        setLookupState({
-          initialValue: getSelectedOption(values, initialValueProp) ?? null,
-          values,
-        }),
-      );
-    }
-  }, [values, column, initialValueProp]);
-
-  return {
-    initialValue,
-    values,
-  };
+  return { initialValue, values };
 };

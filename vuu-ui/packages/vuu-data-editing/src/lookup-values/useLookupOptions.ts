@@ -1,16 +1,12 @@
-import type {
-  DataSourceSubscribeCallback,
-  DataSourceRow,
-} from "@vuu-ui/vuu-data-types";
+import type { DataSourceRow } from "@vuu-ui/vuu-data-types";
 import type { VuuRowDataItemType, VuuTable } from "@vuu-ui/vuu-protocol-types";
-import { useData } from "@vuu-ui/core";
-import { Range } from "@vuu-ui/vuu-utils";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
+import { useLookupRows } from "./useLookupRows";
 import {
   lookupOptionsFromRows,
   type LookupOption,
   type OptionMap,
-} from "./useLookupValues";
+} from "./lookup-utils";
 
 const DATA_ROW_COLUMN_OFFSET = 10;
 
@@ -48,9 +44,11 @@ const rowToRecord = (columns: string[], row: DataSourceRow): LookupRow =>
   ) as LookupRow;
 
 /**
- * Subscribes to a (typically small) lookup table and maps its rows to
- * options, e.g. for a dropdown. Unlike `useLookupValues`, this supports any
- * row mapping, a filter and a row limit, and reports `loading` and `error`.
+ * Maps the rows of a (typically small) lookup table to options, e.g. for a
+ * dropdown. Unlike `useLookupValues`, this supports any row mapping, a filter
+ * and a row limit, and reports `loading` and `error`. Every caller with the
+ * same table, columns and filter shares one subscription, and the options
+ * follow changes to the lookup table.
  *
  * Pass stable (memoized) values for `optionMap`, `columns` and `mapRow`.
  */
@@ -63,14 +61,6 @@ export const useLookupOptions = <T = LookupOption>({
   optionMap,
   table,
 }: LookupOptionsHookProps<T>): LookupOptionsHookResult<T> => {
-  const { VuuDataSource } = useData();
-  const [state, setState] = useState<LookupOptionsHookResult<T>>({
-    loading: false,
-    options: [],
-  });
-  const mapRowRef = useRef(mapRow);
-  mapRowRef.current = mapRow;
-
   const columns = useMemo<string[]>(() => {
     if (columnsProp) {
       return [...columnsProp];
@@ -84,91 +74,63 @@ export const useLookupOptions = <T = LookupOption>({
     return [];
   }, [columnsProp, optionMap]);
 
-  const dataSource = useMemo(
-    () =>
-      enabled && table && columns.length > 0
-        ? new VuuDataSource({
-            columns,
-            filterSpec: filter ? { filter } : undefined,
-            table,
-          })
-        : undefined,
-    [VuuDataSource, columns, enabled, filter, table],
-  );
+  const hasMapping = mapRow !== undefined || optionMap !== undefined;
+  const {
+    columns: subscribedColumns,
+    error,
+    loading,
+    rows,
+  } = useLookupRows({
+    columns,
+    enabled: enabled && hasMapping,
+    filter,
+    table,
+  });
 
-  useEffect(() => {
-    if (!dataSource) {
-      setState({ loading: false, options: [] });
-      return;
-    }
-    if (!mapRowRef.current && !optionMap) {
-      setState({
+  return useMemo<LookupOptionsHookResult<T>>(() => {
+    if (!enabled || !table || columns.length === 0) {
+      return { loading: false, options: [] };
+    } else if (!hasMapping) {
+      return {
         error: new Error(
           "[useLookupOptions] either optionMap or mapRow must be provided",
         ),
         loading: false,
         options: [],
-      });
-      return;
+      };
+    } else if (error) {
+      return { error, loading: false, options: [] };
+    } else if (loading || subscribedColumns === undefined) {
+      return { loading: true, options: [] };
     }
-
-    setState({ loading: true, options: [] });
-    let active = true;
-    let subscribedColumns: string[] | undefined;
-
-    const fail = (error: Error) => {
-      if (active) {
-        setState({ error, loading: false, options: [] });
-      }
-    };
-
-    const subscribe: DataSourceSubscribeCallback = (message) => {
-      if (!active) return;
-      if (message.type === "subscribed") {
-        subscribedColumns = message.columns;
-      } else if (message.type === "viewport-update" && subscribedColumns) {
-        if (message.rows === undefined) {
-          if (message.size === 0) {
-            setState({ loading: false, options: [] });
-          }
-          return;
-        }
-        try {
-          const rows = message.rows.slice(0, maxRows);
-          const mapper = mapRowRef.current;
-          const options = mapper
-            ? rows.map((row) =>
-                mapper(rowToRecord(subscribedColumns as string[], row)),
-              )
-            : (lookupOptionsFromRows(
-                subscribedColumns,
-                rows,
-                optionMap as OptionMap,
-              ) as T[]);
-          setState({ loading: false, options });
-        } catch (cause) {
-          fail(cause instanceof Error ? cause : new Error(String(cause)));
-        }
-      } else if (message.type === "subscribe-failed") {
-        fail(
-          new Error(
-            `[useLookupOptions] subscription to ${table?.table} failed: ${message.msg}`,
-          ),
-        );
-      }
-    };
-
-    dataSource
-      .subscribe({ range: Range(0, maxRows) }, subscribe)
-      .catch((cause) =>
-        fail(cause instanceof Error ? cause : new Error(String(cause))),
-      );
-
-    return () => {
-      active = false;
-      dataSource.unsubscribe();
-    };
-  }, [dataSource, maxRows, optionMap, table]);
-
-  return state;
+    try {
+      const limitedRows = rows.slice(0, maxRows);
+      const options = mapRow
+        ? limitedRows.map((row) => mapRow(rowToRecord(subscribedColumns, row)))
+        : (lookupOptionsFromRows(
+            subscribedColumns,
+            limitedRows,
+            optionMap as OptionMap,
+          ) as T[]);
+      return { loading: false, options };
+    } catch (cause) {
+      return {
+        error: cause instanceof Error ? cause : new Error(String(cause)),
+        loading: false,
+        options: [],
+      };
+    }
+  }, [
+    columns,
+    enabled,
+    error,
+    hasMapping,
+    loading,
+    mapRow,
+    maxRows,
+    optionMap,
+    rows,
+    subscribedColumns,
+    table,
+  ]);
 };
