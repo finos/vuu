@@ -23,6 +23,7 @@ import type {
   HTMLAttributes,
   MouseEvent,
   ReactNode,
+  Ref,
 } from "react";
 
 export declare type DatePattern =
@@ -618,6 +619,12 @@ export interface BaseRowProps {
 
 export interface RowProps extends BaseRowProps {
   dataRow: DataRow;
+  /**
+   * Set when rows can be dragged. A custom Row must attach it to its root
+   * element, along with tabIndex.
+   */
+  ref?: Ref<HTMLDivElement>;
+  tabIndex?: number;
   groupToggleTarget?: GroupToggleTarget;
   highlighted?: boolean;
   /**
@@ -639,6 +646,24 @@ export interface RowProps extends BaseRowProps {
   treeColumnName?: string;
   zebraStripes?: boolean;
 }
+
+/**
+ * How a Table takes part in row drag and drop.
+ * - `drag-copy`: rows can be dragged out of the table, the table is unchanged.
+ * - `drop-only`: rows dragged from another table can be dropped on this one.
+ *
+ * Both tables must be within the same DragDropProvider.
+ */
+export declare type TableDragDropMode = "drag-copy" | "drop-only";
+
+export interface TableRowDrop {
+  /** The row that was dragged. */
+  row: DataRow;
+  /** The id of the Table it was dragged from. */
+  sourceTableId: string;
+}
+
+export declare type TableRowDropHandler = (drop: TableRowDrop) => void;
 
 export interface HeaderCellProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "id" | "onClick"> {

@@ -298,7 +298,6 @@ export const dispatchKeyboardEvent = (
 
 export type VuuDomEventType =
   | "vuu-commit"
-  | "vuu-dropped"
   | "vuu-begin-edit"
   | "vuu-enter-edit-mode"
   | "vuu-exit-edit-mode";

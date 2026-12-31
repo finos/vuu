@@ -1,17 +1,10 @@
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import { TableSearch } from "@vuu-ui/vuu-table-extras";
-import { DragDropProvider, useDragDropProvider } from "@vuu-ui/vuu-ui-controls";
-import type { DataSourceRow, TableSchema } from "@vuu-ui/vuu-data-types";
-import type { GlobalDropHandler } from "@vuu-ui/vuu-ui-controls";
-import {
-  HTMLAttributes,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import type { TableSchema } from "@vuu-ui/vuu-data-types";
+import { DragDropProvider } from "@vuu-ui/vuu-utils";
+import { useMemo, useState } from "react";
 import { useData, VuuDataSourceProvider } from "@vuu-ui/core";
-import { Table, TableProps } from "@vuu-ui/vuu-table";
+import { Table, TableProps, useTableRowDrop } from "@vuu-ui/vuu-table";
 import {
   Accordion,
   AccordionGroup,
@@ -19,7 +12,7 @@ import {
   AccordionPanel,
   FlexLayout,
 } from "@salt-ds/core";
-import { TableConfig } from "@vuu-ui/vuu-table-types";
+import type { DataRow, TableConfig } from "@vuu-ui/vuu-table-types";
 
 const TableSearchTemplate = ({
   schema,
@@ -85,66 +78,38 @@ export const InstrumentSearchVuuInstruments = () => {
   );
 };
 
-type DropTargetProps = HTMLAttributes<HTMLDivElement>;
-const DropTarget = ({ id, ...htmlAttributes }: DropTargetProps) => {
-  const [instrument, setInstrument] = useState<DataSourceRow>();
-  const { isDragSource, isDropTarget, register } = useDragDropProvider(id);
-
-  console.log(
-    `DropTarget isDragSource ${isDragSource} isDropTarget ${isDropTarget}`,
-  );
-
-  const acceptDrop = useCallback<GlobalDropHandler>((dragState) => {
-    console.log({ payload: dragState.payload });
-    setInstrument(dragState.payload as DataSourceRow);
-  }, []);
-
-  useEffect(() => {
-    if (id && (isDragSource || isDropTarget)) {
-      register(id, false, acceptDrop);
-    }
-  }, [acceptDrop, id, isDragSource, isDropTarget, register]);
+const InstrumentDropTarget = () => {
+  const [instrument, setInstrument] = useState<DataRow>();
+  const { isDropTarget, ref } = useTableRowDrop({
+    id: "drop-target",
+    onDrop: ({ row }) => setInstrument(row),
+  });
 
   return (
-    <div {...htmlAttributes} id={id} style={{ background: "yellow", flex: 1 }}>
-      {instrument ? (
-        <>
-          <span>{instrument[8]}</span>
-          <span> - </span>
-          <span>{instrument[10]}</span>
-        </>
-      ) : null}
+    <div
+      data-testid="drop-target"
+      ref={ref}
+      style={{
+        background: isDropTarget ? "lightgreen" : "yellow",
+        flex: 1,
+      }}
+    >
+      {instrument ? `${instrument.ric} - ${instrument.description}` : null}
     </div>
   );
 };
 
 export const InstrumentSearchDragDrop = () => {
   const schema = getSchema("instruments");
-
-  const dragSource = useMemo(
-    () => ({
-      "source-table": { dropTargets: "drop-target" },
-    }),
-    [],
-  );
-
-  const handleDragStart = useCallback(() => {
-    console.log("DragStart");
-  }, []);
-
   return (
     <LocalDataSourceProvider>
-      <DragDropProvider dragSources={dragSource}>
+      <DragDropProvider>
         <FlexLayout gap={0}>
           <TableSearchTemplate
             schema={schema}
-            TableProps={{
-              allowDragDrop: "drag-copy",
-              id: "source-table",
-              onDragStart: handleDragStart,
-            }}
+            TableProps={{ allowDragDrop: "drag-copy", id: "source-table" }}
           />
-          <DropTarget id="drop-target" />
+          <InstrumentDropTarget />
         </FlexLayout>
       </DragDropProvider>
     </LocalDataSourceProvider>

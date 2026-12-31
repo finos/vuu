@@ -29,6 +29,10 @@ export * from "./header-cell";
 export { dataRowFactory, type DataRowFunc } from "./data-row/DataRow";
 export * from "./pagination";
 export { Row } from "./Row";
+export {
+  type TableRowDropProps,
+  useTableRowDrop,
+} from "./row-drag-drop/useTableRowDrop";
 export * from "./Table";
 export * from "./table-cell";
 export * from "./table-config";

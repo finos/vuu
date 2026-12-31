@@ -6,9 +6,9 @@ import {
 } from "@vuu-ui/vuu-data-types";
 import { NotificationType, useNotifications } from "@vuu-ui/vuu-notifications";
 import type {
-  DataRow,
   TableConfig,
   TableConfigChangeHandler,
+  TableRowDropHandler,
 } from "@vuu-ui/vuu-table-types";
 import { type ColumnMap, metadataKeys, Range } from "@vuu-ui/vuu-utils";
 import { ReactElement, useCallback, useEffect, useMemo, useState } from "react";
@@ -19,7 +19,6 @@ import type { BasketChangeHandler } from "./basket-toolbar";
 import { NewBasketDialog } from "./new-basket-dialog/NewBasketDialog";
 import { type BasketCreatedHandler } from "./new-basket-dialog/useNewBasketDialog";
 import { useBasketTradingDataSources } from "./useBasketTradingDatasources";
-import type { DragDropState } from "@vuu-ui/vuu-ui-controls";
 import { usePanelState } from "./usePanelState";
 
 const { KEY } = metadataKeys;
@@ -252,36 +251,33 @@ export const useBasketTrading = (componentId?: string) => {
     menuBuilder,
   };
 
-  const handleDropInstrument = useCallback(
-    (dragDropState: DragDropState) => {
-      const constituentRow = dragDropState.payload as DataRow | null;
-      if (constituentRow) {
-        const ric = constituentRow.ric as string;
-        dataSourceBasketTradingConstituentJoin
-          ?.rpcRequest?.({
-            params: { ric },
-            rpcName: "addConstituent",
-            type: "RPC_REQUEST",
-          })
-          .then((response) => {
-            if (response?.type === "SUCCESS_RESULT") {
-              showNotification?.({
-                content: `${ric} added to basket`,
-                header: "Add Constituent to Basket",
-                status: "success",
-                type: NotificationType.Toast,
-              });
-            } else if (response?.type === "ERROR_RESULT") {
-              showNotification?.({
-                content:
-                  response?.errorMessage ?? `Failed to add ${ric} to basket`,
-                header: "Add Constituent to Basket",
-                status: "error",
-                type: NotificationType.Toast,
-              });
-            }
-          });
-      }
+  const handleDropInstrument = useCallback<TableRowDropHandler>(
+    ({ row }) => {
+      const ric = row.ric as string;
+      dataSourceBasketTradingConstituentJoin
+        ?.rpcRequest?.({
+          params: { ric },
+          rpcName: "addConstituent",
+          type: "RPC_REQUEST",
+        })
+        .then((response) => {
+          if (response?.type === "SUCCESS_RESULT") {
+            showNotification?.({
+              content: `${ric} added to basket`,
+              header: "Add Constituent to Basket",
+              status: "success",
+              type: NotificationType.Toast,
+            });
+          } else if (response?.type === "ERROR_RESULT") {
+            showNotification?.({
+              content:
+                response?.errorMessage ?? `Failed to add ${ric} to basket`,
+              header: "Add Constituent to Basket",
+              status: "error",
+              type: NotificationType.Toast,
+            });
+          }
+        });
     },
     [dataSourceBasketTradingConstituentJoin, showNotification],
   );
