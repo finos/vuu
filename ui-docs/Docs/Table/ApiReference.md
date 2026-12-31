@@ -101,11 +101,12 @@ See [Accessibility](https://finos.github.io/vuu/ui-docs/Docs/Table/Accessibility
 
 ### Drag and drop
 
-| Prop            | Type                                                                              | Description                                    |
-| --------------- | --------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `allowDragDrop` | `boolean \| "drop-indicator" \| "natural-movement" \| "drag-copy" \| "drop-only"` | Lets users drag rows, using the given strategy. |
-| `onDragStart`   | `DragStartHandler`                                                                | Called when a row drag starts.                 |
-| `onDrop`        | `(dragDropState: DragDropState) => void`                                          | Called when a dragged row is dropped.          |
+Rows can be dragged from one table and dropped on another. Put both tables inside a `DragDropProvider` (from `@vuu-ui/vuu-utils`) and give each an `id`. To drop rows on something other than a table, use the `useTableRowDrop` hook from `@vuu-ui/vuu-table`.
+
+| Prop            | Type                                         | Description                                                                                                          |
+| --------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `allowDragDrop` | `"drag-copy" \| "drop-only"`                 | `drag-copy`: rows can be dragged out of this table, which is unchanged. `drop-only`: rows can be dropped on this table. |
+| `onDrop`        | `(drop: { row; sourceTableId }) => void`     | With `drop-only`, called with the dropped row and the id of the table it came from.                                  |
 
 ### Experimental
 
