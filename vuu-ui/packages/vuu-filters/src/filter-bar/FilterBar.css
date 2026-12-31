@@ -68,7 +68,8 @@
   display: none;
 }
 
-.vuuCustomFilters-add {
+.vuuCustomFilters-add,
+.vuuSavedFiltersMenu {
   --saltButton-height: var(--filterbar-item-height);
   --saltButton-width: var(--filterbar-item-height);
   --vuuButtonIcon-color: var(--salt-content-secondary-foreground);

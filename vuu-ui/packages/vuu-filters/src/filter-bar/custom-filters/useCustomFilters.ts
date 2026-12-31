@@ -297,6 +297,28 @@ export const useCustomFilters = ({
     onExitEditMode: handleExitEditFilterName,
   };
 
+  // A saved filter already in the bar is applied, not added again.
+  const addSavedFilter = useCallback(
+    (filter: Filter) => {
+      const index = filters.findIndex(({ name }) => name === filter.name);
+      if (index === -1) {
+        focusFilterPill(onAddFilter(filter));
+      } else {
+        if (!activeFilterIndex.includes(index)) {
+          onToggleFilterActive(index, true);
+        }
+        focusFilterPill(index);
+      }
+    },
+    [
+      activeFilterIndex,
+      filters,
+      focusFilterPill,
+      onAddFilter,
+      onToggleFilterActive,
+    ],
+  );
+
   const handleClickAddButton = useCallback(() => {
     setInteractedFilterState({
       index: -1,
@@ -342,6 +364,7 @@ export const useCustomFilters = ({
     FilterPillProps,
     activeFilterIndex,
     addButtonProps,
+    addSavedFilter,
     columnsByName,
     filters,
     interactedFilterState,

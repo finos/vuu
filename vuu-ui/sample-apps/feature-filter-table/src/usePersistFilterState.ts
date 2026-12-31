@@ -1,10 +1,5 @@
-import {
-  ContextMenuItemDescriptor,
-  MenuActionHandler,
-  MenuBuilder,
-} from "@vuu-ui/vuu-context-menu";
 import { Filter, FilterState, NamedFilter } from "@vuu-ui/vuu-filter-types";
-import { FilterBarProps } from "@vuu-ui/vuu-filters";
+import type { FilterBarProps, SavedFilter } from "@vuu-ui/vuu-filters";
 import { TableSchema } from "@vuu-ui/vuu-data-types";
 import { useCallback, useMemo, useState } from "react";
 import type { PanelState } from "./usePanelState";
@@ -17,7 +12,7 @@ type FilterBarConfig = {
 };
 
 type SavedFilterMap = {
-  [key: string]: Omit<NamedFilter, "name"> & { name: string }[];
+  [key: string]: SavedFilter[];
 };
 
 const hasFilterWithName = (filters: NamedFilter[], name: string) =>
@@ -146,46 +141,9 @@ export const usePersistFilterState = ({
     [saveFilterToSettings],
   );
 
-  const buildFilterTableMenuOptions = useCallback<MenuBuilder>(
-    (location) => {
-      if (location === "filter-bar-menu") {
-        const savedFilters = getSavedFilters();
-        if (savedFilters.length > 0) {
-          return savedFilters.map((filter) => ({
-            id: "add-filter",
-            label: filter.name,
-            options: { filter },
-          }));
-        } else {
-          return [
-            {
-              label: `You have no saved filters for this table`,
-              id: `no-action`,
-            } as ContextMenuItemDescriptor,
-          ];
-        }
-      } else {
-        return [];
-      }
-    },
-    [getSavedFilters],
-  );
-
-  const handleFilterTableMenuAction = useCallback<MenuActionHandler>(
-    (menuItemId) => {
-      if (menuItemId === "add-filter") {
-        return true;
-      } else {
-        return false;
-      }
-    },
-    [],
-  );
-
   return {
-    buildFilterTableMenuOptions,
     filterState,
-    handleFilterTableMenuAction,
+    getSavedFilters,
     onFilterStateChanged: handleFilterStateChanged,
     onFilterDeleted: handleFilterDeleted,
     onFilterRenamed: handleFilterRenamed,

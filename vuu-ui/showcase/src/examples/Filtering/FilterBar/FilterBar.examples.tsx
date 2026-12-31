@@ -2,6 +2,7 @@ import {
   FilterBar,
   FilterBarProps,
   type QuickFilterValues,
+  type SavedFilter,
 } from "@vuu-ui/vuu-filters";
 import type {
   Filter,
@@ -99,6 +100,7 @@ const DefaultFilterBarCore = ({
   QuickFilterProps,
   columnDescriptors,
   filterState,
+  getSavedFilters,
   onApplyFilter,
   onClearFilter,
   onFilterDeleted,
@@ -163,6 +165,7 @@ const DefaultFilterBarCore = ({
           columnDescriptors={columns}
           data-testid="filterbar"
           filterState={filterState}
+          getSavedFilters={getSavedFilters}
           onApplyFilter={handleApplyFilter}
           onClearFilter={handleClearFilter}
           onFilterDeleted={handleFilterDeleted}
@@ -294,6 +297,33 @@ export const FilterBarOneSimpleFilter = () => {
           activeIndices: [],
         }}
       />
+    </DataSourceProvider>
+  );
+};
+
+const savedFilters: SavedFilter[] = [
+  { column: "currency", name: "Euro", op: "=", value: "EUR" },
+  {
+    name: "London lots",
+    op: "and",
+    filters: [
+      { column: "exchange", op: "=", value: "XLON" },
+      { column: "lotSize", op: ">", value: 1000 },
+    ],
+  },
+];
+
+/**
+ * The Saved filters button lists the filters getSavedFilters returns, to
+ * add to the bar.
+ * tags=data-consumer
+ */
+export const FilterBarSavedFilters = () => {
+  const dataSource = useInstrumentsDataSource();
+
+  return (
+    <DataSourceProvider dataSource={dataSource}>
+      <FilterBarTemplate getSavedFilters={() => savedFilters} />
     </DataSourceProvider>
   );
 };
