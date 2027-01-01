@@ -7,6 +7,13 @@ const header = (page: Page, columnName: string) =>
   page.locator(`.vuuTableHeaderCell[data-column-name="${columnName}"]`);
 
 /**
+ * Auto-size measures the rendered cells, and the rows render after the
+ * table, so a test waits for them before it measures or auto-sizes.
+ */
+const waitForRows = (page: Page) =>
+  expect(page.locator(".vuuTableRow .vuuTableCell").first()).toBeVisible();
+
+/**
  * The width of a column, and how many of its rendered cells, header
  * included, are too narrow for their content.
  */
@@ -54,6 +61,7 @@ test.describe("Table column auto-size", () => {
     page,
   }) => {
     await mount(STORY);
+    await waitForRows(page);
     await header(page, "name")
       .getByRole("button", { name: "Open Column Menu" })
       .click();
@@ -70,6 +78,7 @@ test.describe("Table column auto-size", () => {
     page,
   }) => {
     await mount(STORY, { allowColumnAutoSize: true });
+    await waitForRows(page);
     const before = await getColumnState(page, "name");
     expect(before.width).toBe(60);
     expect(before.truncatedCount).toBeGreaterThan(0);
@@ -89,6 +98,7 @@ test.describe("Table column auto-size", () => {
     page,
   }) => {
     await mount(STORY, { allowColumnAutoSize: true });
+    await waitForRows(page);
     await chooseFromColumnMenu(page, "currency", "Auto-size column");
 
     await expect
@@ -99,6 +109,7 @@ test.describe("Table column auto-size", () => {
 
   test("Auto-size column changes no other column", async ({ mount, page }) => {
     await mount(STORY, { allowColumnAutoSize: true });
+    await waitForRows(page);
     const sectorBefore = await getColumnState(page, "sector");
     await chooseFromColumnMenu(page, "name", "Auto-size column");
     await expect
@@ -115,6 +126,7 @@ test.describe("Table column auto-size", () => {
     page,
   }) => {
     await mount(STORY, { allowColumnAutoSize: true });
+    await waitForRows(page);
     await chooseFromColumnMenu(page, "price", "Auto-size all columns");
 
     await expect
@@ -132,6 +144,7 @@ test.describe("Table column auto-size", () => {
     page,
   }) => {
     await mount(STORY, { allowColumnAutoSize: true });
+    await waitForRows(page);
     await chooseFromColumnMenu(page, "name", "Auto-size column");
     await expect
       .poll(async () => (await getColumnState(page, "name")).width)
@@ -151,6 +164,7 @@ test.describe("Table column auto-size", () => {
     page,
   }) => {
     await mount(STORY, { allowColumnAutoSize: true });
+    await waitForRows(page);
     const nameHeader = header(page, "name");
     await nameHeader.click();
     await expect(nameHeader).toBeFocused();
@@ -184,6 +198,7 @@ test.describe("Table column auto-size", () => {
 
     test("auto-sizes the column", async ({ mount, page }) => {
       await mount(STORY, { allowColumnAutoSize: true });
+      await waitForRows(page);
       await resizeHandle(page, "name").dblclick();
 
       await expect
@@ -198,6 +213,7 @@ test.describe("Table column auto-size", () => {
       page,
     }) => {
       await mount(STORY);
+      await waitForRows(page);
       await resizeHandle(page, "name").dblclick();
       // Give a resize that should not happen time to show
       await page.waitForTimeout(200);
@@ -218,6 +234,7 @@ test.describe("Table column auto-size", () => {
       page,
     }) => {
       await mount(STORY, { allowColumnAutoSize: true });
+      await waitForRows(page);
       await chooseFromColumnMenu(page, "name", "Pin Column");
       await page.getByRole("menuitem", { name: "Pin left" }).click();
       await chooseFromColumnMenu(page, "name", "Auto-size column");
@@ -238,6 +255,7 @@ test.describe("Table column auto-size", () => {
       const errors: string[] = [];
       page.on("pageerror", (err) => errors.push(err.message));
       await mount(STORY, { allowColumnAutoSize: true });
+      await waitForRows(page);
       for (const columnName of ["name", "currency"]) {
         await chooseFromColumnMenu(page, columnName, "Pin Column");
         await page.getByRole("menuitem", { name: "Pin right" }).click();
