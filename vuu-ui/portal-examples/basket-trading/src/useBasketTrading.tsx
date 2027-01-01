@@ -7,11 +7,10 @@ import type {
 } from "@vuu-ui/vuu-data-types";
 import { NotificationType, useNotifications } from "@vuu-ui/vuu-notifications";
 import type {
-  DataRow,
   TableConfig,
   TableConfigChangeHandler,
+  TableRowDropHandler,
 } from "@vuu-ui/vuu-table-types";
-import type { DragDropState } from "@vuu-ui/vuu-ui-controls";
 import { type ColumnMap, metadataKeys, Range } from "@vuu-ui/vuu-utils";
 import {
   type ReactElement,
@@ -270,20 +269,17 @@ export const useBasketTrading = () => {
     menuBuilder,
   };
 
-  const handleDropInstrument = useCallback(
-    async (dragDropState: DragDropState) => {
-      const constituentRow = dragDropState.payload as Partial<DataRow> | null;
+  const handleDropInstrument = useCallback<TableRowDropHandler>(
+    async ({ row }) => {
       try {
         if (
-          !constituentRow ||
-          typeof constituentRow !== "object" ||
-          typeof constituentRow.ric !== "string" ||
+          typeof row.ric !== "string" ||
           !basket ||
           !dataSourceBasketTradingConstituentJoin?.rpcRequest
         ) {
           throw Error("Drop a constituent onto an active basket");
         }
-        const { ric } = constituentRow;
+        const { ric } = row;
         const response =
           await dataSourceBasketTradingConstituentJoin.rpcRequest({
             params: { ric, basketInstanceId: basket.instanceId },

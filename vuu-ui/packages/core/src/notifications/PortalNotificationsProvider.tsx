@@ -11,7 +11,7 @@ import {
 } from "react";
 import { useOptionalIdentityContext } from "../auth/AuthenticationProvider";
 import type { ModuleId } from "../connection-management/ModuleServerMap";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "../data-context/DataProvider";
 import { DEFAULT_PORTAL_ID } from "../persistence/LocalStoragePersistenceBackend";
 import type { LocalVuuServer } from "../VuuServerDescriptor";
 import { NotificationFeedManager } from "./NotificationFeedManager";

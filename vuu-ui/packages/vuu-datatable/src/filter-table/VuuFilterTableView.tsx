@@ -14,7 +14,7 @@ import type {
   TableConfig,
   TableConfigChangeHandler,
 } from "@vuu-ui/vuu-table-types";
-import { applyDefaultColumnConfig, useShellContext } from "@vuu-ui/vuu-utils";
+import { applyDefaultColumnConfig } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { FilterTable } from "./FilterTable";
 
@@ -45,17 +45,15 @@ export const VuuFilterTableView = ({
 }: VuuTableViewProps) => {
   // Read once: later changes come from the table and filter bar themselves.
   const saved = useRef(savedState).current;
-  const { getDefaultColumnConfig, handleRpcResponse } = useShellContext();
 
   const initialConfig = useMemo<TableConfig>(
     () => ({
       ...DEFAULT_TABLE_CONFIG,
       ...saved?.config,
       columns:
-        saved?.config?.columns ??
-        applyDefaultColumnConfig(schema, getDefaultColumnConfig),
+        saved?.config?.columns ?? applyDefaultColumnConfig(schema),
     }),
-    [getDefaultColumnConfig, saved, schema],
+    [saved, schema],
   );
 
   const handleConfigChange = useCallback<TableConfigChangeHandler>(
@@ -110,10 +108,7 @@ export const VuuFilterTableView = ({
     vuuTable: schema.table,
   };
 
-  const { menuActionHandler, menuBuilder } = useVuuMenuActions({
-    dataSource,
-    onRpcResponse: handleRpcResponse,
-  });
+  const { menuActionHandler, menuBuilder } = useVuuMenuActions({ dataSource });
 
   return (
     <ContextMenuProvider

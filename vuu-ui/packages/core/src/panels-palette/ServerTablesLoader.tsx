@@ -6,7 +6,7 @@ import {
   useOptionalVuuConnectionId,
   useVuuServers,
 } from "../auth/AuthenticationProvider";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "../data-context/DataProvider";
 import { useVuuServerConnection } from "../portal-components/vuu-table-component";
 import { useManualVuuServers } from "../portal-servers/ManualVuuServers";
 import { useVuuServerUnreachable } from "../portal-servers/vuu-server-presence";

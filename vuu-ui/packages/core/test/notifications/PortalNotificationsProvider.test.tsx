@@ -12,8 +12,8 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AuthenticationProvider } from "../../src/auth/AuthenticationProvider";
-import { DataProvider } from "@vuu-ui/vuu-utils";
-import type { DataSourceConstructor } from "@vuu-ui/vuu-utils";
+import { DataProvider } from "../../src/data-context/DataProvider";
+import type { DataSourceConstructor } from "../../src/data-context/DataContext";
 import {
   PortalNotificationsProvider,
   useModuleUnreadCount,

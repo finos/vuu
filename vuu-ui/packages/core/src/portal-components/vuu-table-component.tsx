@@ -18,7 +18,8 @@ import type {
 } from "@vuu-ui/vuu-data-types";
 import type { FilterState } from "@vuu-ui/vuu-filter-types";
 import type { TableConfig } from "@vuu-ui/vuu-table-types";
-import { toColumnName, useData } from "@vuu-ui/vuu-utils";
+import { toColumnName } from "@vuu-ui/vuu-utils";
+import { useData } from "../data-context/DataProvider";
 import {
   Component,
   type ComponentType,

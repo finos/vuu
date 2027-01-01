@@ -42,9 +42,5 @@
   },
   "sideEffects": [
     "**/*.css"
-  ],
-  "devDependencies": {
-    "@vuu-ui/vuu-data-types": "5.0.0",
-    "@vuu-ui/vuu-protocol-types": "5.0.0"
-  }
+  ]
 }

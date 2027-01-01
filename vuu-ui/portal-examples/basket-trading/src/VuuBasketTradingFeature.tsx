@@ -1,6 +1,6 @@
 import { FlexItem, StackLayout } from "@salt-ds/core";
 import { SlotContextPanelProvider } from "@vuu-ui/core";
-import { DragDropProvider } from "@vuu-ui/vuu-ui-controls";
+import { DragDropProvider } from "@vuu-ui/vuu-utils/react";
 import { BasketTableEdit } from "./basket-table-edit";
 import { BasketTableLive } from "./basket-table-live";
 import { BasketToolbar } from "./basket-toolbar";
@@ -15,9 +15,6 @@ const classBase = "vuuBasketTradingFeature";
 
 export type BasketStatus = "design" | "on-market";
 const basketStatus: [BasketStatus, BasketStatus] = ["design", "on-market"];
-const dragSources = {
-  "basket-instruments": { dropTargets: "basket-constituents" },
-};
 
 const VuuBasketTradingFeature = () => {
   const basketTradingProps = useBasketTrading();
@@ -101,7 +98,7 @@ const VuuBasketTradingFeature = () => {
 };
 
 const BasketTradingWithDragDrop = () => (
-  <DragDropProvider dragSources={dragSources}>
+  <DragDropProvider>
     <VuuBasketTradingFeature />
   </DragDropProvider>
 );

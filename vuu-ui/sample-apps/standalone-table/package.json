@@ -17,6 +17,7 @@
   "devDependencies": {},
   "dependencies": {
     "@fontsource/open-sans": "^5.0.0",
+    "@salt-ds/core": "1.77.0",
     "@vuu-ui/core": "5.0.0-alpha.5",
     "@vuu-ui/vuu-icons": "5.0.0-alpha.5",
     "@vuu-ui/vuu-table": "5.0.0-alpha.5",
@@ -24,8 +25,7 @@
     "@vuu-ui/vuu-utils": "5.0.0-alpha.5",
     "clsx": "^2.0.0",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3",
-    "@salt-ds/core": "1.77.0"
+    "react-dom": "^19.2.3"
   },
   "engines": {
     "node": ">=16.0.0"
