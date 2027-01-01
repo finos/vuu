@@ -10,8 +10,6 @@
           "label": "Table",
           "css": [
             "packages/vuu-table/src/Table.css",
-            "packages/vuu-table/src/table-cell/TableCell.css",
-            "packages/vuu-table/src/table-cell/TableGroupCell.css",
             "packages/vuu-table/src/header-cell/HeaderCell.css",
             "packages/vuu-table/src/header-cell/GroupHeaderCell.css",
             "packages/vuu-table/src/column-resizing/ColumnResizer.css"

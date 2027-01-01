@@ -10,6 +10,7 @@ import { VuuInput } from "@vuu-ui/vuu-ui-controls";
 import { CommitHandler, getValueFormatter } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useState, type ChangeEventHandler } from "react";
 import { dataRowFactory } from "@vuu-ui/vuu-table/src/data-row/DataRow";
+import { useTableCss } from "../useTableCss";
 
 const timestamp = 0;
 const isNew = false;
@@ -28,6 +29,7 @@ const TableCellTemplate = ({
   formatting?: ColumnTypeFormatting;
   renderer?: ColumnTypeRendering;
 }) => {
+  useTableCss();
   const [DataRow] = useMemo(
     () =>
       dataRowFactory(["price"], [{ name: "price", serverDataType: "double" }]),

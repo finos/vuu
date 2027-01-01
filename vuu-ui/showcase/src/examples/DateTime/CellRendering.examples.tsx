@@ -41,6 +41,7 @@ import {
 } from "react";
 import type { ExampleColumn } from "./date-time-data";
 import { DateTimeTable, ExampleLayout } from "./date-time-templates";
+import { useTableCss } from "../Table/useTableCss";
 
 /**
  * The 'kind' of temporal value presented (date, time or date and time) is
@@ -492,6 +493,7 @@ const SelectField = <T extends string>({
  * on a single cell.
  */
 export const TemporalCellPlayground = () => {
+  useTableCss();
   const [serverDataType, setServerDataType] =
     useState<ServerDataType>("epochtimestampnano");
   const [typeName, setTypeName] = useState<TypeName>("(none)");

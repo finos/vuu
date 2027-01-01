@@ -8,6 +8,7 @@ import { dataRowFactory } from "@vuu-ui/vuu-table/src/data-row/DataRow";
 import { VuuInput } from "@vuu-ui/vuu-ui-controls";
 import { CommitHandler, getValueFormatter } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useState, type ChangeEventHandler } from "react";
+import { useTableCss } from "./useTableCss";
 
 const priceColumn: ColumnDescriptor = {
   name: "price",
@@ -27,6 +28,7 @@ export const TableCellTemplate = ({
   type?: DataValueTypeDescriptor;
   value?: string;
 }) => {
+  useTableCss();
   const [DataRow] = useMemo(
     () =>
       dataRowFactory(["price"], [{ name: "price", serverDataType: "double" }]),

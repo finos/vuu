@@ -1,5 +1,3 @@
-import { useComponentCssInjection } from "@salt-ds/styles";
-import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import {
   isEditRowAdded,
@@ -17,8 +15,6 @@ import { applyHighlighting } from "@vuu-ui/vuu-utils/react";
 import { type MouseEventHandler, memo, useCallback } from "react";
 import { useSelectedCellClassName } from "../cell-block/CellSelectionContext";
 import { useCell } from "../useCell";
-
-import tableCellCss from "./TableCell.css";
 
 const classBase = "vuuTableCell";
 
@@ -51,13 +47,6 @@ export const TableCell = memo(function TableCell({
   onClick,
   searchPattern = "",
 }: TableCellProps) {
-  const targetWindow = useWindow();
-  useComponentCssInjection({
-    testId: "vuu-table-cell",
-    css: tableCellCss,
-    window: targetWindow,
-  });
-
   const editSession = useTableEditSession();
   // Only a staged EditSession supports inline insertion of new rows
   const stagedEditSession = useEditSession();
