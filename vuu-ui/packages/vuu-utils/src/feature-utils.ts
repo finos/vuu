@@ -2,8 +2,7 @@ import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import { partition } from "./array-utils";
 import { wordify } from "./text-utils";
-import React, { type ReactElement } from "react";
-import { getLayoutComponent } from "./component-registry";
+import type { ComponentType } from "react";
 
 export type PathMap = {
   [key: string]: Pick<DynamicFeatureDescriptor, "css" | "url">;
@@ -34,7 +33,7 @@ export interface DynamicFeatureProps<P extends object | undefined = object> {
   width?: number;
 }
 
-export type FeatureModule = { default: React.ComponentType<object> };
+export type FeatureModule = { default: ComponentType<object> };
 export type FeatureImporter = (url: string) => Promise<FeatureModule>;
 
 const importFeatureByUrl: FeatureImporter = (url) =>
@@ -101,16 +100,6 @@ export interface FilterTableFeatureProps {
 export type DynamicFeatures = {
   [key: string]: DynamicFeatureDescriptor;
 };
-
-export function featureFromJson({ type }: { type: string }): ReactElement {
-  const componentType = type.match(/^[a-z]/) ? type : getLayoutComponent(type);
-  if (componentType === undefined) {
-    throw Error(
-      `layoutUtils unable to create feature component from JSON, unknown type ${type}`,
-    );
-  }
-  return React.createElement(componentType);
-}
 
 export interface VuuConfig {
   features: DynamicFeatures;

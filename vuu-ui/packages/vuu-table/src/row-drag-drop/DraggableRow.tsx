@@ -1,5 +1,5 @@
 import type { RowProps } from "@vuu-ui/vuu-table-types";
-import { Feedback, PointerSensor, useDraggable } from "@vuu-ui/vuu-utils";
+import { Feedback, PointerSensor, useDraggable } from "@vuu-ui/vuu-utils/react";
 import type { FC } from "react";
 
 export const TABLE_ROW_DRAG_TYPE = "vuu-table-row";

@@ -1,7 +1,7 @@
 import { DataSource } from "@vuu-ui/vuu-data-types";
 import { TableSearch } from "@vuu-ui/vuu-table-extras";
 import { PriceTicker } from "@vuu-ui/vuu-ui-controls";
-import { useId } from "@vuu-ui/vuu-utils";
+import { useId } from "@vuu-ui/vuu-utils/react";
 import {
   Button,
   useFloatingComponent,

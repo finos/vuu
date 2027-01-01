@@ -1,5 +1,5 @@
 import type { TableRowDropHandler } from "@vuu-ui/vuu-table-types";
-import { useDragDropMonitor, useDroppable } from "@vuu-ui/vuu-utils";
+import { useDragDropMonitor, useDroppable } from "@vuu-ui/vuu-utils/react";
 import { type RefObject, useRef } from "react";
 import { TABLE_ROW_DRAG_TYPE, type TableRowDragData } from "./DraggableRow";
 

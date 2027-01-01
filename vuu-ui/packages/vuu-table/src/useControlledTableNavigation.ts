@@ -1,4 +1,5 @@
-import { dispatchMouseEvent, useStateRef } from "@vuu-ui/vuu-utils";
+import { dispatchMouseEvent } from "@vuu-ui/vuu-utils";
+import { useStateRef } from "@vuu-ui/vuu-utils/react";
 import { KeyboardEventHandler, useCallback, useRef } from "react";
 
 export const isRowSelectionKey = (key: string) =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { asReactElements } from "../src/react-utils";
+import { asReactElements } from "../src/react/react-utils";
 
 describe("asReactElements", () => {
   it("filters non-element values from mixed children", () => {

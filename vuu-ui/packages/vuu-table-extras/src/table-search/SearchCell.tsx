@@ -2,7 +2,7 @@ import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import { TableCellRendererProps } from "@vuu-ui/vuu-table-types";
 import { Icon } from "@vuu-ui/vuu-ui-controls";
-import { applyHighlighting } from "@vuu-ui/vuu-utils";
+import { applyHighlighting } from "@vuu-ui/vuu-utils/react";
 
 import searchCellCss from "./SearchCell.css";
 

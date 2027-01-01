@@ -6,7 +6,7 @@ import {
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
-import { useId } from "@vuu-ui/vuu-utils";
+import { useId } from "@vuu-ui/vuu-utils/react";
 import cx from "clsx";
 import {
   type HTMLAttributes,

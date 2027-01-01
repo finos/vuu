@@ -8,7 +8,7 @@ import {
   KeyboardSensor,
   PointerSensor,
   RestrictToHorizontalAxis,
-} from "@vuu-ui/vuu-utils";
+} from "@vuu-ui/vuu-utils/react";
 import {
   ColumnDescriptor,
   ColumnMoveHandler,

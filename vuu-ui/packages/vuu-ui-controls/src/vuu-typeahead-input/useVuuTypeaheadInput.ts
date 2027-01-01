@@ -6,11 +6,11 @@ import type {
 import type { TypeaheadParams } from "@vuu-ui/vuu-protocol-types";
 import {
   getVuuTable,
-  useStateRef,
   NO_DATA_MATCH,
   type CommitHandler,
   dispatchKeyboardEvent,
 } from "@vuu-ui/vuu-utils";
+import { useStateRef } from "@vuu-ui/vuu-utils/react";
 import {
   ComponentPropsWithoutRef,
   FocusEventHandler,

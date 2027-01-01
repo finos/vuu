@@ -1,10 +1,9 @@
 import {
-  asReactElements,
   type GridLayoutDropPosition,
   isGridLayoutSplitDirection,
-  isSimpleStateValue,
   uuid,
 } from "@vuu-ui/vuu-utils";
+import { asReactElements, isSimpleStateValue } from "@vuu-ui/vuu-utils/react";
 import {
   type ReactElement,
   type ReactNode,

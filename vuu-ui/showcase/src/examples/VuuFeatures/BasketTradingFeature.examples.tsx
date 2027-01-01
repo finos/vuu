@@ -6,7 +6,7 @@ import {
 } from "@vuu-ui/core";
 import { FlexItem, FlexLayout } from "@salt-ds/core";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
-import { DragDropProvider } from "@vuu-ui/vuu-utils";
+import { DragDropProvider } from "@vuu-ui/vuu-utils/react";
 import { isValidElement, type ReactNode, useCallback, useState } from "react";
 import BasketTradingFeature from "../../features/BasketTrading.feature";
 import { FeaturePanel } from "./FeaturePanel";

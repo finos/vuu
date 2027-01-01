@@ -1,5 +1,4 @@
 import {
-  createSyntheticEvent,
   decrementTimeUnitValue,
   EventEmitter,
   incrementTimeUnitValue,
@@ -12,6 +11,7 @@ import {
   zeroTime,
   zeroTimeMillis,
 } from "@vuu-ui/vuu-utils";
+import { createSyntheticEvent } from "@vuu-ui/vuu-utils/react";
 import { ChangeEventHandler } from "react";
 
 export type Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9";

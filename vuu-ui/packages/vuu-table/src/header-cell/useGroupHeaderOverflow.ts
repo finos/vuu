@@ -1,8 +1,5 @@
-import {
-  isValidNumber,
-  MEASURES,
-  useLayoutEffectSkipFirst,
-} from "@vuu-ui/vuu-utils";
+import { isValidNumber, MEASURES } from "@vuu-ui/vuu-utils";
+import { useLayoutEffectSkipFirst } from "@vuu-ui/vuu-utils/react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   applyOverflowClassToWrappedItems,

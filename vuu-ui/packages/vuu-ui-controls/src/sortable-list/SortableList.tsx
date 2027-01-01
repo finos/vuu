@@ -1,5 +1,5 @@
 import { ListBox, ListBoxProps, Option, OptionProps } from "@salt-ds/core";
-import { DragDropProvider, useSortable } from "@vuu-ui/vuu-utils";
+import { DragDropProvider, useSortable } from "@vuu-ui/vuu-utils/react";
 import { useCallback, useRef } from "react";
 
 export const SortableOption = ({

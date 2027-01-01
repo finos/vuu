@@ -27,7 +27,8 @@ import {
   MeasuredSize,
   reduceSizeHeight,
 } from "@vuu-ui/vuu-ui-controls";
-import { lowerCase, useId } from "@vuu-ui/vuu-utils";
+import { lowerCase } from "@vuu-ui/vuu-utils";
+import { useId } from "@vuu-ui/vuu-utils/react";
 import cx from "clsx";
 import {
   CSSProperties,

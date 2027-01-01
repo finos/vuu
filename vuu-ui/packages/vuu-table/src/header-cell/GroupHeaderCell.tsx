@@ -13,7 +13,7 @@ import {
   RestrictToHorizontalAxis,
   useLayoutEffectSkipFirst,
   useSortable,
-} from "@vuu-ui/vuu-utils";
+} from "@vuu-ui/vuu-utils/react";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
