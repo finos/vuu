@@ -225,7 +225,7 @@ the source has a `table`: a data source from `useData().VuuDataSource`, with
 the source's config minus filter, aggregations and grouping, on the same
 `session`. It is created even when the source has no filter, because a filter
 applied during the session would otherwise limit the typeahead suggestions
-that `EditSuggestionsProvider` takes from the copy source.
+taken from the copy source.
 
 ### Mirroring the filter
 
@@ -242,11 +242,12 @@ edited and added rows that don't match.
 
 ### Suggestions
 
-`getDataItemEditControl` wraps a typeahead built for `edit` in
-`EditSuggestionsProvider`. While the session has a copy source, it provides that
-source through `DataSourceProvider`, so `useTypeaheadSuggestions` queries the
-unfiltered viewport. Otherwise it renders its children unchanged. Filter
-controls aren't wrapped: their suggestions stay those of the filtered table.
+`getDataItemEditControl` renders its typeahead as `EditControlTypeahead`,
+passing its `purpose`. For `edit`, it reads the copy source with
+`useEditSuggestionsSource` and passes it to `useTypeaheadSuggestions`, so
+suggestions come from the unfiltered viewport while the session has one, and
+from the enclosing `DataSourceProvider` otherwise. For `filter`, suggestions
+stay those of the filtered table.
 
 `TypeaheadCell` in `@vuu-ui/vuu-table-extras` reads the copy source with
 `useEditSuggestionsSource` and passes it to `useTypeaheadSuggestions`, falling
@@ -301,7 +302,7 @@ This decouples the client from requiring the remote server to return an extra re
 | `src/useEditForm.ts`          | Form state for editing or creating one row in its own edit session.                                                                |
 | `src/edit-form/`              | `EditForm`, `CreateRowForm` and `EditFormContext` (`useEditFormContext`).                                                          |
 | `src/edit-field/`             | `EditField`: a form field bound to the form's edit session; given a `column`, its control comes from `getDataItemEditControl`.     |
-| `src/edit-control/`           | `getDataItemEditControl`, the single place that picks an edit control for a `DataValueDescriptor` (forms, filters, bulk edit), and `EditSuggestionsProvider`. |
+| `src/edit-control/`           | `getDataItemEditControl`, the single place that picks an edit control for a `DataValueDescriptor` (forms, filters, bulk edit), `EditControlTypeahead` and `useEditSuggestionsSource`. |
 | `src/form-fields.ts`          | `getFormFields`: generates form field descriptors from the schema and table columns, for edit or create.                           |
 | `src/useCustomEditField.ts`   | Connects a custom field control to the enclosing edit form.                                                                        |
 | `src/lookup-values/`          | `useLookupValues` and `useLookupOptions`, which load options from lookup tables.                                                   |
