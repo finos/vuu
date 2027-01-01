@@ -12,7 +12,6 @@ import {
   VuuDatePicker,
   VuuInput,
   VuuTimePicker,
-  VuuTypeaheadInput,
   type VuuTypeaheadInputProps,
 } from "@vuu-ui/vuu-ui-controls";
 import {
@@ -32,7 +31,7 @@ import type { InputProps } from "@salt-ds/core";
 import { EditControlCheckbox } from "./EditControlCheckbox";
 import { EditControlDropdown } from "./EditControlDropdown";
 import { EditControlLookupDropdown } from "./EditControlLookupDropdown";
-import { EditSuggestionsProvider } from "./EditSuggestionsProvider";
+import { EditControlTypeahead } from "./EditControlTypeahead";
 
 /**
  * A rendering hint for the typeahead used in filters, shorthand for
@@ -305,8 +304,8 @@ export const getDataItemEditControl = ({
         ? editor.minCharacterCountToTriggerSuggestions
         : undefined) ??
       VARIANT_MIN_CHARACTER_COUNT[variant ?? "default"];
-    const typeahead = (
-      <VuuTypeaheadInput
+    return (
+      <EditControlTypeahead
         {...InputProps}
         {...TypeaheadProps}
         className={className}
@@ -317,14 +316,9 @@ export const getDataItemEditControl = ({
           minCharacterCountToTriggerSuggestions
         }
         onCommit={onCommit}
+        purpose={purpose}
         table={table}
       />
-    );
-    // a filter's suggestions stay those of the filtered table
-    return purpose === "edit" ? (
-      <EditSuggestionsProvider>{typeahead}</EditSuggestionsProvider>
-    ) : (
-      typeahead
     );
   }
 

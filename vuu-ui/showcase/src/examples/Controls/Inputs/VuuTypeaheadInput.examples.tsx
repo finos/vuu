@@ -8,9 +8,9 @@ import {
 import { useData } from "@vuu-ui/core";
 import {
   CommitHandler,
-  DataSourceProvider,
   Range,
   toColumnName,
+  useTypeaheadSuggestions,
 } from "@vuu-ui/vuu-utils";
 import { CSSProperties, ReactNode, useMemo, useState } from "react";
 
@@ -61,6 +61,9 @@ const TypeaheadInputTemplate = ({
       })
     );
   }, [VuuDataSource, dataSourceProp, tableName]);
+  const getSuggestions = useTypeaheadSuggestions(
+    withoutTypeahead ? undefined : dataSource,
+  );
 
   const handleCommit: CommitHandler = (evt, value) => {
     setCommitValue(String(value));
@@ -73,6 +76,7 @@ const TypeaheadInputTemplate = ({
       <VuuTypeaheadInput
         allowFreeInput={allowFreeInput}
         column={column}
+        getSuggestions={getSuggestions}
         minCharacterCountToTriggerSuggestions={
           minCharacterCountToTriggerSuggestions
         }
@@ -80,29 +84,28 @@ const TypeaheadInputTemplate = ({
         table={table}
       />
     ) : (
-      <DataSourceProvider dataSource={dataSource}>
-        <div
-          style={{
-            alignItems: "center",
-            display: "flex",
-            padding: "0 3px",
-            width: 200,
-            height: 32,
-            border: "solid 1px lightgray",
-          }}
-        >
-          <VuuTypeaheadInput
-            allowFreeInput={allowFreeInput}
-            column={column}
-            highlightFirstSuggestion={highlightFirstSuggestion}
-            minCharacterCountToTriggerSuggestions={
-              minCharacterCountToTriggerSuggestions
-            }
-            onCommit={handleCommit}
-            table={table}
-          />
-        </div>
-      </DataSourceProvider>
+      <div
+        style={{
+          alignItems: "center",
+          display: "flex",
+          padding: "0 3px",
+          width: 200,
+          height: 32,
+          border: "solid 1px lightgray",
+        }}
+      >
+        <VuuTypeaheadInput
+          allowFreeInput={allowFreeInput}
+          column={column}
+          getSuggestions={getSuggestions}
+          highlightFirstSuggestion={highlightFirstSuggestion}
+          minCharacterCountToTriggerSuggestions={
+            minCharacterCountToTriggerSuggestions
+          }
+          onCommit={handleCommit}
+          table={table}
+        />
+      </div>
     );
   return (
     <>

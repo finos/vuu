@@ -1,6 +1,5 @@
 import type { DataSource } from "@vuu-ui/vuu-data-types";
-import { DataSourceProvider } from "@vuu-ui/vuu-utils";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useEditSession } from "../DataEditingProvider";
 
 /**
@@ -27,22 +26,4 @@ export const useEditSuggestionsSource = () => {
   }, [editSession]);
 
   return copySource;
-};
-
-/**
- * While an edit session that holds every row of its source table is active,
- * typeahead suggestions inside come from its unfiltered viewport, so a value
- * outside the table's filter can be chosen.
- */
-export const EditSuggestionsProvider = ({
-  children,
-}: {
-  children: ReactNode;
-}) => {
-  const copySource = useEditSuggestionsSource();
-  return copySource ? (
-    <DataSourceProvider dataSource={copySource}>{children}</DataSourceProvider>
-  ) : (
-    children
-  );
 };

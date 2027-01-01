@@ -5,7 +5,7 @@ import {
   VuuTypeaheadInputProps,
 } from "@vuu-ui/vuu-ui-controls";
 import { useData } from "@vuu-ui/core";
-import { DataSourceProvider, toColumnName } from "@vuu-ui/vuu-utils";
+import { toColumnName, useTypeaheadSuggestions } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useState, type ChangeEventHandler } from "react";
 
 const containerStyle = {
@@ -46,6 +46,7 @@ export const DefaultVuuTypeaheadInput = () => {
       table: schema.table,
     });
   }, [VuuDataSource]);
+  const getSuggestions = useTypeaheadSuggestions(dataSource);
 
   const handleCommit = useCallback(() => {
     console.log("commit");
@@ -62,14 +63,13 @@ export const DefaultVuuTypeaheadInput = () => {
   return (
     <div style={containerStyle}>
       <style>{`.vuuTypeaheadInput { border: solid 1px black; }`}</style>
-      <DataSourceProvider dataSource={dataSource}>
-        <VuuTypeaheadInput
-          column="ric"
-          inputProps={inputProps}
-          onCommit={handleCommit}
-          table={{ module: "SIMUL", table: "instruments" }}
-        />
-      </DataSourceProvider>
+      <VuuTypeaheadInput
+        column="ric"
+        getSuggestions={getSuggestions}
+        inputProps={inputProps}
+        onCommit={handleCommit}
+        table={{ module: "SIMUL", table: "instruments" }}
+      />
     </div>
   );
 };

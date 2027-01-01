@@ -9,9 +9,9 @@ import {
 } from "@vuu-ui/vuu-ui-controls";
 import {
   type CommitHandler,
-  DataSourceProvider,
   EpochTimestamp,
   type TimeString,
+  useTypeaheadSuggestions,
 } from "@vuu-ui/vuu-utils";
 import { useMemo, useState } from "react";
 import "./controls-examples.css";
@@ -61,22 +61,24 @@ export const PickACurrency = () => {
     () => new VuuDataSource({ columns: ["ric", "currency"], table }),
     [VuuDataSource],
   );
+  const getSuggestions = useTypeaheadSuggestions(dataSource);
 
   return (
-    <DataSourceProvider dataSource={dataSource}>
+    <>
       <FormField style={{ width: 200 }}>
         <FormFieldLabel>Currency</FormFieldLabel>
         <VuuTypeaheadInput
           allowFreeInput={false}
           column="currency"
           freeTextWarning="Pick a currency from the list"
+          getSuggestions={getSuggestions}
           minCharacterCountToTriggerSuggestions={0}
           onCommit={(_evt, value) => setCurrency(`${value}`)}
           table={table}
         />
       </FormField>
       <Text aria-live="polite">Currency is {currency || "not set"}</Text>
-    </DataSourceProvider>
+    </>
   );
 };
 
