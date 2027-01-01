@@ -3,7 +3,6 @@ import { pluginReact } from "@rsbuild/plugin-react";
 import type { TreeSourceNode } from "@vuu-ui/vuu-utils";
 import path from "path";
 import { parseArgs } from "util";
-import { buildFileList } from "./build-file-list.ts";
 import { mdxOptions } from "./mdx-options.ts";
 import { treeSourceFromFileSystem } from "./treeSourceFromFileSystem.ts";
 import { applyFixtureUsage } from "./test-fixtures.ts";
@@ -15,7 +14,7 @@ import { createFolder, writeFile } from "./utils.ts";
 /**
  * Production build of the Showcase, using rsbuild. Run from the showcase folder.
  *
- * Exhibits (examples and mdx documents) and features are loaded at runtime,
+ * Exhibits (examples and mdx documents) are loaded at runtime,
  * by path. Rather than emit one module per source file, at a predictable url,
  * we generate an entry module that maps each path to a lazy `import()`.
  * This allows rspack to bundle and code split everything normally.
@@ -28,7 +27,6 @@ const { values: args } = parseArgs({
 });
 
 const pathToExhibits = "./src/examples";
-const pathToFeatures = "./src/features";
 const showcaseDir = process.cwd();
 const srcDir = path.resolve(showcaseDir, ".showcase/prod-src");
 const outDir = path.resolve(showcaseDir, ".showcase/prod");
@@ -95,28 +93,12 @@ const createEntryModule = (exhibitPaths: Set<string>) => {
     .map((p) => `  ${JSON.stringify(p)}: ${lazyImport(p)},`)
     .join("\n");
 
-  // Feature urls, as used by the examples in production, e.g
-  // /features/FilterTable.feature.js
-  const features = buildFileList(pathToFeatures, /\.feature\.tsx$/)
-    .map((p) => {
-      const url = `/features/${path.basename(p).replace(/\.tsx$/, ".js")}`;
-      return `  ${JSON.stringify(url)}: ${lazyImport(p)},`;
-    })
-    .join("\n");
-
-  return `import { importFeatureByUrl, setFeatureImporter } from "@vuu-ui/vuu-utils";
-import start from ${JSON.stringify(importPath(showcaseRoot))};
+  return `import start from ${JSON.stringify(importPath(showcaseRoot))};
 import treeSource from "./treeSourceJson.js";
 
 const exhibits = {
 ${exhibits}
 };
-
-const features = {
-${features}
-};
-
-setFeatureImporter((url) => features[url]?.() ?? importFeatureByUrl(url));
 
 start(treeSource, (exhibitPath) => {
   const importExhibit = exhibits[exhibitPath];
