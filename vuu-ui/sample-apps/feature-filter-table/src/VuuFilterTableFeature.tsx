@@ -7,24 +7,26 @@ import {
   TableFooter,
   TableFooterTray,
 } from "@vuu-ui/vuu-table-extras";
-import { FilterTableFeatureProps } from "@vuu-ui/vuu-utils";
+import type { FilterTableFeatureProps } from "@vuu-ui/vuu-utils";
 import { useFilterTableFeature } from "./useFilterTableFeature";
+import { ContextPanelProvider } from "@vuu-ui/vuu-ui-controls";
 
 import "./VuuFilterTableFeature.css";
-import { ContextPanelProvider } from "@vuu-ui/vuu-ui-controls";
+import { DataEditingProvider } from "@vuu-ui/vuu-data-editing";
 
 const classBase = "vuuFilterTableFeature";
 
 const VuuFilterTableFeature = ({ tableSchema }: FilterTableFeatureProps) => {
   const {
     columnModel,
+    editSession,
     menuBuilder,
     filterBarProps,
     menuActionHandler,
     onTableDisplayAttributeChange,
     tableProps,
   } = useFilterTableFeature({ tableSchema });
-  return (
+  return tableProps.dataSource ? (
     <ContextMenuProvider
       menuActionHandler={menuActionHandler}
       menuBuilder={menuBuilder}
@@ -34,11 +36,13 @@ const VuuFilterTableFeature = ({ tableSchema }: FilterTableFeatureProps) => {
           className={classBase}
           style={{ flexDirection: "column", height: "100%" }}
         >
-          <FilterTable
-            FilterBarProps={filterBarProps}
-            TableProps={tableProps}
-            style={{ flex: "1 1 auto" }}
-          />
+          <DataEditingProvider editSession={editSession}>
+            <FilterTable
+              FilterBarProps={filterBarProps}
+              TableProps={tableProps}
+              style={{ flex: "1 1 auto" }}
+            />
+          </DataEditingProvider>
           <TableFooter>
             <DataSourceStats dataSource={tableProps.dataSource} />
             <TableFooterTray>
@@ -55,7 +59,7 @@ const VuuFilterTableFeature = ({ tableSchema }: FilterTableFeatureProps) => {
         </FlexboxLayout>
       </ContextPanelProvider>
     </ContextMenuProvider>
-  );
+  ) : null;
 };
 
 export default VuuFilterTableFeature;
