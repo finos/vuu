@@ -2,7 +2,7 @@ import { FilterBar, FilterBarProps } from "@vuu-ui/vuu-filters";
 import { Table, TableProps } from "@vuu-ui/vuu-table";
 import { CSSProperties, HTMLAttributes } from "react";
 import { useFilterTable } from "./useFilterTable";
-import { DataSourceProvider } from "@vuu-ui/vuu-utils";
+import { DataSourceProvider } from "@vuu-ui/core";
 
 const classBase = "vuuFilterTable";
 

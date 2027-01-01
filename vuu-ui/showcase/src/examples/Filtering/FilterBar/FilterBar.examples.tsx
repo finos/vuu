@@ -30,18 +30,8 @@ import {
 } from "@salt-ds/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import {
-  ContextPanel,
-  type ContextPanelProps,
-  ContextPanelProvider,
-  type ShowContextPanel,
-  useData,
-} from "@vuu-ui/core";
-import {
-  DataSourceProvider,
-  toColumnName,
-  VuuShellLocation,
-} from "@vuu-ui/vuu-utils";
+import { ContextPanel, type ContextPanelProps, ContextPanelProvider, DataSourceProvider, type ShowContextPanel, useData } from "@vuu-ui/core";
+import { toColumnName, VuuShellLocation } from "@vuu-ui/vuu-utils";
 import { Icon } from "@vuu-ui/vuu-ui-controls";
 
 const useInstrumentsDataSource = () => {

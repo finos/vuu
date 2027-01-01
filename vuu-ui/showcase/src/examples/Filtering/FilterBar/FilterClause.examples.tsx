@@ -7,8 +7,8 @@ import {
   FilterClause,
   FilterClauseModel,
 } from "@vuu-ui/vuu-filters";
-import { useData } from "@vuu-ui/core";
-import { DataSourceProvider, toColumnName } from "@vuu-ui/vuu-utils";
+import { DataSourceProvider, useData } from "@vuu-ui/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import { ReactNode, useMemo } from "react";
 
 import "./FilterClause.examples.css";

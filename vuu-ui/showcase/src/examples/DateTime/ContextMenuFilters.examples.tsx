@@ -11,11 +11,8 @@ import {
 } from "@vuu-ui/vuu-filters";
 import type { ColumnFilterOp } from "@vuu-ui/vuu-filter-types";
 import { DataSourceStats } from "@vuu-ui/vuu-table-extras";
-import {
-  DataSourceProvider,
-  type DateTimePattern,
-  filterAsQuery,
-} from "@vuu-ui/vuu-utils";
+import { DataSourceProvider } from "@vuu-ui/core";
+import { type DateTimePattern, filterAsQuery } from "@vuu-ui/vuu-utils";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   createDateTimeDataSource,

@@ -5,7 +5,7 @@ import type {
 } from "@vuu-ui/vuu-filter-types";
 import { ColumnFilter, InlineFilter } from "@vuu-ui/vuu-filters";
 import { Table } from "@vuu-ui/vuu-table";
-import { DataSourceProvider } from "@vuu-ui/vuu-utils";
+import { DataSourceProvider } from "@vuu-ui/core";
 import { useMemo, useState } from "react";
 import {
   config,

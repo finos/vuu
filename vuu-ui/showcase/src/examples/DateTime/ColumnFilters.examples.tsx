@@ -16,11 +16,8 @@ import {
 } from "@vuu-ui/vuu-filters";
 import { DataSourceStats } from "@vuu-ui/vuu-table-extras";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import {
-  DataSourceProvider,
-  type DateTimePattern,
-  filterAsQuery,
-} from "@vuu-ui/vuu-utils";
+import { DataSourceProvider } from "@vuu-ui/core";
+import { type DateTimePattern, filterAsQuery } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useState } from "react";
 import {
   createDateTimeDataSource,

@@ -18,11 +18,8 @@ import type {
   TableCellRendererProps,
 } from "@vuu-ui/vuu-table-types";
 import { Icon } from "@vuu-ui/vuu-ui-controls";
-import {
-  isTypeDescriptor,
-  registerComponent,
-  useTypeaheadSuggestions,
-} from "@vuu-ui/vuu-utils";
+import { useTypeaheadSuggestions } from "@vuu-ui/core";
+import { isTypeDescriptor, registerComponent } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import {
   type FocusEventHandler,

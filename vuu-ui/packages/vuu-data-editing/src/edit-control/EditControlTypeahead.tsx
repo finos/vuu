@@ -2,7 +2,7 @@ import {
   VuuTypeaheadInput,
   type VuuTypeaheadInputProps,
 } from "@vuu-ui/vuu-ui-controls";
-import { useTypeaheadSuggestions } from "@vuu-ui/vuu-utils";
+import { useTypeaheadSuggestions } from "@vuu-ui/core";
 import { useEditSuggestionsSource } from "./useEditSuggestionsSource";
 
 export interface EditControlTypeaheadProps

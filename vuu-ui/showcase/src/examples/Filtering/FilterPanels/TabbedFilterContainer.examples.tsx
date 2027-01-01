@@ -18,8 +18,8 @@ import {
   TableMenuLocation,
 } from "@vuu-ui/vuu-table-types";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
-import { ContextPanelProvider, useContextPanel, useData } from "@vuu-ui/core";
-import { DataSourceProvider, toColumnName } from "@vuu-ui/vuu-utils";
+import { ContextPanelProvider, DataSourceProvider, useContextPanel, useData } from "@vuu-ui/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useState } from "react";
 import { DemoTableContainer } from "../../Table/DemoTableContainer";
 import { FormField, FormFieldLabel } from "@salt-ds/core";

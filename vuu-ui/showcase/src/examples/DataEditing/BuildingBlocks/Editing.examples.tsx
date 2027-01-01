@@ -63,13 +63,8 @@ import {
   ModalProvider,
   useModal,
 } from "@vuu-ui/vuu-ui-controls";
-import { useData } from "@vuu-ui/core";
-import {
-  DataSourceProvider,
-  EventEmitter,
-  registerComponent,
-  toColumnName,
-} from "@vuu-ui/vuu-utils";
+import { DataSourceProvider, useData } from "@vuu-ui/core";
+import { EventEmitter, registerComponent, toColumnName } from "@vuu-ui/vuu-utils";
 import cx from "clsx";
 import {
   HTMLAttributes,

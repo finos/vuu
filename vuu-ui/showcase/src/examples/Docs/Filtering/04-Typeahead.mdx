@@ -50,7 +50,7 @@ outside it are never suggested.
 
 ## Typeahead in the UI
 
-Filter components get suggestions with the `useTypeaheadSuggestions` hook from `@vuu-ui/vuu-utils`.
+Filter components get suggestions with the `useTypeaheadSuggestions` hook from `@vuu-ui/core`.
 It returns a `SuggestionFetcher`:
 
 ```ts
@@ -59,7 +59,8 @@ type TypeaheadParams = [VuuTable, string] | [VuuTable, string, string]; // table
 ```
 
 ```tsx
-import { getTypeaheadParams, useTypeaheadSuggestions } from "@vuu-ui/vuu-utils";
+import { useTypeaheadSuggestions } from "@vuu-ui/core";
+import { getTypeaheadParams } from "@vuu-ui/vuu-utils";
 
 const getSuggestions = useTypeaheadSuggestions();
 
@@ -77,7 +78,7 @@ The hook sends the request through `dataSource.rpcRequest`, so it needs a DataSo
 filter inputs that offer nothing:
 
 ```tsx
-import { DataSourceProvider } from "@vuu-ui/vuu-utils";
+import { DataSourceProvider } from "@vuu-ui/core";
 
 <DataSourceProvider dataSource={dataSource}>
   <FilterPanel>

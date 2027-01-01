@@ -8,8 +8,8 @@ import {
   type FilterEditSaveHandler,
 } from "@vuu-ui/vuu-filters";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/core";
-import { DataSourceProvider, toColumnName } from "@vuu-ui/vuu-utils";
+import { DataSourceProvider, useData } from "@vuu-ui/core";
+import { toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo, useState } from "react";
 
 const instrumentsSchema = getSchema("instruments");

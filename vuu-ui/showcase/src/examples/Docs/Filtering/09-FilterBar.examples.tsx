@@ -2,7 +2,8 @@ import { Text } from "@salt-ds/core";
 import type { Filter, FilterState } from "@vuu-ui/vuu-filter-types";
 import { FilterBar, FilterEditor } from "@vuu-ui/vuu-filters";
 import { Table } from "@vuu-ui/vuu-table";
-import { DataSourceProvider, filterAsQuery } from "@vuu-ui/vuu-utils";
+import { DataSourceProvider } from "@vuu-ui/core";
+import { filterAsQuery } from "@vuu-ui/vuu-utils";
 import { useCallback, useState } from "react";
 import { columns, config, table, useInstruments } from "./sample-data";
 

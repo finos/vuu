@@ -95,12 +95,5 @@ export {
   useSortable,
 };
 
-export {
-  DataSourceProvider,
-  useDataSource,
-} from "./context-definitions/DataSourceProvider";
 export { PageVisibilityObserver } from "./PageVisibilityObserver";
-export {
-  getTypeaheadParams,
-  useTypeaheadSuggestions,
-} from "./useTypeaheadSuggestions";
+export { getTypeaheadParams } from "./typeahead-params";

@@ -21,12 +21,8 @@ import {
   useSavedFilters,
 } from "@vuu-ui/vuu-filters";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/core";
-import {
-  DataSourceProvider,
-  filterAsQuery,
-  getColumnsByName,
-} from "@vuu-ui/vuu-utils";
+import { DataSourceProvider, useData } from "@vuu-ui/core";
+import { filterAsQuery, getColumnsByName } from "@vuu-ui/vuu-utils";
 import { ReactNode, useCallback, useMemo, useState } from "react";
 import {
   closePriceColumn,

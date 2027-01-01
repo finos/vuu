@@ -1,5 +1,5 @@
 import { FormField, FormFieldLabel } from "@salt-ds/core";
-import { useContextPanel, useHideContextPanel } from "@vuu-ui/core";
+import { DataSourceProvider, useContextPanel, useHideContextPanel } from "@vuu-ui/core";
 import type { DataSource } from "@vuu-ui/vuu-data-types";
 import {
   type ColumnFilterProps,
@@ -9,7 +9,6 @@ import {
   type TabbedFilterContainerProps,
 } from "@vuu-ui/vuu-filters";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import { DataSourceProvider } from "@vuu-ui/vuu-utils";
 import { useCallback } from "react";
 import { useContextPanelTitle } from "./LimitsPageLayout";
 import { LIMIT_DEFINITIONS_TABLE, limitColumns } from "./trader-limits-config";

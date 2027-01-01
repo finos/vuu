@@ -1,5 +1,5 @@
 import { FormField, FormFieldLabel, Text } from "@salt-ds/core";
-import { useData } from "@vuu-ui/core";
+import { useData, useTypeaheadSuggestions } from "@vuu-ui/core";
 import { getSchema } from "@vuu-ui/vuu-data-test";
 import {
   TimeInput,
@@ -7,12 +7,7 @@ import {
   VuuInput,
   VuuTypeaheadInput,
 } from "@vuu-ui/vuu-ui-controls";
-import {
-  type CommitHandler,
-  EpochTimestamp,
-  type TimeString,
-  useTypeaheadSuggestions,
-} from "@vuu-ui/vuu-utils";
+import { type CommitHandler, EpochTimestamp, type TimeString } from "@vuu-ui/vuu-utils";
 import { useMemo, useState } from "react";
 import "./controls-examples.css";
 import "./inputs-examples.css";

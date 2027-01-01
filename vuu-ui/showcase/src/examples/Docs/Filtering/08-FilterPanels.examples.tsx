@@ -8,7 +8,7 @@ import {
   TabbedFilterContainer,
 } from "@vuu-ui/vuu-filters";
 import { Table } from "@vuu-ui/vuu-table";
-import { DataSourceProvider } from "@vuu-ui/vuu-utils";
+import { DataSourceProvider } from "@vuu-ui/core";
 import { useState } from "react";
 import {
   columns,
