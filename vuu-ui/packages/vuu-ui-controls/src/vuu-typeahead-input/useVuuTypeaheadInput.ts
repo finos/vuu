@@ -1,5 +1,8 @@
 import { PillInputProps } from "@salt-ds/core/dist-types/pill-input";
-import { TableSchemaTable } from "@vuu-ui/vuu-data-types";
+import type {
+  SuggestionFetcher,
+  TableSchemaTable,
+} from "@vuu-ui/vuu-data-types";
 import type { TypeaheadParams } from "@vuu-ui/vuu-protocol-types";
 import {
   getVuuTable,
@@ -7,7 +10,6 @@ import {
   NO_DATA_MATCH,
   type CommitHandler,
   dispatchKeyboardEvent,
-  useTypeaheadSuggestions,
 } from "@vuu-ui/vuu-utils";
 import {
   ComponentPropsWithoutRef,
@@ -40,6 +42,11 @@ export interface VuuTypeaheadInputHookProps {
    */
   freeTextWarning?: string;
   /**
+   * Fetches the suggestions for the text typed. useTypeaheadSuggestions
+   * returns one that asks the Vuu server, through a data source.
+   */
+  getSuggestions: SuggestionFetcher;
+  /**
    * When suggestions are displayed, should first option be highlighted ?
    * Highlighted option will be selected if Enter pressed. If this option
    * is not applied and no suggestion is highlighted, Enter will commit
@@ -67,6 +74,7 @@ export const useVuuTypeaheadInput = ({
   allowFreeInput = true,
   column,
   freeTextWarning,
+  getSuggestions,
   highlightFirstSuggestion = true,
   inputProps: inputPropsProp,
   minCharacterCountToTriggerSuggestions = 1,
@@ -82,7 +90,6 @@ export const useVuuTypeaheadInput = ({
   const inputRef = useRef<HTMLInputElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [typeaheadValues, setTypeaheadValues] = useState<string[]>([]);
-  const getSuggestions = useTypeaheadSuggestions();
   const pendingListFocusRef = useRef(false);
 
   const { current: value } = valueRef;

@@ -12,7 +12,6 @@ import {
   VuuDatePicker,
   VuuInput,
   VuuTimePicker,
-  VuuTypeaheadInput,
   type VuuTypeaheadInputProps,
 } from "@vuu-ui/vuu-ui-controls";
 import {
@@ -32,6 +31,7 @@ import type { InputProps } from "@salt-ds/core";
 import { EditControlCheckbox } from "./EditControlCheckbox";
 import { EditControlDropdown } from "./EditControlDropdown";
 import { EditControlLookupDropdown } from "./EditControlLookupDropdown";
+import { EditControlTypeahead } from "./EditControlTypeahead";
 import { EditSuggestionsProvider } from "./EditSuggestionsProvider";
 
 /**
@@ -306,7 +306,7 @@ export const getDataItemEditControl = ({
         : undefined) ??
       VARIANT_MIN_CHARACTER_COUNT[variant ?? "default"];
     const typeahead = (
-      <VuuTypeaheadInput
+      <EditControlTypeahead
         {...InputProps}
         {...TypeaheadProps}
         className={className}
