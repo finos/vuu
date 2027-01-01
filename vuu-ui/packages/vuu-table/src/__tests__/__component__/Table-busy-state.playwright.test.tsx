@@ -12,11 +12,19 @@ const boxOf = async (locator: Locator) => {
 
 const BUSY_TABLE = "Table/Layout/BusyState/BusyTable";
 
-// dispatchEvent clicks the buttons without taking focus from the table
-const start = (page: Page) =>
-  page.getByRole("button", { name: "Start" }).dispatchEvent("click");
-const finish = (page: Page) =>
-  page.getByRole("button", { name: "Finish" }).dispatchEvent("click");
+// dispatchEvent clicks the buttons without taking focus from the table. The
+// table renders its busy state after the data source reports it, so each
+// helper waits for that before the test goes on. An empty table that is no
+// longer busy shows its EmptyDisplay in place of the table element.
+const busyTable = (page: Page) => page.locator('[aria-busy="true"]');
+const start = async (page: Page) => {
+  await page.getByRole("button", { name: "Start" }).dispatchEvent("click");
+  await expect(busyTable(page)).toHaveCount(1);
+};
+const finish = async (page: Page) => {
+  await page.getByRole("button", { name: "Finish" }).dispatchEvent("click");
+  await expect(busyTable(page)).toHaveCount(0);
+};
 
 test.describe("WHEN the data source is busy", () => {
   test("THEN the default Spinner shows below the column headers until it is no longer busy", async ({
