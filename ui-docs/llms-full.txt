@@ -5756,9 +5756,9 @@ Give the column a `dropdown-cell` renderer with a `lookup`:
 }
 ```
 
-The cell's options come from `getLookupValues` in the shell context
-(`useShellContext`), which loads and caches each lookup table once. For a fixed
-list, use `values` instead of `lookup`. In an `EditableTableContainer`, set the
+Every cell of the column shares one subscription to the lookup table, and its
+options follow changes to that table. For a fixed list, use `values` instead of
+`lookup`. In an `EditableTableContainer`, set the
 column's `editor` to the renderer, in place of its `type`.
 
 ## In a form
@@ -5808,8 +5808,10 @@ const { error, loading, options } = useLookupOptions({
 
 Pass stable (module constant or memoised) values for `optionMap`, `columns` and `mapRow`.
 
-It returns `{ options, loading, error }`. Lookup tables are expected to be
-small; for large tables, use a typeahead search instead.
+It returns `{ options, loading, error }`. Components that ask for the same
+table, columns and filter share one subscription, and their options follow
+changes to the table. Lookup tables are expected to be small: at most 1000 rows
+are loaded. For large tables, use a typeahead search instead.
 
 The older `useLookupValues({ enabled, optionMap, table })` returns just the
 options array and is used by `EditField`.
