@@ -101,7 +101,7 @@ See [Accessibility](https://finos.github.io/vuu/ui-docs/Docs/Table/Accessibility
 
 ### Drag and drop
 
-Rows can be dragged from one table and dropped on another. Put both tables inside a `DragDropProvider` (from `@vuu-ui/vuu-utils`) and give each an `id`. To drop rows on something other than a table, use the `useTableRowDrop` hook from `@vuu-ui/vuu-table`.
+Rows can be dragged from one table and dropped on another. Put both tables inside a `DragDropProvider` (from `@vuu-ui/vuu-utils/react`) and give each an `id`. To drop rows on something other than a table, use the `useTableRowDrop` hook from `@vuu-ui/vuu-table`.
 
 | Prop            | Type                                         | Description                                                                                                          |
 | --------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |

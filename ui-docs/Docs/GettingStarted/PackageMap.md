@@ -42,7 +42,7 @@ To find where each package's API is documented, see the
 | `@vuu-ui/vuu-context-menu`  | Context menus, including menus defined by the server. See [Menus, prompts and notifications](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications.md). |
 | `@vuu-ui/vuu-notifications` | Toasts and notifications. See [Notifications](https://finos.github.io/vuu/ui-docs/Docs/MenusAndNotifications/Notifications.md).        |
 | `@vuu-ui/vuu-codemirror`    | The CodeMirror editor used by the filter and calculated column editors.                              |
-| `@vuu-ui/vuu-utils`         | Utilities shared by the other packages: formatting, column and filter helpers.                       |
+| `@vuu-ui/vuu-utils`         | Utilities shared by the other packages: formatting, column and filter helpers. The root entry runs without React; React hooks and helpers, and the dnd-kit parts, are in `@vuu-ui/vuu-utils/react`. |
 
 ## Layout
 
