@@ -4,6 +4,11 @@ export {
   type DataSourceConstructor,
 } from "./data-context/DataContext";
 export { DataProvider, useData } from "./data-context/DataProvider";
+export {
+  DataSourceProvider,
+  useDataSource,
+} from "./data-context/DataSourceProvider";
+export { useTypeaheadSuggestions } from "./data-context/useTypeaheadSuggestions";
 export { VuuDataSourceProvider } from "./datasource-provider/VuuDataSourceProvider";
 export {
   type SessionStateHookProps,

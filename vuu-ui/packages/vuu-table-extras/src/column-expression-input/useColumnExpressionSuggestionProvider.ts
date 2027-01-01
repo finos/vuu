@@ -7,10 +7,8 @@ import {
   stringOperators,
   toSuggestions,
 } from "@vuu-ui/vuu-codemirror";
-import {
-  getTypeaheadParams,
-  useTypeaheadSuggestions,
-} from "@vuu-ui/vuu-utils";
+import { useTypeaheadSuggestions } from "@vuu-ui/core";
+import { getTypeaheadParams } from "@vuu-ui/vuu-utils";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import {

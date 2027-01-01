@@ -7,13 +7,7 @@ import {
   type TabbedFilterContainerProps,
   useSavedFilters,
 } from "@vuu-ui/vuu-filters";
-import {
-  ContextPanel,
-  type ContextPanelProps,
-  ContextPanelProvider,
-  type ShowContextPanel,
-  useData,
-} from "@vuu-ui/core";
+import { ContextPanel, type ContextPanelProps, ContextPanelProvider, DataSourceProvider, type ShowContextPanel, useData } from "@vuu-ui/core";
 import {
   EditableTable,
   EditableTableContainer,
@@ -23,7 +17,7 @@ import {
   TableEditorModeToggle,
 } from "@vuu-ui/vuu-table-extras";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
-import { DataSourceProvider, VuuShellLocation } from "@vuu-ui/vuu-utils";
+import { VuuShellLocation } from "@vuu-ui/vuu-utils";
 import {
   isValidElement,
   useCallback,

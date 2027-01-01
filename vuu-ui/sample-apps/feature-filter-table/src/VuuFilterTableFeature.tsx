@@ -9,9 +9,12 @@ import {
   TableFooter,
   TableFooterTray,
 } from "@vuu-ui/vuu-table-extras";
-import { ContextPanelProvider, useContextPanel } from "@vuu-ui/core";
+import {
+  ContextPanelProvider,
+  DataSourceProvider,
+  useContextPanel,
+} from "@vuu-ui/core";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
-import { DataSourceProvider } from "@vuu-ui/vuu-utils";
 import type { CSSProperties } from "react";
 import { AlsoApplied } from "./AlsoApplied";
 import { PanelSettingsMenu } from "./PanelSettingsMenu";

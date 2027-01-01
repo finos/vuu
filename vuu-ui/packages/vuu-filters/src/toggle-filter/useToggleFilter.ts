@@ -6,12 +6,8 @@ import type {
 } from "@vuu-ui/vuu-data-types";
 import { parseFilter } from "@vuu-ui/vuu-filter-parser";
 import type { TypeaheadParams } from "@vuu-ui/vuu-protocol-types";
-import {
-  extractFilterForColumn,
-  getVuuTable,
-  useDataSource,
-  useTypeaheadSuggestions,
-} from "@vuu-ui/vuu-utils";
+import { useDataSource, useTypeaheadSuggestions } from "@vuu-ui/core";
+import { extractFilterForColumn, getVuuTable } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const assertValid = (values: string[], actualValues: string[]) => {

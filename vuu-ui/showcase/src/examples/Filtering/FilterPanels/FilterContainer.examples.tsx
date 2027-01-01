@@ -17,14 +17,8 @@ import { Table } from "@vuu-ui/vuu-table";
 import { DataSourceStats } from "@vuu-ui/vuu-table-extras";
 import { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
 import { IconButton } from "@vuu-ui/vuu-ui-controls";
-import { ContextPanelProvider, useContextPanel, useData } from "@vuu-ui/core";
-import {
-  DataSourceProvider,
-  filterAsQuery,
-  getColumnsByName,
-  getColumnsByNameForFilter,
-  toColumnName,
-} from "@vuu-ui/vuu-utils";
+import { ContextPanelProvider, DataSourceProvider, useContextPanel, useData } from "@vuu-ui/core";
+import { filterAsQuery, getColumnsByName, getColumnsByNameForFilter, toColumnName } from "@vuu-ui/vuu-utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DemoTableContainer } from "../../Table/DemoTableContainer";
 import { FilterContainerFilter } from "@vuu-ui/vuu-filter-types";

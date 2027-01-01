@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import { InlineFilter } from "@vuu-ui/vuu-filters";
 import { LocalDataSourceProvider, getSchema } from "@vuu-ui/vuu-data-test";
-import { useData } from "@vuu-ui/core";
-import { DataSourceProvider } from "@vuu-ui/vuu-utils";
+import { DataSourceProvider, useData } from "@vuu-ui/core";
 import { TableConfig } from "@vuu-ui/vuu-table-types";
 import { Table } from "@vuu-ui/vuu-table";
 import { FilterHandler } from "@vuu-ui/vuu-filter-types";

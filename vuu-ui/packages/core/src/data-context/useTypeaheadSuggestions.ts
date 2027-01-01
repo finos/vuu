@@ -1,26 +1,10 @@
+import type { DataSource, SuggestionFetcher } from "@vuu-ui/vuu-data-types";
 import type {
-  DataSource,
-  SuggestionFetcher,
-  TableSchemaTable,
-} from "@vuu-ui/vuu-data-types";
-import {
   TypeaheadParams,
   VuuRpcServiceRequest,
 } from "@vuu-ui/vuu-protocol-types";
-import { useDataSource } from "./context-definitions/DataSourceProvider";
+import { useDataSource } from "./DataSourceProvider";
 import { useCallback } from "react";
-
-export const getTypeaheadParams = (
-  table: TableSchemaTable,
-  column: string,
-  text = "",
-  selectedValues: string[] = [],
-): TypeaheadParams => {
-  if (text !== "" && !selectedValues.includes(text.toLowerCase())) {
-    return [table, column, text];
-  }
-  return [table, column];
-};
 
 /**
  * Fetches typeahead suggestions through a viewport: the data source passed,

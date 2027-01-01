@@ -1,4 +1,4 @@
-import { DataSource } from "@vuu-ui/vuu-data-types";
+import type { DataSource } from "@vuu-ui/vuu-data-types";
 import { createContext, ReactNode, useContext } from "react";
 
 export interface DataSourceContextProps {
@@ -33,7 +33,7 @@ export function useDataSource(throwIfNoDataSource = false) {
     return dataSource;
   } else if (throwIfNoDataSource) {
     throw Error(
-      `[DataSOurceProvider] useDataSource,no DataSourceProvider has been declared `,
+      `[DataSourceProvider] useDataSource: no DataSourceProvider has been declared`,
     );
   } else {
     console.warn(

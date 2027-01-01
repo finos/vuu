@@ -11,14 +11,8 @@ import {
   type FilterEditSaveHandler,
   FilterPill,
 } from "@vuu-ui/vuu-filters";
-import {
-  DataSourceProvider,
-  filterAsQuery,
-  formatTemporalFilterValue,
-  getColumnsByName,
-  setDefaultTimeZone,
-  getDefaultTimeZone,
-} from "@vuu-ui/vuu-utils";
+import { DataSourceProvider } from "@vuu-ui/core";
+import { filterAsQuery, formatTemporalFilterValue, getColumnsByName, setDefaultTimeZone, getDefaultTimeZone } from "@vuu-ui/vuu-utils";
 import { ToggleButton, ToggleButtonGroup } from "@salt-ds/core";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
