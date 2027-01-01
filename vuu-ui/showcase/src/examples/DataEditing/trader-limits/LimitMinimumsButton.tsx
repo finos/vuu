@@ -1,9 +1,8 @@
 import { Button } from "@salt-ds/core";
-import { useContextPanel, useHideContextPanel } from "@vuu-ui/core";
+import { useContextPanel, useData, useHideContextPanel } from "@vuu-ui/core";
 import { LIMIT_MINIMUMS_TABLE } from "@vuu-ui/vuu-data-test";
 import { Table } from "@vuu-ui/vuu-table";
 import type { TableConfig } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/vuu-utils";
 import { useCallback, useMemo } from "react";
 import { useContextPanelTitle } from "./LimitsPageLayout";
 

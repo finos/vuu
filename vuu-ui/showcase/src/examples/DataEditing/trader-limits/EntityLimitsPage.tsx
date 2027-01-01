@@ -16,7 +16,7 @@ import {
   TableEditorUndoButton,
 } from "@vuu-ui/vuu-table-extras";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
 import { useMemo, useState } from "react";
 import { useSaveError } from "./useSaveError";
 

@@ -4,11 +4,8 @@ import type {
   DataSourceSubscribeCallback,
 } from "@vuu-ui/vuu-data-types";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
-import {
-  type DataSourceConstructor,
-  metadataKeys,
-  Range,
-} from "@vuu-ui/vuu-utils";
+import type { DataSourceConstructor } from "@vuu-ui/core";
+import { metadataKeys, Range } from "@vuu-ui/vuu-utils";
 
 const { IDX } = metadataKeys;
 

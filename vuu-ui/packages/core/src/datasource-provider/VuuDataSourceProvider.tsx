@@ -1,5 +1,5 @@
 import { ConnectionManager, VuuDataSource } from "@vuu-ui/vuu-data-remote";
-import { DataProvider } from "@vuu-ui/vuu-utils";
+import { DataProvider } from "../data-context/DataProvider";
 import type { ReactNode } from "react";
 import { useAutoLoginToVuuServer } from "./useAutoLoginToVuuServer";
 

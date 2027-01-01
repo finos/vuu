@@ -2,9 +2,8 @@ export {
   DataContext,
   type DataContextProps,
   type DataSourceConstructor,
-  DataProvider,
-  useData,
-} from "@vuu-ui/vuu-utils";
+} from "./data-context/DataContext";
+export { DataProvider, useData } from "./data-context/DataProvider";
 export { VuuDataSourceProvider } from "./datasource-provider/VuuDataSourceProvider";
 export {
   type SessionStateHookProps,

@@ -77,6 +77,3 @@ with them.
 | Package                  | Replacement                                                                                         |
 | ------------------------ | --------------------------------------------------------------------------------------------------- |
 | `@vuu-ui/workspace` | The same exports, from `@vuu-ui/core/workspace`. |
-
-`DataProvider` and `useData` are also exported by `@vuu-ui/vuu-utils`. In an
-application, import them from `@vuu-ui/core`.
