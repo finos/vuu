@@ -1,11 +1,11 @@
 import { GroupColumnDescriptor, TableCellProps } from "@vuu-ui/vuu-table-types";
 import { Icon, ToggleIconButton } from "@vuu-ui/vuu-ui-controls";
 import {
-  applyHighlighting,
   getGroupAdornment,
   getGroupIcon,
   getGroupValue,
 } from "@vuu-ui/vuu-utils";
+import { applyHighlighting } from "@vuu-ui/vuu-utils/react";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import cx from "clsx";

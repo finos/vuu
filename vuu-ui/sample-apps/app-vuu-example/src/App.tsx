@@ -14,11 +14,8 @@ import {
 } from "@vuu-ui/vuu-notifications";
 import { ModalProvider } from "@vuu-ui/vuu-ui-controls";
 import type { VuuUser } from "@vuu-ui/vuu-utils";
-import {
-  DragDropProvider,
-  registerComponent,
-  VuuShellLocation,
-} from "@vuu-ui/vuu-utils";
+import { registerComponent, VuuShellLocation } from "@vuu-ui/vuu-utils";
+import { DragDropProvider } from "@vuu-ui/vuu-utils/react";
 import {
   createWorkspaceComponentRegistries,
   emptyWorkspaceSnapshot,

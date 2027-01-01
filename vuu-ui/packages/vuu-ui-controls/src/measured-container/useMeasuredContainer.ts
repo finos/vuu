@@ -1,8 +1,5 @@
-import {
-  isValidNumber,
-  useResizeObserver,
-  type ResizeHandler,
-} from "@vuu-ui/vuu-utils";
+import { isValidNumber } from "@vuu-ui/vuu-utils";
+import { useResizeObserver, type ResizeHandler } from "@vuu-ui/vuu-utils/react";
 import {
   CSSProperties,
   RefObject,

@@ -7,14 +7,12 @@ import {
 } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
+import { type ItemTypeName, pluralForm, singularForm } from "@vuu-ui/vuu-utils";
 import {
   applyHighlighting,
   DragDropProvider,
-  type ItemTypeName,
-  pluralForm,
-  singularForm,
   useSortable,
-} from "@vuu-ui/vuu-utils";
+} from "@vuu-ui/vuu-utils/react";
 import cx from "clsx";
 import {
   type ComponentType,

@@ -3,7 +3,7 @@
 <!-- vuu-docs:start -->
 <!-- Written by npm run showcase:readmes, from the Package map and API index pages of the Vuu UI docs. Edit those pages, not this section. -->
 
-Utilities shared by the other packages: formatting, column and filter helpers.
+Utilities shared by the other packages: formatting, column and filter helpers. The root entry runs without React; React hooks and helpers, and the dnd-kit parts, are in `@vuu-ui/vuu-utils/react`.
 
 ```bash
 npm install @vuu-ui/vuu-utils

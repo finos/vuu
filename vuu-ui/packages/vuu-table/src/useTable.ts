@@ -38,9 +38,11 @@ import {
   type PinState,
   toggleOrApplySort,
   updateColumn,
+} from "@vuu-ui/vuu-utils";
+import {
   useLayoutEffectSkipFirst,
   useStableReference,
-} from "@vuu-ui/vuu-utils";
+} from "@vuu-ui/vuu-utils/react";
 import {
   type FocusEvent,
   type KeyboardEvent,

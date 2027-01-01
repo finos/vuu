@@ -1,9 +1,6 @@
 import { TableDisplayAttributes } from "@vuu-ui/vuu-table-types";
-import {
-  queryClosest,
-  useLayoutEffectSkipFirst,
-  CommitHandler,
-} from "@vuu-ui/vuu-utils";
+import { queryClosest, CommitHandler } from "@vuu-ui/vuu-utils";
+import { useLayoutEffectSkipFirst } from "@vuu-ui/vuu-utils/react";
 import { MouseEvent, SyntheticEvent, useCallback, useState } from "react";
 import { TableSettingsPanelProps } from "./TableSettingsPanel";
 

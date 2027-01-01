@@ -1,5 +1,6 @@
 import { VuuRowDataItemType } from "@vuu-ui/vuu-protocol-types";
-import { CommitHandler, isValidNumber, useId } from "@vuu-ui/vuu-utils";
+import { CommitHandler, isValidNumber } from "@vuu-ui/vuu-utils";
+import { useId } from "@vuu-ui/vuu-utils/react";
 import { Input, InputProps, Tooltip } from "@salt-ds/core";
 import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";

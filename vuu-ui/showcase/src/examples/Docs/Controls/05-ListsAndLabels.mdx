@@ -43,9 +43,11 @@ Items can only be moved by dragging. If the user also needs to choose which item
 
 ### Dragging in your own component
 
-`SortableList` is built on [dnd-kit](https://dndkit.com). `@vuu-ui/vuu-utils` exports the parts it uses, `DragDropProvider` and `useSortable`, for when you need the same thing in a component of your own:
+`SortableList` is built on [dnd-kit](https://dndkit.com). `@vuu-ui/vuu-utils/react` exports the parts it uses, `DragDropProvider` and `useSortable`, for when you need the same thing in a component of your own:
 
 ```tsx
+import { useSortable } from "@vuu-ui/vuu-utils/react";
+
 const Card = ({ id, index }: { id: string; index: number }) => {
   const { ref } = useSortable({ id, index });
   return <div ref={ref}>{id}</div>;

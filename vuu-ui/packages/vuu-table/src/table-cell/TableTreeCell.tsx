@@ -4,7 +4,7 @@ import { useComponentCssInjection } from "@salt-ds/styles";
 import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import { type MouseEvent, useCallback } from "react";
-import { applyHighlighting } from "@vuu-ui/vuu-utils";
+import { applyHighlighting } from "@vuu-ui/vuu-utils/react";
 import { useSelectedCellClassName } from "../cell-block/CellSelectionContext";
 import { useCell } from "../useCell";
 
