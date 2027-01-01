@@ -74,27 +74,29 @@ export const PickACurrency = () => {
     () => new VuuDataSource({ columns: ["ric", "currency"], table }),
     [VuuDataSource],
   );
+  const getSuggestions = useTypeaheadSuggestions(dataSource);
 
   return (
-    <DataSourceProvider dataSource={dataSource}>
+    <>
       <FormField style={{ width: 200 }}>
         <FormFieldLabel>Currency</FormFieldLabel>
         <VuuTypeaheadInput
           allowFreeInput={false}
           column="currency"
           freeTextWarning="Pick a currency from the list"
+          getSuggestions={getSuggestions}
           minCharacterCountToTriggerSuggestions={0}
           onCommit={(_evt, value) => setCurrency(`${value}`)}
           table={table}
         />
       </FormField>
       <Text aria-live="polite">Currency is {currency || "not set"}</Text>
-    </DataSourceProvider>
+    </>
   );
 };
 ```
 
-The server finds the suggestions, so it works with any size of table. The input needs a `DataSourceProvider` above it, because it asks through a data source.
+The server finds the suggestions, so it works with any size of table. `useTypeaheadSuggestions` returns the `getSuggestions` function the input calls; it asks the server through the data source passed to it, or, without one, the data source of an enclosing `DataSourceProvider`.
 
 | Prop                                     | Effect                                                                                   |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------- |
