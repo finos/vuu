@@ -2,7 +2,7 @@ import type { MenuActionHandler } from "@vuu-ui/vuu-context-menu";
 import type { DataSource } from "@vuu-ui/vuu-data-types";
 import type { TableProps } from "../Table";
 import type { ColumnDescriptor } from "@vuu-ui/vuu-table-types";
-import { createContext, ReactNode, useContext } from "react";
+import { createContext, ReactNode, useContext, useMemo } from "react";
 import type { ColumnMenuActionType } from "../column-menu/column-menu-utils";
 
 export interface TableContextProps
@@ -35,17 +35,18 @@ export const TableProvider = ({
 }: TableContextProps & {
   children: ReactNode;
 }) => {
+  // Every header cell reads this context, a new value re-renders all of them
+  const value = useMemo(
+    () => ({
+      allowColumnAutoSize,
+      dataSource,
+      menuActionHandler,
+      rowActionHandlers,
+    }),
+    [allowColumnAutoSize, dataSource, menuActionHandler, rowActionHandlers],
+  );
   return (
-    <TableContext.Provider
-      value={{
-        allowColumnAutoSize,
-        dataSource,
-        menuActionHandler,
-        rowActionHandlers,
-      }}
-    >
-      {children}
-    </TableContext.Provider>
+    <TableContext.Provider value={value}>{children}</TableContext.Provider>
   );
 };
 
