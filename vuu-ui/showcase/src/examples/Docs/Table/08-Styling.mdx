@@ -99,7 +99,7 @@ Generators are registered by name, so a `TableConfig` can refer to them and stil
 1. Register the generator with `registerComponent(id, generator, "row-class-generator")`.
 2. List its id in `rowClassNameGenerators` in the `TableConfig`. If you list more than one, the Table applies all the class names they return.
 
-Here, rows where the price has moved by 1.5% or more are tinted green or red:
+Here, rows where the price has moved by 1.5% or more are tinted green or red. The RIC column is pinned, and its cells take the row color too:
 
 <LivePreview>
   <RowClassNames />
@@ -122,7 +122,7 @@ registerComponent("docs-big-movers", bigMovers, "row-class-generator");
 export const RowClassNames = () => {
   const config = useMemo<TableConfig>(
     () => ({
-      columns,
+      columns: [{ ...columns[0], pin: "left" }, ...columns.slice(1)],
       rowClassNameGenerators: ["docs-big-movers"],
       rowSeparators: true,
     }),
@@ -138,11 +138,11 @@ export const RowClassNames = () => {
 
 ```css
 .vuuTableRow.docs-big-mover-up {
-  background-color: var(--salt-status-success-background);
+  --vuuTableRow-background: var(--salt-status-success-background);
 }
 
 .vuuTableRow.docs-big-mover-down {
-  background-color: var(--salt-status-error-background);
+  --vuuTableRow-background: var(--salt-status-error-background);
 }
 ```
 
@@ -150,6 +150,7 @@ export const RowClassNames = () => {
 
 ### Best practices
 
+- Set a row's color with `--vuuTableRow-background`, not `background-color`, so that cells in pinned columns show it too. Selected and highlighted rows still show their own background.
 - Keep generators fast and free of side effects. They run every time a row renders, which for a live data source can be many times a second.
 - Use row styling for information about the whole row (status, side, alerts). For a single value, use a cell renderer instead.
 - Don't use color alone to carry meaning. Pair it with a value or icon that users can read, such as a status column.
@@ -359,6 +360,7 @@ export const CustomProperties = () => {
 | `--vuuTableHeader-background`                | `--vuuTable-background`                     | Background color of the header area.                              |
 | `--vuuTableHeader-borderColor`               | `--salt-separable-tertiary-borderColor`     | Color of the line below the column headers.                       |
 | `--vuuTableHeaderCell-background`            | `--vuuTable-background`                     | Background color of column header cells.                          |
+| `--vuuTableRow-background`                   | the table background, or `--vuuTable-zebraColor` | Background color of a data row. Set it on a row class to color whole rows. |
 | `--vuuTableRow-background-highlighted`       | `--salt-selectable-background-hover`        | Background color of the row under the mouse or keyboard focus.    |
 | `--vuuTableRow-background-selected`         | `--salt-selectable-background-selected`     | Background color of selected rows.                                |
 | `--vuuTableRow-bookend-background-selected`  | `--salt-selectable-background-selected`     | Color of the selection bookends at each end of a selected row.    |

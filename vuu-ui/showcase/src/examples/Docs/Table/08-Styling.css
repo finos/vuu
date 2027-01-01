@@ -1,9 +1,9 @@
 .vuuTableRow.docs-big-mover-up {
-  background-color: var(--salt-status-success-background);
+  --vuuTableRow-background: var(--salt-status-success-background);
 }
 
 .vuuTableRow.docs-big-mover-down {
-  background-color: var(--salt-status-error-background);
+  --vuuTableRow-background: var(--salt-status-error-background);
 }
 
 .vuuTableRow.docs-group-end {

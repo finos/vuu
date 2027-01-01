@@ -80,7 +80,7 @@ registerComponent("docs-big-movers", bigMovers, "row-class-generator");
 export const RowClassNames = () => {
   const config = useMemo<TableConfig>(
     () => ({
-      columns,
+      columns: [{ ...columns[0], pin: "left" }, ...columns.slice(1)],
       rowClassNameGenerators: ["docs-big-movers"],
       rowSeparators: true,
     }),
