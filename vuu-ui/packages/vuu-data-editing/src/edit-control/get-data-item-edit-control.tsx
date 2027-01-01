@@ -32,7 +32,6 @@ import { EditControlCheckbox } from "./EditControlCheckbox";
 import { EditControlDropdown } from "./EditControlDropdown";
 import { EditControlLookupDropdown } from "./EditControlLookupDropdown";
 import { EditControlTypeahead } from "./EditControlTypeahead";
-import { EditSuggestionsProvider } from "./EditSuggestionsProvider";
 
 /**
  * A rendering hint for the typeahead used in filters, shorthand for
@@ -305,7 +304,7 @@ export const getDataItemEditControl = ({
         ? editor.minCharacterCountToTriggerSuggestions
         : undefined) ??
       VARIANT_MIN_CHARACTER_COUNT[variant ?? "default"];
-    const typeahead = (
+    return (
       <EditControlTypeahead
         {...InputProps}
         {...TypeaheadProps}
@@ -317,14 +316,9 @@ export const getDataItemEditControl = ({
           minCharacterCountToTriggerSuggestions
         }
         onCommit={onCommit}
+        purpose={purpose}
         table={table}
       />
-    );
-    // a filter's suggestions stay those of the filtered table
-    return purpose === "edit" ? (
-      <EditSuggestionsProvider>{typeahead}</EditSuggestionsProvider>
-    ) : (
-      typeahead
     );
   }
 
