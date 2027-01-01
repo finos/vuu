@@ -1,4 +1,4 @@
-import { JSXElementConstructor, ReactElement } from "react";
+import type { JSXElementConstructor, ReactElement } from "react";
 import { LayoutJSON } from "./json-types";
 
 export function isNotNullOrUndefined<T>(

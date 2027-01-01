@@ -8,7 +8,7 @@ import {
   HeaderCellProps,
   TableCellRendererProps,
 } from "@vuu-ui/vuu-table-types";
-import { FunctionComponent as FC, HTMLAttributes } from "react";
+import type { FunctionComponent as FC, HTMLAttributes } from "react";
 import {
   hasCustomRenderer,
   isColumnTypeRenderer,

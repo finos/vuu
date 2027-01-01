@@ -6,7 +6,7 @@ import type {
 import { ColumnMap, metadataKeys } from "./column-utils";
 import { IKeySet } from "./keyset";
 import type { VuuRow } from "@vuu-ui/vuu-protocol-types";
-import { RefObject } from "react";
+import type { RefObject } from "react";
 import { DataRow } from "@vuu-ui/vuu-table-types";
 
 const { IS_LEAF, KEY, IDX, SELECTED } = metadataKeys;
