@@ -262,8 +262,8 @@ export const useSpreadsheetFeature = ({
     onRpcResponse: handleRpcResponse,
   });
 
-  const editSession = useMemo<TableEditSession | undefined>(
-    () => (dataSource ? new DirectEditSession({ dataSource }) : undefined),
+  const editSession = useMemo<TableEditSession>(
+    () => new DirectEditSession({ dataSource }),
     [dataSource],
   );
 
