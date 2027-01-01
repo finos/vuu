@@ -1,7 +1,7 @@
 import { Button } from "@salt-ds/core";
 import { limitsModule } from "@vuu-ui/vuu-data-test";
 import { useTableEditor } from "@vuu-ui/vuu-table-extras";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
 import { useEffect } from "react";
 
 declare global {

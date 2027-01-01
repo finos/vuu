@@ -12,7 +12,7 @@ import {
   TableEditorTemplateButton,
   TableFooterTray,
 } from "@vuu-ui/vuu-table-extras";
-import { useData } from "@vuu-ui/vuu-utils";
+import { useData } from "@vuu-ui/core";
 import { useState } from "react";
 import { LimitMinimumsButton } from "./LimitMinimumsButton";
 import { LimitsPageLayout } from "./LimitsPageLayout";

@@ -6,7 +6,7 @@ import type {
   DataSourceSubscribeProps,
 } from "@vuu-ui/vuu-data-types";
 import type { VuuRange } from "@vuu-ui/vuu-protocol-types";
-import type { DataSourceConstructor } from "@vuu-ui/vuu-utils";
+import type { DataSourceConstructor } from "@vuu-ui/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   getLookupSnapshot,

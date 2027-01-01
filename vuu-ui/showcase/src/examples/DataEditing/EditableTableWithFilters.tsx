@@ -12,6 +12,7 @@ import {
   type ContextPanelProps,
   ContextPanelProvider,
   type ShowContextPanel,
+  useData,
 } from "@vuu-ui/core";
 import {
   EditableTable,
@@ -22,11 +23,7 @@ import {
   TableEditorModeToggle,
 } from "@vuu-ui/vuu-table-extras";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
-import {
-  DataSourceProvider,
-  useData,
-  VuuShellLocation,
-} from "@vuu-ui/vuu-utils";
+import { DataSourceProvider, VuuShellLocation } from "@vuu-ui/vuu-utils";
 import {
   isValidElement,
   useCallback,
