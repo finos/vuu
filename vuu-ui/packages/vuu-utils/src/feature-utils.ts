@@ -1,6 +1,5 @@
 import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
-import type { ListOption } from "@vuu-ui/vuu-table-types";
 import { partition } from "./array-utils";
 import { wordify } from "./text-utils";
 import React, { type ReactElement } from "react";
@@ -11,8 +10,6 @@ export type PathMap = {
 };
 export type Environment = "development" | "production";
 export const env = process.env.NODE_ENV as Environment;
-
-export type LookupTableProvider = (table: VuuTable) => ListOption[];
 
 export interface ViewConfig {
   allowRename?: boolean;
