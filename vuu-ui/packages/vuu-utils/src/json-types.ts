@@ -1,5 +1,5 @@
 import { NamedFilter } from "@vuu-ui/vuu-filter-types";
-import { CSSProperties, ReactElement } from "react";
+import type { CSSProperties, ReactElement } from "react";
 import { ValueOf } from "./ts-utils";
 
 export interface ApplicationSettings {

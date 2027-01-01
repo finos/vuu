@@ -3,7 +3,7 @@ import {
   VuuColumnDataType,
   VuuRowDataItemType,
 } from "@vuu-ui/vuu-protocol-types";
-import { KeyboardEvent, SyntheticEvent } from "react";
+import type { KeyboardEvent, SyntheticEvent } from "react";
 import {
   stringIsValidDecimal,
   stringIsValidInt,

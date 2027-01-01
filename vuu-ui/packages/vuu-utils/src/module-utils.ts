@@ -1,4 +1,4 @@
-import { ReactElement } from "react";
+import type { ReactElement } from "react";
 
 export type ReactComponent = {
   // biome-ignore lint/suspicious/noExplicitAny: modules export components with any props
