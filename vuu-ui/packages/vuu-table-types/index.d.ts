@@ -592,10 +592,6 @@ export declare type DefaultColumnConfiguration = <T extends string = string>(
   columnName: string,
 ) => Partial<ColumnDescriptor> | undefined;
 
-export declare type DefaultTableConfiguration = (
-  vuuTable?: VuuTable,
-) => Partial<Omit<TableConfig, "columns">> | undefined;
-
 export declare type ResizePhase = "begin" | "resize" | "end";
 
 export declare type TableColumnResizeHandler = (

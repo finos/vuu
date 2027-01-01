@@ -17,7 +17,6 @@ import type { VuuUser } from "@vuu-ui/vuu-utils";
 import {
   DragDropProvider,
   registerComponent,
-  ShellContext,
   VuuShellLocation,
 } from "@vuu-ui/vuu-utils";
 import {
@@ -31,7 +30,6 @@ import { useMemo } from "react";
 import { AppContextPanel } from "./AppContextPanel";
 import { AppNav } from "./AppNav";
 import { AppToolbar } from "./AppToolbar";
-import { getDefaultColumnConfig } from "./columnMetaData";
 import { featurePanelRegistration } from "./FeaturePanel";
 import { ConfirmSelectionPanel } from "./order-management/cancel-confirm-prompt/ConfirmSelectionPanel";
 import { useThemeMode } from "./useThemeMode";
@@ -51,8 +49,6 @@ const vuuPurple = "purple" as Accent;
 const registries = createWorkspaceComponentRegistries([
   featurePanelRegistration,
 ]);
-
-const shellContext = { getDefaultColumnConfig };
 
 /** Reports a lost connection, and messages sent by the server. */
 const ServerNotifications = () => {
@@ -106,40 +102,38 @@ export const App = ({
         <ApplicationStateProvider store={applicationState}>
           <NotificationsProvider>
             <ModalProvider>
-              <ShellContext.Provider value={shellContext}>
-                <VuuDataSourceProvider>
-                  <DragDropProvider>
-                    <WorkspaceProvider
-                      componentRenderers={registries.renderers}
-                      defaultWorkspace={emptyWorkspaceSnapshot}
-                      persistenceService={workspacePersistence}
-                      settingsCodecs={registries.settingsCodecs}
-                      userId={username}
-                    >
-                      <ServerNotifications />
-                      <AppContextPanel>
-                        <AppNav />
-                        {/* The id places the lost connection notice. */}
-                        <main
-                          className="vuuApp-main"
-                          id={VuuShellLocation.WorkspaceContainer}
-                        >
-                          <WorkspaceHost
-                            tabBarActions={
-                              <AppToolbar
-                                logout={logout}
-                                onToggleThemeMode={toggleThemeMode}
-                                themeMode={themeMode}
-                                username={username}
-                              />
-                            }
-                          />
-                        </main>
-                      </AppContextPanel>
-                    </WorkspaceProvider>
-                  </DragDropProvider>
-                </VuuDataSourceProvider>
-              </ShellContext.Provider>
+              <VuuDataSourceProvider>
+                <DragDropProvider>
+                  <WorkspaceProvider
+                    componentRenderers={registries.renderers}
+                    defaultWorkspace={emptyWorkspaceSnapshot}
+                    persistenceService={workspacePersistence}
+                    settingsCodecs={registries.settingsCodecs}
+                    userId={username}
+                  >
+                    <ServerNotifications />
+                    <AppContextPanel>
+                      <AppNav />
+                      {/* The id places the lost connection notice. */}
+                      <main
+                        className="vuuApp-main"
+                        id={VuuShellLocation.WorkspaceContainer}
+                      >
+                        <WorkspaceHost
+                          tabBarActions={
+                            <AppToolbar
+                              logout={logout}
+                              onToggleThemeMode={toggleThemeMode}
+                              themeMode={themeMode}
+                              username={username}
+                            />
+                          }
+                        />
+                      </main>
+                    </AppContextPanel>
+                  </WorkspaceProvider>
+                </DragDropProvider>
+              </VuuDataSourceProvider>
             </ModalProvider>
           </NotificationsProvider>
         </ApplicationStateProvider>

@@ -28,6 +28,7 @@ import {
 import { useSessionDataSource, useContextPanelAvailable } from "@vuu-ui/core";
 import {
   ColumnDescriptor,
+  DefaultColumnConfiguration,
   TableConfig,
   TableConfigChangeHandler,
   TableDisplayAttributes,
@@ -38,7 +39,6 @@ import {
   getColumnsByName,
   isConfigChanged,
   toColumnName,
-  useShellContext,
 } from "@vuu-ui/vuu-utils";
 import {
   type ReactNode,
@@ -95,12 +95,15 @@ export interface VuuFilterTableFeatureProps extends FilterTableFeatureProps {
    * the table's DataSourceProvider and ContextPanelProvider.
    */
   footerActions?: ReactNode;
+  /** Default settings for a column, by table and column name. */
+  getDefaultColumnConfig?: DefaultColumnConfiguration;
   /** The panel title, used as the data source title. */
   title?: string;
 }
 
 export const useFilterTableFeature = ({
   componentId,
+  getDefaultColumnConfig,
   tableSchema,
   title: titleProp,
 }: VuuFilterTableFeatureProps) => {
@@ -214,8 +217,6 @@ export const useFilterTableFeature = ({
     (_filter: unknown, count: number) => setQuickFilterCount(count),
     [],
   );
-
-  const { getDefaultColumnConfig, handleRpcResponse } = useShellContext();
 
   const defaultColumnSets = useSavedColumnSets(panelState);
 
@@ -425,7 +426,6 @@ export const useFilterTableFeature = ({
   const { menuBuilder, menuActionHandler } = useVuuMenuActions({
     dataSource,
     menuActionConfig,
-    onRpcResponse: handleRpcResponse,
   });
 
   const displaySettings = usePanelDisplaySettings(panelState);
