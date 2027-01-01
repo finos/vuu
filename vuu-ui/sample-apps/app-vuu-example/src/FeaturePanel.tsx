@@ -9,7 +9,6 @@ import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import {
   type DynamicFeatureDescriptor,
   importCSS,
-  importFeature,
   isVuuTables,
   wordify,
 } from "@vuu-ui/vuu-utils";
@@ -104,6 +103,16 @@ interface FeatureProps {
 
 const pageUrl = (url: string) => new URL(url, document.baseURI).href;
 
+/**
+ * Features are built separately and served alongside the app, so each is
+ * loaded from its url with a native dynamic import, which bundlers must leave
+ * alone.
+ */
+const importFeature = (
+  url: string,
+): Promise<{ default: ComponentType<FeatureProps> }> =>
+  import(/* webpackIgnore: true */ /* @vite-ignore */ url);
+
 const loadFeature = async ({ css, url }: DynamicFeatureDescriptor) => {
   const [{ default: Feature }, styleSheet] = await Promise.all([
     importFeature(pageUrl(url)),
@@ -112,7 +121,7 @@ const loadFeature = async ({ css, url }: DynamicFeatureDescriptor) => {
   if (styleSheet) {
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, styleSheet];
   }
-  return { default: Feature as ComponentType<FeatureProps> };
+  return { default: Feature };
 };
 
 /** Each feature is loaded the first time it is shown. */

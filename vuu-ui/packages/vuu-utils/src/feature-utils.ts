@@ -2,7 +2,6 @@ import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import { partition } from "./array-utils";
 import { wordify } from "./text-utils";
-import type { ComponentType } from "react";
 
 export type PathMap = {
   [key: string]: Pick<DynamicFeatureDescriptor, "css" | "url">;
@@ -32,28 +31,6 @@ export interface DynamicFeatureProps<P extends object | undefined = object> {
   url: string;
   width?: number;
 }
-
-export type FeatureModule = { default: ComponentType<object> };
-export type FeatureImporter = (url: string) => Promise<FeatureModule>;
-
-const importFeatureByUrl: FeatureImporter = (url) =>
-  import(/* webpackIgnore: true */ /* @vite-ignore */ url);
-
-let featureImporter: FeatureImporter = importFeatureByUrl;
-
-/**
- * By default, a dynamic feature is loaded from its url with a native
- * dynamic import. An application that bundles its features can install
- * an importer that resolves feature urls to bundled modules. Use
- * `importFeatureByUrl` as a fallback for unknown urls.
- */
-export const setFeatureImporter = (importer: FeatureImporter) => {
-  featureImporter = importer;
-};
-
-export const importFeature = (url: string) => featureImporter(url);
-
-export { importFeatureByUrl };
 
 declare global {
   const vuuConfig: Promise<VuuConfig>;
