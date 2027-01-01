@@ -169,6 +169,17 @@
   z-index: 1;
 }
 
+/*
+ * Pinned cells in a row take the row background from a custom property, not
+ * by inheritance. An inherited property makes the browser restyle every cell
+ * of a row whenever the row's own style changes, as it does each time a row
+ * is moved to a new position while scrolling.
+ */
+:where(.vuuTableRow) > .vuuPinLeft,
+:where(.vuuTableRow) > .vuuPinRight {
+  background-color: var(--table-row-background);
+}
+
 .vuuPinRight {
   .vuuColumnResizer {
     cursor: default;
@@ -335,7 +346,8 @@
 }
 
 .vuuTableRow {
-  background: var(--row-background, var(--table-background));
+  --table-row-background: var(--vuuTableRow-background, var(--row-background, var(--table-background)));
+  background: var(--table-row-background);
   border-bottom: 1px solid var(--row-borderColor, var(--table-background));
   box-sizing: border-box;
   color: var(--salt-content-primary-foreground);
@@ -354,11 +366,11 @@
 }
 
 .vuuTableRow-highlighted {
-  background: var(--vuu-table-row-background-highlighted);
+  --table-row-background: var(--vuu-table-row-background-highlighted);
 }
 
 .vuuTableRow[aria-selected="true"] {
-  background-color: var(--vuu-table-row-background-selected);
+  --table-row-background: var(--vuu-table-row-background-selected);
 }
 
 .vuuTableRow[aria-expanded="true"] {
