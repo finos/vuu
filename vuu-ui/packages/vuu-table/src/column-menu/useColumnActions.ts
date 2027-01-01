@@ -18,6 +18,7 @@ import {
 } from "@vuu-ui/vuu-utils";
 import { ColumnMenuActionType } from "./column-menu-utils";
 import { DataSource } from "@vuu-ui/vuu-data-types";
+import { useCallback } from "react";
 
 export interface ContextMenuOptions {
   column?: RuntimeColumnDescriptor;
@@ -36,10 +37,9 @@ export const useColumnActions = ({
   onColumnDisplayAction,
 }: ContextMenuHookProps) => {
   /** return {boolean} used by caller to determine whether to forward to additional installed context menu handlers */
-  const handleContextMenuAction: MenuActionHandler<
-    ColumnMenuActionType,
-    ColumnDescriptor
-  > = (columnMenuActionType, column): boolean => {
+  const handleContextMenuAction = useCallback<
+    MenuActionHandler<ColumnMenuActionType, ColumnDescriptor>
+  >((columnMenuActionType, column): boolean => {
     if (column && dataSource) {
       // prettier-ignore
       switch(columnMenuActionType){
@@ -183,7 +183,7 @@ export const useColumnActions = ({
       }
     }
     return false;
-  };
+  }, [dataSource, onColumnDisplayAction]);
 
   return handleContextMenuAction;
 };
