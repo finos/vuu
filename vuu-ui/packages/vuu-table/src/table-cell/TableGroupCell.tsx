@@ -6,15 +6,10 @@ import {
   getGroupValue,
 } from "@vuu-ui/vuu-utils";
 import { applyHighlighting } from "@vuu-ui/vuu-utils/react";
-import { useComponentCssInjection } from "@salt-ds/styles";
-import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import { MouseEvent, useCallback } from "react";
 import { useSelectedCellClassName } from "../cell-block/CellSelectionContext";
 import { useCell } from "../useCell";
-
-import tableCellCss from "./TableCell.css";
-import tableGroupCellCss from "./TableGroupCell.css";
 
 const classBase = "vuuTableGroupCell";
 
@@ -24,18 +19,6 @@ export const TableGroupCell = ({
   onClick,
   searchPattern = "",
 }: TableCellProps) => {
-  const targetWindow = useWindow();
-  useComponentCssInjection({
-    testId: "vuu-table-cell",
-    css: tableCellCss,
-    window: targetWindow,
-  });
-  useComponentCssInjection({
-    testId: "vuu-table-group-cell",
-    css: tableGroupCellCss,
-    window: targetWindow,
-  });
-
   const { columns } = column as GroupColumnDescriptor;
   const value = getGroupValue(columns, dataRow);
   const valueWithHighlighting = applyHighlighting(value || "", searchPattern);

@@ -21,6 +21,7 @@ import {
 } from "@vuu-ui/vuu-utils";
 import { Fragment, useCallback, useMemo, useState } from "react";
 import { ExampleLayout, JsonValue } from "./date-time-templates";
+import { useTableCss } from "../Table/useTableCss";
 
 const millis = 1710513045123; // 2024-03-15T14:30:45.123Z
 const nanos = "1710513045123456789";
@@ -107,6 +108,7 @@ const EditableCell = ({
   onCommit: (name: string, value: VuuRowDataItemType) => void;
   value: VuuRowDataItemType;
 }) => {
+  useTableCss();
   const [DataRow] = useMemo(
     () =>
       dataRowFactory(

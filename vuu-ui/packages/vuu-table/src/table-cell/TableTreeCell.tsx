@@ -1,15 +1,10 @@
 import type { TableCellProps } from "@vuu-ui/vuu-table-types";
 import { ToggleIconButton } from "@vuu-ui/vuu-ui-controls";
-import { useComponentCssInjection } from "@salt-ds/styles";
-import { useWindow } from "@salt-ds/window";
 import cx from "clsx";
 import { type MouseEvent, useCallback } from "react";
 import { applyHighlighting } from "@vuu-ui/vuu-utils/react";
 import { useSelectedCellClassName } from "../cell-block/CellSelectionContext";
 import { useCell } from "../useCell";
-
-import tableCellCss from "./TableCell.css";
-import tableGroupCellCss from "./TableGroupCell.css";
 
 const classBase = "vuuTableGroupCell";
 
@@ -23,18 +18,6 @@ export const TableTreeCell = ({
   onClick,
   searchPattern = "",
 }: TableCellProps) => {
-  const targetWindow = useWindow();
-  useComponentCssInjection({
-    testId: "vuu-table-cell",
-    css: tableCellCss,
-    window: targetWindow,
-  });
-  useComponentCssInjection({
-    testId: "vuu-table-group-cell",
-    css: tableGroupCellCss,
-    window: targetWindow,
-  });
-
   const { className, style } = useCell(column, classBase);
   const selectedClassName = useSelectedCellClassName(dataRow, column);
   const { ariaColIndex, name, valueFormatter } = column;

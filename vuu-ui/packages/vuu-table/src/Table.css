@@ -551,3 +551,206 @@
 .vuuTable-pinnedRowsScrollbarContent {
   width: 1px;
 }
+
+/*
+ * Cells. Their rules are part of the Table's stylesheet, injected once per
+ * table, rather than injected by each cell as it mounts.
+ */
+
+/*
+ * CSS API, set on the Table or an ancestor:
+ *   --vuuTableCell-padding            padding of a cell, 0 11px 0 8px
+ *   --vuuTableCell-padding-editable   padding of an editable cell, 0 1px 0 2px
+ *   --vuuTableCell-focus-outlineColor outline of the focused read-only
+ *                                     cell, --salt-focused-outlineColor
+ *   --vuuTableCell-outline            the whole outline of the focused
+ *                                     read-only cell, overriding the color
+ *                                     above
+ *   --vuuTableCell-editable-focus-outlineColor  outline of the input in a
+ *                                     focused editable cell, which has no
+ *                                     outline of its own,
+ *                                     --salt-editable-borderColor-active
+ *   --vuuTableCell-editing-outlineColor  outline of a cell being edited,
+ *                                     --salt-editable-borderColor-active
+ *   --vuuTableCell-editing-outlineStyle  dashed
+ *   --vuuTableCell-error-color        outline of an invalid value,
+ *                                     --salt-status-error-borderColor
+ *   --vuuTableCell-contextOpen-outlineColor  outline of the cell whose
+ *                                     context menu is open
+ */
+.vuuTableCell {
+  border-right-color: var(--cell-borderColor);
+  border-right-style: solid;
+  border-right-width: 1px;
+  /* unfortunately inline-flex doesn't play nice with text-overflow ellipsis */
+  display: inline-block;
+  white-space: nowrap;
+  height: 100%;
+  outline-offset: -2px;
+  overflow: hidden;
+  padding: var(--vuuTableCell-padding, 0 11px 0 8px);
+  text-overflow: ellipsis;
+  vertical-align: top;
+
+  &:has(.vuuCheckboxRowSelector) {
+    text-overflow: unset;
+  }
+}
+
+.vuuTableCell-right {
+  text-align: right;
+}
+
+.vuuTableCell-editable {
+  align-items: center;
+  display: inline-flex;
+  padding: var(--vuuTableCell-padding-editable, 0px 1px 0 2px);
+}
+
+.vuuTableCell:focus-visible {
+  outline: none;
+}
+
+.vuuTableCell-editable:focus-within,
+.vuuTableCell:focus {
+  /** This is to achieve a white background to outline dashes */
+  /* box-shadow: inset 0 0 0 var(--cell-outline-width) white; */
+  border-bottom: none;
+  .saltInput-bordered {
+    border-color: transparent;
+    outline: solid var(--vuuTableCell-editable-focus-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+    outline-offset: -1px;
+  }
+
+  .saltInput-bordered.vuuEditing {
+    outline: var(--vuuTableCell-editing-outlineStyle, dashed) var(--vuuTableCell-editing-outlineColor, var(--salt-editable-borderColor-active)) 2px;
+    outline-offset: -1px;
+  }
+
+  .vuuTableInputCell-error.saltInput-bordered {
+    outline: dashed var(--vuuTableCell-error-color, var(--salt-status-error-borderColor)) 2px;
+  }
+}
+
+.vuuTableRow-selected .vuuTableCell:not(.vuuTableCell-editable):focus {
+  outline: var(--vuuTableCell-outline, solid var(--vuuTableCell-focus-outlineColor, var(--salt-focused-outlineColor)) 2px);
+
+  &:has(.vuuCheckboxRowSelector) {
+    outline: none;
+  }
+}
+/* With cell navigation, the focused cell is outlined. In a table with
+   editable cells, the input or dropdown of a focused editable cell is
+   outlined, so focused non-editable cells are too. */
+.vuuTable-cellNavigation .vuuTableCell:not(.vuuTableCell-editable):focus,
+.vuuTable-editable .vuuTableCell:not(.vuuTableCell-editable):focus {
+  outline: var(--vuuTableCell-outline, solid var(--vuuTableCell-focus-outlineColor, var(--salt-focused-outlineColor)) 2px);
+  outline-offset: -2px;
+
+  &:has(.vuuCheckboxRowSelector) {
+    outline: none;
+  }
+}
+
+/* .vuuTableCell-editable:focus {
+  outline: none;
+} */
+
+.vuuTableCell.ContextOpen {
+  outline: var(--vuuTableCell-outline, solid var(--vuuTableCell-contextOpen-outlineColor, var(--vuuTableCell-focus-outlineColor, var(--salt-focused-outlineColor))) 2px);
+}
+
+/* Group cells, and the tree cell of a parent-key tree */
+
+.vuuTableGroupCell.vuuTableCell {
+  --group-cell-spacer-width: 20px;
+  align-items: center;
+  border-right-color: var(
+    --vuuTableGroupCell-borderColor,
+    var(--salt-separable-tertiary-borderColor)
+  );
+  border-right-style: solid;
+  border-right-width: 1px;
+
+  cursor: pointer;
+  display: inline-flex;
+  line-height: 16px;
+
+  .vuuIcon {
+    --vuu-icon-height: 20px;
+    --vuu-icon-width: 20px;
+    margin-right: var(--salt-spacing-100);
+    min-width: 20px;
+  }
+
+  .vuuToggleIconButton.saltButton {
+      --saltButton-height: 20px;
+      --saltButton-width: 20px;
+  }
+
+  .vuuTableGroupCell-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .vuuTableGroupCell-adornment {
+    align-items: center;
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: var(--salt-spacing-100);
+    margin-left: auto;
+    padding-left: var(--salt-spacing-100);
+  }
+}
+
+[aria-level="2"] {
+  --indent: 1;
+  &:not([aria-expanded]){
+    --indent: 2;
+  }
+}
+[aria-level="3"] {
+  --indent: 2;
+  &:not([aria-expanded]){
+    --indent: 3;
+  }
+}
+[aria-level="4"] {
+  --indent: 3;
+  &:not([aria-expanded]){
+    --indent: 4;
+  }
+}
+[aria-level="5"] {
+  --indent: 4;
+}
+[aria-level="6"] {
+  --indent: 5;
+}
+[aria-level="7"] {
+  --indent: 6;
+}
+[aria-level="8"] {
+  --indent: 7;
+}
+[aria-level="9"] {
+  --indent: 8;
+}
+[aria-level="10"] {
+  --indent: 9;
+}
+
+.vuuTableGroupCell-spacer {
+  display: inline-block;
+  min-width: calc(var(--indent, 0) * var(--group-cell-spacer-width));
+}
+
+.vuuTreeTable {
+  .vuuTableGroupCell.vuuTableCell {
+    border-right: none;
+  } 
+}
+/* a leaf root of a parent-key tree lines up with the roots that have a toggle */
+[aria-level="1"]:not([aria-expanded]) > .vuuTableTreeCell {
+  --indent: 1;
+}
