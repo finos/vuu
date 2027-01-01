@@ -65,6 +65,7 @@ const ColumnsAction = ({
 const VuuFilterTableFeature = ({
   componentId,
   footerActions,
+  getDefaultColumnConfig,
   tableSchema,
   title,
 }: VuuFilterTableFeatureProps) => {
@@ -81,7 +82,12 @@ const VuuFilterTableFeature = ({
     onTableDisplayChange,
     tableConfig,
     tableProps,
-  } = useFilterTableFeature({ componentId, tableSchema, title });
+  } = useFilterTableFeature({
+    componentId,
+    getDefaultColumnConfig,
+    tableSchema,
+    title,
+  });
   const tableName = `${tableSchema.table.module}.${tableSchema.table.table}`;
   return (
     <ContextMenuProvider

@@ -23,6 +23,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { getDefaultColumnConfig } from "./columnMetaData";
 
 const FEATURE_PANEL_TYPE = "feature";
 const FEATURE_PANEL_VERSION = 1;
@@ -233,7 +234,12 @@ const FeaturePanel = ({
   return (
     <FeatureErrorBoundary title={title}>
       <Suspense fallback={loading}>
-        <Feature {...schemaProps} componentId={componentId} title={title} />
+        <Feature
+          {...schemaProps}
+          componentId={componentId}
+          getDefaultColumnConfig={getDefaultColumnConfig}
+          title={title}
+        />
       </Suspense>
     </FeatureErrorBoundary>
   );

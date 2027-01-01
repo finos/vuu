@@ -115,4 +115,3 @@ export {
   getTypeaheadParams,
   useTypeaheadSuggestions,
 } from "./useTypeaheadSuggestions";
-export * from "./ShellContext";
