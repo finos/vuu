@@ -95,11 +95,6 @@ const schema = await serverAPI.getTableSchema({
 A data source can be created, and subscribed, before the connection is open: it
 waits for the connection, then subscribes.
 
-`VuuDataSourceProvider` also has `authenticate`, `autoConnect` and
-`websocketUrl` props, which sign in and connect for you. They are for demos and
-sample apps only: they sign in with fixed test credentials. Sign in and connect
-yourself, as above.
-
 ## Local data in tests
 
 `LocalDataSourceProvider`, from `@vuu-ui/vuu-data-test`, puts a local

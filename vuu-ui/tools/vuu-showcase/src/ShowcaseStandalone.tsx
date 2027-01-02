@@ -6,8 +6,8 @@ import {
   type Mode as ThemeMode,
   SaltProviderNext,
 } from "@salt-ds/core";
-import { VuuDataSourceProvider } from "@vuu-ui/core";
 import { LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
+import { ShowcaseVuuConnection } from "./ShowcaseVuuConnection";
 import {
   getUrlParameter,
   hasUrlParameter,
@@ -225,12 +225,7 @@ export const ShowcaseStandalone = ({
             </div>
           </LocalDataSourceProvider>
         ) : (
-          <VuuDataSourceProvider
-            authenticate={true}
-            autoConnect
-            autoLogin
-            websocketUrl="wss://localhost:8090/websocket"
-          >
+          <ShowcaseVuuConnection>
             <div
               className={cx("vuuShowcase-StandaloneRoot", {
                 "vuuShowcase-embed": embed,
@@ -239,7 +234,7 @@ export const ShowcaseStandalone = ({
             >
               {contentState?.component}
             </div>
-          </VuuDataSourceProvider>
+          </ShowcaseVuuConnection>
         )}
       </ThemeLoadChecker>
     </SaltProviderNext>

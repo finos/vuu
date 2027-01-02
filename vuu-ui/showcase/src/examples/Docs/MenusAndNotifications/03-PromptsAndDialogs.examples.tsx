@@ -6,8 +6,9 @@ import {
   Input,
   Text,
 } from "@salt-ds/core";
+import { ModalProvider, useModal } from "@vuu-ui/core";
 import { useConfirmDiscard } from "@vuu-ui/vuu-data-editing";
-import { ModalProvider, Prompt, useModal } from "@vuu-ui/vuu-ui-controls";
+import { Prompt } from "@vuu-ui/vuu-ui-controls";
 import { useState } from "react";
 import "./menu-examples.css";
 import "./prompt-examples.css";

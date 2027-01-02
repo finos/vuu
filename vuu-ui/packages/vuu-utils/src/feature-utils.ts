@@ -1,10 +1,13 @@
-import type { TableSchema } from "@vuu-ui/vuu-data-types";
+import type {
+  RemoteModuleConnection,
+  TableSchema,
+} from "@vuu-ui/vuu-data-types";
 import type { VuuTable } from "@vuu-ui/vuu-protocol-types";
 import { partition } from "./array-utils";
 import { wordify } from "./text-utils";
 
 export type PathMap = {
-  [key: string]: Pick<DynamicFeatureDescriptor, "css" | "url">;
+  [key: string]: string;
 };
 export type Environment = "development" | "production";
 export const env = process.env.NODE_ENV as Environment;
@@ -23,12 +26,11 @@ export interface DynamicFeatureProps<P extends object | undefined = object> {
   ViewProps?: ViewConfig;
   css?: string;
   height?: number;
+  mfComponent: string;
+  mfScope: string;
+  mfUrl: string;
+  vuu?: RemoteModuleConnection;
   title?: string;
-  /** 
-   The url of javascript bundle to lazily load. Bundle must provide a default export
-   and that export must be a React component.
-   */
-  url: string;
   width?: number;
 }
 
@@ -37,20 +39,30 @@ declare global {
 }
 
 export interface DynamicFeatureDescriptor {
-  /**
-   * url for css file for feature
-   */
-  css?: string;
+  description: string;
   featureProps?: {
     vuuTables?: "*" | VuuTable[];
   };
-  leftNavLocation: "vuu-features" | "vuu-tables";
+  id: string;
+  leftNavLocation?: "vuu-features" | "vuu-tables";
+  location: string;
   name: string;
-  title: string;
   /**
-   * url for javascript bundle to load feature
+   * Module federation - the name of remote component to be imported
    */
-  url: string;
+  mfComponent: string;
+  /**
+   * Module federation - the identifier of remote module
+   */
+  mfScope: string;
+  /**
+   * Module federation - the url of remote module manifest
+   */
+  mfUrl: string;
+  path: string;
+  title: string;
+  vuu?: RemoteModuleConnection;
+  version: number;
   viewProps?: ViewConfig;
 }
 
@@ -79,10 +91,11 @@ export type DynamicFeatures = {
 };
 
 export interface VuuConfig {
-  features: DynamicFeatures;
-  authUrl?: string;
-  websocketUrl: string;
+  authUrl: string;
+  moduleRegistryUrl: string;
+  restUrl: string;
   ssl: boolean;
+  websocketUrl: string;
 }
 
 /**
@@ -91,7 +104,7 @@ export interface VuuConfig {
  * @returns
  */
 export const isCustomFeature = (feature: DynamicFeatureDescriptor) =>
-  feature.leftNavLocation === "vuu-features";
+  (feature.leftNavLocation ?? "vuu-features") === "vuu-features";
 
 export const isWildcardSchema = (
   vuuTables?: "*" | VuuTable[],

@@ -1,22 +1,24 @@
 {
   "name": "@vuu-ui/vuu-icons",
-  "version": "5.0.0",
+  "version": "5.0.0-alpha.5",
   "description": "css embedded svg icons plus icon components for Vuu",
   "main": "src/index.ts",
   "license": "Apache-2.0",
   "style": "./index.css",
+  "type": "module",
   "files": [
-    "index.css"
+    "index.css",
+    "index.css.d.ts"
   ],
   "scripts": {
     "build": "node ../../scripts/run-build-rslib.ts",
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
-  "dependencies": {
-    "clsx": "^2.0.0"
-  },
   "peerDependencies": {
     "react": "^19.2.3",
     "react-dom": "^19.2.3"
+  },
+  "dependencies": {
+    "clsx": "^2.0.0"
   }
 }

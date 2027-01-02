@@ -1,12 +1,12 @@
 import { buildValidationChecker } from "@vuu-ui/vuu-data-editing";
-import {
+import type {
   DataSource,
   TableSchema,
   WithBaseFilter,
   WithFullConfig,
 } from "@vuu-ui/vuu-data-types";
 import { VuuColumnDataType } from "@vuu-ui/vuu-protocol-types";
-import {
+import type {
   ColumnDescriptor,
   ColumnLayout,
   ResizePhase,

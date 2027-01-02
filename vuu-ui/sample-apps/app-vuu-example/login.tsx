@@ -1,5 +1,5 @@
 import { type Accent, SaltProviderNext } from "@salt-ds/core";
-import { VuuAuthProvider } from "@vuu-ui/vuu-data-remote";
+import { VuuLoginHandler } from "@vuu-ui/core";
 import { createRoot } from "react-dom/client";
 import { LoginPanel } from "./src/LoginPanel";
 
@@ -9,7 +9,10 @@ import "./login.css";
 
 const vuuPurple = "purple" as Accent;
 
-const authProvider = new VuuAuthProvider("/api/authn");
+const authHandler = new VuuLoginHandler({
+  ...(await vuuConfig),
+  redirectUrl: "/index.html",
+});
 
 const container = document.getElementById("root");
 if (container) {
@@ -21,7 +24,7 @@ if (container) {
       theme="vuu-theme"
       density="low"
     >
-      <LoginPanel onLogin={authProvider.login} />
+      <LoginPanel onLogin={authHandler.login} />
     </SaltProviderNext>,
   );
 }

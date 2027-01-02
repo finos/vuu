@@ -1,8 +1,8 @@
-import {
+import type {
   DataSource,
   DataSourceSubscribeCallback,
 } from "@vuu-ui/vuu-data-types";
-import { DataSourceRow } from "@vuu-ui/vuu-data-types";
+import type { DataSourceRow } from "@vuu-ui/vuu-data-types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MovingWindow } from "./moving-window";
 import { Range } from "@vuu-ui/vuu-utils";
@@ -21,7 +21,7 @@ export const useDataSource = ({
 
   const dataWindow = useMemo(
     () => new MovingWindow({ from: 0, to: count }),
-    [],
+    [count],
   );
 
   const setData = useCallback(

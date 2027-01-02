@@ -162,9 +162,9 @@ export const SplitPaneSingleChild = () => {
           flex-grow: 1;
         }
       `}</style>
-      <button onClick={() => setShowSecondPane((show) => !show)}>
+      <Button onClick={() => setShowSecondPane((show) => !show)}>
         Toggle second pane
-      </button>
+      </Button>
       <SplitPane className="SplitPaneExample">
         <div className="SplitPaneExample-pane SplitPaneExample-fixed SplitPaneSingleChild-pane1">
           Pane 1
@@ -218,11 +218,11 @@ export const SplitPaneChangeDirection = () => {
   const [direction, setDirection] = useState<"row" | "column">("row");
   return (
     <>
-      <button
+      <Button
         onClick={() => setDirection((d) => (d === "row" ? "column" : "row"))}
       >
         Change direction
-      </button>
+      </Button>
       <SplitPaneTemplate direction={direction} />
     </>
   );

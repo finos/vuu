@@ -1,9 +1,9 @@
+import { useData, VuuDataSourceProvider } from "@vuu-ui/core";
 import { getSchema, LocalDataSourceProvider } from "@vuu-ui/vuu-data-test";
 import { TableSearch } from "@vuu-ui/vuu-table-extras";
 import type { TableSchema } from "@vuu-ui/vuu-data-types";
 import { DragDropProvider } from "@vuu-ui/vuu-utils/react";
 import { useMemo, useState } from "react";
-import { useData, VuuDataSourceProvider } from "@vuu-ui/core";
 import { Table, TableProps, useTableRowDrop } from "@vuu-ui/vuu-table";
 import {
   Accordion,

@@ -3,5 +3,6 @@
     "vuu-data-types -> vuu-filter-types",
     "vuu-data-types -> vuu-table-types",
     "vuu-filter-types -> vuu-table-types"
-  ]
+  ],
+  "runtimeEdges": []
 }

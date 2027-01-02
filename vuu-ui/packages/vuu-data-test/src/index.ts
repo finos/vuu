@@ -13,6 +13,8 @@ export * from "./schemas";
 export * from "./simul";
 export * from "./basket";
 export * from "./limits";
+export * from "./module-admin";
+export * from "./user-admin";
 export {
   buildDataColumnMap,
   buildDataColumnMapFromSchema,

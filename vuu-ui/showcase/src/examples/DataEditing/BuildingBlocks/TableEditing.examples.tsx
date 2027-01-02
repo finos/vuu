@@ -1,3 +1,4 @@
+import { useData } from "@vuu-ui/core";
 import { Switch } from "@salt-ds/core";
 import {
   DataEditingProvider,
@@ -16,7 +17,6 @@ import {
   RowActionHandler,
   TableConfig,
 } from "@vuu-ui/vuu-table-types";
-import { useData } from "@vuu-ui/core";
 import { applyDefaultColumnConfig, registerComponent } from "@vuu-ui/vuu-utils";
 import { type ChangeEvent, useMemo, useState } from "react";
 import { DataSourceStats, DropdownCell } from "@vuu-ui/vuu-table-extras";

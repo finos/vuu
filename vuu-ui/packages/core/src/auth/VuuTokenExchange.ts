@@ -1,5 +1,6 @@
 import type { VuuServerAuthMode } from "@vuu-ui/vuu-data-types";
 import type { User } from "./AuthHandler";
+import type { PortalModuleRegistry } from "../RemoteModuleDescriptor";
 import { parseVuuUserFromToken } from "./VuuUser";
 
 export interface VuuAuthTarget {
@@ -14,6 +15,7 @@ export interface VuuAuthTarget {
 
 export interface VuuSession {
   authorizations: string[];
+  moduleRegistry?: PortalModuleRegistry;
   token: string;
   user: User;
 }

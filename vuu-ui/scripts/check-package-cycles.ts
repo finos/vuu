@@ -12,11 +12,12 @@
  * (type) if Babel's TypeScript transform drops it, as the build does.
  *
  * The allow-list (scripts/package-cycles-allowlist.json) names the edges
- * between the declaration-only types packages, which refer to each other. With
+ * between the declaration-only types packages, which refer to each other, and
+ * the run-time edges of core, whose portal shell uses the UI packages. With
  * those edges removed the graph must be acyclic. An allow-listed edge that the
  * graph no longer needs (it is gone, or the graph stays acyclic without it) is
  * reported as stale and must be removed, so the list only shrinks. An
- * allow-listed edge may only be type-only.
+ * edge in typeOnlyEdges may only be type-only.
  *
  * Declared dependencies follow the most demanding use of the imported package:
  *   run time   dependencies or peerDependencies, so that it is installed with
@@ -41,6 +42,7 @@ type Edges = Map<string, Map<string, ImportRef[]>>;
 
 interface AllowList {
   typeOnlyEdges: string[];
+  runtimeEdges: string[];
 }
 
 const SCOPE = "@vuu-ui/";
@@ -334,7 +336,11 @@ const printComponent = (
 
 const main = () => {
   const allowList: AllowList = JSON.parse(fs.readFileSync(allowListPath, "utf8"));
-  const allowedEdges = new Set(allowList.typeOnlyEdges);
+  const typeOnlyEdges = new Set(allowList.typeOnlyEdges);
+  const allowedEdges = new Set([
+    ...allowList.typeOnlyEdges,
+    ...allowList.runtimeEdges,
+  ]);
   const packages = readPackages();
   const edges = collectEdges(packages);
   const gated = (ref: ImportRef) => !ref.isTest;
@@ -350,12 +356,12 @@ const main = () => {
       printComponent(component, residual, edges, gated);
   }
 
-  // Allow-listed edges that load code at run time.
+  // Type-only allow-listed edges that load code at run time.
   const runtimeAllowed = [...edges].flatMap(([from, targets]) =>
     [...targets]
       .filter(
         ([to, refs]) =>
-          allowedEdges.has(edgeKey(from, to)) &&
+          typeOnlyEdges.has(edgeKey(from, to)) &&
           refs.some((ref) => gated(ref) && ref.runtime),
       )
       .map(([to]) => edgeKey(from, to)),
@@ -438,7 +444,7 @@ const main = () => {
     process.exit(1);
   }
   console.log(
-    `check-package-cycles: OK (${allowedEdges.size} allow-listed type-only edges)`,
+    `check-package-cycles: OK (${allowList.typeOnlyEdges.length} type-only and ${allowList.runtimeEdges.length} run-time edges allow-listed)`,
   );
 };
 

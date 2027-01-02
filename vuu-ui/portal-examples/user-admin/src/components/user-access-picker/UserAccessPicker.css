@@ -1,0 +1,51 @@
+.vuuUserAccessPicker {
+  --vuuItemPicker-height: var(--vuuUserAccessPicker-height, 100%);
+  padding: 0;
+
+  .saltListBox {
+    gap: var(--salt-spacing-100);
+  }
+
+  .vuuItemPicker-search {
+    padding: 0;
+  }
+
+  .vuuItemPicker-scrollContainer .vuuItemPicker-sectionHeader {
+    font-weight: var(--salt-text-fontWeight-strong);
+    padding: 0;
+  }
+
+  .vuuUserAccessPicker-item {
+    align-items: center;
+    background: var(--salt-container-primary-background);
+    border: solid 1px var(--salt-separable-tertiary-borderColor);
+    border-radius: var(--salt-palette-corner, var(--salt-curve-100));
+    column-gap: var(--salt-spacing-100);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    height: auto;
+    min-height: calc(var(--salt-size-base) + var(--salt-spacing-200));
+    padding: var(--salt-spacing-100) var(--salt-spacing-200);
+    row-gap: var(--salt-spacing-75);
+  }
+
+  .vuuUserAccessPicker-user {
+    align-items: center;
+    display: flex;
+    gap: var(--salt-spacing-100);
+    min-width: 0;
+  }
+
+  .vuuUserAccessPicker-groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--salt-spacing-50);
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .vuuUserAccessPicker-add {
+    gap: var(--salt-spacing-100);
+    white-space: nowrap;
+  }
+}

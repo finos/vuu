@@ -1,6 +1,6 @@
 {
   "name": "@vuu-ui/workspace",
-  "version": "5.0.0",
+  "version": "5.0.0-alpha.5",
   "description": "Deprecated: import from @vuu-ui/core/workspace",
   "author": "heswell",
   "main": "src/index.ts",
@@ -12,7 +12,7 @@
     "type-defs": "node ../../scripts/build-type-defs.mjs"
   },
   "dependencies": {
-    "@vuu-ui/core": "5.0.0"
+    "@vuu-ui/core": "5.0.0-alpha.5"
   },
   "peerDependencies": {
     "react": "^19.2.3",

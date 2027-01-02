@@ -30,9 +30,8 @@ import {
   usePromptRequest,
   useTableEditor,
 } from "@vuu-ui/vuu-table-extras";
-import { ModalProvider } from "@vuu-ui/vuu-ui-controls";
+import { DataSourceProvider, ModalProvider, useData } from "@vuu-ui/core";
 import type { ColumnDescriptor, TableConfig } from "@vuu-ui/vuu-table-types";
-import { DataSourceProvider, useData } from "@vuu-ui/core";
 import {
   type ChangeEvent,
   type SyntheticEvent,
