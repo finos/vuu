@@ -1,15 +1,24 @@
-import type {
-  EditSession,
-  RowDefaultDataItemValues,
+import {
+  DEFAULT_READ_ONLY_COLUMNS,
+  type EditSession,
+  type RowDefaultDataItemValues,
 } from "@vuu-ui/vuu-data-editing";
+import { Dialog, DialogContent, DialogHeader } from "@salt-ds/core";
+import { useData } from "@vuu-ui/core";
 import type { DataSource } from "@vuu-ui/vuu-data-types";
 import { type ReactNode, useCallback, useState } from "react";
 import {
   exportCsvTemplate,
   type ExportCsvTemplateOptions,
 } from "../csv-export/export-utils";
-import { CsvUpload, type CsvUploadProps } from "../csv-upload/CsvUpload";
+import {
+  CsvUpload,
+  type CsvUploadPreviewResult,
+  type CsvUploadProps,
+} from "../csv-upload/CsvUpload";
+import { DataUploadPreview } from "../csv-upload/data-upload-preview/DataUploadPreview";
 import { addImportToEditSession } from "./addImportToEditSession";
+import { readSessionRows } from "./readSessionRows";
 
 /**
  * How a CSV file is read, checked and added to the table, by `importItems`.
@@ -30,7 +39,15 @@ export type TableEditorImportOptions = Pick<
   | "rowDefaults"
   | "serverGeneratedKey"
   | "validators"
->;
+> & {
+  /**
+   * Show the rows of the file in a table, in a dialog, before they are
+   * imported. The table replaces the import dialog as soon as the file has
+   * been checked without errors. Users can edit or delete rows there, then
+   * Import to import them or Cancel to import nothing. @default false
+   */
+  preview?: boolean;
+};
 
 /** The template downloaded by `downloadTemplate`. The options of `exportCsvTemplate`. */
 export type TableEditorTemplateOptions = ExportCsvTemplateOptions;
@@ -72,7 +89,17 @@ type ImportTarget = {
   editSession?: EditSession;
 };
 
+/** The checked import shown in the preview dialog. */
+type PreviewState = ImportTarget & {
+  preview: CsvUploadPreviewResult;
+};
+
 const NO_OPTIONS = {};
+const NOT_IMPORTED = new Set<string>([
+  ...DEFAULT_READ_ONLY_COLUMNS,
+  "vuuAction",
+  "vuuRowNum",
+]);
 const optionsOf = <T extends object>(config: boolean | T | undefined) =>
   config === true ? (NO_OPTIONS as T) : config || undefined;
 
@@ -92,10 +119,14 @@ export const useTableEditorCsv = ({
   editSession?: EditSession;
   rowDefaults?: RowDefaultDataItemValues;
 }): TableEditorCsvState & { importDialog: ReactNode } => {
-  const importOptions = optionsOf(csvImport);
+  const { VuuDataSource } = useData();
+  const { preview: withPreview = false, ...importOptions } =
+    optionsOf(csvImport) ?? {};
+  const hasImport = csvImport !== undefined && csvImport !== false;
   const templateOptions = optionsOf(csvTemplate);
   const serverGeneratedKey = importOptions?.serverGeneratedKey;
   const [importTarget, setImportTarget] = useState<ImportTarget>();
+  const [previewState, setPreviewState] = useState<PreviewState>();
   const [isDownloadingTemplate, setDownloadingTemplate] = useState(false);
 
   const downloadTemplate = useCallback(async () => {
@@ -129,36 +160,105 @@ export const useTableEditorCsv = ({
   const targetSession = importTarget?.editSession;
   const importRowDefaults = importOptions?.rowDefaults;
   const onImported = importOptions?.onImported;
-  const addToEditSession = useCallback<
-    NonNullable<CsvUploadProps["onPreview"]>
-  >(
+  const handlePreview = useCallback<NonNullable<CsvUploadProps["onPreview"]>>(
     async (preview) => {
-      if (targetSession) {
+      if (withPreview) {
+        setPreviewState({ editSession: targetSession, preview });
+      } else if (targetSession) {
         await addImportToEditSession(preview, targetSession, importRowDefaults);
         onImported?.({ tableData: preview.tableData });
       }
     },
-    [importRowDefaults, onImported, targetSession],
+    [importRowDefaults, onImported, targetSession, withPreview],
   );
 
-  const importDialog =
-    importOptions && importTarget ? (
-      <CsvUpload
-        rowDefaults={rowDefaults}
-        {...importOptions}
-        dataSource={dataSource}
-        importMode={targetSession ? "preview" : "direct"}
-        onCancel={closeImport}
-        onClose={closeImport}
-        onPreview={addToEditSession}
-        open
-      />
-    ) : null;
+  const closePreview = useCallback(() => setPreviewState(undefined), []);
+
+  /** Imports the rows as they are in the preview, edits included. */
+  const submitPreview = useCallback(
+    async (force: boolean) => {
+      if (previewState === undefined) {
+        return;
+      }
+      const { editSession: target, preview } = previewState;
+      if (target) {
+        const { columns: sessionColumns, table } = preview.dataSource;
+        const key = serverGeneratedKey ? dataSource.tableSchema?.key : undefined;
+        // the target table's columns, so edits to any column are kept
+        const columns = (dataSource.tableSchema?.columns ?? [])
+          .map(({ name }) => name)
+          .filter(
+            (name) =>
+              name !== key &&
+              !NOT_IMPORTED.has(name) &&
+              sessionColumns.includes(name),
+          );
+        if (table === undefined) {
+          throw Error("the import has no session table");
+        }
+        const rows = await readSessionRows(
+          new VuuDataSource({
+            columns: sessionColumns.includes("vuuAction")
+              ? columns.concat("vuuAction")
+              : columns,
+            table,
+          }),
+          columns,
+        );
+        await addImportToEditSession(
+          { ...preview, tableData: { columns, rows } },
+          target,
+          importRowDefaults,
+        );
+        onImported?.({ tableData: { columns, rows } });
+      } else {
+        await preview.editSession.end(true, force);
+        onImported?.({ tableData: preview.tableData });
+      }
+    },
+    [
+      VuuDataSource,
+      dataSource,
+      importRowDefaults,
+      onImported,
+      previewState,
+      serverGeneratedKey,
+    ],
+  );
+
+  const previewSchema = importOptions.importSchema ?? dataSource.tableSchema;
+  const importDialog = previewState && previewSchema ? (
+    <Dialog open size="large">
+      <DialogHeader header={importOptions.dialogTitle ?? "Import CSV"} />
+      <DialogContent>
+        <DataUploadPreview
+          data-testid="import-preview"
+          editSession={previewState.preview.editSession}
+          onClose={closePreview}
+          onSave={submitPreview}
+          saveLabel="Import"
+          tableSchema={previewSchema}
+        />
+      </DialogContent>
+    </Dialog>
+  ) : hasImport && importTarget ? (
+    <CsvUpload
+      rowDefaults={rowDefaults}
+      {...importOptions}
+      autoImport={withPreview}
+      dataSource={dataSource}
+      importMode={withPreview || targetSession ? "preview" : "direct"}
+      onCancel={closeImport}
+      onClose={closeImport}
+      onPreview={handlePreview}
+      open
+    />
+  ) : null;
 
   return {
     downloadTemplate: templateOptions ? downloadTemplate : undefined,
     importDialog,
-    importItems: importOptions ? importItems : undefined,
+    importItems: hasImport ? importItems : undefined,
     isDownloadingTemplate,
   };
 };

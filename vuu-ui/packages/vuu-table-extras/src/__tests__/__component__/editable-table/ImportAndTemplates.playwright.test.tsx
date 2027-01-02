@@ -202,6 +202,189 @@ test.describe("EditableTableContainer csvImport and csvTemplate", () => {
     });
   });
 
+  test.describe("with preview", () => {
+    const preview = (page: Page) => page.getByTestId("import-preview");
+
+    const previewButton = (page: Page, name: string) =>
+      preview(page).getByRole("button", { exact: true, name });
+
+    const openPreview = async (page: Page, content = CSV) => {
+      await page.getByTestId("import-button").click();
+      await chooseFile(page, content);
+      await expect(preview(page)).toBeVisible();
+    };
+
+    const editDescription = async (page: Page, value: string) => {
+      const description = preview(page)
+        .getByRole("textbox", { exact: true, name: "description" })
+        .first();
+      await description.fill(value);
+      await description.press("Enter");
+      await expect(description).toHaveValue(value);
+    };
+
+    const deleteRow = async (page: Page, id: string) => {
+      const row = preview(page)
+        .locator(`input[value="${id}"]`)
+        .locator('xpath=ancestor::*[@role="row"]');
+      await row
+        .getByRole("checkbox", { name: "Press space to select row" })
+        .click();
+      await previewButton(page, "Delete").click();
+      await expect(row).toHaveCount(0);
+    };
+
+    const startEditing = (page: Page) =>
+      page.getByRole("radio", { name: "Edit" }).click();
+
+    const expectMode = (page: Page, mode: "Edit" | "View") =>
+      expect(page.getByRole("radio", { name: mode })).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+
+    const footerButton = (page: Page, name: string) =>
+      page.getByTestId("edit-table").getByRole("button", { exact: true, name });
+
+    test("a file with errors stays in the import dialog", async ({
+      mount,
+      page,
+    }) => {
+      await mount(`${EXAMPLES}/PreviewBeforeImport`);
+      await page.getByTestId("import-button").click();
+      await chooseFile(page, "id,description,quantity\nITEM-1,First item,ten");
+      await expect(importDialog(page)).toContainText("Row 1");
+      await expect(
+        importDialog(page).getByRole("button", { exact: true, name: "Import" }),
+      ).toBeDisabled();
+      await expect(preview(page)).toHaveCount(0);
+    });
+
+    test("choosing a file shows its rows in a preview", async ({
+      mount,
+      page,
+    }) => {
+      await mount(`${EXAMPLES}/PreviewBeforeImport`);
+      await openPreview(page);
+      await expect(importDialog(page)).toContainText("Import items");
+      await expect(preview(page).locator('input[value="ITEM-1"]')).toBeVisible();
+      await expect(preview(page).locator('input[value="ITEM-2"]')).toBeVisible();
+    });
+
+    test("Import saves the rows as they are in the preview", async ({
+      mount,
+      page,
+    }) => {
+      await mount(`${EXAMPLES}/PreviewBeforeImport`);
+      await openPreview(page);
+      await editDescription(page, "Edited item");
+      await deleteRow(page, "ITEM-2");
+      await previewButton(page, "Import").click();
+      await expect(importDialog(page)).toHaveCount(0);
+      await expect(dataRows(page)).toHaveCount(1);
+      await expect(dataRows(page).first()).toContainText("Edited item");
+    });
+
+    test("Cancel discards the rows", async ({ mount, page }) => {
+      await mount(`${EXAMPLES}/PreviewBeforeImport`);
+      await openPreview(page);
+      await previewButton(page, "Cancel").click();
+      await expect(importDialog(page)).toHaveCount(0);
+      await expect(dataRows(page)).toHaveCount(0);
+    });
+
+    test.describe("in edit mode", () => {
+      test("Import adds the rows, with the preview's edits, to the edit session", async ({
+        mount,
+        page,
+      }) => {
+        await mount(`${EXAMPLES}/PreviewBeforeImport`);
+        await startEditing(page);
+        await openPreview(page);
+        await editDescription(page, "Edited item");
+        await deleteRow(page, "ITEM-2");
+        await previewButton(page, "Import").click();
+        await expect(importDialog(page)).toHaveCount(0);
+        await expectMode(page, "Edit");
+
+        await footerButton(page, "Save").click();
+        await expectMode(page, "View");
+        await expect(dataRows(page)).toHaveCount(1);
+        await expect(dataRows(page).first()).toContainText("ITEM-1");
+        await expect(dataRows(page).first()).toContainText("Edited item");
+      });
+
+      test("Cancel adds nothing to the edit session", async ({
+        mount,
+        page,
+      }) => {
+        await mount(`${EXAMPLES}/PreviewBeforeImport`);
+        await startEditing(page);
+        await openPreview(page);
+        await previewButton(page, "Cancel").click();
+        await expect(importDialog(page)).toHaveCount(0);
+        await expectMode(page, "Edit");
+        await expect(footerButton(page, "Save")).toBeDisabled();
+      });
+
+      test("a refused row keeps the preview open, with the error", async ({
+        mount,
+        page,
+      }) => {
+        await mount(`${EXAMPLES}/PreviewBeforeImport`);
+        await startEditing(page);
+        await openPreview(page);
+        await previewButton(page, "Import").click();
+        await expect(importDialog(page)).toHaveCount(0);
+
+        // ITEM-1 is already in the edit session
+        await openPreview(
+          page,
+          [
+            "id,description,quantity,price",
+            "ITEM-3,Third item,30,3.5",
+            "ITEM-1,First item again,10,1.5",
+          ].join("\n"),
+        );
+        await previewButton(page, "Import").click();
+        await expect(preview(page).getByRole("alert")).toContainText("Row 2:");
+        await previewButton(page, "Cancel").click();
+        await expect(importDialog(page)).toHaveCount(0);
+
+        await footerButton(page, "Save").click();
+        await expectMode(page, "View");
+        await expect(dataRows(page)).toHaveCount(2);
+        await expect(
+          page.getByRole("row").filter({ hasText: "ITEM-3" }),
+        ).toHaveCount(0);
+      });
+    });
+  });
+
+  test("the Examples page imports instruments through the preview", async ({
+    mount,
+    page,
+  }) => {
+    await mount("DataEditing/EditableTable/ImportWithPreview");
+    // the new row is added after the last instrument, out of view
+    const grid = page.getByTestId("table").locator("[aria-rowcount]").first();
+    await expect(page.getByTestId("table").getByRole("row").nth(2)).toBeVisible();
+    const rowCount = Number(await grid.getAttribute("aria-rowcount"));
+    await page.getByTestId("import-button").click();
+    await chooseFile(
+      page,
+      [
+        "ric,description,currency,exchange,lotSize,isin,bbg",
+        "NEW1.L,New instrument one,GBP,XLON,100,GB0000000001,NEW1 LN",
+      ].join("\n"),
+    );
+    const preview = page.getByTestId("import-preview");
+    await expect(preview).toBeVisible();
+    await preview.getByRole("button", { exact: true, name: "Import" }).click();
+    await expect(importDialog(page)).toHaveCount(0);
+    await expect(grid).toHaveAttribute("aria-rowcount", String(rowCount + 1));
+  });
+
   test("with direct editing, Import saves the rows at once", async ({
     mount,
     page,

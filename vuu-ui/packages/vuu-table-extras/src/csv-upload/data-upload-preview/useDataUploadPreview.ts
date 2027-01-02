@@ -10,6 +10,7 @@ export interface UseDataUploadPreviewProps {
   dataSource: DataSource;
   editSession: EditSession;
   onClose: () => void;
+  onSave?: (force: boolean) => void | Promise<void>;
 }
 
 export const getSessionDataSource = (editSession: EditSession): DataSource => {
@@ -24,6 +25,7 @@ export const useDataUploadPreview = ({
   dataSource,
   editSession,
   onClose,
+  onSave: onSaveProp,
 }: UseDataUploadPreviewProps) => {
   const [editState, setEditState] = useState<EditState>(editSession.editState);
   const [lifecycle, setLifecycle] = useState<EditLifecycle>(
@@ -52,8 +54,21 @@ export const useDataUploadPreview = ({
     [editSession],
   );
   const onSave = useCallback(
-    (force = false) => endSession(true, force),
-    [endSession],
+    async (force = false) => {
+      if (onSaveProp) {
+        try {
+          await onSaveProp(force);
+          onClose();
+        } catch (error) {
+          setSessionError(
+            error instanceof Error ? error.message : "Unable to save the upload",
+          );
+        }
+      } else {
+        await endSession(true, force);
+      }
+    },
+    [endSession, onClose, onSaveProp],
   );
 
   useEffect(() => {
